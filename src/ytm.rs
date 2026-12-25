@@ -2428,6 +2428,9 @@ pub async fn dislike(api: &Api, video_id: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// YouTube Music's web client's name in what a play is reported with, and its site.
+const MUSIC_CLIENT: (&str, &str) = ("WEB_REMIX", "https://music.youtube.com");
+
 /// Tell YouTube the account played a song, so it lands in watch history (and from
 /// there in Recap, recommendations and "Listen again"), the way music.youtube.com does:
 /// the signed-in player response carries a stats URL that the web player pings once
@@ -2438,16 +2441,24 @@ pub async fn dislike(api: &Api, video_id: &str) -> anyhow::Result<()> {
 /// `sts` is the current player's signatureTimestamp. Without it YouTube answers
 /// UNPLAYABLE ("The page needs to be reloaded") and leaves the stats URL out.
 pub async fn report_play(api: &Api, video_id: &str, sts: Option<u32>) -> anyhow::Result<Watchtime> {
-    let player = api.call_signed_in("player", report_play_body(video_id, sts)).await?;
+    let mut player = api.call_signed_in("player", report_play_body(video_id, sts)).await?;
+    // yt-rs: YouTube Music refuses a video that isn't music, stats URL and all. YouTube's
+    // own player has it.
+    let mut client = MUSIC_CLIENT;
+    if player["playbackTracking"]["videostatsPlaybackUrl"]["baseUrl"].is_null() {
+        player = crate::tube::call(api, "player", report_play_body(video_id, sts), true).await?;
+        client = crate::tube::CLIENT;
+    }
     let tracking = &player["playbackTracking"];
     let url = tracking["videostatsPlaybackUrl"]["baseUrl"]
         .as_str()
         .ok_or_else(|| anyhow::anyhow!("no playback tracking URL ({})", player["playabilityStatus"]["status"].as_str().unwrap_or("?")))?;
     let cpn = cpn();
-    api.get_signed_in(url, &[("ver", "2"), ("c", "WEB_REMIX"), ("cpn", &cpn)]).await?;
+    api.get_signed_in(url, &[("ver", "2"), ("c", client.0), ("cpn", &cpn)], client.1).await?;
     Ok(Watchtime {
         url: tracking["videostatsWatchtimeUrl"]["baseUrl"].as_str().map(str::to_owned),
         cpn,
+        client,
         flush_at: arr(&tracking["videostatsScheduledFlushWalltimeSeconds"]).iter().filter_map(Value::as_u64).collect(),
         flush_every: tracking["videostatsDefaultFlushIntervalSeconds"].as_u64().filter(|&s| s > 0).unwrap_or(40),
     })
@@ -2465,6 +2476,8 @@ fn report_play_body(video_id: &str, sts: Option<u32>) -> Value {
 pub struct Watchtime {
     url: Option<String>,
     cpn: String,
+    /// The web client it's reported as, and that one's site.
+    client: (&'static str, &'static str),
     /// Seconds after the start for the first reports (10, 20, 30), then one every `flush_every`.
     pub flush_at: Vec<u64>,
     pub flush_every: u64,
@@ -2475,11 +2488,11 @@ pub struct Watchtime {
 pub async fn report_watchtime(api: &Api, w: &Watchtime, from: f64, to: f64, elapsed: f64, last: bool) -> anyhow::Result<()> {
     let Some(url) = &w.url else { return Ok(()) };
     let (st, et, rt) = (format!("{from:.3}"), format!("{to:.3}"), format!("{elapsed:.3}"));
-    let mut query = vec![("ver", "2"), ("c", "WEB_REMIX"), ("cpn", w.cpn.as_str()), ("cmt", et.as_str()), ("st", st.as_str()), ("et", et.as_str()), ("rt", rt.as_str()), ("state", if last { "paused" } else { "playing" })];
+    let mut query = vec![("ver", "2"), ("c", w.client.0), ("cpn", w.cpn.as_str()), ("cmt", et.as_str()), ("st", st.as_str()), ("et", et.as_str()), ("rt", rt.as_str()), ("state", if last { "paused" } else { "playing" })];
     if last {
         query.push(("final", "1"));
     }
-    api.get_signed_in(url, &query).await
+    api.get_signed_in(url, &query, w.client.1).await
 }
 
 /// A client playback nonce: 16 characters from the web player's alphabet.

@@ -16,7 +16,7 @@ use super::widgets::{self, named};
 use super::{Action, App, Page};
 use crate::model::{Link, Thumb, Track};
 use crate::theme::{self, icon};
-use crate::tube::{self, Cue, Feed, Item, More, Span, To, Video};
+use crate::tube::{self, Cue, Feed, Filter, Item, Kind, More, Span, Tab, To, Video, WATCH_LATER};
 
 /// One of YouTube's pages.
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -25,21 +25,39 @@ pub enum TubePage {
     Home,
     Subscriptions,
     History,
-    Search(String),
-    Channel(String),
+    Search(String, Filter),
+    Channel(String, Tab),
     Playlist(String),
     /// The video that plays, with what goes with it.
     Watch,
 }
 
+impl TubePage {
+    /// A search with no filters.
+    fn search(query: String) -> Self {
+        Self::Search(query, Filter::default())
+    }
+
+    /// A channel, on its videos.
+    pub(super) fn channel(id: String) -> Self {
+        Self::Channel(id, Tab::default())
+    }
+
+    fn watch_later() -> Self {
+        Self::Playlist(WATCH_LATER.to_owned())
+    }
+}
+
 /// The sidebar's rows for these pages: icon, name, page, and whether it's the one shown.
-pub(super) fn nav(shown: &Page) -> [(char, &'static str, Page, bool); 3] {
+pub(super) fn nav(shown: &Page) -> [(char, &'static str, Page, bool); 4] {
     let on = |p: &TubePage| matches!(shown, Page::Tube(q) if q == p);
-    let browsing = matches!(shown, Page::Tube(TubePage::Home | TubePage::Search(_) | TubePage::Channel(_) | TubePage::Playlist(_) | TubePage::Watch));
+    let later = on(&TubePage::watch_later());
+    let browsing = !later && matches!(shown, Page::Tube(TubePage::Home | TubePage::Search(..) | TubePage::Channel(..) | TubePage::Playlist(_) | TubePage::Watch));
     [
         (icon::MONITOR_SPEAKER, crate::tr!("tube-nav-home"), Page::Tube(TubePage::Home), browsing),
         (icon::LIST_CHECKS, crate::tr!("tube-nav-subscriptions"), Page::Tube(TubePage::Subscriptions), on(&TubePage::Subscriptions)),
         (icon::HISTORY, crate::tr!("tube-nav-history"), Page::Tube(TubePage::History), on(&TubePage::History)),
+        (icon::CLOCK, crate::tr!("tube-nav-later"), Page::Tube(TubePage::watch_later()), later),
     ]
 }
 
@@ -82,6 +100,7 @@ struct Watching {
 enum Side {
     #[default]
     Related,
+    Chapters,
     Comments,
 }
 
@@ -91,6 +110,8 @@ enum Answer {
     Watch { id: String, got: Result<Box<tube::Watch>, String> },
     Related { id: String, token: String, got: Result<Feed, String> },
     Subscribed { channel: String, on: bool, ok: bool },
+    /// A video went into Watch later, or didn't.
+    Later { ok: bool },
     Captions { id: String, got: Result<Vec<tube::CaptionTrack>, String> },
     /// A track's lines (`second`: its translation), by their `caption_key`.
     Cues { id: String, key: String, second: bool, got: Result<Vec<Cue>, String> },
@@ -108,6 +129,7 @@ enum Do {
     More(TubePage),
     RelatedMore,
     Subscribe(String, bool),
+    Later(String),
     SignIn,
     Seek(u32),
     Url(String),
@@ -216,7 +238,7 @@ fn listing_mut<'a>(app: &'a mut App, page: &TubePage) -> Option<&'a mut Listing>
 
 /// The account's own pages have nothing to show signed out.
 fn needs_account(page: &TubePage) -> bool {
-    matches!(page, TubePage::Subscriptions | TubePage::History)
+    matches!(page, TubePage::Subscriptions | TubePage::History) || *page == TubePage::watch_later()
 }
 
 /// Ask for `page`'s list from its start. What it showed stays until the new one's here.
@@ -235,7 +257,12 @@ fn load(app: &mut App, page: &TubePage) {
             }
         }
         None => {
-            app.tube.lists.insert(0, (page.clone(), Listing { load: Load::Loading, items: Vec::new(), more: None, fetching: None, head: Head::None, ask }));
+            // Another list of a channel that's here already: who it is stays up meanwhile.
+            let head = app.tube.lists.iter().find_map(|(p, l)| match (p, page, &l.head) {
+                (TubePage::Channel(have, _), TubePage::Channel(id, _), Head::Channel(c)) if have == id => Some(Head::Channel(c.clone())),
+                _ => None,
+            });
+            app.tube.lists.insert(0, (page.clone(), Listing { load: Load::Loading, items: Vec::new(), more: None, fetching: None, head: head.unwrap_or(Head::None), ask }));
             app.tube.lists.truncate(KEPT);
         }
     }
@@ -246,8 +273,8 @@ fn load(app: &mut App, page: &TubePage) {
             TubePage::Home => tube::home(&api, me).await.map(|f| (Head::None, f)),
             TubePage::Subscriptions => tube::subscriptions(&api).await.map(|f| (Head::None, f)),
             TubePage::History => tube::history(&api).await.map(|f| (Head::None, f)),
-            TubePage::Search(q) => tube::search(&api, q, me).await.map(|f| (Head::None, f)),
-            TubePage::Channel(id) => tube::channel(&api, id, me).await.map(|mut c| {
+            TubePage::Search(q, filter) => tube::search(&api, q, *filter, me).await.map(|f| (Head::None, f)),
+            TubePage::Channel(id, tab) => tube::channel(&api, id, *tab, me).await.map(|mut c| {
                 let videos = std::mem::take(&mut c.videos);
                 (Head::Channel(Box::new(c)), videos)
             }),
@@ -412,6 +439,13 @@ fn took(app: &mut App, answer: Answer) {
                 {
                     c.subscribed = Some(on);
                 }
+            }
+        }
+        Answer::Later { ok } => {
+            app.toast(if ok { crate::tr!("tube-later-saved") } else { crate::tr!("tube-later-failed") });
+            // Its page, if it's kept, is asked for again when it's next gone to.
+            if ok {
+                app.tube.lists.retain(|(p, _)| *p != TubePage::watch_later());
             }
         }
         Answer::Captions { id, got } => {
@@ -617,12 +651,18 @@ fn captions_menu(app: &mut App, ui: &mut Ui) {
 
 /// The watch page is the one on show: the video plays there, as a picture.
 pub(super) fn watching(app: &App) -> bool {
-    app.page == Page::Tube(TubePage::Watch) && !app.settings_open
+    drawn(app) && !app.settings_open
+}
+
+/// The watch page is drawn, if only behind Settings: it asks for its video each frame
+/// there's none, so whoever drops the video when nothing shows it goes by this.
+pub(super) fn drawn(app: &App) -> bool {
+    app.page == Page::Tube(TubePage::Watch)
 }
 
 /// The page a search goes to: YouTube's from one of its pages, else YouTube Music's.
 pub(super) fn search_page(app: &App, query: String) -> Page {
-    if matches!(app.page, Page::Tube(_)) { Page::Tube(TubePage::Search(query)) } else { Page::Search(query) }
+    if matches!(app.page, Page::Tube(_)) { Page::Tube(TubePage::search(query)) } else { Page::Search(query) }
 }
 
 /// The search box's hint on these pages.
@@ -633,7 +673,7 @@ pub(super) fn search_hint(app: &App) -> Option<&'static str> {
 /// The search box's words on a page: the search's own.
 pub(super) fn search_text(page: &TubePage) -> Option<&str> {
     match page {
-        TubePage::Search(q) => Some(q),
+        TubePage::Search(q, _) => Some(q),
         _ => None,
     }
 }
@@ -656,6 +696,41 @@ pub(super) fn fullscreen(app: &mut App, ctx: &egui::Context) {
     }
 }
 
+/// The watch page's own keys, as on youtube.com: J and L go back and on 10 seconds, K
+/// plays or pauses, C turns the subtitles on or off. Only with the video in view, in the
+/// page or in full screen: elsewhere these keys are the app's. True when they're these.
+pub(super) fn keys(app: &mut App, ctx: &egui::Context, typing: bool, covered: bool) -> bool {
+    if !(app.tube.full || watching(app) && !app.np_open) || app.mini.busy() {
+        return false;
+    }
+    if typing || covered {
+        return true;
+    }
+    let pressed: Vec<(egui::Key, bool)> = ctx.input(|i| {
+        i.events
+            .iter()
+            .filter_map(|e| match e {
+                egui::Event::Key { key, pressed: true, repeat, modifiers, .. } if modifiers.is_none() => Some((*key, *repeat)),
+                _ => None,
+            })
+            .collect()
+    });
+    for (key, repeat) in pressed {
+        match key {
+            // Two of an arrow key's 5 seconds, gathered into one seek as its presses are.
+            egui::Key::J | egui::Key::L => {
+                for _ in 0..2 {
+                    app.seek_by_key(ctx, key == egui::Key::J, true);
+                }
+            }
+            egui::Key::K if !repeat => app.toggle(),
+            egui::Key::C if !repeat => app.tube.captions.on = !app.tube.captions.on,
+            _ => {}
+        }
+    }
+    true
+}
+
 /// A link put in the search box on one of these pages: a video's opens its watch page, a
 /// channel's or a playlist's its page here. False for what's left to YouTube Music.
 pub(super) fn open_link(app: &mut App, link: &crate::link::Link) -> bool {
@@ -666,7 +741,7 @@ pub(super) fn open_link(app: &mut App, link: &crate::link::Link) -> bool {
     }
     let what = match link {
         To::Song { id, .. } => Do::Play(Video { id: id.clone(), title: id.clone(), ..Default::default() }),
-        To::Page(Target::Artist(id)) => Do::Go(TubePage::Channel(id.clone())),
+        To::Page(Target::Artist(id)) => Do::Go(TubePage::channel(id.clone())),
         To::Page(Target::Playlist(id)) => Do::Go(TubePage::Playlist(id.clone())),
         _ => return false,
     };
@@ -724,8 +799,8 @@ pub(super) fn dev_open(app: &mut App, what: &str) {
         None if what == "youtube" => TubePage::Home,
         None if what == "tube-subs" => TubePage::Subscriptions,
         None if what == "tube-history" => TubePage::History,
-        Some(("tube-search", words)) => TubePage::Search(words.to_owned()),
-        Some(("tube-channel", id)) => TubePage::Channel(id.to_owned()),
+        Some(("tube-search", words)) => TubePage::search(words.to_owned()),
+        Some(("tube-channel", id)) => TubePage::channel(id.to_owned()),
         Some(("tube-playlist", id)) => TubePage::Playlist(id.to_owned()),
         Some(("watch", id)) => return open(app, &Video { id: id.to_owned(), title: id.to_owned(), ..Default::default() }),
         _ => return,
@@ -767,6 +842,17 @@ fn apply(app: &mut App, ctx: &egui::Context, what: Do) {
             }
         }
         Do::SignIn => app.start_sign_in(ctx),
+        Do::Later(id) => {
+            if !app.logged_in {
+                app.toast(crate::tr!("tube-sign-in-later"));
+                return;
+            }
+            let api = app.backend.api();
+            send(app, async move {
+                let ok = tube::watch_later(&api, &id).await.inspect_err(|e| log::warn!("tube: watch later: {e:#}")).is_ok();
+                Answer::Later { ok }
+            });
+        }
         Do::Seek(secs) => app.apply(Action::Seek(secs as f32)),
         Do::Url(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
         Do::CopyLink(url) => {
@@ -789,7 +875,11 @@ pub fn page(app: &mut App, ui: &mut Ui, page: &TubePage, now: f64) {
     if needs_account(page) && !app.logged_in {
         super::pages::page_title(ui, title(app, page).unwrap_or_default());
         ui.add_space(18.0);
-        let note = if *page == TubePage::History { crate::tr!("tube-sign-in-history") } else { crate::tr!("tube-sign-in-subscriptions") };
+        let note = match page {
+            TubePage::History => crate::tr!("tube-sign-in-history"),
+            TubePage::Subscriptions => crate::tr!("tube-sign-in-subscriptions"),
+            _ => crate::tr!("tube-sign-in-later"),
+        };
         ui.add(egui::Label::new(RichText::new(note).color(theme::text_dim())).wrap());
         ui.add_space(12.0);
         if widgets::pill(ui, crate::tr!("nav-sign-in"), Some(icon::CIRCLE_USER), true).clicked() {
@@ -810,6 +900,7 @@ fn title(app: &App, page: &TubePage) -> Option<&'static str> {
         TubePage::Home => Some(if app.logged_in { crate::tr!("tube-recommended") } else { crate::tr!("tube-popular") }),
         TubePage::Subscriptions => Some(crate::tr!("tube-nav-subscriptions")),
         TubePage::History => Some(crate::tr!("tube-nav-history")),
+        page if *page == TubePage::watch_later() => Some(crate::tr!("tube-nav-later")),
         _ => None,
     }
 }
@@ -824,7 +915,9 @@ fn listing(app: &mut App, ui: &mut Ui, page: &TubePage, now: f64, todo: &mut Vec
     // Lent out for the frame: the drawing needs the rest of the app too.
     let (key, l) = app.tube.lists.remove(at);
     head(app, ui, page, &l, todo);
-    let shown: Vec<&Item> = l.items.iter().filter(|i| !matches!(i, Item::Video(v) if v.short)).collect();
+    // Shorts only where they're what was asked for.
+    let shorts = matches!(page, TubePage::Channel(_, Tab::Shorts) | TubePage::Search(_, Filter { kind: Kind::Shorts, .. }));
+    let shown: Vec<&Item> = l.items.iter().filter(|i| shorts || !matches!(i, Item::Video(v) if v.short)).collect();
     match &l.load {
         Load::Failed(why) if shown.is_empty() => failed(ui, why, page, todo),
         Load::Loading if shown.is_empty() => skeleton(ui, now),
@@ -836,7 +929,7 @@ fn listing(app: &mut App, ui: &mut Ui, page: &TubePage, now: f64, todo: &mut Vec
             let current = app.current_id().map(str::to_owned);
             let liked = |id: &str| app.ratings.is_liked(id, &app.liked);
             // A channel's own videos don't each say whose they are.
-            let by = !matches!(page, TubePage::Channel(_));
+            let by = !matches!(page, TubePage::Channel(..));
             grid(ui, &shown, current.as_deref(), by, &liked, &mut app.actions, todo);
             if l.more.is_some() {
                 // Its end is near: the next page.
@@ -957,7 +1050,7 @@ fn grid(ui: &mut Ui, items: &[&Item], current: Option<&str>, by: bool, liked: &d
             match item {
                 Item::Video(v) => video_card(ui, rect, v, current == Some(v.id.as_str()), by, liked(&v.id), acts, todo),
                 Item::Channel(c) => channel_card(ui, rect, c, todo),
-                Item::Playlist(p) => playlist_card(ui, rect, p, todo),
+                Item::Playlist(p) => playlist_card(ui, rect, p, by, todo),
             }
         }
     }
@@ -1015,7 +1108,7 @@ fn video_card(ui: &mut Ui, rect: Rect, v: &Video, current: bool, by: bool, liked
     widgets::text_at(ui, pos2(x, y), &v.meta, theme::regular(13.0), theme::text_dim(), room);
     widgets::right_click_menu(&resp).show(|ui| widgets::song_menu(ui, &v.track(), None, liked, None, None, acts));
     if to_channel {
-        todo.extend(channel_id.map(|id| Do::Go(TubePage::Channel(id))));
+        todo.extend(channel_id.map(|id| Do::Go(TubePage::channel(id))));
     } else if resp.clicked() {
         todo.push(Do::Play(v.clone()));
     }
@@ -1035,11 +1128,11 @@ fn channel_card(ui: &mut Ui, rect: Rect, c: &tube::Channel, todo: &mut Vec<Do>) 
     let meta = widgets::galley(ui, &c.meta, theme::regular(13.0), theme::text_dim(), rect.width());
     ui.painter().galley(pos2(rect.center().x - meta.size().x / 2.0, thumb.bottom() + 32.0), meta, theme::text_dim());
     if resp.clicked() {
-        todo.push(Do::Go(TubePage::Channel(c.id.clone())));
+        todo.push(Do::Go(TubePage::channel(c.id.clone())));
     }
 }
 
-fn playlist_card(ui: &mut Ui, rect: Rect, p: &tube::Playlist, todo: &mut Vec<Do>) {
+fn playlist_card(ui: &mut Ui, rect: Rect, p: &tube::Playlist, by: bool, todo: &mut Vec<Do>) {
     let id = egui::Id::unique(("tube-playlist", &p.id));
     let resp = named(ui.interact(rect, id, Sense::click()), &p.title).on_hover_cursor(egui::CursorIcon::PointingHand);
     let h = theme::anim_bool(ui.ctx(), id.with("h"), resp.hovered(), 0.18);
@@ -1062,7 +1155,8 @@ fn playlist_card(ui: &mut Ui, rect: Rect, p: &tube::Playlist, todo: &mut Vec<Do>
     widgets::galley_tipped(ui, pos2(rect.left(), y), title, theme::text(), &p.title);
     y += title_h + 4.0;
     let mut to_channel = None;
-    if let Some(c) = &p.channel {
+    // On a channel's own page the words that lead to it only say "Playlist".
+    if let Some(c) = p.channel.as_ref().filter(|_| by) {
         match &c.id {
             Some(channel) => {
                 if link_line(ui, pos2(rect.left(), y), &c.name, theme::regular(13.0), rect.width(), id.with("channel")).clicked() {
@@ -1075,7 +1169,7 @@ fn playlist_card(ui: &mut Ui, rect: Rect, p: &tube::Playlist, todo: &mut Vec<Do>
     }
     widgets::text_at(ui, pos2(rect.left(), y), &p.meta, theme::regular(13.0), theme::text_dim(), rect.width());
     match to_channel {
-        Some(channel) => todo.push(Do::Go(TubePage::Channel(channel))),
+        Some(channel) => todo.push(Do::Go(TubePage::channel(channel))),
         None if resp.clicked() => todo.push(Do::Go(TubePage::Playlist(p.id.clone()))),
         None => {}
     }
@@ -1088,7 +1182,7 @@ fn accent(ui: &Ui) -> Color32 {
 /// What stands over a page's list.
 fn head(app: &mut App, ui: &mut Ui, page: &TubePage, l: &Listing, todo: &mut Vec<Do>) {
     match (page, &l.head) {
-        (TubePage::Search(q), _) => {
+        (TubePage::Search(q, filter), _) => {
             ui.add_space(10.0);
             ui.horizontal(|ui| {
                 let _ = widgets::chip(ui, crate::tr!("tube-nav-home"), true);
@@ -1096,9 +1190,11 @@ fn head(app: &mut App, ui: &mut Ui, page: &TubePage, l: &Listing, todo: &mut Vec
                     todo.push(Do::Music(q.clone()));
                 }
             });
+            ui.add_space(8.0);
+            search_filters(ui, q, *filter, todo);
             ui.add_space(4.0);
         }
-        (_, Head::Channel(c)) => channel_head(app, ui, c, todo),
+        (TubePage::Channel(_, tab), Head::Channel(c)) => channel_head(app, ui, c, *tab, todo),
         (_, Head::Playlist(p)) => playlist_head(ui, p, l, todo),
         _ => {
             if let Some(title) = title(app, page) {
@@ -1106,6 +1202,53 @@ fn head(app: &mut App, ui: &mut Ui, page: &TubePage, l: &Listing, todo: &mut Vec
                 ui.add_space(6.0);
             }
         }
+    }
+}
+
+/// A search's filters: what it's for as chips, and a menu of the rest.
+fn search_filters(ui: &mut Ui, q: &str, filter: Filter, todo: &mut Vec<Do>) {
+    let mut picked = filter;
+    ui.horizontal_wrapped(|ui| {
+        for (kind, label) in [
+            (Kind::All, crate::tr!("tube-filter-all")),
+            (Kind::Videos, crate::tr!("nav-videos")),
+            (Kind::Shorts, "Shorts"),
+            (Kind::Channels, crate::tr!("tube-filter-channels")),
+            (Kind::Playlists, crate::tr!("tube-filter-playlists")),
+            (Kind::Live, crate::tr!("tube-filter-live")),
+        ] {
+            if widgets::chip(ui, label, filter.kind == kind).clicked() {
+                picked.kind = kind;
+            }
+        }
+        // Lit while any of its own are set.
+        let more = widgets::chip(ui, crate::tr!("tube-filters"), Filter { kind: Kind::All, ..filter } != Filter::default());
+        widgets::menu_popup(&more).show(|ui| {
+            widgets::menu_body(ui, 210.0);
+            let any = crate::tr!("tube-filter-any");
+            super::nowplaying::menu_caption(ui, crate::tr!("tube-filter-date"));
+            let dates = [crate::tr!("tube-filter-today"), crate::tr!("tube-filter-week"), crate::tr!("tube-filter-month"), crate::tr!("tube-filter-year")];
+            for (value, label) in [(0, any)].into_iter().chain(tube::DATES.into_iter().zip(dates)) {
+                if widgets::menu_choice(ui, label, filter.date == value) {
+                    picked.date = value;
+                }
+            }
+            widgets::menu_divider(ui);
+            super::nowplaying::menu_caption(ui, crate::tr!("tube-filter-length"));
+            let lengths = [crate::tr!("tube-filter-short"), crate::tr!("tube-filter-medium"), crate::tr!("tube-filter-long")];
+            for (value, label) in [(0, any)].into_iter().chain(tube::LENGTHS.into_iter().zip(lengths)) {
+                if widgets::menu_choice(ui, label, filter.length == value) {
+                    picked.length = value;
+                }
+            }
+            widgets::menu_divider(ui);
+            if widgets::menu_choice(ui, crate::tr!("tube-filter-popular"), filter.popular) {
+                picked.popular = !filter.popular;
+            }
+        });
+    });
+    if picked != filter {
+        todo.push(Do::Go(TubePage::Search(q.to_owned(), picked)));
     }
 }
 
@@ -1118,7 +1261,7 @@ fn subscribe_pill(app: &App, ui: &mut Ui, channel: &str, subscribed: Option<bool
     }
 }
 
-fn channel_head(app: &mut App, ui: &mut Ui, c: &tube::ChannelPage, todo: &mut Vec<Do>) {
+fn channel_head(app: &mut App, ui: &mut Ui, c: &tube::ChannelPage, shown: Tab, todo: &mut Vec<Do>) {
     let w = ui.available_width();
     ui.add_space(8.0);
     if !c.banner.is_empty() && !crate::covers::hidden() {
@@ -1156,13 +1299,25 @@ fn channel_head(app: &mut App, ui: &mut Ui, c: &tube::ChannelPage, todo: &mut Ve
         ui.painter().galley(r.min, about, theme::text_dim());
     }
     ui.add_space(18.0);
-    ui.label(RichText::new(crate::tr!("nav-videos")).font(theme::bold(20.0)).color(theme::text()));
+    ui.horizontal_wrapped(|ui| {
+        for tab in Tab::ALL.into_iter().filter(|t| *t == shown || c.tabs.contains(t)) {
+            let label = match tab {
+                Tab::Videos => crate::tr!("nav-videos"),
+                Tab::Shorts => "Shorts",
+                Tab::Live => crate::tr!("tube-filter-live"),
+                Tab::Playlists => crate::tr!("tube-filter-playlists"),
+            };
+            if widgets::chip(ui, label, tab == shown).clicked() && tab != shown {
+                todo.push(Do::Go(TubePage::Channel(c.id.clone(), tab)));
+            }
+        }
+    });
     ui.add_space(4.0);
 }
 
 fn playlist_head(ui: &mut Ui, p: &tube::PlaylistPage, l: &Listing, todo: &mut Vec<Do>) {
     let w = ui.available_width();
-    super::pages::page_title(ui, &p.title);
+    super::pages::page_title(ui, if p.id == WATCH_LATER { crate::tr!("tube-nav-later") } else { &p.title });
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
@@ -1172,7 +1327,7 @@ fn playlist_head(ui: &mut Ui, p: &tube::PlaylistPage, l: &Listing, todo: &mut Ve
             let (r, _) = ui.allocate_exact_size(g.size(), Sense::hover());
             if let Some(channel) = &c.id {
                 if link_line(ui, at, &c.name, theme::semibold(14.0), w * 0.5, egui::Id::unique(("tube-playlist-by", &p.id))).clicked() {
-                    todo.push(Do::Go(TubePage::Channel(channel.clone())));
+                    todo.push(Do::Go(TubePage::channel(channel.clone())));
                 }
             } else {
                 ui.painter().galley(r.min, g, theme::text_dim());
@@ -1370,7 +1525,7 @@ fn details(app: &mut App, ui: &mut Ui, track: &Track, w: Option<&Watching>, todo
             go |= channel_id.is_some() && named(resp, &c.name).on_hover_cursor(egui::CursorIcon::PointingHand).clicked();
         }
         if go {
-            todo.extend(channel_id.clone().map(|id| Do::Go(TubePage::Channel(id))));
+            todo.extend(channel_id.clone().map(|id| Do::Go(TubePage::channel(id))));
         }
         if let (Some(id), Some(i)) = (&channel_id, info) {
             ui.add_space(6.0);
@@ -1380,12 +1535,23 @@ fn details(app: &mut App, ui: &mut Ui, track: &Track, w: Option<&Watching>, todo
             if widgets::icon_button(ui, icon::LINK, 18.0, crate::tr!("ui-copy-link"), false).clicked() {
                 todo.push(Do::CopyLink(format!("https://www.youtube.com/watch?v={}", track.id)));
             }
-            if let Some(likes) = info.map(|i| i.likes.as_str()).filter(|l| !l.is_empty()) {
-                let g = widgets::galley(ui, likes, theme::semibold(13.5), theme::text(), 90.0);
-                let (r, _) = ui.allocate_exact_size(vec2(g.size().x + 44.0, 34.0), Sense::hover());
-                ui.painter().rect_filled(r, 17.0, theme::glass(0.08));
-                widgets::icon_at(ui, pos2(r.left() + 20.0, r.center().y), THUMBS_UP, 16.0, theme::text());
-                ui.painter().galley(pos2(r.left() + 34.0, r.center().y - g.size().y / 2.0), g, theme::text());
+            if widgets::icon_button(ui, icon::CLOCK, 18.0, crate::tr!("tube-later-save"), false).clicked() {
+                todo.push(Do::Later(track.id.clone()));
+            }
+            if let Some(likes) = info.map(|i| i.likes.as_str()) {
+                // The player bar's heart, as YouTube shows it: lit once it's liked.
+                let liked = app.heard_liked();
+                let label = if liked { crate::tr!("ui-unlike") } else { crate::tr!("tube-like") };
+                let g = widgets::galley(ui, if likes.is_empty() { crate::tr!("tube-like") } else { likes }, theme::semibold(13.5), Color32::PLACEHOLDER, 90.0);
+                let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 48.0, 34.0), Sense::click());
+                let resp = named(resp, label).on_hover_text(label).on_hover_cursor(egui::CursorIcon::PointingHand);
+                let (fill, ink) = if liked { (theme::text(), theme::on_text()) } else { (theme::glass(if resp.hovered() { 0.14 } else { 0.08 }), theme::text()) };
+                ui.painter().rect_filled(r, 17.0, fill);
+                widgets::icon_at(ui, pos2(r.left() + 20.0, r.center().y), THUMBS_UP, 16.0, ink);
+                ui.painter().galley(pos2(r.left() + 34.0, r.center().y - g.size().y / 2.0), g, ink);
+                if resp.clicked() {
+                    app.actions.extend(app.heard_like_action(!liked));
+                }
             }
         });
     });
@@ -1467,8 +1633,8 @@ fn description(ui: &mut Ui, spans: &[Span], todo: &mut Vec<Do>) {
                                 To::Url(url) => Do::Url(url.clone()),
                                 To::Time(secs) => Do::Seek(*secs),
                                 To::Video(id) => Do::Play(Video { id: id.clone(), title: id.clone(), ..Default::default() }),
-                                To::Channel(id) => Do::Go(TubePage::Channel(id.clone())),
-                                To::Search(words) => Do::Go(TubePage::Search(words.clone())),
+                                To::Channel(id) => Do::Go(TubePage::channel(id.clone())),
+                                To::Search(words) => Do::Go(TubePage::search(words.clone())),
                             });
                         }
                     }
@@ -1478,24 +1644,62 @@ fn description(ui: &mut Ui, spans: &[Span], todo: &mut Vec<Do>) {
     });
 }
 
-/// Beside the video: what's related, or its comments.
+/// Beside the video: what's related, its chapters when it has any, or its comments.
 fn side(app: &mut App, ui: &mut Ui, w: Option<&Watching>, scrolls: bool, todo: &mut Vec<Do>) {
+    let chapters = w.map(|w| w.info.chapters.as_slice()).unwrap_or_default();
+    // The last video's tab, which this one may not have.
+    let shown = if app.tube.side == Side::Chapters && chapters.is_empty() { Side::Related } else { app.tube.side };
     ui.horizontal(|ui| {
-        for (tab, label) in [(Side::Related, crate::tr!("player-related")), (Side::Comments, crate::tr!("player-comments"))] {
-            if widgets::chip(ui, label, app.tube.side == tab).clicked() {
+        for (tab, label) in [(Side::Related, crate::tr!("player-related")), (Side::Chapters, crate::tr!("tube-chapters")), (Side::Comments, crate::tr!("player-comments"))] {
+            if tab == Side::Chapters && chapters.is_empty() {
+                continue;
+            }
+            if widgets::chip(ui, label, shown == tab).clicked() {
                 app.tube.side = tab;
             }
         }
     });
     ui.add_space(10.0);
-    match app.tube.side {
+    match shown {
         Side::Related => related(app, ui, w, scrolls, todo),
+        Side::Chapters if scrolls => {
+            egui::ScrollArea::vertical().id_salt("tube-chapters").auto_shrink(false).show(ui, |ui| chapter_rows(app, ui, chapters, todo));
+        }
+        Side::Chapters => chapter_rows(app, ui, chapters, todo),
         Side::Comments if scrolls => super::comments::panel(app, ui),
         // In the page's own scroll: a box of its own to scroll in.
         Side::Comments => {
             ui.allocate_ui(vec2(ui.available_width(), 560.0), |ui| super::comments::panel(app, ui));
         }
     }
+}
+
+/// A video's chapters: when each starts and its name, the one playing lit. A click goes there.
+fn chapter_rows(app: &App, ui: &mut Ui, chapters: &[tube::Chapter], todo: &mut Vec<Do>) {
+    let at = app.audio.status.position_smooth().as_secs_f32();
+    let playing = chapters.iter().rposition(|c| c.start as f32 <= at);
+    ui.set_max_width((ui.available_width() - 12.0).max(0.0));
+    for (n, c) in chapters.iter().enumerate() {
+        let width = ui.available_width();
+        let name = widgets::galley_wrapped(ui, &c.title, theme::semibold(13.5), theme::text(), (width - 84.0).max(60.0), 2);
+        let (r, resp) = ui.allocate_exact_size(vec2(width, name.size().y + 18.0), Sense::click());
+        let resp = named(resp, &c.title).on_hover_cursor(egui::CursorIcon::PointingHand);
+        let on = playing == Some(n);
+        if on || resp.hovered() {
+            ui.painter().rect_filled(r, 10.0, theme::glass(if on { 0.12 } else { 0.07 }));
+        }
+        widgets::text_at(ui, pos2(r.left() + 10.0, r.top() + 9.0), &clock(c.start), theme::semibold(13.0), accent(ui), 62.0);
+        ui.painter().galley(pos2(r.left() + 74.0, r.top() + 9.0), name, theme::text());
+        if resp.clicked() {
+            todo.push(Do::Seek(c.start));
+        }
+    }
+}
+
+/// Seconds as a player words them: "4:38", "1:02:03".
+fn clock(secs: u32) -> String {
+    let (h, m, s) = (secs / 3600, secs / 60 % 60, secs % 60);
+    if h > 0 { format!("{h}:{m:02}:{s:02}") } else { format!("{m}:{s:02}") }
 }
 
 fn related(app: &mut App, ui: &mut Ui, w: Option<&Watching>, scrolls: bool, todo: &mut Vec<Do>) {
@@ -1609,12 +1813,19 @@ mod tests {
     #[test]
     fn the_sidebar_lights_youtube_for_its_pages() {
         let lit = |p: Page| nav(&p).map(|(.., on)| on);
-        assert_eq!(lit(Page::Tube(TubePage::Home)), [true, false, false]);
-        assert_eq!(lit(Page::Tube(TubePage::Watch)), [true, false, false]);
-        assert_eq!(lit(Page::Tube(TubePage::Search("x".into()))), [true, false, false]);
-        assert_eq!(lit(Page::Tube(TubePage::Subscriptions)), [false, true, false]);
-        assert_eq!(lit(Page::Tube(TubePage::History)), [false, false, true]);
-        assert_eq!(lit(Page::Home), [false, false, false]);
+        assert_eq!(lit(Page::Tube(TubePage::Home)), [true, false, false, false]);
+        assert_eq!(lit(Page::Tube(TubePage::Watch)), [true, false, false, false]);
+        assert_eq!(lit(Page::Tube(TubePage::search("x".into()))), [true, false, false, false]);
+        assert_eq!(lit(Page::Tube(TubePage::Subscriptions)), [false, true, false, false]);
+        assert_eq!(lit(Page::Tube(TubePage::History)), [false, false, true, false]);
+        assert_eq!(lit(Page::Home), [false, false, false, false]);
+        assert_eq!(lit(Page::Tube(TubePage::watch_later())), [false, false, false, true]);
+        assert_eq!(lit(Page::Tube(TubePage::Playlist("PLx".into()))), [true, false, false, false]);
+    }
+
+    #[test]
+    fn times_as_a_player_words_them() {
+        assert_eq!([0, 59, 278, 3723].map(clock), ["0:00", "0:59", "4:38", "1:02:03"]);
     }
 }
 

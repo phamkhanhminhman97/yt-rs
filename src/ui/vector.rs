@@ -389,6 +389,9 @@ pub const WIFI_OFF: &str = "M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0
 /// Lucide's chart-no-axes-column (ISC): the Recap's.
 pub const CHART: &str = "M18 20V10M12 20V4M6 20v-6";
 
+/// Lucide's clock (ISC): Watch later's (yt-rs).
+pub const CLOCK: &str = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 6v6l4 2";
+
 /// A Lucide icon (ISC) the icon font hasn't got, by its path data, stroked as the font's are.
 pub fn lucide(ui: &Ui, d: &'static str, center: Pos2, size: f32, color: Color32) {
     use std::collections::HashMap;

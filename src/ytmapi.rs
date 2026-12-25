@@ -777,18 +777,19 @@ impl Api {
         Ok(serde_json::from_str(&text)?)
     }
 
-    /// GET `url` as the signed-in account, the way the web player sends its stats pings.
-    pub async fn get_signed_in(&self, url: &str, query: &[(&str, &str)]) -> anyhow::Result<()> {
+    /// GET `url` as the signed-in account, the way the web player of `origin` (YouTube
+    /// Music's, or yt-rs: YouTube's own) sends its stats pings.
+    pub async fn get_signed_in(&self, url: &str, query: &[(&str, &str)], origin: &'static str) -> anyhow::Result<()> {
         let account = self.account().ok_or_else(|| anyhow::anyhow!("sign in first"))?;
         let req = crate::proxy::http()
             .get(url)
             .query(query)
             .header("User-Agent", webmusic::UA)
-            .header("Origin", ORIGIN)
-            .header("X-Origin", ORIGIN)
-            .header("Referer", ORIGIN)
+            .header("Origin", origin)
+            .header("X-Origin", origin)
+            .header("Referer", origin)
             .timeout(Duration::from_secs(15));
-        let resp = account.sign(req, ORIGIN)?.send().await?;
+        let resp = account.sign(req, origin)?.send().await?;
         self.keep(&account, resp.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok()));
         resp.error_for_status()?;
         Ok(())

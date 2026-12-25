@@ -2046,7 +2046,7 @@ impl App {
         let page = match page {
             Page::Artist(id) if crate::ytm::list_id(&id) != id => Page::Playlist(id),
             // yt-rs: the channel of a video played from YouTube's own pages opens there.
-            Page::Artist(id) if tube::is_channel(self, &id) => Page::Tube(tube::TubePage::Channel(id)),
+            Page::Artist(id) if tube::is_channel(self, &id) => Page::Tube(tube::TubePage::channel(id)),
             p => p,
         };
         self.np_open = false;
@@ -3346,7 +3346,7 @@ impl eframe::App for App {
         if np > 0.001 {
             theme::set_mode(&ctx, false);
             nowplaying::overlay(self, &ctx, now);
-        } else if (self.cover_clip.is_some() || self.video.is_some()) && !tube::watching(self) {
+        } else if (self.cover_clip.is_some() || self.video.is_some()) && !tube::drawn(self) {
             // Now playing's closed, and its own cleanup only runs while it's drawn.
             // (yt-rs: not while the watch page shows the video.)
             self.drop_cover_clip(now);

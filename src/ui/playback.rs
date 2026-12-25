@@ -804,7 +804,7 @@ impl App {
     pub(super) fn shown_video(&self) -> Option<&Track> {
         let t = self.playing_track().filter(|t| t.has_video() && !self.jam.active())?;
         // (yt-rs: on the watch page, always.)
-        (self.video_on() || self.playing_as().is_some() || super::tube::watching(self)).then_some(t)
+        (self.video_on() || self.playing_as().is_some() || super::tube::drawn(self)).then_some(t)
     }
 
     /// What the Song/Video switch shows picked: on a song, whether its music video plays

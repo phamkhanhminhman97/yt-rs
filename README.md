@@ -10,7 +10,11 @@ App mở ra ở trang YouTube. Gõ vào ô tìm kiếm để tìm video, hoặc 
 
 Đưa chuột vào video sẽ hiện nút đổi chất lượng (cao nhất 1080p), phụ đề, cửa sổ nổi và toàn màn hình (nhấn F hay bấm đúp cũng được, Esc để thoát). Nếu video có sẵn phụ đề nhiều thứ tiếng thì bật được hai thứ tiếng một lúc, dòng nọ dưới dòng kia. Link và mốc thời gian trong phần mô tả đều bấm được, video liên quan với bình luận nằm ngay trên trang xem, và khi hết video app tự phát cái tiếp theo.
 
-Muốn có đề xuất riêng, kênh đăng ký và video đã xem thì bấm **Sign in** ở thanh bên. Mấy trang này chưa được thử với tài khoản thật, gặp lỗi thì mở issue giúp mình.
+Video có chương thì cột bên phải có thêm tab Chapters, bấm vào chương nào là nhảy tới đó. Phím tắt giống YouTube, J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề.
+
+Kết quả tìm kiếm lọc được theo loại, ngày tải lên và độ dài. Trang kênh có video, Shorts, buổi phát trực tiếp cũ và danh sách phát.
+
+Muốn có đề xuất riêng, kênh đăng ký, video đã xem và Xem sau thì bấm **Sign in** ở thanh bên. Gặp lỗi thì mở issue giúp mình.
 
 ![Kết quả tìm kiếm](docs/yt-rs/tim-kiem.jpg)
 

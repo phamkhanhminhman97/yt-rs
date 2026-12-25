@@ -4,6 +4,7 @@
 tube-nav-home = YouTube
 tube-nav-subscriptions = Subscriptions
 tube-nav-history = Watch history
+tube-nav-later = Watch later
 # The search box's hint on these pages.
 tube-search = Search YouTube
 # Over the home feed: signed in, the account's own; signed out, YouTube's chart.
@@ -11,8 +12,33 @@ tube-recommended = Recommended
 tube-popular = Popular now
 tube-sign-in-subscriptions = Sign in to see new videos from the channels you subscribe to.
 tube-sign-in-history = Sign in to see the videos you watched.
+tube-sign-in-later = Sign in to save videos to Watch later.
 # Beside "YouTube" over a search's results: the same search on YouTube Music.
 tube-music = Music
+# Under them: what the search is for, and a menu of its other filters.
+tube-filter-all = All
+tube-filter-channels = Channels
+tube-filter-playlists = Playlists
+tube-filter-live = Live
+tube-filters = Filters
+tube-filter-any = Any
+tube-filter-date = Upload date
+tube-filter-today = Today
+tube-filter-week = This week
+tube-filter-month = This month
+tube-filter-year = This year
+tube-filter-length = Length
+tube-filter-short = Under 3 minutes
+tube-filter-medium = 3 to 20 minutes
+tube-filter-long = Over 20 minutes
+tube-filter-popular = Most watched first
+# Under the video: the like button (its count beside it when shown) and Watch later's.
+tube-like = Like
+tube-later-save = Save to Watch later
+tube-later-saved = Saved to Watch later
+tube-later-failed = Couldn't save to Watch later
+# The tab beside the video with its chapters.
+tube-chapters = Chapters
 tube-show-more = Show more
 tube-show-less = Show less
 # The watch page with nothing playing.

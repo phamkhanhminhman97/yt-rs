@@ -538,6 +538,10 @@ pub fn icon_at(ui: &Ui, center: Pos2, glyph: char, size: f32, color: Color32) {
         super::vector::lucide(ui, super::vector::CHART, center, size, color);
         return;
     }
+    if glyph == theme::icon::CLOCK {
+        super::vector::lucide(ui, super::vector::CLOCK, center, size, color);
+        return;
+    }
     // The same sharp heart a liked song shows, not the font's: menus show both (#505).
     if glyph == theme::icon::HEART {
         heart(ui, center, size, 0.0, color, color);

@@ -867,7 +867,9 @@ impl App {
         if prev {
             self.prev();
         }
-        if lyr {
+        // yt-rs: on the watch page J, K, L and C are YouTube's.
+        let theirs = super::tube::keys(self, ctx, typing, covered);
+        if lyr && !theirs {
             self.toggle_lyrics();
         }
         if bare.now_playing && !self.mini.busy() {

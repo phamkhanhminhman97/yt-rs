@@ -17,14 +17,95 @@ use crate::model::{Link, Thumb, Track};
 use crate::ytmapi::Api;
 
 pub const ORIGIN: &str = "https://www.youtube.com";
+/// The web client's name in what a play is reported with, and its site.
+pub const CLIENT: (&str, &str) = ("WEB", ORIGIN);
 /// The web client asked as. A version it answers in the shapes read here: a newer one
 /// may lay pages out another way.
 const VERSION: &str = "2.20251120.01.00";
 /// Past Google's cookie consent page, as the signed-out site sends once it's answered.
 const CONSENT: &str = "SOCS=CAISAiAD";
 
-/// A channel's Videos tab, newest first.
-const CHANNEL_VIDEOS: &str = "EgZ2aWRlb3PyBgQKAjoA";
+/// A channel's lists, newest first.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Tab {
+    #[default]
+    Videos,
+    Shorts,
+    Live,
+    Playlists,
+}
+
+impl Tab {
+    pub const ALL: [Tab; 4] = [Tab::Videos, Tab::Shorts, Tab::Live, Tab::Playlists];
+
+    /// What the channel page is asked with for it.
+    fn params(self) -> &'static str {
+        match self {
+            Tab::Videos => "EgZ2aWRlb3PyBgQKAjoA",
+            Tab::Shorts => "EgZzaG9ydHPyBgUKA5oBAA==",
+            Tab::Live => "EgdzdHJlYW1z8gYECgJ6AA==",
+            Tab::Playlists => "EglwbGF5bGlzdHPyBgoKCEIGCgIQaCIA",
+        }
+    }
+}
+
+/// What a search is narrowed to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Kind {
+    #[default]
+    All,
+    Videos,
+    Shorts,
+    Channels,
+    Playlists,
+    Live,
+}
+
+/// A search's filters. `length` and `date` are YouTube's own numbers for them, 0 for any
+/// (`LENGTHS`, `DATES`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Filter {
+    pub kind: Kind,
+    pub length: u8,
+    pub date: u8,
+    /// The most watched first, not the best match.
+    pub popular: bool,
+}
+
+/// Under 3 minutes, 3 to 20, and over 20.
+pub const LENGTHS: [u8; 3] = [4, 5, 2];
+/// Today, this week, this month, this year.
+pub const DATES: [u8; 4] = [2, 3, 4, 5];
+
+impl Filter {
+    /// As the search is asked with them: a small protobuf, its order (1) and its filters
+    /// (2: date 1, type 2, length 3, live 8), in base64. `None` with none set.
+    fn params(self) -> Option<String> {
+        use base64::Engine;
+        let kind = match self.kind {
+            Kind::All | Kind::Live => 0,
+            Kind::Videos => 1,
+            Kind::Channels => 2,
+            Kind::Playlists => 3,
+            Kind::Shorts => 9,
+        };
+        let mut filters = Vec::new();
+        for (field, value) in [(0x08, self.date), (0x10, kind), (0x18, self.length), (0x40, u8::from(self.kind == Kind::Live))] {
+            if value > 0 {
+                filters.extend([field, value]);
+            }
+        }
+        let mut out = if self.popular { vec![0x08, 3] } else { Vec::new() };
+        if !filters.is_empty() {
+            out.extend([0x12, filters.len() as u8]);
+            out.extend(filters);
+        }
+        (!out.is_empty()).then(|| base64::engine::general_purpose::STANDARD.encode(out))
+    }
+}
+
+/// The account's Watch later, as a playlist's id.
+pub const WATCH_LATER: &str = "WL";
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Video {
@@ -121,6 +202,14 @@ pub enum To {
     Search(String),
 }
 
+/// A part of a video, as its maker (or YouTube) divided it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Chapter {
+    pub title: String,
+    /// Seconds into the video.
+    pub start: u32,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Watch {
     pub id: String,
@@ -137,6 +226,7 @@ pub struct Watch {
     /// The like count, short: "6.9M". Empty when hidden.
     pub likes: String,
     pub description: Vec<Span>,
+    pub chapters: Vec<Chapter>,
     pub related: Feed,
     /// What YouTube would play next.
     pub autoplay: Option<String>,
@@ -152,6 +242,8 @@ pub struct ChannelPage {
     pub avatar: Vec<Thumb>,
     pub banner: Vec<Thumb>,
     pub subscribed: Option<bool>,
+    /// The lists it has, of those shown here.
+    pub tabs: Vec<Tab>,
     pub videos: Feed,
 }
 
@@ -213,8 +305,12 @@ pub async fn call(api: &Api, endpoint: &str, mut body: Value, auth: bool) -> any
     Ok(serde_json::from_str(&text)?)
 }
 
-pub async fn search(api: &Api, query: &str, auth: bool) -> anyhow::Result<Feed> {
-    let v = call(api, "search", json!({ "query": query }), auth).await?;
+pub async fn search(api: &Api, query: &str, filter: Filter, auth: bool) -> anyhow::Result<Feed> {
+    let mut body = json!({ "query": query });
+    if let Some(params) = filter.params() {
+        body["params"] = params.into();
+    }
+    let v = call(api, "search", body, auth).await?;
     Ok(feed(&v["contents"], "search"))
 }
 
@@ -259,9 +355,9 @@ pub async fn history(api: &Api) -> anyhow::Result<Feed> {
     Ok(feed(&v["contents"], "browse"))
 }
 
-/// A channel: who it is, and its videos, newest first.
-pub async fn channel(api: &Api, id: &str, auth: bool) -> anyhow::Result<ChannelPage> {
-    let v = call(api, "browse", json!({ "browseId": id, "params": CHANNEL_VIDEOS }), auth).await?;
+/// A channel: who it is, and one of its lists.
+pub async fn channel(api: &Api, id: &str, tab: Tab, auth: bool) -> anyhow::Result<ChannelPage> {
+    let v = call(api, "browse", json!({ "browseId": id, "params": tab.params() }), auth).await?;
     Ok(channel_page(&v, id))
 }
 
@@ -269,6 +365,13 @@ pub async fn playlist(api: &Api, id: &str, auth: bool) -> anyhow::Result<Playlis
     let browse = if id.starts_with("VL") { id.to_owned() } else { format!("VL{id}") };
     let v = call(api, "browse", json!({ "browseId": browse }), auth).await?;
     Ok(playlist_page(&v, id.strip_prefix("VL").unwrap_or(id)))
+}
+
+/// Put a video in the account's Watch later.
+pub async fn watch_later(api: &Api, video_id: &str) -> anyhow::Result<()> {
+    let v = call(api, "browse/edit_playlist", json!({ "playlistId": WATCH_LATER, "actions": [{ "action": "ACTION_ADD_VIDEO", "addedVideoId": video_id }] }), true).await?;
+    anyhow::ensure!(v["status"] == "STATUS_SUCCEEDED", "not saved: {}", v["status"]);
+    Ok(())
 }
 
 /// A video's watch page: its details and what's related.
@@ -397,7 +500,8 @@ fn lockup(r: &Value) -> Option<Item> {
     let meta = &r["metadata"]["lockupMetadataViewModel"];
     let title = text(&meta["title"])?;
     let mut rows = lockup_rows(meta);
-    let avatar_at = &meta["image"]["decoratedAvatarViewModel"];
+    // One channel's picture, or a stack of them for a video made together.
+    let avatar_at = &meta["image"];
     let avatar = find(avatar_at, "sources").and_then(|s| s[0]["url"].as_str()).map(str::to_owned);
     let image = &r["contentImage"];
     match r["contentType"].as_str().unwrap_or_default() {
@@ -433,9 +537,12 @@ fn short(r: &Value) -> Option<Video> {
     let reel = find(&r["onTap"], "reelWatchEndpoint")?;
     let id = reel["videoId"].as_str()?.to_owned();
     let title = text(&r["overlayMetadata"]["primaryText"]).or_else(|| r["accessibilityText"].as_str().map(str::to_owned))?;
-    let own = thumbs(&r["thumbnail"]);
+    // Its cover. The other is the video's first frame, black as often as not.
+    let own = find(&r["thumbnailViewModel"], "sources").map(thumbs).unwrap_or_else(|| thumbs(&r["thumbnail"]));
     let thumbs = if own.is_empty() { thumbs(&reel["thumbnail"]) } else { own };
-    Some(Video { id, title, thumbs, meta: text_or_empty(&r["overlayMetadata"]["secondaryText"]), short: true, ..Default::default() })
+    let words = &r["overlayMetadata"];
+    let views = text(&words["secondaryText"]).or_else(|| text(&words["secondRow"]["metadataParts"][0]["text"])).unwrap_or_default();
+    Some(Video { id, title, thumbs, meta: views, short: true, ..Default::default() })
 }
 
 fn channel_card(r: &Value) -> Option<Channel> {
@@ -584,6 +691,20 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// A video's chapters: those its maker wrote, else those YouTube made out.
+fn chapters(v: &Value) -> Vec<Chapter> {
+    let bars = find(&v["playerOverlays"], "markersMap").and_then(|m| m.as_array());
+    let of = |key: &str| bars.into_iter().flatten().find(|m| m["key"] == key).and_then(|m| m["value"]["chapters"].as_array());
+    let list = of("DESCRIPTION_CHAPTERS").or_else(|| of("AUTO_CHAPTERS"));
+    list.into_iter()
+        .flatten()
+        .filter_map(|c| {
+            let c = &c["chapterRenderer"];
+            Some(Chapter { title: text(&c["title"])?, start: (c["timeRangeStartMillis"].as_u64()? / 1000) as u32 })
+        })
+        .collect()
+}
+
 fn watch_page(v: &Value, video_id: &str) -> Watch {
     let columns = &v["contents"]["twoColumnWatchNextResults"];
     let primary = find(&columns["results"], "videoPrimaryInfoRenderer").unwrap_or(&Value::Null);
@@ -611,6 +732,7 @@ fn watch_page(v: &Value, video_id: &str) -> Watch {
         live: views["isLive"].as_bool().unwrap_or(false),
         likes,
         description,
+        chapters: chapters(v),
         related: feed(&columns["secondaryResults"], "next"),
         autoplay: find(&columns["autoplay"], "autoplayVideo").and_then(|a| a["watchEndpoint"]["videoId"].as_str()).map(str::to_owned),
     }
@@ -625,6 +747,8 @@ fn channel_page(v: &Value, id: &str) -> ChannelPage {
         _ => find(&head["image"], "sources").map(thumbs).unwrap_or_default(),
     };
     let subscribe = find(&v["header"], "subscribeButtonRenderer");
+    // By what each is asked with: their names are in the account's language.
+    let asked: Vec<&str> = v["contents"]["twoColumnBrowseResultsRenderer"]["tabs"].as_array().into_iter().flatten().filter_map(|t| t["tabRenderer"]["endpoint"]["browseEndpoint"]["params"].as_str()).collect();
     ChannelPage {
         id: about["externalId"].as_str().unwrap_or(id).to_owned(),
         name,
@@ -633,6 +757,7 @@ fn channel_page(v: &Value, id: &str) -> ChannelPage {
         avatar,
         banner: find(&head["banner"], "sources").map(thumbs).unwrap_or_default(),
         subscribed: subscribe.and_then(|s| s["subscribed"].as_bool()).filter(|_| !crate::ytmapi::logged_out(v)),
+        tabs: Tab::ALL.into_iter().filter(|t| asked.iter().any(|a| a.get(..9) == t.params().get(..9))).collect(),
         videos: feed(&v["contents"], "browse"),
     }
 }
@@ -872,6 +997,14 @@ mod tests {
         assert_eq!(all.len(), 2);
         assert!(all[0].short);
         assert_eq!((all[0].id.as_str(), all[0].title.as_str(), all[0].meta.as_str()), ("fwBIZRq-vzY", "5 life-changing Linux tips", "1.7M views"));
+        // As a channel's Shorts have it: a cover of its own, and its views in a row.
+        let newer = json!({"shortsLockupViewModel": {
+            "onTap": {"innertubeCommand": {"reelWatchEndpoint": {"videoId": "tUjjsqRp3mg", "thumbnail": {"thumbnails": [{"url": "https://i.ytimg.com/vi/tUjjsqRp3mg/frame0.jpg", "width": 1080, "height": 1920}]}}}},
+            "thumbnailViewModel": {"thumbnailViewModel": {"image": {"sources": [{"url": "https://i.ytimg.com/vi/tUjjsqRp3mg/oar3.jpg", "width": 405, "height": 720}]}}},
+            "overlayMetadata": {"primaryText": {"content": "this is just sad..."}, "secondRow": {"metadataParts": [{"text": {"content": "1.4M views"}}]}}
+        }});
+        let newer = feed(&newer, "browse");
+        assert_eq!((videos(&newer)[0].meta.as_str(), videos(&newer)[0].thumbs[0].url.as_str()), ("1.4M views", "https://i.ytimg.com/vi/tUjjsqRp3mg/oar3.jpg"));
         assert_eq!((all[1].duration, all[1].meta.as_str()), (Some(909), "679K views • 4 years ago"));
         let Item::Playlist(p) = &found.items[2] else { panic!("a playlist") };
         assert_eq!((p.id.as_str(), p.meta.as_str(), p.thumbs.len()), ("PLabc", "12 videos", 1));
@@ -986,6 +1119,43 @@ mod tests {
     }
 
     #[test]
+    fn a_searchs_filters_as_youtube_words_them() {
+        // Each as youtube.com's own filter menu links to it (Dec 2026).
+        let only = |kind| Filter { kind, ..Default::default() }.params();
+        assert_eq!(Filter::default().params(), None);
+        assert_eq!(only(Kind::Videos).as_deref(), Some("EgIQAQ=="));
+        assert_eq!(only(Kind::Shorts).as_deref(), Some("EgIQCQ=="));
+        assert_eq!(only(Kind::Channels).as_deref(), Some("EgIQAg=="));
+        assert_eq!(only(Kind::Playlists).as_deref(), Some("EgIQAw=="));
+        assert_eq!(only(Kind::Live).as_deref(), Some("EgJAAQ=="));
+        assert_eq!(LENGTHS.map(|length| Filter { length, ..Default::default() }.params().unwrap()), ["EgIYBA==", "EgIYBQ==", "EgIYAg=="]);
+        assert_eq!(DATES.map(|date| Filter { date, ..Default::default() }.params().unwrap()), ["EgIIAg==", "EgIIAw==", "EgIIBA==", "EgIIBQ=="]);
+        assert_eq!(Filter { popular: true, ..Default::default() }.params().as_deref(), Some("CAM="));
+    }
+
+    #[test]
+    fn chapters_and_a_video_made_together() {
+        let bar = |key: &str, title: &str| json!({"key": key, "value": {"chapters": [
+            {"chapterRenderer": {"title": {"simpleText": title}, "timeRangeStartMillis": 0}},
+            {"chapterRenderer": {"title": {"simpleText": "Rust Overview"}, "timeRangeStartMillis": 117000}}
+        ]}});
+        let page = |bars: Value| json!({"playerOverlays": {"playerOverlayRenderer": {"decoratedPlayerBarRenderer": {"decoratedPlayerBarRenderer": {"playerBar": {"multiMarkersPlayerBarRenderer": {"markersMap": bars}}}}}}});
+        // The maker's own before YouTube's.
+        let both = chapters(&page(json!([bar("AUTO_CHAPTERS", "Made out"), bar("DESCRIPTION_CHAPTERS", "Series Overview")])));
+        assert_eq!(both, [Chapter { title: "Series Overview".into(), start: 0 }, Chapter { title: "Rust Overview".into(), start: 117 }]);
+        assert_eq!(chapters(&page(json!([bar("AUTO_CHAPTERS", "Made out")])))[0].title, "Made out");
+        assert_eq!(chapters(&page(json!([{"key": "HEATSEEKER", "value": {}}]))), []);
+        assert_eq!(chapters(&json!({})), []);
+
+        let together = json!({"lockupViewModel": {"contentId": "KRhofr57Na8", "contentType": "LOCKUP_CONTENT_TYPE_VIDEO", "metadata": {"lockupMetadataViewModel": {
+            "title": {"content": "Can You Safely Drink Your Own Pee?"},
+            "image": {"avatarStackViewModel": {"avatars": [{"avatarViewModel": {"image": {"sources": [{"url": "https://yt3.ggpht.com/m=s68"}]}}}]}},
+            "metadata": {"contentMetadataViewModel": {"metadataRows": [{"metadataParts": [{"text": {"content": "Mark Rober and MrBeast"}}]}, {"metadataParts": [{"text": {"content": "17M views"}}]}]}}
+        }}}});
+        assert_eq!(videos(&feed(&together, "browse"))[0].avatar.as_deref(), Some("https://yt3.ggpht.com/m=s68"));
+    }
+
+    #[test]
     fn links_out_of_youtubes_redirect() {
         assert_eq!(redirect_target("https://www.youtube.com/redirect?event=video_description&q=https%3A%2F%2Fexample.com%2Fa%20b&v=1"), "https://example.com/a b");
         assert_eq!(redirect_target("https://example.com/x"), "https://example.com/x");
@@ -1060,7 +1230,7 @@ mod tests {
                 }
             }
         };
-        let found = search(&api, "rust programming tutorial", false).await.unwrap();
+        let found = search(&api, "rust programming tutorial", Filter::default(), false).await.unwrap();
         show("search", &found);
         assert!(videos(&found).len() >= 5);
         let next = more(&api, found.more.as_ref().expect("a second page"), false).await.unwrap();
@@ -1075,7 +1245,22 @@ mod tests {
         assert!(!w.title.is_empty() && w.channel.is_some() && !videos(&w.related).is_empty());
         let related = more(&api, w.related.more.as_ref().expect("more related"), false).await.unwrap();
         show("related, page 2", &related);
-        let c = channel(&api, "UCsBjURrPoezykLs9EqgamOA", false).await.unwrap();
+        for kind in [Kind::Videos, Kind::Shorts, Kind::Channels, Kind::Playlists, Kind::Live] {
+            let only = search(&api, "rust programming", Filter { kind, ..Default::default() }, false).await.unwrap();
+            show(&format!("search, {kind:?}"), &only);
+            assert!(!only.items.is_empty(), "{kind:?}");
+        }
+        let long = search(&api, "rust programming", Filter { kind: Kind::Videos, length: LENGTHS[2], date: DATES[3], popular: true }, false).await.unwrap();
+        assert!(!videos(&long).is_empty() && videos(&long).iter().all(|v| v.duration.is_none_or(|d| d >= 1200)), "{:?}", videos(&long));
+        let parts = watch(&api, "T_KrYLW4jw8", false).await.unwrap().chapters;
+        println!("chapters: {parts:?}");
+        assert!(parts.len() > 2);
+        for tab in Tab::ALL {
+            let c = channel(&api, "UCsBjURrPoezykLs9EqgamOA", tab, false).await.unwrap();
+            show(&format!("channel, {tab:?} of {:?}", c.tabs), &c.videos);
+            assert!(c.tabs == Tab::ALL && !c.videos.items.is_empty(), "{tab:?}");
+        }
+        let c = channel(&api, "UCsBjURrPoezykLs9EqgamOA", Tab::Videos, false).await.unwrap();
         println!("channel: {} | {} | avatar {} | banner {} | {} chars", c.name, c.meta, c.avatar.len(), c.banner.len(), c.description.len());
         show("channel videos", &c.videos);
         assert!(!c.name.is_empty() && videos(&c.videos).len() >= 5);

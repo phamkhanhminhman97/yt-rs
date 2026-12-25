@@ -19,19 +19,21 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 
 | Chỗ | Có gì |
 |---|---|
-| Thanh bên | YouTube, Kênh đăng ký, Video đã xem. Bên dưới vạch chia là các mục nhạc của Aeri. App mở ở trang YouTube, đổi được ở Settings › General › Window › Open on |
+| Thanh bên | YouTube, Kênh đăng ký, Video đã xem, Xem sau. Bên dưới vạch chia là các mục nhạc của Aeri. App mở ở trang YouTube, đổi được ở Settings › General › Window › Open on |
 | Trang YouTube | Đã đăng nhập thì hiện đề xuất của tài khoản. Chưa đăng nhập thì hiện bảng video đang thịnh hành |
-| Tìm kiếm | Ô tìm kiếm ở các trang YouTube tìm trên YouTube. Chip Nhạc chuyển cùng từ khoá sang tìm trên YouTube Music |
-| Kênh | Banner, ảnh đại diện, nút Đăng ký, lưới video mới nhất |
+| Tìm kiếm | Ô tìm kiếm ở các trang YouTube tìm trên YouTube, lọc theo loại, ngày tải lên, thời lượng, lượt xem. Chip Nhạc chuyển cùng từ khoá sang tìm trên YouTube Music |
+| Kênh | Banner, ảnh đại diện, nút Đăng ký, các tab Video, Shorts, Trực tiếp, Danh sách phát |
 | Playlist | Phát tất cả, Trộn bài |
 | Trang xem | Video ngay trong trang, tiêu đề, kênh, lượt thích, chép link, mô tả có link và mốc thời gian bấm được, tab Liên quan và Bình luận |
 | Điều khiển video | Chất lượng tới 1080p, phụ đề (nút CC) kèm ngôn ngữ thứ hai, toàn màn hình bằng nút, bấm đúp hoặc phím F, Esc để quay lại, nút PiP đưa video ra cửa sổ nổi |
+| Dưới và cạnh video | Nút thích, nút lưu vào Xem sau, tab Chương khi video có chương |
+| Phím ở trang xem | J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề, F toàn màn hình. Ở các trang khác L vẫn mở lời bài hát như Aeri |
 | Tự phát tiếp | Hết video thì phát video YouTube gợi ý |
 | Dán link | Dán link video, kênh hoặc playlist vào ô tìm kiếm ở trang YouTube sẽ mở trang tương ứng |
 | Thanh phát | Bấm vào tên video đang phát sẽ mở trang xem |
 | Livestream | Chưa phát được. Trang xem báo như vậy và có nút mở video bằng trình duyệt |
 
-Cuộn tới cuối danh sách thì trang tải thêm. Shorts dạng kệ bị ẩn khỏi lưới.
+Cuộn tới cuối danh sách thì trang tải thêm. Shorts bị ẩn khỏi lưới, trừ tab Shorts của kênh và bộ lọc Shorts.
 
 ## 3. Phần dùng lại của Aeri
 
@@ -69,8 +71,10 @@ Chỗ móc vào mã upstream. Tính cả `AGENTS.md` là 18 file, 156 dòng thê
 | `src/ui/pages.rs` | Trang xem tự dàn trong cả vùng trang, nhánh `Page::Tube` |
 | `src/ui/shell.rs` | Ba mục thanh bên và vạch chia, chữ logo, gợi ý ô tìm kiếm, gửi tìm kiếm và link dán sang phần YouTube |
 | `src/ui/playback.rs` | `shown_video` luôn đúng ở trang xem, `top_up` nhường cho `tube::top_up` |
-| `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
+| `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
 | `src/ui/nowplaying.rs` | `corner_button` và `quality_button` thành `pub(super)`, vẽ phụ đề ở toàn màn hình |
+| `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
+| `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ như biểu tượng Recap |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
 | `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
 | `src/macos.rs`, `vendor/winit/src/platform_impl/macos/event_loop.rs` | Chỉ tác động khi chạy thử nền trên macOS. Cửa sổ trong suốt và bỏ qua chuột, app không lên Dock và không giành bàn phím của app đang dùng |
@@ -163,7 +167,7 @@ Xem cửa sổ đang ở đâu bằng `CGWindowListCopyWindowInfo` (một file S
 
 Chưa kiểm.
 
-- Mọi thứ cần đăng nhập. Gồm đề xuất của tài khoản, Kênh đăng ký, Video đã xem, nút Đăng ký, gửi bình luận và thích.
+- Các thao tác ghi khi đã đăng nhập. Gồm bấm Đăng ký, thích, lưu vào Xem sau, gửi bình luận, và lịch sử xem sau bản sửa ngày 25/12. Phần xem (đề xuất, Kênh đăng ký, Video đã xem, trạng thái đã đăng ký, đọc bình luận) đã chạy với tài khoản thật.
 - Toàn màn hình thật của macOS.
 
 Giới hạn đã biết.

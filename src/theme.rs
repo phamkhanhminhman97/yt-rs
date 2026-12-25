@@ -1062,6 +1062,8 @@ pub mod icon {
     pub const USERS: char = '\u{e1a4}';
     /// Not in the icon font: `icon_at` draws Lucide's chart-no-axes-column for it.
     pub const CHART: char = '\u{f0000}';
+    /// Nor this one (yt-rs), Lucide's clock: Watch later's.
+    pub const CLOCK: char = '\u{f0001}';
     pub const COPY: char = '\u{e09e}';
     pub const LINK: char = '\u{e102}';
     pub const CROWN: char = '\u{e1d6}';
