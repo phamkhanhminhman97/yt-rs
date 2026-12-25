@@ -34,6 +34,12 @@ pub fn page(app: &mut App, ui: &mut Ui, now: f64) {
     ui.set_opacity(0.15 + 0.85 * t);
     let page = app.page.clone();
     let insets = app.page_insets;
+    // yt-rs: the watch page lays itself out in the page's whole room, the video staying put.
+    if page == Page::Tube(super::tube::TubePage::Watch) {
+        app.page_scrolled = 0.0;
+        super::tube::watch(app, ui);
+        return;
+    }
     if page == Page::Home && app.look().app.scrollbar_home_hidden {
         let bar = &mut ui.spacing_mut().scroll;
         (bar.dormant_handle_opacity, bar.active_handle_opacity, bar.interact_handle_opacity) = (0.0, 0.0, 0.0);
@@ -69,6 +75,7 @@ pub fn page(app: &mut App, ui: &mut Ui, now: f64) {
             Page::Transfer => super::transfer::page(app, ui, now),
             Page::Jam => super::jam::page(app, ui),
             Page::Recap => super::recap::page(app, ui),
+            Page::Tube(p) => super::tube::page(app, ui, p, now),
         }
         ui.add_space(40.0 + insets[1]);
     });

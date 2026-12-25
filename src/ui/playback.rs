@@ -803,7 +803,8 @@ impl App {
     /// song's switch. Lyrics are timed to the song, so they don't go with it.
     pub(super) fn shown_video(&self) -> Option<&Track> {
         let t = self.playing_track().filter(|t| t.has_video() && !self.jam.active())?;
-        (self.video_on() || self.playing_as().is_some()).then_some(t)
+        // (yt-rs: on the watch page, always.)
+        (self.video_on() || self.playing_as().is_some() || super::tube::watching(self)).then_some(t)
     }
 
     /// What the Song/Video switch shows picked: on a song, whether its music video plays
@@ -1185,6 +1186,10 @@ impl App {
     /// Keep the queue topped up so autoplay never stalls at the end; a playlist still
     /// coming in goes first.
     pub(super) fn top_up(&mut self) {
+        // yt-rs: after a video of YouTube's own pages, what YouTube plays next.
+        if super::tube::top_up(self) {
+            return;
+        }
         if self.autoplay && self.radio_pending.is_none() && !self.jam.guest() && self.queue.fill.is_none() && self.queue.at_end_past(&self.hiding) && self.queue.repeat != Repeat::All
             && let Some(t) = self.current().cloned()
         {

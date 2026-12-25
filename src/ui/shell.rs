@@ -724,7 +724,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         ui.add_space(8.0);
         let logo = app.look().app.top_bar.clone();
         let text_r = if logo.logo_text.is_empty() {
-            ui.label(egui::RichText::new("Aeri").font(theme::bold(22.0)).color(theme::text())).rect
+            ui.label(egui::RichText::new(crate::fork::TITLE).font(theme::bold(22.0)).color(theme::text())).rect
         } else {
             logo_name(ui, &logo, app.accent_color())
         };
@@ -807,6 +807,15 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             *go_to = Some(page);
         }
     };
+    // yt-rs: YouTube's own pages first.
+    for (glyph, label, page, on) in super::tube::nav(&p) {
+        nav(ui, glyph, label, page, on, &mut go_to);
+    }
+    // A line between them and YouTube Music's.
+    ui.add_space(5.0);
+    let (line, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+    ui.painter().rect_filled(line, 0.0, theme::glass(0.08));
+    ui.add_space(5.0);
     nav(ui, icon::HOUSE, crate::tr!("settings-home"), Page::Home, matches!(p, Page::Home | Page::ListenAgain(_)), &mut go_to);
     nav(ui, icon::COMPASS, crate::tr!("nav-explore"), Page::Explore, matches!(p, Page::Explore | Page::NewReleases | Page::Mood(_)), &mut go_to);
     nav(ui, icon::LIBRARY, crate::tr!("nav-library"), Page::Library(LibTab::Playlists), matches!(p, Page::Library(_)), &mut go_to);
@@ -1447,6 +1456,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
             app.search_text.clear();
         }
         let hint = if app.show_podcasts { crate::tr!("nav-search-podcasts") } else { crate::tr!("nav-search-music") };
+        let hint = super::tube::search_hint(app).unwrap_or(hint);
         let edit = ui.put(
             inner,
             egui::TextEdit::singleline(&mut app.search_text)
@@ -1516,10 +1526,13 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
             } else if let Some(link) = link::parse(&q) {
                 // As it was with Enter, not since.
                 let shift = ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key: egui::Key::Enter, pressed: true, modifiers, .. } if modifiers.shift)));
-                app.actions.push(Action::OpenLink(link, shift));
+                // yt-rs: on YouTube's own pages a video's link opens its watch page.
+                if !super::tube::open_link(app, &link) {
+                    app.actions.push(Action::OpenLink(link, shift));
+                }
             } else if !q.is_empty() {
                 app.suggestions = Default::default();
-                app.actions.push(Action::Go(Page::Search(q)));
+                app.actions.push(Action::Go(super::tube::search_page(app, q)));
             }
         }
 
@@ -1696,7 +1709,7 @@ pub fn suggestions(app: &mut App, ctx: &egui::Context) {
                             if pick(&resp) {
                                 app.suggestions = Default::default();
                                 app.search_focused = false;
-                                app.actions.push(Action::Go(Page::Search(term)));
+                                app.actions.push(Action::Go(super::tube::search_page(app, term)));
                                 picked = true;
                                 break;
                             }

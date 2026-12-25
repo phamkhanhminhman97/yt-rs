@@ -1845,7 +1845,7 @@ fn video_stage(app: &mut App, ui: &mut Ui, content: Rect, track: &crate::model::
 }
 
 /// A round button over the video, as bright as `shown` (the pointer's on the video).
-fn corner_button(ui: &Ui, c: egui::Pos2, glyph: char, name: &str, shown: f32) -> egui::Response {
+pub(super) fn corner_button(ui: &Ui, c: egui::Pos2, glyph: char, name: &str, shown: f32) -> egui::Response {
     let b = Rect::from_center_size(c, Vec2::splat(40.0));
     let resp = named(ui.interact(b, ui.scope_id().with(("video-corner", name)), Sense::click()), name).on_hover_text(name).on_hover_cursor(egui::CursorIcon::PointingHand);
     let shown = if resp.hovered() { 1.0 } else { shown };
@@ -1938,6 +1938,8 @@ fn video_fullscreen(app: &mut App, ui: &mut Ui, rect: Rect, track: &crate::model
         }
         None => video_placeholder(ui, picture, track, 0.0),
     }
+    // yt-rs: the subtitles the watch page has on.
+    super::tube::paint_captions(app, ui, picture);
     let stage = named(ui.interact(rect, ui.scope_id().with("video-full-stage"), Sense::click()), if app.playing() { crate::tr!("ui-pause") } else { crate::tr!("ui-play") });
     if stage.double_clicked() {
         // The first of the two clicks paused it, or played it: back as it was.
@@ -2051,7 +2053,7 @@ fn set_video_fill(app: &mut App, on: bool) {
 }
 
 /// The video's quality, a menu of the others above it.
-fn quality_button(app: &mut App, ui: &mut Ui, playing_at: Option<u32>) {
+pub(super) fn quality_button(app: &mut App, ui: &mut Ui, playing_at: Option<u32>) {
     let label = format!("{}p", playing_at.unwrap_or(app.video_quality));
     let g = widgets::galley(ui, &label, theme::semibold(13.0), Color32::WHITE, 80.0);
     let (rect, resp) = ui.allocate_exact_size(vec2(g.size().x + 44.0, 32.0), Sense::click());

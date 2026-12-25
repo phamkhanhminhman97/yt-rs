@@ -1,3 +1,17 @@
+<!-- workspace:start -->
+> Repo này nằm trong `minhman-workspace`. Trước khi làm việc, đọc [`../../AGENTS.md`](../../AGENTS.md):
+> quy tắc chung cho Claude Code, Codex, Antigravity và bộ nhớ chung ở `../../ai/`.
+> Về git, an toàn và công cụ, file đó thắng nếu file này nói khác.
+<!-- workspace:end -->
+
+# yt-rs, chỉ dẫn cho agent
+
+Đây là bản fork của Aeri (ytm-rs) có thêm phần xem YouTube. Đọc [`YT-RS.md`](YT-RS.md) trước. File đó có bản đồ mã của phần fork, cách build và đóng gói, lệnh kiểm tra, cách kéo bản vá từ upstream, phần đã kiểm và chưa kiểm.
+
+Phần dưới là chỉ dẫn của upstream, giữ nguyên để merge không vướng. Quy định về pull request ở đó chỉ áp dụng khi gửi thay đổi ngược về upstream. Trong fork vẫn theo hai điều của upstream. Chữ hiện cho người dùng đi qua `tr!` và `locales/`. Trước khi báo xong phải chạy `cargo clippy --locked --all-targets -- -D warnings` và `cargo test --locked`, rồi chạy app thật.
+
+---
+
 # Notes for coding agents
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything or open a pull request. In short:

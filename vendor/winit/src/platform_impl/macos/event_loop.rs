@@ -223,7 +223,16 @@ impl<T> EventLoop<T> {
         // Initialize the application (if it has not already been).
         let app = NSApplication::sharedApplication(mtm);
 
+        // yt-rs: a `YTM_BACKGROUND` test run is an accessory app from here on, before it
+        // launches: out of the Dock, and never put in front of the app in use, which keeps
+        // the keyboard. Its window opens unseen (`macos::unseen`).
+        let background = std::env::var_os("YTM_BACKGROUND").is_some();
+        if background {
+            app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+        }
+
         let activation_policy = match attributes.activation_policy {
+            None if background => Some(NSApplicationActivationPolicy::Accessory),
             None => None,
             Some(ActivationPolicy::Regular) => Some(NSApplicationActivationPolicy::Regular),
             Some(ActivationPolicy::Accessory) => Some(NSApplicationActivationPolicy::Accessory),
@@ -233,7 +242,7 @@ impl<T> EventLoop<T> {
             mtm,
             activation_policy,
             attributes.default_menu,
-            attributes.activate_ignoring_other_apps,
+            attributes.activate_ignoring_other_apps && !background,
         );
 
         autoreleasepool(|_| {

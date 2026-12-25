@@ -5,6 +5,7 @@
 mod i18n;
 mod appicon;
 mod autostart;
+mod fork;
 mod fullscreen;
 mod dash;
 mod hls;
@@ -78,6 +79,7 @@ mod transfer;
 mod translate;
 mod tray;
 mod trim;
+mod tube;
 mod turnstile;
 mod tv;
 mod ui;
@@ -176,7 +178,7 @@ fn main() -> eframe::Result {
     let background = std::env::var_os("YTM_BACKGROUND").is_some();
     ui::init_titlebar(&data_dir());
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Aeri")
+        .with_title(fork::TITLE)
         .with_app_id("ytm-rs")
         .with_inner_size(DEFAULT_SIZE)
         .with_min_inner_size(MIN_SIZE)
@@ -234,6 +236,12 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| {
             started.set(true);
+            // Dev hook (yt-rs): macOS brings a window opened off every screen back to the
+            // edge of one, so a YTM_BACKGROUND run's window is also see-through.
+            #[cfg(target_os = "macos")]
+            if background {
+                macos::unseen(cc);
+            }
             // The fallback drew: keep it, as a wgpu failure keeps OpenGL, so later launches
             // don't fail on OpenGL first and Settings shows what's in use.
             if renderer::retry() == Some(renderer::Renderer::Wgpu) && cc.wgpu_render_state.is_some() {
@@ -671,7 +679,7 @@ pub fn data_dir() -> std::path::PathBuf {
     if let Some(dir) = update::portable_dir() {
         return dir.join("data");
     }
-    directories::ProjectDirs::from("", "", "ytm-rs").expect("no home directory").data_dir().to_path_buf()
+    directories::ProjectDirs::from("", "", fork::NAME).expect("no home directory").data_dir().to_path_buf()
 }
 
 #[cfg(test)]

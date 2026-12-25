@@ -560,7 +560,10 @@ impl App {
                 self.request_home(params);
             }
             Action::OpenNowPlaying(open) => {
-                if self.current().is_some() {
+                // yt-rs: a video of YouTube's own pages opens on its watch page.
+                if open && super::tube::opens_watch(self) {
+                    self.go(Page::Tube(super::tube::TubePage::Watch));
+                } else if self.current().is_some() {
                     self.set_np_open(open);
                 }
             }
@@ -879,6 +882,9 @@ impl App {
         }
         if full && self.np_open {
             self.toggle_fullscreen(ctx);
+        } else if full && super::tube::watching(self) {
+            // yt-rs: the watch page's video, as its own button does.
+            super::tube::fullscreen(self, ctx);
         }
         // A menu or dialog that's open takes this Esc for itself.
         if esc && !egui::Popup::is_any_open(ctx) && ctx.memory(|m| m.top_modal_layer()).is_none() {
@@ -1008,7 +1014,8 @@ impl App {
             self.settle();
         }
         // With a video on show, the mini player is that video (picture in picture).
-        let video = on && self.np_open && self.shown_video().is_some();
+        // (yt-rs: the watch page's too.)
+        let video = on && (self.np_open || super::tube::watching(self)) && self.shown_video().is_some();
         self.mini.toggle(ctx, now, video);
     }
 
@@ -1025,6 +1032,12 @@ impl App {
         // A seek dragged when the view changed under it ends, and the cover player starts out shown.
         self.seek_drag = None;
         super::nowplaying::wake_cover_player(ctx);
+        // Dev hook (yt-rs): a YTM_BACKGROUND run lays out as full screen and leaves the
+        // window alone, so a test's full screen never takes over the screen in use.
+        if super::dev_var("YTM_BACKGROUND").is_some() {
+            ctx.request_repaint();
+            return;
+        }
         // Windows: in one step, without winit's unthemed-frame flash.
         if !crate::fullscreen::set(on) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(on));

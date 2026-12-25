@@ -40,6 +40,20 @@ pub fn take() -> Vec<Cmd> {
     std::mem::take(&mut *PENDING.lock().unwrap())
 }
 
+/// Dev hook (yt-rs): the window see-through, clicks passing through it, for a
+/// `YTM_BACKGROUND` run. Its place off every screen isn't kept: macOS moves it until a
+/// strip of it shows at a screen's edge, or onto the main screen.
+pub fn unseen(window: &impl raw_window_handle::HasWindowHandle) {
+    let Ok(handle) = window.window_handle() else { return };
+    let raw_window_handle::RawWindowHandle::AppKit(handle) = handle.as_raw() else { return };
+    // SAFETY: eframe lends its root view on the main thread.
+    let view = unsafe { handle.ns_view.cast::<objc2_app_kit::NSView>().as_ref() };
+    if let Some(window) = view.window() {
+        window.setAlphaValue(0.0);
+        window.setIgnoresMouseEvents(true);
+    }
+}
+
 // 'aevt' and 'rapp': the Apple event the Dock sends a running app when its icon is clicked.
 const CORE_EVENT_CLASS: u32 = u32::from_be_bytes(*b"aevt");
 const REOPEN_APPLICATION: u32 = u32::from_be_bytes(*b"rapp");

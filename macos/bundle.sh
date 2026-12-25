@@ -13,7 +13,8 @@ kind=$4
 [ -n "$bin" ] && [ -n "$version" ] && [ -n "$out" ] || { echo "usage: $0 <binary> <version> <out dir>"; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 icon="$here/../assets/icon/icon-macos.png"
-app="$out/ytm-rs.app"
+# yt-rs: its own bundle, beside an installed Aeri (ytm-rs.app). The binary keeps its name.
+app="$out/yt-rs.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"

@@ -59,6 +59,7 @@ pub use titlebar::{custom as custom_titlebar, init as init_titlebar, inset as ti
 #[cfg(target_os = "macos")]
 pub use titlebar::set_view as set_titlebar_view;
 mod transfer;
+mod tube;
 mod recognize;
 mod hook_preview;
 mod song_sound;
@@ -114,6 +115,8 @@ pub enum Page {
     ListenAgain(Option<String>),
     /// Recap: listening stats from the history on this computer.
     Recap,
+    /// One of YouTube's own pages (yt-rs): see `tube`.
+    Tube(tube::TubePage),
 }
 
 #[derive(Clone, Copy, PartialEq, Hash, Debug)]
@@ -169,7 +172,8 @@ pub use mini::{init_pill, set_hwnd as set_mini_hwnd};
 
 /// Settings › General › Window › Open on: the pages the app can start on, as saved and
 /// as listed.
-pub(super) const START_PAGES: [(&str, Page); 11] = [
+pub(super) const START_PAGES: [(&str, Page); 12] = [
+    ("youtube", Page::Tube(tube::TubePage::Home)),
     ("home", Page::Home),
     ("explore", Page::Explore),
     ("library", Page::Library(LibTab::Playlists)),
@@ -187,6 +191,7 @@ fn start_page_label(page: &Page) -> String {
     match page {
         Page::Explore => crate::tr!("nav-explore").to_owned(),
         Page::Library(tab) => crate::tr!("nav-library-section", tab = tab.label()),
+        Page::Tube(_) => crate::tr!("tube-nav-home").to_owned(),
         _ => crate::tr!("settings-home").to_owned(),
     }
 }
@@ -196,9 +201,10 @@ fn artist_column(saved: Option<&str>) -> bool {
     saved == Some("1")
 }
 
-/// The page picked to open on, from the saved `start_page` key (Home for anything unknown).
+/// The page picked to open on, from the saved `start_page` key (YouTube for anything
+/// unknown: yt-rs opens on it until another is picked).
 fn start_choice(saved: &str) -> Page {
-    START_PAGES.into_iter().find(|(k, ..)| *k == saved).map_or(Page::Home, |(.., p)| p)
+    START_PAGES.into_iter().find(|(k, ..)| *k == saved).map_or(Page::Tube(tube::TubePage::Home), |(.., p)| p)
 }
 
 /// The page the app opens on: the one picked, or Home when it can't show this time (the
@@ -1295,6 +1301,8 @@ pub struct App {
     /// the menus (`widgets::song_hidden`, `widgets::artist_hidden`).
     pub hiding: Arc<hidden::Hidden>,
     share_pending: Option<String>,
+    /// YouTube's own pages (yt-rs).
+    tube: tube::State,
     smoke: Option<String>,
     /// The one part of egui's memory that's saved (see `save`).
     zoom: f32,
@@ -1625,7 +1633,7 @@ impl App {
             backup_setting_highlight_until: 0.0,
             play_songs: get("play_songs").is_none_or(|v| v == "1"),
             show_video: dev_var("YTM_VIDEO").is_some() || get("show_video").is_some_and(|v| v == "1"),
-            video_quality: get("video_quality").and_then(|v| v.parse().ok()).filter(|h| VIDEO_QUALITIES.contains(h)).unwrap_or(720),
+            video_quality: get("video_quality").and_then(|v| v.parse().ok()).filter(|h| VIDEO_QUALITIES.contains(h)).unwrap_or(crate::fork::VIDEO_QUALITY),
             video: None,
             video_frame: None,
             video_fill: get("video_fill").is_some_and(|v| v == "1"),
@@ -1878,6 +1886,7 @@ impl App {
             hidden_home: get("hidden_home_sections").and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default(),
             hiding: Arc::new(hidden::Hidden::load(get("hidden_tracks"), get("hidden_song_titles"), get("hidden_artists"))),
             share_pending: None,
+            tube: tube::State::load(get),
             smoke: None,
             zoom: 1.0,
             home_mood: false,
@@ -1938,6 +1947,8 @@ impl App {
             Ok(p) if p.starts_with("artist:") => app.go(Page::Artist(p[7..].to_owned())),
             Ok(p) if p.starts_with("playlist:") => app.go(Page::Playlist(p[9..].to_owned())),
             Ok(p) if p.starts_with("search:") => app.go(Page::Search(p[7..].to_owned())),
+            // yt-rs: "youtube", "tube-search:<words>", "watch:<video id>" and the like.
+            Ok(p) => tube::dev_open(&mut app, p),
             _ => {}
         }
         // YTM_UPLOAD=<file>[|<file>…] uploads those files as if they had been picked together.
@@ -2034,6 +2045,8 @@ impl App {
         // An episode's show stands where a song's artist does; it opens as the playlist it is.
         let page = match page {
             Page::Artist(id) if crate::ytm::list_id(&id) != id => Page::Playlist(id),
+            // yt-rs: the channel of a video played from YouTube's own pages opens there.
+            Page::Artist(id) if tube::is_channel(self, &id) => Page::Tube(tube::TubePage::Channel(id)),
             p => p,
         };
         self.np_open = false;
@@ -2089,6 +2102,10 @@ impl App {
     /// it is until the new data arrives. Unlike a visit, it also reloads a list kept from
     /// the last few minutes and the search already shown.
     fn refresh(&mut self) {
+        if let Page::Tube(p) = self.page.clone() {
+            tube::reload(self, &p);
+            return;
+        }
         let liked_out = matches!(self.page, Page::Library(LibTab::Songs | LibTab::Saved)) && !self.logged_in;
         if let Some(id) = self.page_list().filter(|_| !liked_out).map(str::to_owned)
             && let Some(s) = self.lists.load(&id, matches!(self.page, Page::Album(_)), false)
@@ -2143,6 +2160,7 @@ impl App {
     fn reset_search(&mut self) {
         self.search_text = match &self.page {
             Page::Search(q) => q.clone(),
+            Page::Tube(p) => tube::search_text(p).unwrap_or_default().to_owned(),
             _ => String::new(),
         };
         self.suggestions = Default::default();
@@ -2176,6 +2194,11 @@ impl App {
                 Some(Req::Home(None, self.home_videos))
             }
             Page::Explore => Some(Req::Explore(self.preferred_artist_ids(), self.charts_country.clone())),
+            // yt-rs: YouTube's pages ask for themselves.
+            Page::Tube(p) => {
+                tube::visit(self, p);
+                None
+            }
             // Explore's own list: asked for only when opened without it (a restart, a link).
             Page::NewReleases if self.explore.is_none() => Some(Req::Explore(self.preferred_artist_ids(), self.charts_country.clone())),
             Page::Mood(p) if self.mood.as_ref().is_none_or(|m| &m.params != p) => Some(Req::Mood(p.clone())),
@@ -2674,6 +2697,7 @@ impl eframe::App for App {
         }
         self.sync_look();
         self.pump(ctx, now);
+        tube::pump(self, ctx);
         self.sync_sleep();
         self.sync_staged();
         // A sorted playlist that loads again in a while, for its new order.
@@ -3322,8 +3346,9 @@ impl eframe::App for App {
         if np > 0.001 {
             theme::set_mode(&ctx, false);
             nowplaying::overlay(self, &ctx, now);
-        } else if self.cover_clip.is_some() || self.video.is_some() {
+        } else if (self.cover_clip.is_some() || self.video.is_some()) && !tube::watching(self) {
             // Now playing's closed, and its own cleanup only runs while it's drawn.
+            // (yt-rs: not while the watch page shows the video.)
             self.drop_cover_clip(now);
             self.video = None;
             self.video_frame = None;
@@ -3569,6 +3594,7 @@ impl App {
         }
         // In the mini player, the full window's place is the one to reopen at.
         self.mini.save(storage);
+        self.tube.save(storage);
         if let Some(w) = self.mini.full_window() {
             storage.set_string("window", w.clone());
             self.good_window = Some(w);
@@ -4397,8 +4423,10 @@ mod start_page_tests {
         for (key, page) in START_PAGES {
             assert_eq!(start_choice(key), page, "{key}");
         }
-        assert_eq!(start_choice(""), Page::Home);
-        assert_eq!(start_choice("nowhere"), Page::Home);
+        // yt-rs opens on YouTube until another page is picked.
+        assert_eq!(start_choice(""), Page::Tube(tube::TubePage::Home));
+        assert_eq!(start_choice("nowhere"), Page::Tube(tube::TubePage::Home));
+        assert_eq!(start_choice("home"), Page::Home);
         let lib = |t| Page::Library(t);
         assert_eq!(start_page(&lib(LibTab::Playlists), true, false), lib(LibTab::Playlists));
         assert_eq!(start_page(&lib(LibTab::Playlists), false, false), Page::Home);

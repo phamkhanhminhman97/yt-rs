@@ -258,6 +258,12 @@ pub async fn video_stream(http: &reqwest::Client, video_id: &str, visitor_data: 
     Ok(stream)
 }
 
+/// The visionOS player's whole answer for `video_id`, for what else is read from it
+/// (yt-rs: a video's subtitles, in `tube`).
+pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Value> {
+    player(http, video_id, visitor_data).await
+}
+
 /// The video's H.264 as HLS segments, each one's start (s) and URL: what plays where
 /// YouTube refuses the file's URL past its first minute or so. The variant as tall as the
 /// file (`height`), whose segments are the file's fragments, or else the tallest under it.

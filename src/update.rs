@@ -146,6 +146,10 @@ pub fn launch_nightly(saved: Option<&str>, last_version: Option<&str>, current_v
 /// beside the exe, or on Linux `install.sh` its `install.txt`), or on macOS runs from
 /// an app bundle that isn't the portable one, so it's safe to update in place.
 pub fn installed() -> bool {
+    // yt-rs: never, so no release of Aeri's is put in this copy's place (`fork.rs`).
+    if !crate::fork::SELF_UPDATE {
+        return false;
+    }
     if std::env::var_os("YTM_UPDATE_FORCE").is_some() {
         return true;
     }
