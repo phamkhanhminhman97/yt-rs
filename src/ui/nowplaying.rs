@@ -382,14 +382,13 @@ fn body(app: &mut App, ui: &mut Ui, now: f64) {
     let songs_only = app.play_songs && !app.show_video && app.video_pref.is_none() && track.stands_for.is_none();
     // Looked up only where the switch could show because of it, as before.
     let song_video_found = look.now_playing.show_video_switch
-        && !app.jam.active()
         && !track.has_video()
         && !songs_only
         && app.video_choice().is_none()
         && app.playing_as().is_none()
         && app.song_video().is_some();
     let switch = look.now_playing.show_video_switch
-        && super::playback::shows_video_switch(songs_only, app.video_choice(), track.has_video(), app.playing_as().is_some(), song_video_found, app.jam.active());
+        && super::playback::shows_video_switch(songs_only, app.video_choice(), track.has_video(), app.playing_as().is_some(), song_video_found);
     // Keep the switch in place. Only give up its space while the sliding controls cover it.
     let switch_at = switch.then(|| song_video_switch_at(app, ui, header).0);
     // Its actions (like, download, share…) are for what's heard: a song version
@@ -565,8 +564,6 @@ fn header_extras(app: &mut App, ui: &mut Ui, full_w: f32, t: f32, alpha: f32, co
         app.np_tab = if app.np_tab == NpTab::Lyrics { NpTab::Art } else { NpTab::Lyrics };
     }
     focused |= up.has_focus() || rel.has_focus() || lyr.inner.has_focus() || com.is_some_and(|c| c.has_focus());
-    // Sing, left of Lyrics: songs with lyrics or not.
-    focused |= super::sing::chip(app, ui, compact);
     // Leftmost, and quieter than the tabs: what the audio playing is. A click opens Song info.
     // Left out where the window is too narrow for it beside the Song/Video switch (Song
     // info's Audio row still says it). The layout is where everything ends up slid out,
@@ -2699,11 +2696,8 @@ fn options_menu(app: &mut App, ui: &mut Ui, track: &crate::model::Track, lyrics:
             quality_rows(app, ui);
             menu_divider(ui);
         }
-        // Not in a jam: pausing would pause everyone in it.
-        if !app.jam.active() {
-            sleep_row(app, ui);
-            menu_divider(ui);
-        }
+        sleep_row(app, ui);
+        menu_divider(ui);
         widgets::song_actions_rest(ui, track, None, None, &mut app.actions);
     });
     open
@@ -2988,7 +2982,7 @@ mod tests {
         use crate::quality::{Codec, Origin, StreamInfo};
         use egui::{Rect, pos2, vec2};
         let lossy = StreamInfo::new(Codec::Opus, Some(251), Some(130), Origin::Stream);
-        let mut lossless = StreamInfo::new(Codec::Flac, None, None, Origin::Source { name: "My server".into() });
+        let mut lossless = StreamInfo::new(Codec::Flac, None, None, Origin::Podcast);
         (lossless.bit_depth, lossless.sample_rate) = (Some(24), Some(96_000));
         let (short, long) = (lossy.short().unwrap(), lossless.short().unwrap());
         assert_eq!((short.as_str(), long.as_str()), ("Opus · 130 kbps", "FLAC · 24-bit · 96 kHz"));

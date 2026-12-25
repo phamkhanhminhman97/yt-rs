@@ -1,4 +1,4 @@
-//! The Google and Spotify sign-in windows, and uploading songs to the account.
+//! The Google sign-in window, and uploading songs to the account.
 
 use std::sync::atomic::Ordering;
 
@@ -49,29 +49,12 @@ impl App {
         }
     }
 
-    pub(super) fn start_spotify_sign_in(&self, ctx: &egui::Context) {
-        let xfer = self.transfer.clone();
-        if xfer.signing_in.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let (backend, ctx) = (self.backend.clone(), ctx.clone());
-        crate::login::spawn(crate::login::Site::Spotify, xfer.spotify_profile(), move |outcome| {
-            match outcome {
-                crate::login::Outcome::Cookie(c) => xfer.set_cookie(Some(c), &backend),
-                crate::login::Outcome::Cancelled => {}
-                crate::login::Outcome::Failed(e) => backend.report_error(crate::tr!("login-spotify-failed", error = e.as_str())),
-            }
-            xfer.signing_in.store(false, Ordering::Relaxed);
-            ctx.request_repaint();
-        });
-    }
-
     pub(super) fn start_sign_in(&self, ctx: &egui::Context) {
         if self.signing_in.swap(true, Ordering::Relaxed) {
             return;
         }
         let (backend, busy, ctx) = (self.backend.clone(), self.signing_in.clone(), ctx.clone());
-        crate::login::spawn(crate::login::Site::Google, self.backend.login_profile(), move |outcome| {
+        crate::login::spawn(self.backend.login_profile(), move |outcome| {
             match outcome {
                 crate::login::Outcome::Cookie(c) => backend.request(Req::SetCookie(c)),
                 crate::login::Outcome::Cancelled => {}
@@ -86,8 +69,7 @@ impl App {
 /// File types YouTube Music accepts for upload.
 const UPLOAD_EXTS: &[&str] = &["mp3", "m4a", "flac", "ogg", "wma"];
 
-/// Expandable "Sign in with cookies" input shared by Google account settings and
-/// Spotify transfer settings. Returns `true` when the user submits a non-empty value.
+/// Expandable "Sign in with cookies" input in the account settings. Returns `true` when the user submits a non-empty value.
 pub(super) fn cookie_paste_box(
     ui: &mut egui::Ui,
     text: &mut String,
@@ -161,21 +143,9 @@ fn unquote(s: &str) -> &str {
     s.strip_prefix('"').and_then(|s| s.strip_suffix('"')).map_or(s, str::trim)
 }
 
-/// Accept either a raw `sp_dc` value or a `sp_dc=...` / full `Cookie:` header snippet.
-pub(super) fn normalize_spotify_sp_dc(raw: &str) -> String {
-    let header = normalize_cookie_header(raw);
-    if let Some(val) = header
-        .split(';')
-        .find_map(|part| part.trim().strip_prefix("sp_dc="))
-    {
-        return val.trim().to_owned();
-    }
-    header
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{normalize_cookie_header, normalize_spotify_sp_dc};
+    use super::{normalize_cookie_header};
 
     #[test]
     fn cookie_header_strips_optional_header_prefix() {
@@ -203,12 +173,5 @@ mod tests {
         assert_eq!(normalize_cookie_header("Cookie: \"SAPISID=abc\""), "SAPISID=abc");
         assert_eq!(normalize_cookie_header("SAPISID=abc; X=\"q\""), "SAPISID=abc; X=\"q\"");
         assert_eq!(normalize_cookie_header("X=\"q"), "X=\"q");
-    }
-
-    #[test]
-    fn spotify_sp_dc_accepts_raw_value_or_cookie_header() {
-        assert_eq!(normalize_spotify_sp_dc("  aqc123  "), "aqc123");
-        assert_eq!(normalize_spotify_sp_dc("sp_dc=aqc123"), "aqc123");
-        assert_eq!(normalize_spotify_sp_dc("Cookie: sp_t=foo; sp_dc=aqc123; sp_landing=bar"), "aqc123");
     }
 }

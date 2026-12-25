@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = 清除快取？
 dialog-cache-freed-size = 將釋放 { $size }。
-dialog-clear-history-title = 清除聆聽紀錄？
-dialog-clear-history-body = 這台電腦上記下的每次播放都會刪除，涵蓋所有帳戶。這項操作無法復原。
 dialog-cache-frees-space = 這將會釋放出一些空間。
 dialog-delete-playlist-title = 刪除播放清單？
 dialog-delete-playlist = 刪除播放清單
 dialog-delete-upload-title = 刪除上傳內容？
 dialog-delete-upload = 刪除上傳內容
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = 要加入這個來源嗎？
-dialog-add-source = 加入來源
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = 安裝這個主題？
 dialog-theme-link-body = Aeri 會從主題庫下載主題 { $id }，並切換到該主題。
@@ -22,8 +17,6 @@ dialog-theme-link-install = 安裝主題
 dialog-theme-switch-title = 切換主題？
 dialog-theme-switch-body = 切換到內建主題 { $name }？
 dialog-theme-switch = 切換
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = { $name }（{ $host }）會收到你正在播和接下來要播的歌的歌名和藝人；如果打開「從來源下載」，也會收到你下載的歌。它還看得到你的 IP，有用 Proxy 的話就是 Proxy 的 IP。Aeri 不提供也不檢查來源。只加你信得過、而且有權使用的來源。
 dialog-name = 名稱
 dialog-my-playlist = 我的播放清單
 dialog-search-playlists = 搜尋你的播放清單

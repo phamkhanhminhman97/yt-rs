@@ -11,7 +11,6 @@ nav-your-mixes = مكساتك
 login-youtube = سجّل الدخول إلى YouTube Music
 login-lyrics = جارٍ التحقق من الوصول إلى الكلمات
 login-failed = فشلت نافذة تسجيل الدخول: { $error }
-login-spotify-failed = فشلت نافذة تسجيل الدخول Spotify: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = تعديل
 backend-error = فشل { $operation }: { $error }

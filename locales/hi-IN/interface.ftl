@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = डाउनलोड किया गया (.{ $e
 ui-audio-origin-podcast = पॉडकास्ट
 ui-audio-origin-cached = YouTube Music स्ट्रीम, डिस्क पर रखी गई
 ui-audio-origin-cached-premium = Premium स्ट्रीम, डिस्क पर रखी गई
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = { $name } से
 ui-audio-more = गाने की जानकारी के लिए क्लिक करें
 ui-duration = अवधि
 ui-duration-seconds = { $seconds } सेकंड

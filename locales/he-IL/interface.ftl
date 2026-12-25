@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = הורד (.{ $ext })
 ui-audio-origin-podcast = פודקאסט
 ui-audio-origin-cached = הזרמה מ-YouTube Music, נשמרה בדיסק
 ui-audio-origin-cached-premium = הזרמת Premium, נשמרה בדיסק
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = מתוך { $name }
 ui-audio-more = לחיצה לפרטי השיר
 ui-duration = משך
 ui-duration-seconds = { $seconds } שנ׳

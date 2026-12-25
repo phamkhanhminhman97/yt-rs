@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = 다운로드됨(.{ $ext })
 ui-audio-origin-podcast = 팟캐스트
 ui-audio-origin-cached = YouTube Music 스트림, 디스크에 보관됨
 ui-audio-origin-cached-premium = Premium 스트림, 디스크에 보관됨
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = { $name }에서
 ui-audio-more = 클릭하면 곡 정보가 열립니다
 ui-duration = 지속시간
 ui-duration-seconds = { $seconds }초

@@ -10,7 +10,6 @@
 settings-playback = Afspelen
 settings-lyrics = Songteksten
 settings-appearance = Weergave
-settings-connections = Verbindingen
 settings-account = Account
 settings-general = Algemeen
 settings-keyboard-shortcuts = Sneltoetsen
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie-header (SAPISID=…; SID=…)
 settings-sign-in = Inloggen
 settings-no-channel = { $name } (geen kanaal)
 settings-another-channel = Ander kanaal
-settings-channel-not-during-transfer = Niet beschikbaar tijdens een overdracht
 settings-switching = Wisselen…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Toont beoordelingen naast de speelduur. Wijs 
 settings-ratings-dim-disliked = Negatief beoordeelde nummers dimmen
 settings-ratings-dim-disliked-desc = Toont negatief beoordeelde nummers in lijsten met gedempte kleuren.
 settings-ratings-skip-disliked = Overslaan bij ‘Vind ik niet leuk’
-settings-ratings-skip-disliked-desc = Gaat verder zodra YouTube Music de beoordeling bevestigt. Gasten bij Samen luisteren volgen de weergave van de host.
+settings-ratings-skip-disliked-desc = Gaat verder zodra YouTube Music de beoordeling bevestigt.
 settings-ratings-dislike-notices = Meldingen voor ‘Vind ik niet leuk’
 settings-ratings-dislike-notices-desc = Toont een melding wanneer je ‘Vind ik niet leuk’ opslaat of intrekt.
 settings-ratings-unlike-notices = Meldingen bij het intrekken van een like
@@ -144,12 +142,7 @@ settings-pin-a = A vastmaken
 settings-pin-b = B vastmaken
 settings-pin-none = Niets vastgemaakt
 settings-this-computer = Deze computer
-settings-on-your-network = Op je netwerk
 settings-playing-on = Afspelen op { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Afspelen op: { $name }
-settings-connecting-to = Verbinden met { $name }…
-settings-couldnt-play-on = Afspelen op { $name } lukt niet: afspelen op deze computer
 settings-windows-default = Windows-standaard
 settings-system-default = Systeemstandaard
 settings-not-connected = { $name } (niet verbonden)
@@ -173,7 +166,7 @@ settings-centre = Midden
 ## Equalizer
 
 settings-equalizer = Equalizer
-settings-equalizer-desc = Regelt het geluid van diepe bas tot hoge tonen. Je hoort het effect alleen zelf. Downloads en andere deelnemers blijven onveranderd.
+settings-equalizer-desc = Regelt het geluid van diepe bas tot hoge tonen.
 settings-preset = Voorinstelling
 settings-custom = Aangepast
 settings-equalizer-preset = Equalizervoorinstelling
@@ -209,28 +202,6 @@ settings-reverb-room-size = Kamergrootte
 settings-reverb-room = Kamer
 settings-reverb-hall = Zaal
 settings-reverb-big-hall = Grote zaal
-settings-playback-speed-jam-note = Bij Samen luisteren geldt de normale snelheid, zodat iedereen hetzelfde nummer hoort.
-settings-sources = Bronnen
-settings-sources-empty = Voeg een eigen audiobron toe, dan spelen nummers daarvan af als die bron ze heeft. Aeri levert geen bronnen.
-settings-sources-note = Ze worden in deze volgorde gevraagd, vóór YouTube Music. Wijzigingen gelden vanaf het volgende nummer.
-settings-sources-downloads = Downloaden van bronnen
-settings-sources-downloads-desc = Nummers die je downloadt komen van je bronnen als die ze hebben. Het originele bestand blijft, tenzij downloads op MP3 staan. Verliesvrije bestanden kunnen tien keer zo groot of groter zijn, ook bij automatisch gedownloade nummers.
-settings-source-address = Bronadres
-settings-source-add = Toevoegen
-settings-source-kept-note = Het adres wordt bewaard in Windows Referentiebeheer of, als dat niet te gebruiken is, in een bestand dat alleen jij kunt lezen.
-settings-source-kept-note-system = Het adres wordt bewaard in de sleutelbos van het systeem of, als die niet te gebruiken is, in een bestand dat alleen jij kunt lezen.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name } ({ $host }) toegevoegd.
-# Under the source address, when it can't be added.
-settings-source-bad-address = Dat is geen adres dat een bron kan hebben.
-settings-source-insecure = Gebruik een https://-adres. Gewoon http:// werkt alleen op deze computer of je thuisnetwerk.
-settings-source-unreachable = Kan geen verbinding maken met dat adres. Het is misschien offline, of geblokkeerd door je netwerk of internetprovider.
-settings-source-not-a-source = Dat adres antwoordde niet zoals een bron dat doet.
-settings-source-no-search = Die bron kan geen nummers opzoeken, dus kan die niet worden gebruikt.
-settings-source-declined = Deze bron accepteert geen verzoeken van Aeri.
-settings-source-already-added = Die bron staat al in je lijst.
-settings-source-save-failed = Kan je bronnen niet opslaan: { $error }
-
 ## Music videos
 
 settings-music-videos = Muziekvideo’s
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = Verlichte lijn
 settings-app-icon-duet = Duet
 settings-app-icon-warp = Warp
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Laat een Stream Deck-plug-in op deze computer het afspelen bedienen.
-settings-lastfm-connected = Je afgespeelde nummers worden naar het profiel van { $name } gescrobbeld.
-settings-lastfm-allow = Geef Aeri toestemming op de Last.fm-pagina in je browser.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm is niet op tijd toegestaan
-settings-lastfm-desc = Scrobble wat je afspeelt naar je Last.fm-profiel.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm is niet beschikbaar in deze build van Aeri.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm heeft je afgemeld. Verbind het opnieuw in Instellingen om te blijven scrobblen.
-settings-disconnect = Verbinding verbreken
-settings-connect = Verbinden
-settings-listenbrainz-connected = Je afgespeelde nummers worden naar het profiel van { $name } gestuurd.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Wat je afspeelt wordt naar het profiel van { $name } op { $server } gestuurd.
-settings-listenbrainz-desc = Stuur wat je afspeelt naar je ListenBrainz-profiel.
-settings-user-token = Gebruikerstoken
-settings-listenbrainz-token-hint = Plak je ListenBrainz-gebruikerstoken
-settings-listenbrainz-token-link = Haal je token op bij listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = plak eerst je gebruikerstoken
-settings-listenbrainz-token-refused = ListenBrainz heeft dat token niet geaccepteerd
-settings-listenbrainz-server = Server
-settings-listenbrainz-server-hint = Laat leeg voor ListenBrainz, of plak het API-adres van een andere server
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = de server moet een webadres zijn, zoals https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = dat serveradres antwoordt niet als de ListenBrainz-API
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = Overslaan
 settings-network = Netwerk
 settings-backup-stream = Reservestream als de muziek stopt
 settings-backup-stream-desc = Als je bent ingelogd en YouTube een nummer stopt voor een botcontrole (dit kan met een VPN gebeuren), wordt een stream met video gebruikt. Verbruikt meer data.
-settings-local-network = Speakers op je netwerk zoeken
-settings-local-network-desc = Zoek naar AirPlay- en Chromecast-luidsprekers op je netwerk om er muziek op af te spelen. Je firewall kan eenmalig om toestemming vragen.
-settings-local-network-hint = Je firewall kan vragen om de app toe te laten
-settings-airplay-searching = Speakers zoeken…
-settings-speakers-searching-more = Meer zoeken…
-settings-speakers-none = Geen speakers gevonden
 settings-backup-stream-prompt-title = Afspelen gestopt
 settings-backup-stream-prompt-body = YouTube heeft dit nummer gestopt voor een botcontrole. Dit kan met een VPN gebeuren. Je kunt het met een reservestream afspelen. Die bevat ook video en verbruikt meer data.
 settings-backup-stream-prompt-enable = Inschakelen en opnieuw proberen
@@ -570,7 +503,7 @@ settings-proxy = Proxy
 settings-proxy-use-system = Windows-instellingen gebruiken
 settings-proxy-use-system-system = Systeeminstellingen gebruiken
 settings-proxy-off = Geen proxy
-settings-proxy-desc = Stuurt al het verkeer van Aeri via een proxy, inclusief nummers, songteksten, inloggen en Samen luisteren.
+settings-proxy-desc = Stuurt al het verkeer van Aeri via een proxy, inclusief nummers, songteksten en inloggen.
 settings-proxy-windows-uses = Windows is ingesteld om { $proxy } te gebruiken.
 settings-proxy-windows-none = Windows heeft geen proxy ingesteld. Aeri maakt rechtstreeks verbinding.
 settings-proxy-environment-sets = De omgeving stelt { $proxy } in.
@@ -618,18 +551,6 @@ settings-audio-cache-desc = Nummers die je afspeelt blijven in de cache, zodat o
 settings-audio-cache-limit = Ruimte voor afgespeelde nummers
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } van { $limit } gebruikt
-settings-history = Luistergeschiedenis bewaren
-settings-history-desc = Noteert wat je afspeelt en hoeveel je ervan hoort, voor je luisterstatistieken. Het blijft op deze computer en wordt nergens naartoe gestuurd. Uitgeschakeld wordt er niets nieuws genoteerd.
-settings-history-data = Luistergeschiedenis
-settings-clear-history = Geschiedenis wissen
-settings-export-history = Geschiedenis exporteren
-settings-history-cleared = Luistergeschiedenis gewist
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] { $count } afspeelbeurt geëxporteerd
-   *[other] { $count } afspeelbeurten geëxporteerd
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Afspelen / pauzeren
@@ -669,37 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Updates
-settings-updates-dev-build = Updates werken alleen in de geïnstalleerde of draagbare app. Dit is een ontwikkelbuild.
-settings-checking-for-updates = Zoeken naar updates…
-settings-up-to-date = Je gebruikt de nieuwste versie ({ $version }).
-settings-update-downloading = { $version } downloaden… { $percent }%
-settings-update-ready = Versie { $version } is klaar. De installatie begint als je Aeri sluit.
-settings-update-available = Versie { $version } is beschikbaar. { $step }
-settings-update-failed = Controleren op updates is mislukt: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub beperkt het zoeken naar updates vanaf je netwerk. Probeer het opnieuw over { $minutes } minuut.
-   *[other] GitHub beperkt het zoeken naar updates vanaf je netwerk. Probeer het opnieuw over { $minutes } minuten.
-}
-settings-version = Versie { $version }.
-settings-automatic-updates-desc-packaged = Zoekt naar nieuwe versies en meldt wanneer er een verschijnt.
-settings-automatic-updates-desc = Downloadt nieuwe versies op de achtergrond en installeert ze als je de app sluit.
-settings-automatic-updates = Automatische updates
-settings-update-channel = Updatekanaal
-settings-nightly = Nachtelijke builds
-settings-stable = Stabiel
-settings-status = Status
-settings-restart-to-update = Herstarten om bij te werken
 settings-download = Downloaden
-settings-check-now = Nu controleren
-settings-another-copy = Andere installatie
-settings-another-copy-desc = Aeri is ook geïnstalleerd via { $kind }. Verwijderopdracht: { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = het .deb-pakket
-settings-another-copy-arch = het Arch-pakket
-settings-another-copy-rpm = het .rpm-pakket
-settings-whats-new = Nieuw in deze versie
-settings-whats-new-in = Nieuw in { $version }
 
 ## About
 
@@ -715,14 +606,3 @@ settings-background = Achtergrond
 settings-about-background-credit = Een port van Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Lettertypen en pictogrammen
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-    [one] Al { $shown } download
-   *[other] Al { $shown } downloads
-}
-settings-counting-downloads = Downloads tellen…
-settings-sing-desc = Download van Meezingen: { $size }
-settings-sing-none = Niet gedownload
-settings-sing-remove = Verwijderen
-settings-sing-removed = Download van Meezingen verwijderd
-settings-sing-remove-failed = Kan niet de hele download van Meezingen verwijderen: { $error }

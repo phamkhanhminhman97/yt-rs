@@ -10,7 +10,6 @@
 settings-playback = Playback
 settings-lyrics = Lyrics
 settings-appearance = Appearance
-settings-connections = Connections
 settings-account = Account
 settings-general = General
 settings-keyboard-shortcuts = Keyboard shortcuts
@@ -61,7 +60,6 @@ settings-cookie-hint = Cookie header (SAPISID=…; SID=…)
 settings-sign-in = Sign in
 settings-no-channel = { $name } (No channel)
 settings-another-channel = Another channel
-settings-channel-not-during-transfer = Not while a transfer runs
 settings-switching = Switching…
 settings-music-premium = My account has YouTube Music Premium
 settings-music-premium-desc = Turn on if songs are slow to start while signed in with Music Premium. They start through the faster built-in player, and if YouTube refuses one, it plays the usual way.
@@ -121,7 +119,7 @@ settings-ratings-list-icons-desc = Show ratings beside the duration. Hover over 
 settings-ratings-dim-disliked = Dim disliked songs
 settings-ratings-dim-disliked-desc = Show disliked songs in muted colors in song lists.
 settings-ratings-skip-disliked = Dislike skips to the next track
-settings-ratings-skip-disliked-desc = Advance after YouTube Music confirms the dislike. Guests in Listen together follow the host’s playback.
+settings-ratings-skip-disliked-desc = Advance after YouTube Music confirms the dislike.
 settings-ratings-dislike-notices = Dislike notifications
 settings-ratings-dislike-notices-desc = Show a message when a dislike is saved or removed.
 settings-ratings-unlike-notices = Like removal notifications
@@ -151,12 +149,7 @@ settings-pin-a = Pin A
 settings-pin-b = Pin B
 settings-pin-none = Nothing pinned
 settings-this-computer = This computer
-settings-on-your-network = On your network
 settings-playing-on = Playing on { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Play on: { $name }
-settings-connecting-to = Connecting to { $name }…
-settings-couldnt-play-on = Couldn't play on { $name }: playing on this computer
 settings-windows-default = Windows default
 settings-system-default = System default
 settings-not-connected = { $name } (not connected)
@@ -180,7 +173,7 @@ settings-centre = Center
 ## Equalizer
 
 settings-equalizer = Equalizer
-settings-equalizer-desc = Shape the sound from deep bass to treble. Only what you hear changes: not downloads, or what others in a jam hear.
+settings-equalizer-desc = Shape the sound from deep bass to treble. Only what you hear changes: not downloads.
 settings-preset = Preset
 settings-custom = Custom
 settings-equalizer-preset = Equalizer preset
@@ -218,8 +211,6 @@ settings-reverb-room-size = Room size
 settings-reverb-room = Room
 settings-reverb-hall = Hall
 settings-reverb-big-hall = Big hall
-settings-playback-speed-jam-note = Back to normal while you're in a jam, so everyone hears the same song.
-
 ## Remembered songs: those with an equalizer, speed and effects of their own.
 
 settings-remembered-songs = Remembered songs
@@ -232,31 +223,6 @@ settings-remembered-count =
         [one] { $count } song
        *[other] { $count } songs
     }
-
-## Sources: audio sources the listener adds themselves, asked for a song before YouTube Music. Aeri comes with none.
-
-settings-sources = Sources
-settings-sources-empty = Add an audio source of your own, and songs play from it when it has them. Aeri doesn't provide any sources.
-settings-sources-note = Asked in this order, before YouTube Music. Changes apply from the next song.
-settings-sources-downloads = Download from sources
-settings-sources-downloads-desc = Songs you download come from your sources when they have them. The original file is kept unless downloads are set to MP3. Lossless files can be ten times the size or more, including songs downloaded automatically.
-settings-source-address = Source address
-settings-source-add = Add
-settings-source-kept-note = The address is kept in Windows Credential Manager, or, if it can't be used, in a file only you can read.
-settings-source-kept-note-system = The address is kept in the system's keyring, or, if it can't be used, in a file only you can read.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = Added { $name } ({ $host }).
-# Under the source address, when it can't be added.
-settings-source-bad-address = That isn't an address a source can have.
-settings-source-insecure = Use an https:// address. Plain http:// only works on this computer or your home network.
-settings-source-unreachable = Couldn't connect to that address. It may be down, or blocked by your network or internet provider.
-settings-source-not-a-source = That address didn't answer as a source does.
-settings-source-no-search = That source can't look up songs, so it can't be used.
-settings-source-declined = This source doesn't accept requests from Aeri.
-settings-source-already-added = That source is already in your list.
-settings-source-save-failed = Couldn't save your sources: { $error }
-# Under a source in the list, when its Test found that it works.
-settings-source-answered = This source answered.
 
 ## Music videos
 
@@ -459,38 +425,6 @@ settings-app-icon-lit-line = Lit line
 settings-app-icon-duet = Duet
 settings-app-icon-warp = Warp
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Let a Stream Deck plugin on this computer control playback.
-settings-lastfm-connected = Scrobbling what you play to { $name }'s profile.
-settings-lastfm-allow = Allow Aeri on the Last.fm page that opened in your browser.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm wasn't allowed in time
-settings-lastfm-desc = Scrobble what you play to your Last.fm profile.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm isn't available in this build of Aeri.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm signed you out. Connect it again in Settings to keep scrobbling.
-settings-disconnect = Disconnect
-settings-connect = Connect
-settings-listenbrainz-connected = Sending what you play to { $name }'s profile.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Sending what you play to { $name }'s profile on { $server }.
-settings-listenbrainz-desc = Send what you play to your ListenBrainz profile.
-settings-user-token = User token
-settings-listenbrainz-token-hint = Paste your ListenBrainz user token
-settings-listenbrainz-token-link = Get your token on listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = paste your user token first
-settings-listenbrainz-token-refused = ListenBrainz didn't accept that token
-settings-listenbrainz-server = Server
-settings-listenbrainz-server-hint = Leave empty for ListenBrainz, or paste another server's API address
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = the server should be a web address, such as https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = that server address doesn't answer like the ListenBrainz API
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -597,12 +531,6 @@ settings-no-opus-skip = Skip it
 settings-network = Network
 settings-backup-stream = Backup stream when songs stop
 settings-backup-stream-desc = Signed in, when YouTube stops a song with a bot check (this can happen on a VPN), play it from a stream that comes with the video. Uses more data.
-settings-local-network = Find speakers on your network
-settings-local-network-desc = Look for AirPlay and Chromecast speakers on your network, so the music can play on them. Your firewall may ask once to let the app through.
-settings-local-network-hint = Your firewall may ask to let the app through
-settings-airplay-searching = Looking for speakers…
-settings-speakers-searching-more = Looking for more…
-settings-speakers-none = No speakers found
 settings-backup-stream-prompt-title = Playback stopped
 settings-backup-stream-prompt-body = YouTube stopped this song with a bot check, which can happen on a VPN. A backup stream can play it instead. It comes with the video, so it uses more data.
 settings-backup-stream-prompt-enable = Turn on and retry
@@ -612,7 +540,7 @@ settings-proxy = Proxy
 settings-proxy-use-system = Use Windows settings
 settings-proxy-use-system-system = Use system settings
 settings-proxy-off = No proxy
-settings-proxy-desc = Send everything Aeri fetches through a proxy: songs, lyrics, sign-in and Listen together.
+settings-proxy-desc = Send everything Aeri fetches through a proxy: songs, lyrics and sign-in.
 settings-proxy-windows-uses = Windows is set to use { $proxy }.
 settings-proxy-windows-none = Windows isn't set to use a proxy, so Aeri connects directly.
 settings-proxy-environment-sets = The environment sets { $proxy }.
@@ -660,18 +588,6 @@ settings-audio-cache-desc = Songs you play are kept in the cache, so playing one
 settings-audio-cache-limit = Space for played songs
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } of { $limit } used
-settings-history = Keep listening history
-settings-history-desc = Notes what you play and how much of it you hear, for your listening stats. It stays on this computer and isn't sent anywhere. Turned off, nothing new is noted.
-settings-history-data = Listening history
-settings-clear-history = Clear history
-settings-export-history = Export history
-settings-history-cleared = Listening history cleared
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] Exported { $count } play
-   *[other] Exported { $count } plays
-}
-
 ## Keyboard shortcuts
 
 settings-play-pause = Play / pause
@@ -711,37 +627,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Updates
-settings-updates-dev-build = Updates only work in the installed or portable app (this is a development build).
-settings-checking-for-updates = Checking for updates…
-settings-up-to-date = You're on the latest version ({ $version }).
-settings-update-downloading = Downloading { $version }… { $percent }%
-settings-update-ready = Version { $version } is ready. It installs when you close Aeri.
-settings-update-available = Version { $version } is out. { $step }
-settings-update-failed = Couldn't check for updates: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub is limiting update checks from your network. Try again in { $minutes } minute.
-   *[other] GitHub is limiting update checks from your network. Try again in { $minutes } minutes.
-}
-settings-version = Version { $version }.
-settings-automatic-updates-desc-packaged = Check for new versions and tell you when one is out.
-settings-automatic-updates-desc = Download new versions in the background and install them when you close the app.
-settings-automatic-updates = Automatic updates
-settings-update-channel = Update channel
-settings-nightly = Nightly
-settings-stable = Stable
-settings-status = Status
-settings-restart-to-update = Restart to update
 settings-download = Download
-settings-check-now = Check now
-settings-another-copy = Another copy
-settings-another-copy-desc = Aeri is also installed from { $kind }. To remove that copy, run { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = the .deb
-settings-another-copy-arch = the Arch package
-settings-another-copy-rpm = the .rpm
-settings-whats-new = What's new
-settings-whats-new-in = What's new in { $version }
 
 ## About
 
@@ -757,15 +643,3 @@ settings-background = Background
 settings-about-background-credit = A port of Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Fonts and icons
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-    [one] { $shown } download and counting
-   *[other] { $shown } downloads and counting
-}
-settings-counting-downloads = Counting downloads…
-
-settings-sing-desc = Sing's download: { $size }
-settings-sing-none = Not downloaded
-settings-sing-remove = Remove
-settings-sing-removed = Removed Sing's download
-settings-sing-remove-failed = Couldn't remove all of Sing's download: { $error }

@@ -17,21 +17,18 @@ pub struct Variant {
     /// and the larger ones PNGs: on some PCs the taskbar showed the small sizes with black
     /// patches, and a plain bitmap is the form every reader of icons handles.
     ico: &'static [u8],
-    /// A 128 px square of it filled to the edges, for a badge cut to a circle (Discord's
-    /// card): the website serves the same file, at [`Variant::badge_url`].
-    pub badge: &'static [u8],
 }
 
 macro_rules! variant {
     ($id:literal, $label:expr) => {
-        Variant { id: $id, label: $label, ico: include_bytes!(concat!("../assets/icon/variants/", $id, ".ico")), badge: include_bytes!(concat!("../site/badge/", $id, ".png")) }
+        Variant { id: $id, label: $label, ico: include_bytes!(concat!("../assets/icon/variants/", $id, ".ico")) }
     };
 }
 
 pub const CLASSIC: &str = "classic";
 
 pub static ALL: &[Variant] = &[
-    Variant { id: CLASSIC, label: || crate::tr!("settings-app-icon-classic"), ico: include_bytes!("../assets/icon/icon.ico"), badge: include_bytes!("../site/badge/classic.png") },
+    Variant { id: CLASSIC, label: || crate::tr!("settings-app-icon-classic"), ico: include_bytes!("../assets/icon/icon.ico") },
     variant!("official", || "YT Music"),
     variant!("smilering", || crate::tr!("settings-app-icon-smile-ring")),
     variant!("gear", || crate::tr!("settings-app-icon-rust-gear")),
@@ -43,9 +40,6 @@ pub static ALL: &[Variant] = &[
     variant!("fluent", || "Fluent"),
 ];
 
-/// Where the website serves the icons' badges (`site/badge`).
-const BADGE_BASE: &str = "https://aerimusic.app/badge/";
-
 pub fn get(id: &str) -> &'static Variant {
     ALL.iter().find(|v| v.id == id).unwrap_or(&ALL[0])
 }
@@ -53,15 +47,6 @@ pub fn get(id: &str) -> &'static Variant {
 impl Variant {
     pub fn name(&self) -> &'static str {
         (self.label)()
-    }
-
-    pub fn badge_url(&self) -> String {
-        format!("{BADGE_BASE}{}.png", self.id)
-    }
-
-    /// The icon whose badge is at `url`.
-    pub fn by_badge_url(url: &str) -> Option<&'static Self> {
-        ALL.iter().find(|v| url.strip_prefix(BADGE_BASE).and_then(|f| f.strip_suffix(".png")) == Some(v.id))
     }
 
     /// The smallest entry at least `size` px wide (else the largest), as it is in the ICO:
@@ -839,7 +824,7 @@ mod shortcuts {
     pub fn sync(v: &Variant, data_dir: &Path) -> anyhow::Result<usize> {
         let exe = std::env::current_exe()?;
         // Not from a bundle: a development build.
-        let Some(bundle) = crate::update::bundle_of(&exe) else { return Ok(0) };
+        let Some(bundle) = crate::install::bundle_of(&exe) else { return Ok(0) };
         let has_custom = bundle.join(CUSTOM_ICON).exists();
         let mark = data_dir.join(MARK);
         if v.id == super::CLASSIC {
@@ -897,7 +882,7 @@ mod desktop {
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
         let Some(data_home) = data_home else { return Ok(0) };
         let apps = data_home.join("applications");
-        if crate::update::appimage() {
+        if crate::install::appimage() {
             let Some(image) = std::env::var_os("APPIMAGE").map(PathBuf::from).filter(|p| p.is_absolute()) else { return Ok(0) };
             // Leave the integrated icon alone at startup if there is no custom choice.
             if launch && v.id == super::CLASSIC {

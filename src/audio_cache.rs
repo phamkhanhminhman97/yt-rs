@@ -156,8 +156,6 @@ pub enum Skip {
     Stopped,
     Segments,
     Feed,
-    /// A file of one of the user's own sources: theirs, not a copy of YouTube's stream.
-    Source,
     /// Over 40 MB: kept in memory only in part while it plays.
     Windowed,
     Incomplete,
@@ -183,9 +181,6 @@ pub fn whole(shared: &Shared) -> Result<Vec<u8>, Skip> {
     }
     if shared.feed {
         return Err(Skip::Feed);
-    }
-    if shared.own {
-        return Err(Skip::Source);
     }
     if shared.total > crate::stream::WINDOWED_FROM {
         return Err(Skip::Windowed);
@@ -366,8 +361,6 @@ mod tests {
         // HLS segments, and a podcast feed's file.
         assert_eq!(whole(&Shared::segmented(vec![0.0, 7.0], 14_000, None, false)), Err(Skip::Segments));
         assert_eq!(whole(&Shared::feed(1000, 1000, false)), Err(Skip::Feed));
-        // A file of one of the user's own sources, even once it's all there.
-        assert_eq!(whole(&Shared::source(1000, false, false)), Err(Skip::Source));
         // Over 40 MB: windowed while it plays.
         let big = finished(mp4(crate::stream::WINDOWED_FROM as usize + 1), Origin::Stream);
         assert_eq!(whole(&big), Err(Skip::Windowed));
@@ -460,7 +453,7 @@ mod tests {
         let s = finished(mp4(1000), Origin::Stream);
         // The stream began, then the cache was cleared.
         let began = epoch(&d);
-        let freed = crate::cache::clear(&d, false);
+        let freed = crate::cache::clear(&d);
         assert_eq!(freed, 0);
         assert_eq!(store(&d, "late", &s, began, || false), Err(Skip::Cleared));
         assert!(!dir(&d).join("late.cache").exists());
@@ -468,7 +461,7 @@ mod tests {
         assert_eq!(store(&d, "late", &s, epoch(&d), || false), Ok(()));
         // And Clear cache takes it, counted in the cache's size.
         assert!(crate::cache::size(&d) > 1000);
-        assert!(crate::cache::clear(&d, false) > 1000);
+        assert!(crate::cache::clear(&d) > 1000);
         assert!(open(&d, "late", false).is_none());
         let _ = std::fs::remove_dir_all(&d);
     }

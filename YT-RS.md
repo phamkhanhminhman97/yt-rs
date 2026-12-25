@@ -1,6 +1,6 @@
 # yt-rs
 
-yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs), client YouTube Music viết bằng Rust và egui. Fork thêm phần duyệt và xem video của youtube.com. Phần nghe nhạc của Aeri còn nguyên. Giấy phép là GPL-3.0-only như bản gốc.
+yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs), client YouTube Music viết bằng Rust và egui. Fork thêm phần duyệt và xem video của youtube.com, và bỏ những phần của Aeri không cần cho việc xem và nghe trên một máy (mục 3). Giấy phép là GPL-3.0-only như bản gốc.
 
 `README.md` là của fork, viết ngắn cho người dùng. `CONTRIBUTING.md` và các tài liệu khác là của upstream, giữ nguyên để merge không vướng. Phần kỹ thuật riêng của fork ghi ở file này.
 
@@ -13,7 +13,7 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 | Remote | `origin` là https://github.com/phamkhanhminhman97/yt-rs (công khai). `upstream` là https://github.com/grapedjuice/ytm-rs.git, URL push đã vô hiệu |
 | App | `/Applications/yt-rs.app`, bundle id `io.github.phamkhanhminhman97.yt-rs` |
 | Dữ liệu | `~/Library/Application Support/yt-rs` và Keychain service `yt-rs`. Aeri dùng tên `ytm-rs` nên hai app không dùng chung cài đặt hay phiên đăng nhập |
-| Tự cập nhật | tắt. Bản phát hành của Aeri sẽ không ghi đè app này |
+| Tự cập nhật | đã bỏ hẳn khỏi mã. Bản phát hành của Aeri không ghi đè được app này |
 
 ## 2. Tính năng thêm
 
@@ -35,7 +35,38 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 
 Cuộn tới cuối danh sách thì trang tải thêm. Shorts bị ẩn khỏi lưới, trừ tab Shorts của kênh và bộ lọc Shorts.
 
-## 3. Phần dùng lại của Aeri
+## 3. Phần dùng lại và phần đã bỏ của Aeri
+
+Bỏ ngày 25/12/2026. Mã, bản dịch, test và thư viện đi kèm đều đã gỡ.
+
+| Đã bỏ | File của upstream |
+|---|---|
+| Hiện bài đang nghe trên Discord | `src/discord.rs` |
+| Last.fm, ListenBrainz | `src/lastfm.rs`, `src/listenbrainz.rs`, `src/scrobble_*.rs` |
+| Điều khiển từ xa, Stream Deck | `src/remote.rs` |
+| Mở link Spotify, Apple Music, Shazam | `src/elsewhere.rs` |
+| Chuyển playlist Spotify, đăng nhập Spotify | `src/transfer/`, `src/ui/transfer.rs` |
+| Recap và lịch sử nghe trên máy | `src/history.rs`, `src/recap.rs`, `src/raster.rs`, `src/ui/recap*.rs` |
+| Nhận diện bài hát | `src/recognize/`, `src/ui/recognize.rs` |
+| Listen together | `src/jam.rs`, `src/ui/jam.rs`, `server/` |
+| Sing, tách giọng để hát theo | `src/sing/`, `src/ui/sing.rs` |
+| Nguồn nhạc riêng | `src/sources.rs`, `src/dash.rs`, `src/lookups.rs` |
+| Chromecast, AirPlay | `src/chromecast.rs`, `src/airplay.rs`, `src/airplay/` |
+| Tự cập nhật, ghi chú phát hành | `src/update.rs`, `src/ui/notes.rs` |
+
+`src/update.rs` còn lại vài hàm vẫn cần (số bản build, chỗ cài, khởi động lại, đọc GitHub API cho yt-dlp), nay nằm ở `src/install.rs`. `src/destination.rs` chỉ còn thiết bị âm thanh của máy, lựa chọn Chromecast hay AirPlay đã lưu từ trước được đọc thành thiết bị mặc định.
+
+| Số đo | Trước khi bỏ | Sau khi bỏ |
+|---|---|---|
+| File chạy trong app | 42,68 MB | 34,99 MB |
+| Dòng Rust trong `src` | 172.456 | 130.722 |
+| Gói trong `Cargo.lock` | 815 | 778 |
+| RAM ở trang YouTube, cửa sổ 1200x780, hai lượt | 75 và 71 MB | 65 và 77 MB |
+| RAM lúc xem 1080p60, hai lượt | 182 và 188 MB | 171 và 190 MB |
+
+RAM coi như không đổi. Các phần đã bỏ phần lớn nằm yên khi không dùng. Một lần đọc `footprint` ở trang YouTube ra 82 MB, trong đó bộ nhớ đồ hoạ khoảng 33 MB và heap của app khoảng 18 MB.
+
+Phần dùng lại.
 
 | Việc | File của upstream |
 |---|---|
@@ -54,18 +85,18 @@ File mới.
 
 | File | Chứa gì |
 |---|---|
-| `src/fork.rs` | Các hằng tách fork khỏi Aeri. Tên thư mục dữ liệu và Keychain, tên cửa sổ, launch agent, tắt tự cập nhật, chất lượng video mặc định 1080 |
+| `src/fork.rs` | Các hằng tách fork khỏi Aeri. Tên thư mục dữ liệu và Keychain, tên cửa sổ, launch agent, chất lượng video mặc định 1080 |
 | `src/tube.rs` | Gọi InnerTube của youtube.com bằng client WEB (`search`, `browse`, `next`), đọc video, kênh, playlist, trang xem, phụ đề. Có test đơn vị và một test gọi mạng thật tên `live`, mặc định bỏ qua |
 | `src/ui/tube.rs` | Trạng thái các trang YouTube, lưới thẻ, đầu trang kênh và playlist, trang xem, phụ đề, các hàm móc mà mã upstream gọi |
 | `locales/en-US/tube.ftl`, `locales/vi-VN/tube.ftl` | Chữ của phần YouTube. Ngôn ngữ khác rơi về tiếng Anh |
 | `.cargo/config.toml` | Đặt thư mục build ở `~/Library/Caches/yt-rs/target`, ngoài workspace. File này là của riêng máy này vì đường dẫn tính theo vị trí repo, nên nó nằm trong `.git/info/exclude` và không được commit. Clone ở chỗ khác thì Cargo build vào `target/` như upstream |
 
-Chỗ móc vào mã upstream. Tính cả `AGENTS.md` là 18 file, 156 dòng thêm và 30 dòng bỏ (25/12/2026). Danh sách đầy đủ lấy bằng `git diff --stat upstream/main`. Phần lớn chỗ móc có chú thích chứa chữ `yt-rs`.
+Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --stat upstream/main`, trong đó phần lớn dòng bị xoá là của mục 3. Phần lớn chỗ móc có chú thích chứa chữ `yt-rs`.
 
 | File | Thay đổi |
 |---|---|
 | `src/main.rs` | Khai báo hai module `fork` và `tube`, tên cửa sổ, thư mục dữ liệu |
-| `src/vault.rs`, `src/autostart.rs`, `src/update.rs` | Tên Keychain, tên launch agent, `installed()` luôn trả `false` |
+| `src/vault.rs`, `src/autostart.rs` | Tên Keychain, tên launch agent |
 | `src/innertube.rs` | Thêm `player_response` để đọc danh sách phụ đề |
 | `src/ui/mod.rs` | `Page::Tube`, `App.tube`, `START_PAGES` thêm `youtube` và là mặc định, `go()` mở trang kênh, `refresh`, ô tìm kiếm, gọi `tube::pump` mỗi khung hình, giữ video khi đang ở trang xem, lưu cài đặt phụ đề, dev hook `YTM_PAGE` |
 | `src/ui/pages.rs` | Trang xem tự dàn trong cả vùng trang, nhánh `Page::Tube` |
@@ -74,7 +105,7 @@ Chỗ móc vào mã upstream. Tính cả `AGENTS.md` là 18 file, 156 dòng thê
 | `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
 | `src/ui/nowplaying.rs` | `corner_button` và `quality_button` thành `pub(super)`, vẽ phụ đề ở toàn màn hình |
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
-| `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ như biểu tượng Recap |
+| `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
 | `src/video.rs` | Giữ sẵn 6 khung hình, Aeri giữ 12 |
 | `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Biến `MallocLargeCache=0` để macOS không giữ lại khung hình đã giải phóng (chỉ có tác dụng khi mở qua Finder, Dock hay `open`), tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
@@ -109,7 +140,7 @@ cargo test --locked -- --ignored tube::tests::live --nocapture
 
 Lệnh thứ ba gọi youtube.com thật, không đăng nhập. Chạy nó sau khi sửa `src/tube.rs` và khi nghi YouTube đổi câu trả lời. Sau đó chạy app thật và nói rõ đã thử gì.
 
-Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 2031 test qua, 54 test bỏ qua theo mặc định. Test `live` qua.
+Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1618 test qua, 34 test bỏ qua theo mặc định (trước khi bỏ chức năng là 2034 và 54, số chênh là test của phần đã bỏ). Test `live` qua.
 
 ## 7. Kéo bản vá từ upstream
 
@@ -120,7 +151,12 @@ git fetch --no-tags upstream
 git diff --binary e906fcf upstream/main | git apply --3way --index
 ```
 
-File không xung đột được sửa và đưa vào index sẵn. File xung đột có dấu `<<<<<<<`, sửa tay rồi `git add`. `README.md` thì giữ bản của fork bằng `git checkout --ours README.md && git add README.md`. Các xung đột khác hay nằm ở những chỗ móc trong bảng mục 4, nhiều nhất là `src/ui/mod.rs` và `src/ui/shell.rs`.
+File không xung đột được sửa và đưa vào index sẵn. File xung đột có dấu `<<<<<<<`, sửa tay rồi `git add`. `README.md` thì giữ bản của fork bằng `git checkout --ours README.md && git add README.md`. Upstream sửa một file đã bỏ ở mục 3 thì `git rm` file đó. Các xung đột khác hay nằm ở những chỗ móc trong bảng mục 4 và những chỗ từng gọi tới phần đã bỏ, nhiều nhất là `src/backend.rs`, `src/audio.rs`, `src/ui/mod.rs`, `src/ui/pages.rs` và `src/ui/shell.rs`. Từ khi bỏ chức năng, xung đột sẽ nhiều hơn trước. Nếu chỉ cần theo kịp YouTube thì lấy riêng các file hay phải sửa.
+
+```sh
+git diff --binary e906fcf upstream/main -- src/innertube.rs src/hls.rs src/ytdlp.rs src/login.rs src/ytm.rs src/ytmapi.rs | git apply --3way --index
+```
+
 
 Chạy lại ba lệnh ở mục 6, commit, rồi thay `e906fcf` ở mục này và mục 1 bằng mốc mới (`git rev-parse --short upstream/main`).
 
@@ -169,8 +205,11 @@ Xem cửa sổ đang ở đâu bằng `CGWindowListCopyWindowInfo` (một file S
 - App đã cài ở `/Applications`, mở theo cách thường bằng `open`. Cửa sổ 1200x780 hiện trang YouTube với bảng thịnh hành.
 - Tải máy khi phát. Bản release phát 1080p60 dùng khoảng 75 tới 100% một lõi (14 mẫu cách nhau một giây). Bản tối ưu chưa bật LTO phát 1080p30 dùng khoảng 45 tới 50% một lõi.
 
+Kiểm lại sau khi bỏ chức năng, cũng ở chế độ nền và không đăng nhập. Trang YouTube, trang xem, toàn màn hình, các tab Cài đặt, menu chọn thiết bị âm thanh, tìm nhạc, Khám phá, phát nhạc kèm lời, hàng đợi, mini player.
+
 Chưa kiểm.
 
+- Mã riêng của Windows và Linux sau khi bỏ chức năng. Máy này không biên dịch được hai hệ đó. Các script đóng gói trong `linux/`, `installer/` và `.github/` vẫn là của Aeri, có chỗ còn nhắc tới phần đã bỏ.
 - Các thao tác ghi khi đã đăng nhập. Gồm bấm Đăng ký, thích, lưu vào Xem sau, gửi bình luận, và lịch sử xem sau bản sửa ngày 25/12. Phần xem (đề xuất, Kênh đăng ký, Video đã xem, trạng thái đã đăng ký, đọc bình luận) đã chạy với tài khoản thật.
 - Toàn màn hình thật của macOS.
 

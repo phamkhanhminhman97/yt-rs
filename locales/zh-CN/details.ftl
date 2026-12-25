@@ -11,7 +11,6 @@ nav-your-mixes = 你的混音
 login-youtube = 登录 YouTube Music
 login-lyrics = 验证歌词访问
 login-failed = 登录窗口失败：{ $error }
-login-spotify-failed = Spotify 登录窗口失败：{ $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = 编辑
 backend-error = { $operation } 失败：{ $error }

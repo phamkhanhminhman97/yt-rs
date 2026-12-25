@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = ダウンロード済み（.{ $ext }）
 ui-audio-origin-podcast = ポッドキャスト
 ui-audio-origin-cached = YouTube Music のストリーミング（キャッシュ済み）
 ui-audio-origin-cached-premium = Premium のストリーミング（キャッシュ済み）
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = 取得元：{ $name }
 ui-audio-more = クリックして曲の情報を表示
 ui-duration = 再生時間
 ui-duration-seconds = { $seconds } 秒

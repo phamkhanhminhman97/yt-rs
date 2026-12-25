@@ -1177,18 +1177,6 @@ fn latin(s: &str) -> bool {
 /// translation. After a dash it's Latin letters alone, as "A - B" can be all of a title.
 /// What's left is as YouTube wrote it, full-width letters and all.
 fn title_before_translation(title: &str) -> Option<String> {
-    before_translation(title, false)
-}
-
-/// The title to scrobble: the song's own, without the romanized or English one YouTube adds
-/// after it ("夜に駆ける" for "夜に駆ける (Yoru ni Kakeru)"). A bracket in the title's own
-/// script ("(TVサイズ)") is part of it.
-pub(crate) fn scrobble_title(title: &str) -> String {
-    before_translation(title, true).unwrap_or_else(|| title.to_owned())
-}
-
-/// `title_before_translation`, or with `latin_only` taking off only what's in Latin letters.
-fn before_translation(title: &str, latin_only: bool) -> Option<String> {
     const VERSION_WORDS: &[&str] =
         &["live", "remix", "mix", "edit", "slowed", "sped", "speed", "nightcore", "daycore", "reverb", "acoustic", "instrumental", "inst", "version", "ver", "cover", "demo", "karaoke", "remaster", "remastered", "piano", "tv", "short", "vocal", "from"];
     const GUEST_WORDS: &[&str] = &["feat", "ft", "featuring", "with", "w", "prod"];
@@ -1206,14 +1194,11 @@ fn before_translation(title: &str, latin_only: bool) -> Option<String> {
         return None;
     }
     let extra = fold(extra).to_lowercase();
-    if latin_only && !(extra.chars().any(char::is_alphabetic) && latin(&extra)) {
-        return None;
-    }
     let mut words = extra.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
     let guest = words.clone().next().is_some_and(|w| GUEST_WORDS.contains(&w));
     let version = words.any(|w| VERSION_WORDS.contains(&w)) || ["版", "现场", "現場", "伴奏", "翻唱"].iter().any(|w| extra.contains(w));
     let base = (!guest && !version && base.chars().any(char::is_alphabetic) && !latin(&fold(base))).then(|| base.trim_end().to_owned())?;
-    Some(before_translation(&base, latin_only).unwrap_or(base))
+    Some(title_before_translation(&base).unwrap_or(base))
 }
 
 /// The NetEase recordings that are this song, best first: the same title (or the title
@@ -2512,36 +2497,7 @@ mod netease_tests {
             "夜に駆ける - From THE FIRST TAKE",
         ] {
             assert_eq!(title_before_translation(title), None, "{title}");
-            assert_eq!(scrobble_title(title), title);
         }
-    }
-
-    #[test]
-    fn scrobbles_take_the_title_without_its_romanization() {
-        for (title, own) in [
-            ("夜に駆ける (Yoru ni Kakeru)", "夜に駆ける"),
-            ("夜に駆ける（Yoru ni Kakeru）", "夜に駆ける"),
-            ("夜に駆ける 【Yoru ni Kakeru】", "夜に駆ける"),
-            ("孤勇者 - Warrior of the Darkness", "孤勇者"),
-            // A bracket in the title's own script is part of it, and so is a number.
-            ("曲名 (TVサイズ)", "曲名 (TVサイズ)"),
-            ("曲名 (弾き語り)", "曲名 (弾き語り)"),
-            ("曲名 (2)", "曲名 (2)"),
-            ("曲 (Foo (Bar))", "曲 (Foo (Bar))"),
-            ("曲 [Yoru (Night)]", "曲 [Yoru (Night)]"),
-            ("夜 (w/ Someone)", "夜 (w/ Someone)"),
-            ("夜)", "夜)"),
-            ("孤勇者 (《英雄聯盟》主題曲) - Warrior of the Darkness", "孤勇者 (《英雄聯盟》主題曲)"),
-            ("夜に駆ける (Live)", "夜に駆ける (Live)"),
-            ("夜に駆ける (feat. Someone)", "夜に駆ける (feat. Someone)"),
-            ("Yoru ni Kakeru (夜に駆ける)", "Yoru ni Kakeru (夜に駆ける)"),
-            ("Lemon (Remix)", "Lemon (Remix)"),
-            ("Lemon", "Lemon"),
-        ] {
-            assert_eq!(scrobble_title(title), own, "{title}");
-        }
-        // For lyrics it comes off too.
-        assert_eq!(title_before_translation("曲名 (弾き語り)").as_deref(), Some("曲名"));
     }
 
     #[test]

@@ -61,7 +61,7 @@ pub struct Session {
     #[serde(default)]
     pub visitor_data: Option<String>,
     /// The Google account's own ID (from `datasyncId`), the same across sign-ins: what
-    /// the local listening history tells accounts apart by. Sessions saved before it
+    /// tells accounts apart. Sessions saved before it
     /// was kept get it on their next check.
     #[serde(default)]
     pub user: Option<String>,
@@ -118,15 +118,6 @@ impl Session {
         } else {
             false
         }
-    }
-
-    /// Which account and channel the local listening history files plays under: a short
-    /// hash, never the IDs themselves. `None` until the account's ID is known.
-    pub fn history_key(&self) -> Option<String> {
-        use sha2::Digest;
-        let user = self.user.as_deref()?;
-        let hash = sha2::Sha256::digest(format!("{user}|{}", self.page_id.as_deref().unwrap_or("")));
-        Some(hash[..8].iter().map(|b| format!("{b:02x}")).collect())
     }
 
     /// The brand channel this session acts as; `None` for the Google account's own.

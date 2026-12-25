@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = Завантажено (.{ $ext })
 ui-audio-origin-podcast = Подкаст
 ui-audio-origin-cached = Потік YouTube Music, збережено на диску
 ui-audio-origin-cached-premium = Потік Premium, збережено на диску
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = З { $name }
 ui-audio-more = Клацніть, щоб дізнатися про трек
 ui-duration = Тривалість
 ui-duration-seconds = { $seconds } с

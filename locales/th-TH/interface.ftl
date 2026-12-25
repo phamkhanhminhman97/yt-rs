@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = ดาวน์โหลดแล้ว (.{ $ext })
 ui-audio-origin-podcast = พอดแคสต์
 ui-audio-origin-cached = สตรีม YouTube Music ที่เก็บไว้ในดิสก์
 ui-audio-origin-cached-premium = สตรีม Premium ที่เก็บไว้ในดิสก์
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = จาก { $name }
 ui-audio-more = คลิกเพื่อดูข้อมูลเพลง
 ui-duration = ระยะเวลา
 ui-duration-seconds = { $seconds } วินาที

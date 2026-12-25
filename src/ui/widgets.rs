@@ -679,20 +679,9 @@ pub fn icon_turned(ui: &Ui, center: Pos2, glyph: char, size: f32, color: Color32
     ui.painter().add(egui::epaint::TextShape::new(pos, g, color).with_angle(angle));
 }
 
-/// Dark or light text, whichever reads on `bg`.
-pub fn contrast(bg: Color32) -> Color32 {
-    let l = 0.299 * bg.r() as f32 + 0.587 * bg.g() as f32 + 0.114 * bg.b() as f32;
-    if l > 150.0 { Color32::from_gray(20) } else { Color32::WHITE }
-}
-
 /// Rounded pill button. `primary` = white with dark text (YouTube Music's Play button).
 pub fn pill(ui: &mut Ui, label: &str, glyph: Option<char>, primary: bool) -> Response {
     pill_button(ui, label, glyph, primary, true, None, 0.0).0
-}
-
-/// A [`pill`] at least `width` wide, its label in the middle.
-pub fn pill_at_least(ui: &mut Ui, label: &str, glyph: Option<char>, primary: bool, width: f32) -> Response {
-    pill_button(ui, label, glyph, primary, true, None, width).0
 }
 
 /// How wide `pill` draws this label, for centering a row of them.
@@ -1263,15 +1252,6 @@ fn cover_fill(ui: &Ui, rect: Rect, thumbs: &[Thumb], song: Option<&Track>, tint:
     }
 }
 
-/// The middle of the cover at `url` filling `rect`, whatever its shape, fetched `px` wide:
-/// rects of different sizes showing one cover share the picture.
-pub fn paint_cover_slice(ui: &Ui, url: &str, rect: Rect, radius: f32, px: u32, tint: Color32) {
-    if crate::covers::hidden() {
-        return;
-    }
-    remote_shown_with(ui, &sized(url, px), rect, radius, tint, |size| fill_uv(file_cover_uv(size), rect.size()));
-}
-
 /// The middle of a cover's square `uv` that fills a rect of `size`, whatever its shape.
 fn fill_uv(uv: Rect, size: Vec2) -> Rect {
     let aspect = size.x / size.y.max(1.0);
@@ -1685,13 +1665,6 @@ pub fn menu_popup<'a>(resp: &Response) -> egui::Popup<'a> {
     egui::Popup::menu(resp).frame(theme::menu_frame(&resp.ctx.global_style()))
 }
 
-/// [`menu_popup`] open while `open` is, for a dropdown inside another menu: egui keeps
-/// one menu open at a time, so opening this one the usual way would close that menu.
-pub fn menu_popup_bool<'a>(resp: &Response, open: &'a mut bool) -> egui::Popup<'a> {
-    popup_extras(&resp.ctx, egui::Popup::default_response_id(resp), *open);
-    egui::Popup::menu(resp).open_bool(open).frame(theme::menu_frame(&resp.ctx.global_style()))
-}
-
 /// A menu that a right-click anywhere on `resp` opens at the pointer, even over the
 /// buttons and links inside it, which take the click themselves. Any other click on
 /// it closes the menu.
@@ -2081,7 +2054,7 @@ pub fn song_actions_rest(ui: &mut Ui, t: &Track, album: Option<&str>, queued: Op
         && menu_action(ui, Some(icon::USER), crate::tr!("player-go-to-artist")) {
             acts.push(Action::Open(Target::Artist(id.to_owned())));
         }
-    if crate::jam::is_video_id(&t.id) && menu_action(ui, Some(icon::MUSIC), crate::tr!("ui-song-info")) {
+    if crate::link::is_video_id(&t.id) && menu_action(ui, Some(icon::MUSIC), crate::tr!("ui-song-info")) {
         acts.push(Action::SongInfo(t.clone()));
     }
     if crate::ytm::upload_entity(&t.id).is_some() {
@@ -2247,7 +2220,7 @@ pub struct RowOpts {
     /// whole list, so its album and plays columns line up from row to row.
     pub plays_col: bool,
     /// A count shown in place of the song's own. For the row only: it doesn't travel with
-    /// the song to the queue or a jam, as `Track::plays` does.
+    /// the song to the queue, as `Track::plays` does.
     pub plays: Option<u64>,
     /// The duration column's width, whether or not this song has one: set for a whole list
     /// (`list_dur_w`), so its album column lines up from row to row.
@@ -2259,8 +2232,6 @@ pub struct RowOpts {
     pub liked: bool,
     /// In the queue: who or what added the song, as shown ("Added by Sam").
     pub added: Option<String>,
-    /// Choosing a match for the Spotify transfer: a click picks the song and its cover plays it.
-    pub pick: bool,
     /// Selecting songs: a checkbox leads the row; `Some(true)` when this one is picked.
     pub selected: Option<bool>,
     /// The row in your own playlist, so its menu can take it out.
@@ -2364,13 +2335,12 @@ pub fn double_click_to_play(ui: &Ui) -> bool {
     ui.data(|d| d.get_temp::<bool>(double_click_id())).unwrap_or(false)
 }
 
-/// Whether `resp` should play the track row. With Double-click to play on (unless `pick`
-/// is choosing a song for another action): a double click, a single click on the cover's
+/// Whether `resp` should play the track row. With Double-click to play on : a double click, a single click on the cover's
 /// play icon, or Enter or a screen reader's press on the row, as those have no second click.
 /// Otherwise any click. The cover plays on its first click only: the second of a double one
 /// would play the song again, which pauses it.
-pub fn row_activated(ui: &Ui, resp: &Response, pick: bool) -> bool {
-    if !pick && double_click_to_play(ui) {
+pub fn row_activated(ui: &Ui, resp: &Response) -> bool {
+    if double_click_to_play(ui) {
         if on_play_icon(ui, resp) { !resp.double_clicked() } else { resp.double_clicked() || keyed(resp) }
     } else {
         resp.clicked()
@@ -2418,16 +2388,15 @@ pub struct Click {
 }
 
 /// What `resp`, a song row in a list that can pick songs, was clicked for. `selecting`:
-/// some are picked or the Select button is on, which is `mode`; `pick`: choosing a song for
-/// a transfer, where a click picks it for that.
-pub fn row_click(ui: &Ui, resp: &Response, pick: bool, selecting: bool, mode: bool) -> RowClick {
+/// some are picked or the Select button is on, which is `mode`.
+pub fn row_click(ui: &Ui, resp: &Response, selecting: bool, mode: bool) -> RowClick {
     let mods = ui.input(|i| i.modifiers);
     // Only the mouse clicks the checkbox: Enter or a screen reader's press plays the row
     // wherever the pointer rests.
     let on_box = selecting && resp.clicked_by(egui::PointerButton::Primary) && on_checkbox(ui, resp);
     let on_play = !selecting && on_play_icon(ui, resp);
     let click = Click { clicked: resp.clicked(), mouse: resp.clicked_by(egui::PointerButton::Primary), double: resp.double_clicked(), on_box, on_play, command: mods.command, shift: mods.shift };
-    row_click_does(click, !pick && double_click_to_play(ui), selecting, mode)
+    row_click_does(click, double_click_to_play(ui), selecting, mode)
 }
 
 /// What `c` does on a song row: with Double-click to play (`double_to_play`) a mouse click
@@ -2524,15 +2493,13 @@ pub fn track_row_with_artist_links(ui: &mut Ui, t: &Track, o: &RowOpts, video_id
     // While dragging, only the drop place should show. Not from the press: the row's drag
     // grip counts as dragged from then, which hid a hover-only ⋮ before its click landed.
     let hovered = pointer_on(&base) && (ui.ctx().dragged_id().is_none() || !ui.input(|i| i.pointer.is_decidedly_dragging()));
-    let like_on_hover = !o.pick && o.selected.is_none();
+    let like_on_hover = o.selected.is_none();
     let (rating, show_rating, dimmed) = super::ratings::row(ui, t, o.liked, hovered && like_on_hover);
     let rating = rating.filter(|r| show_rating && (*r != SongRating::Indifferent || like_on_hover));
     let opacity = if o.hidden { 0.45 } else if dimmed { 0.58 } else { 1.0 };
     let dur_w = row_duration_width(o.dur_w, o.queue_remove.is_some());
     let rating_w = if show_rating { 28.0 } else { 0.0 };
-    // Picking: the cover (left 54 px) plays, the rest of the row picks.
-    let hit_left = if o.pick && o.number.is_none() { rect.left() + 54.0 } else { rect.left() };
-    let hit_rect = Rect::from_min_max(pos2(hit_left, rect.top()), pos2(rect.right() - 42.0, rect.bottom()));
+    let hit_rect = Rect::from_min_max(rect.min, pos2(rect.right() - 42.0, rect.bottom()));
     let resp = named(ui.interact(hit_rect, base.id.with("play"), Sense::click()), &song_name(&t.title, t.explicit)).on_hover_cursor(egui::CursorIcon::PointingHand);
     let h = theme::anim_bool(ui.ctx(), base.id.with("h"), hovered, 0.15);
     // Grows or shrinks on the row's own place, the list around it staying put.
@@ -2570,12 +2537,6 @@ pub fn track_row_with_artist_links(ui: &mut Ui, t: &Track, o: &RowOpts, video_id
     if o.selected == Some(true) {
         ui.painter().rect_filled(rect, rl.radius, theme::with_alpha(o.accent, 0.14));
     }
-    if o.pick {
-        let p = theme::anim_bool(ui.ctx(), base.id.with("p"), resp.hovered(), 0.12);
-        if p > 0.0 {
-            ui.painter().rect_stroke(rect, rl.radius, egui::Stroke::new(1.5, theme::with_alpha(o.accent, p)), egui::StrokeKind::Inside);
-        }
-    }
     let mut x = rect.left() + rl.pad;
     let cy = rect.center().y;
     if let Some(on) = o.selected {
@@ -2600,12 +2561,6 @@ pub fn track_row_with_artist_links(ui: &mut Ui, t: &Track, o: &RowOpts, video_id
         if dimmed {
             ui.painter().rect_filled(img, tr, theme::panel(1.0 - opacity));
         }
-        if o.pick {
-            let play = named(ui.interact(img, base.id.with("cover"), Sense::click()), crate::tr!("ui-play")).on_hover_text(crate::tr!("ui-play")).on_hover_cursor(egui::CursorIcon::PointingHand);
-            if play.clicked() {
-                acts.push(Action::Play(vec![t.clone()], 0));
-            }
-        }
         if bars {
             ui.painter().rect_filled(img, tr, theme::shade(0.45));
             equalizer(ui, img.shrink(10.0), o.time, bars_on, Color32::WHITE);
@@ -2618,7 +2573,6 @@ pub fn track_row_with_artist_links(ui: &mut Ui, t: &Track, o: &RowOpts, video_id
     };
     if resp.clicked_by(egui::PointerButton::Primary) {
         let on_play = o.selected.is_none()
-            && !o.pick
             && ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| play_rect.contains(p));
         ui.data_mut(|d| d.insert_temp(resp.id.with("on-play"), on_play));
     }
@@ -3398,6 +3352,20 @@ pub fn shimmer_band(ui: &Ui, r: Rect, radius: f32, time: f64) {
     if band.width() > 0.0 {
         ui.painter().rect_filled(band, radius, theme::glass_panel(0.04));
     }
+}
+
+/// The card a dialog is drawn on.
+pub fn modal_frame() -> egui::Frame {
+    let look = &crate::preset::active().app;
+    // A theme's own dialog fill; see-through only when what's behind is really frosted.
+    let wanted = look.menu_look.dialog_alpha.unwrap_or(look.menu_look.alpha);
+    let alpha = if look.glass.dialog.is_some() && crate::shader::glass_ready() { wanted } else { wanted.max(0.85) };
+    let dark = crate::preset::colour(&look.menu_color).map_or(Color32::from_gray(28), |c| theme::with_alpha(c, alpha));
+    egui::Frame::new()
+        .fill(if theme::light() { theme::surface_fill() } else { dark })
+        .stroke(if look.dialog_bottom_line { egui::Stroke::NONE } else { egui::Stroke::new(1.0, Color32::from_gray(if theme::light() { 222 } else { 44 })) })
+        .corner_radius(theme::menu_radius())
+        .shadow(egui::epaint::Shadow { offset: [0, 24], blur: 70, spread: 0, color: theme::shade(0.55) })
 }
 
 /// Paint a remote image into `rect`: the skeleton's shimmer while it downloads (not
@@ -4529,14 +4497,10 @@ mod menu_look_tests {
 
     #[test]
     fn menus_and_submenus_are_painted_alike() {
-        use super::{context_popup, menu_popup, menu_popup_bool, right_click_menu, show_submenu};
+        use super::{context_popup, menu_popup, right_click_menu, show_submenu};
         let id = egui::Popup::default_response_id;
         painted_as_menu(PointerButton::Primary, |_, b| {
             menu_popup(b).show(|ui| ui.label("Play next"));
-            id(b)
-        });
-        painted_as_menu(PointerButton::Primary, |_, b| {
-            menu_popup_bool(b, &mut true).show(|ui| ui.label("Play next"));
             id(b)
         });
         painted_as_menu(PointerButton::Secondary, |_, b| {
@@ -4793,7 +4757,6 @@ mod double_click_tests {
             time: 0.0,
             liked: false,
             added: None,
-            pick: false,
             selected,
             remove: None,
             queue_remove: None,
@@ -4819,13 +4782,12 @@ mod double_click_tests {
             let ctx = egui::Context::default();
             set_double_click_to_play(&ctx, double_to_play);
             let mut h = Self { ctx, time: 0.0, page: Page::Library(LibTab::Songs), sel: Selection::default(), mid: Pos2::ZERO, row: None };
-            h.frame(vec![], false);
+            h.frame(vec![]);
             h
         }
 
-        /// A frame with `events`; whether the row played, and with `transfer` a click picks
-        /// for a transfer.
-        fn frame(&mut self, events: Vec<Event>, transfer: bool) -> bool {
+        /// A frame with `events`; whether the row played.
+        fn frame(&mut self, events: Vec<Event>) -> bool {
             self.time += 0.05;
             let track = Track { id: "t1".into(), title: "Song".into(), ..Track::default() };
             let (sel, page) = (&mut self.sel, &self.page);
@@ -4836,7 +4798,7 @@ mod double_click_tests {
                 let selecting = sel.on(page);
                 let resp = track_row(ui, &track, &opts(selecting.then(|| sel.rows.contains(&0))), &mut Vec::new());
                 row = Some(resp.id);
-                let click = row_click(ui, &resp, transfer, selecting, sel.active);
+                let click = row_click(ui, &resp, selecting, sel.active);
                 played = sel.click(page, 0, None, click);
             });
             output.textures_delta.clear();
@@ -4857,8 +4819,8 @@ mod double_click_tests {
         /// Press and let go at `mid`; whether it played.
         fn click_at(&mut self, mid: Pos2, modifiers: Modifiers) -> bool {
             // Held through the click, as egui reads them.
-            let a = self.frame(vec![Event::ModifiersChanged(modifiers), Event::PointerMoved(mid), Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed: true, modifiers }], false);
-            let b = self.frame(vec![Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed: false, modifiers }], false);
+            let a = self.frame(vec![Event::ModifiersChanged(modifiers), Event::PointerMoved(mid), Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed: true, modifiers }]);
+            let b = self.frame(vec![Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed: false, modifiers }]);
             a || b
         }
     }
@@ -4879,9 +4841,9 @@ mod double_click_tests {
         let mut h = Harness::new(true);
         let row = h.row.unwrap();
         h.ctx.memory_mut(|m| m.request_focus(row));
-        h.frame(vec![], false);
+        h.frame(vec![]);
         let enter = Event::Key { key: Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
-        assert!(h.frame(vec![enter], false), "the keyboard has no double click: Enter plays");
+        assert!(h.frame(vec![enter]), "the keyboard has no double click: Enter plays");
         assert!(h.sel.rows.is_empty(), "and doesn't pick");
     }
 
@@ -4920,9 +4882,9 @@ mod double_click_tests {
         h.time += 1.0;
         let (row, at) = (h.row.unwrap(), h.on_box());
         h.ctx.memory_mut(|m| m.request_focus(row));
-        h.frame(vec![Event::PointerMoved(at)], false);
+        h.frame(vec![Event::PointerMoved(at)]);
         let enter = Event::Key { key: Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
-        assert!(h.frame(vec![enter], false), "Enter plays, not the checkbox under the pointer");
+        assert!(h.frame(vec![enter]), "Enter plays, not the checkbox under the pointer");
         assert_eq!(h.sel.rows, [0].into(), "and leaves the picks alone");
     }
 
@@ -4936,15 +4898,6 @@ mod double_click_tests {
     }
 
     #[test]
-    fn choosing_a_transfer_match_a_single_click_picks_it_with_double_click_to_play_on() {
-        let mut h = Harness::new(true);
-        let mid = h.mid;
-        h.frame(vec![Event::PointerMoved(mid), Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE }], true);
-        assert!(h.frame(vec![Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE }], true));
-        assert!(h.sel.rows.is_empty());
-    }
-
-    #[test]
     fn without_double_click_to_play_a_click_plays() {
         let mut h = Harness::new(false);
         assert!(h.click(Modifiers::NONE));
@@ -4952,19 +4905,19 @@ mod double_click_tests {
     }
 
     #[test]
-    fn row_activated_waits_for_the_double_click_unless_a_transfer_match_is_being_chosen() {
+    fn row_activated_waits_for_the_double_click() {
         let ctx = egui::Context::default();
         set_double_click_to_play(&ctx, true);
         let track = Track { id: "t1".into(), title: "Song".into(), ..Track::default() };
         let mut time = 0.0;
         let mut frame = |events: Vec<Event>| {
             time += 0.05;
-            let mut got = (Pos2::ZERO, false, false);
+            let mut got = (Pos2::ZERO, false);
             let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(600.0, 200.0))), time: Some(time), events, ..Default::default() };
             let mut output = ctx.run_ui(input, |ui| {
                 let mid = ui.cursor().min + vec2(200.0, 24.0);
                 let resp = track_row(ui, &track, &opts(None), &mut Vec::new());
-                got = (mid, row_activated(ui, &resp, false), row_activated(ui, &resp, true));
+                got = (mid, row_activated(ui, &resp));
             });
             output.textures_delta.clear();
             got
@@ -4972,7 +4925,7 @@ mod double_click_tests {
         let (mid, ..) = frame(vec![]);
         let press = |pressed| Event::PointerButton { pos: mid, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
         frame(vec![Event::PointerMoved(mid), press(true)]);
-        assert_eq!(frame(vec![press(false)]), (mid, false, true), "one click: only the transfer pick");
+        assert_eq!(frame(vec![press(false)]), (mid, false), "one click");
         frame(vec![press(true)]);
         assert!(frame(vec![press(false)]).1, "a double click plays");
     }

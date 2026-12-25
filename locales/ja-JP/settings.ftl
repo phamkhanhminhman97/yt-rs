@@ -10,7 +10,6 @@
 settings-playback = 再生
 settings-lyrics = 歌詞
 settings-appearance = 外観
-settings-connections = 連携
 settings-account = アカウント
 settings-general = 一般
 settings-keyboard-shortcuts = キーボードショートカット
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie ヘッダー（SAPISID=…; SID=…）
 settings-sign-in = ログイン
 settings-no-channel = { $name }（チャンネルなし）
 settings-another-channel = 別のチャンネル
-settings-channel-not-during-transfer = 移行中は利用できません
 settings-switching = 切り替え中…
 settings-music-premium = 自分のアカウントは YouTube Music Premium です
 settings-music-premium-desc = Music Premium でログインしていると曲の開始が遅い場合にオンにしてください。高速な内蔵プレイヤーで開始し、YouTube に拒否された場合は通常の方法で再生します。
@@ -116,7 +114,7 @@ settings-ratings-list-icons-desc = 再生時間の横に評価を表示します
 settings-ratings-dim-disliked = 低評価の曲を薄く表示
 settings-ratings-dim-disliked-desc = 曲一覧で低評価の曲を控えめな色で表示します。
 settings-ratings-skip-disliked = 低評価を付けたら次の曲へ
-settings-ratings-skip-disliked-desc = YouTube Music で低評価の登録が完了すると、次の曲に進みます。「一緒に聴く」セッションのゲストはホストの再生に従います。
+settings-ratings-skip-disliked-desc = YouTube Music で低評価の登録が完了すると、次の曲に進みます。
 settings-ratings-dislike-notices = 低評価の通知
 settings-ratings-dislike-notices-desc = 低評価を保存または取り消したときに通知します。
 settings-ratings-unlike-notices = 高評価を取り消したときの通知
@@ -146,12 +144,7 @@ settings-pin-a = ピン留め A
 settings-pin-b = ピン留め B
 settings-pin-none = 未設定
 settings-this-computer = このパソコン
-settings-on-your-network = ネットワーク上
 settings-playing-on = { $name } で再生中
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = 再生先：{ $name }
-settings-connecting-to = { $name } に接続中…
-settings-couldnt-play-on = { $name } で再生できなかったため、このパソコンで再生します
 settings-windows-default = Windows の既定
 settings-system-default = システムの既定
 settings-not-connected = { $name }（未接続）
@@ -175,7 +168,7 @@ settings-centre = 中央
 ## Equalizer
 
 settings-equalizer = イコライザー
-settings-equalizer-desc = 低音から高音まで音質を調整します。効果は自分の再生時にのみ適用され、ダウンロードした音源や「一緒に聴く」の他の参加者には影響しません。
+settings-equalizer-desc = 低音から高音まで音質を調整します。
 settings-preset = プリセット
 settings-custom = カスタム
 settings-equalizer-preset = イコライザーのプリセット
@@ -211,32 +204,6 @@ settings-reverb-room-size = 空間の大きさ
 settings-reverb-room = 部屋
 settings-reverb-hall = ホール
 settings-reverb-big-hall = 大きなホール
-settings-playback-speed-jam-note = 「一緒に聴く」セッション中は通常の再生速度に戻り、全員が同じ曲を聴けるようにします。
-
-## Sources: audio sources the listener adds themselves, asked for a song before YouTube Music. Aeri comes with none.
-
-settings-sources = 音源の取得元
-settings-sources-empty = 独自の音源の取得元を追加すると、そこで利用できる曲を再生できます。Aeri 自体は音源の取得元を提供していません。
-settings-sources-note = YouTube Music よりも先に、上から順に取得元を確認します。変更は次の曲から適用されます。
-settings-sources-downloads = 追加した取得元からダウンロード
-settings-sources-downloads-desc = 追加した取得元で利用できる曲は、そこからダウンロードします。ダウンロード形式が MP3 の場合を除き、元のファイル形式のまま保存します。ロスレス音源はファイルサイズが10倍以上になることがあり、自動ダウンロードにも適用されます。
-settings-source-address = 取得元のアドレス
-settings-source-add = 追加
-settings-source-kept-note = アドレスは Windows 資格情報マネージャーに保存されます。利用できない場合は、自分だけが読み取れるファイルに保存されます。
-settings-source-kept-note-system = アドレスはシステムのキーリングに保存されます。利用できない場合は、自分だけが読み取れるファイルに保存されます。
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name }（{ $host }）を追加しました。
-# Under the source address, when it can't be added.
-settings-source-bad-address = 音源の取得元として有効なアドレスではありません。
-settings-source-insecure = https:// のアドレスを使用してください。暗号化されていない http:// は、このパソコンまたは自宅のネットワークでのみ利用できます。
-settings-source-unreachable = 指定したアドレスに接続できませんでした。サービスが停止しているか、ネットワークまたはインターネット接続事業者によってブロックされている可能性があります。
-settings-source-not-a-source = 指定したアドレスから音源の取得元として有効な応答がありませんでした。
-settings-source-no-search = この取得元は曲の検索に対応していないため、利用できません。
-settings-source-declined = この取得元は Aeri からのリクエストを受け付けていません。
-settings-source-already-added = この取得元はすでに追加されています。
-settings-source-save-failed = 音源の取得元を保存できませんでした：{ $error }
-settings-source-answered = この取得元は応答しました。
-
 ## Music videos
 
 settings-music-videos = ミュージックビデオ
@@ -426,38 +393,6 @@ settings-app-icon-lit-line = ライトライン
 settings-app-icon-duet = デュエット
 settings-app-icon-warp = ワープ
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = この PC の Stream Deck プラグインから再生を操作できるようにします。
-settings-lastfm-connected = 再生履歴を { $name } のプロフィールに送信しています。
-settings-lastfm-allow = ブラウザーで開いた Last.fm のページで Aeri を許可してください。
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm の承認が時間内に完了しませんでした
-settings-lastfm-desc = 再生履歴を Last.fm のプロフィールに送信（スクロブル）します。
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = この Aeri のビルドでは Last.fm を利用できません。
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm からログアウトされました。スクロブルを続けるには、設定から再接続してください。
-settings-disconnect = 接続を解除
-settings-connect = 接続
-settings-listenbrainz-connected = 再生履歴を { $name } のプロフィールに送信しています。
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = 再生履歴を { $server } 上の { $name } のプロフィールに送信しています。
-settings-listenbrainz-desc = 再生履歴を ListenBrainz のプロフィールに送信します。
-settings-user-token = ユーザートークン
-settings-listenbrainz-token-hint = ListenBrainz のユーザートークンを貼り付け
-settings-listenbrainz-token-link = listenbrainz.org でトークンを取得
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = 先にユーザートークンを貼り付けてください
-settings-listenbrainz-token-refused = ListenBrainz にトークンが拒否されました
-settings-listenbrainz-server = サーバー
-settings-listenbrainz-server-hint = ListenBrainz の場合は空のままにし、別サーバーの場合は API アドレスを貼り付けます
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = サーバーは https://music.example.com/apis/listenbrainz/1 のようなウェブアドレスにしてください
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = 指定したサーバーから ListenBrainz API として有効な応答がありません
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -564,12 +499,6 @@ settings-no-opus-skip = スキップ
 settings-network = ネットワーク
 settings-backup-stream = 再生停止時に代替ストリームを使用
 settings-backup-stream-desc = ログイン中に YouTube のボット確認で曲の再生が止められた場合（VPN 使用時など）、動画に含まれる音声で再生します。データ通信量が増えます。
-settings-local-network = ネットワーク上のスピーカーを探す
-settings-local-network-desc = ネットワーク上の AirPlay や Chromecast 対応スピーカーを検索し、音楽を再生できるようにします。初回はファイアウォールの許可を求められる場合があります。
-settings-local-network-hint = ファイアウォールがアプリの通信許可を求める場合があります
-settings-airplay-searching = スピーカーを探しています…
-settings-speakers-searching-more = さらに探しています…
-settings-speakers-none = スピーカーが見つかりません
 settings-backup-stream-prompt-title = 再生が停止しました
 settings-backup-stream-prompt-body = YouTube のボット確認により、この曲の再生が停止しました。VPN 使用時などに発生することがあります。代替ストリームを使うと再生できる場合があります。動画を含むため、データ通信量が増えます。
 settings-backup-stream-prompt-enable = 有効にして再試行
@@ -579,7 +508,7 @@ settings-proxy = プロキシ
 settings-proxy-use-system = Windows の設定を使う
 settings-proxy-use-system-system = システムの設定を使う
 settings-proxy-off = プロキシなし
-settings-proxy-desc = 曲、歌詞、ログイン、一緒に聴く機能など、Aeri の通信をすべてプロキシ経由にします。
+settings-proxy-desc = 曲、歌詞、ログインなど、Aeri の通信をすべてプロキシ経由にします。
 settings-proxy-windows-uses = Windows は { $proxy } を使うように設定されています。
 settings-proxy-windows-none = Windows にプロキシが設定されていないため、Aeri は直接接続します。
 settings-proxy-environment-sets = 環境変数で { $proxy } が設定されています。
@@ -627,18 +556,6 @@ settings-audio-cache-desc = 再生した曲をキャッシュに保存し、再�
 settings-audio-cache-limit = 再生した曲のキャッシュ上限
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } / { $limit } 使用済み
-settings-history = 再生履歴を残す
-settings-history-desc = 再生した曲と、どれだけ聴いたかを記録し、再生統計に使います。このパソコンにだけ残り、どこにも送信されません。オフにすると、新しい記録は残りません。
-settings-history-data = 再生履歴
-settings-clear-history = 履歴を消去
-settings-export-history = 履歴をエクスポート
-settings-history-cleared = 再生履歴を消去しました
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] 再生を { $count } 件エクスポートしました
-   *[other] 再生を { $count } 件エクスポートしました
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = 再生 / 一時停止
@@ -678,34 +595,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = アップデート
-settings-updates-dev-build = アップデートはインストール版とポータブル版でのみ利用できます。現在は開発ビルドです。
-settings-checking-for-updates = アップデートを確認中…
-settings-up-to-date = 最新バージョン（{ $version }）を使用しています。
-settings-update-downloading = { $version } をダウンロード中… { $percent }%
-settings-update-ready = バージョン { $version } の準備ができました。Aeri を終了するとインストールされます。
-settings-update-available = バージョン { $version } が公開されました。{ $step }
-settings-update-failed = アップデートを確認できませんでした：{ $error }
-settings-update-rate-limited = GitHub がこのネットワークからのアップデート確認を制限しています。{ $minutes } 分後にもう一度お試しください。
-settings-version = バージョン { $version }。
-settings-automatic-updates-desc-packaged = 新しいバージョンを確認し、公開されたら知らせます。
-settings-automatic-updates-desc = 新しいバージョンをバックグラウンドでダウンロードし、アプリの終了時にインストールします。
-settings-automatic-updates = 自動アップデート
-settings-update-channel = アップデートチャンネル
-settings-nightly = ナイトリー
-settings-stable = 安定版
-settings-status = 状態
-settings-restart-to-update = 再起動してアップデート
 settings-download = ダウンロード
-settings-check-now = 今すぐ確認
-settings-another-copy = 別のインストール先
-settings-another-copy-desc = Aeri は { $kind } からもインストールされています。そのインストールを削除するには、{ $cmd } を実行してください。
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = .deb パッケージ
-settings-another-copy-arch = Arch パッケージ
-settings-another-copy-rpm = .rpm パッケージ
-settings-whats-new = 更新内容
-settings-whats-new-in = { $version } の更新内容
 
 ## About
 
@@ -721,14 +611,3 @@ settings-background = 背景
 settings-about-background-credit = Kawarp の移植版、MIT © Better Lyrics
 settings-fonts-and-icons = フォントとアイコン
 settings-about-fonts-credit = Inter、DM Sans、Google Sans Flex、Figtree、Instrument Sans（SIL OFL 1.1）• Lucide（ISC）
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-   *[other] これまでに { $shown } 件のダウンロード
-}
-settings-counting-downloads = ダウンロード数を集計中…
-
-settings-sing-desc = Sing のダウンロード容量：{ $size }
-settings-sing-none = 未ダウンロード
-settings-sing-remove = 削除
-settings-sing-removed = Sing のダウンロードデータを削除しました
-settings-sing-remove-failed = Sing のダウンロードデータの一部を削除できませんでした：{ $error }

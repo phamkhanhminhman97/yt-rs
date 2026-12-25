@@ -10,7 +10,6 @@
 settings-playback = التشغيل
 settings-lyrics = الكلمات
 settings-appearance = المظهر
-settings-connections = الاتصالات
 settings-account = الحساب
 settings-general = عام
 settings-keyboard-shortcuts = اختصارات لوحة المفاتيح
@@ -60,7 +59,6 @@ settings-cookie-hint = ترويسة Cookie (SAPISID=…; SID=…)
 settings-sign-in = تسجيل الدخول
 settings-no-channel = { $name } (بدون قناة)
 settings-another-channel = قناة أخرى
-settings-channel-not-during-transfer = غير متاح أثناء إجراء عملية نقل
 settings-switching = جارٍ التبديل…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = إظهار التقييمات بجانب ال
 settings-ratings-dim-disliked = تعتيم الأغاني غير المعجب بها
 settings-ratings-dim-disliked-desc = عرض الأغاني غير المعجب بها بألوان باهتة في قوائم الأغاني.
 settings-ratings-skip-disliked = عدم الإعجاب يتخطّى إلى المقطع التالي
-settings-ratings-skip-disliked-desc = الانتقال بعد تأكيد YouTube Music لعدم الإعجاب. يتبع الضيوف في الاستماع معًا تشغيل المضيف.
+settings-ratings-skip-disliked-desc = الانتقال بعد تأكيد YouTube Music لعدم الإعجاب.
 settings-ratings-dislike-notices = إشعارات عدم الإعجاب
 settings-ratings-dislike-notices-desc = إظهار رسالة عند حفظ عدم الإعجاب أو إزالته.
 settings-ratings-unlike-notices = إشعارات إزالة الإعجاب
@@ -144,12 +142,7 @@ settings-pin-a = تثبيت أ
 settings-pin-b = تثبيت ب
 settings-pin-none = لا شيء مثبّت
 settings-this-computer = هذا الجهاز
-settings-on-your-network = على شبكتك
 settings-playing-on = التشغيل على { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = التشغيل على: { $name }
-settings-connecting-to = جارٍ الاتصال بـ { $name }…
-settings-couldnt-play-on = تعذّر التشغيل على { $name }: التشغيل على هذا الجهاز
 settings-windows-default = الافتراضي في Windows
 settings-system-default = الافتراضي في النظام
 settings-not-connected = { $name } (غير متصل)
@@ -173,7 +166,7 @@ settings-centre = الوسط
 ## Equalizer
 
 settings-equalizer = المعادل الصوتي
-settings-equalizer-desc = تشكيل الصوت من الجهير العميق إلى التريبل. يتغيّر ما تسمعه أنت فقط؛ دون التنزيلات أو ما يسمعه الآخرون في الجلسة المشتركة.
+settings-equalizer-desc = تشكيل الصوت من الجهير العميق إلى التريبل.
 settings-preset = إعداد مسبق
 settings-custom = مخصّص
 settings-equalizer-preset = إعداد المعادل الصوتي المسبق
@@ -209,28 +202,6 @@ settings-reverb-room-size = حجم الغرفة
 settings-reverb-room = غرفة
 settings-reverb-hall = قاعة
 settings-reverb-big-hall = قاعة كبيرة
-settings-playback-speed-jam-note = تعود إلى الوضع الطبيعي أثناء وجودك في جلسة مشتركة، حتى يسمع الجميع الأغنية نفسها.
-settings-sources = المصادر
-settings-sources-empty = أضف مصدر صوت خاصاً بك، فتُشغَّل الأغاني منه عندما تكون لديه. لا يوفّر Aeri أي مصادر.
-settings-sources-note = تُسأل بهذا الترتيب، قبل YouTube Music. تسري التغييرات بدءاً من الأغنية التالية.
-settings-sources-downloads = التنزيل من المصادر
-settings-sources-downloads-desc = تأتي الأغاني التي تنزّلها من مصادرك عندما تكون لديها. يُحفظ الملف الأصلي ما لم تكن التنزيلات مضبوطة على MP3. قد تكون الملفات بلا فقدان أكبر بعشر مرات أو أكثر، بما في ذلك الأغاني المنزَّلة تلقائياً.
-settings-source-address = عنوان المصدر
-settings-source-add = إضافة
-settings-source-kept-note = يُحفظ العنوان في إدارة بيانات الاعتماد في Windows، أو، إذا تعذّر استخدامها، في ملف لا يقرأه سواك.
-settings-source-kept-note-system = يُحفظ العنوان في حلقة مفاتيح النظام، أو، إذا تعذّر استخدامها، في ملف لا يقرأه سواك.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = تمت إضافة { $name } ({ $host }).
-# Under the source address, when it can't be added.
-settings-source-bad-address = هذا ليس عنواناً يمكن أن يكون لمصدر.
-settings-source-insecure = استخدم عنوان https://. يعمل http:// العادي فقط على هذا الجهاز أو على شبكتك المنزلية.
-settings-source-unreachable = تعذّر الاتصال بذلك العنوان. قد يكون متوقفاً، أو محظوراً من شبكتك أو مزوّد الإنترنت.
-settings-source-not-a-source = لم يجب ذلك العنوان كما يجيب المصدر.
-settings-source-no-search = لا يستطيع ذلك المصدر البحث عن الأغاني، لذا لا يمكن استخدامه.
-settings-source-declined = لا يقبل هذا المصدر الطلبات من Aeri.
-settings-source-already-added = ذلك المصدر موجود مسبقاً في قائمتك.
-settings-source-save-failed = تعذّر حفظ مصادرك: { $error }
-
 ## Music videos
 
 settings-music-videos = مقاطع الفيديو الموسيقية
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = خط مضيء
 settings-app-icon-duet = ثنائي
 settings-app-icon-warp = انحناء
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = السماح لإضافة Stream Deck على هذا الجهاز بالتحكم في التشغيل.
-settings-lastfm-connected = إرسال سجل ما تشغّله إلى ملف { $name } الشخصي.
-settings-lastfm-allow = اسمح لـ Aeri في صفحة Last.fm التي فُتحت في متصفحك.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = لم يتم السماح لـ Last.fm في الوقت المناسب
-settings-lastfm-desc = إرسال سجل ما تشغّله إلى ملفك الشخصي على Last.fm.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm غير متاح في هذه النسخة من Aeri.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = قام Last.fm بتسجيل خروجك. وصّله مجدداً في الإعدادات لمتابعة التسجيل.
-settings-disconnect = قطع الاتصال
-settings-connect = اتصال
-settings-listenbrainz-connected = إرسال ما تشغّله إلى ملف { $name } الشخصي.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = جارٍ إرسال ما تشغّله إلى ملف { $name } الشخصي على { $server }.
-settings-listenbrainz-desc = إرسال ما تشغّله إلى ملفك الشخصي على ListenBrainz.
-settings-user-token = رمز المستخدم
-settings-listenbrainz-token-hint = الصق رمز المستخدم الخاص بك في ListenBrainz
-settings-listenbrainz-token-link = احصل على الرمز من listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = الصق رمز المستخدم أولاً
-settings-listenbrainz-token-refused = لم يقبل ListenBrainz هذا الرمز
-settings-listenbrainz-server = الخادم
-settings-listenbrainz-server-hint = اتركه فارغاً لـ ListenBrainz، أو الصق عنوان API لخادم آخر
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = يجب أن يكون الخادم عنوان ويب، مثل https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = عنوان هذا الخادم لا يستجيب كواجهة ListenBrainz API
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -558,12 +497,6 @@ settings-no-opus-skip = تخطّيها
 settings-network = الشبكة
 settings-backup-stream = بث احتياطي عند توقف الأغاني
 settings-backup-stream-desc = عند تسجيل الدخول وإيقاف YouTube للأغنية بسبب التحقق من الروبوت (قد يحدث ذلك عند استخدام VPN)، يتم تشغيلها من بث مصاحب للفيديو. يستهلك بيانات أكثر.
-settings-local-network = البحث عن مكبّرات على شبكتك
-settings-local-network-desc = ابحث عن مكبّرات صوت AirPlay وChromecast على شبكتك لتشغيل الموسيقى عليها. قد يطلب جدار الحماية مرة واحدة السماح للتطبيق بالمرور.
-settings-local-network-hint = قد يطلب جدار الحماية السماح للتطبيق بالمرور
-settings-airplay-searching = جارٍ البحث عن مكبّرات…
-settings-speakers-searching-more = جارٍ البحث عن المزيد…
-settings-speakers-none = لم يُعثر على مكبّرات
 settings-backup-stream-prompt-title = توقف التشغيل
 settings-backup-stream-prompt-body = أوقف YouTube هذه الأغنية بسبب التحقق من الروبوت، وهو أمر قد يحدث عند استخدام VPN. يمكن تشغيلها عبر بث احتياطي بدلًا من ذلك، وبما أنه يأتي مع الفيديو فهو يستهلك بيانات أكثر.
 settings-backup-stream-prompt-enable = تشغيل وإعادة المحاولة
@@ -573,7 +506,7 @@ settings-proxy = الوكيل
 settings-proxy-use-system = استخدام إعدادات Windows
 settings-proxy-use-system-system = استخدام إعدادات النظام
 settings-proxy-off = بدون وكيل
-settings-proxy-desc = إرسال كل ما يجلبه Aeri عبر وكيل: الأغاني، الكلمات، تسجيل الدخول، والاستماع معًا.
+settings-proxy-desc = إرسال كل ما يجلبه Aeri عبر وكيل: الأغاني، الكلمات، وتسجيل الدخول.
 settings-proxy-windows-uses = نظام Windows مضبوط لاستخدام { $proxy }.
 settings-proxy-windows-none = نظام Windows غير مضبوط لاستخدام وكيل، لذا يتصل Aeri مباشرةً.
 settings-proxy-environment-sets = تعيّن متغيرات البيئة { $proxy }.
@@ -621,22 +554,6 @@ settings-audio-cache-desc = تُحفظ الأغاني التي تشغّلها ف
 settings-audio-cache-limit = مساحة الأغاني المشغَّلة
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = المستخدم { $used } من { $limit }
-settings-history = الاحتفاظ بسجل الاستماع
-settings-history-desc = يسجّل ما تشغّله ومقدار ما تسمعه، لإحصاءات الاستماع. يبقى على هذا الجهاز ولا يُرسل إلى أي مكان. عند إيقافه لا يُسجَّل شيء جديد.
-settings-history-data = سجل الاستماع
-settings-clear-history = مسح السجل
-settings-export-history = تصدير السجل
-settings-history-cleared = تم مسح سجل الاستماع
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [zero] لم تُصدَّر أي عملية تشغيل
-    [one] صُدِّرت عملية تشغيل واحدة
-    [two] صُدِّرت عمليتا تشغيل
-    [few] صُدِّرت { $count } عمليات تشغيل
-    [many] صُدِّرت { $count } عملية تشغيل
-   *[other] صُدِّرت { $count } عملية تشغيل
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = تشغيل / إيقاف مؤقت
@@ -676,41 +593,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = التحديثات
-settings-updates-dev-build = تعمل التحديثات فقط في التطبيق المثبّت أو النسخة المحمولة (هذه نسخة تطوير).
-settings-checking-for-updates = جارٍ التحقق من وجود تحديثات…
-settings-up-to-date = لديك أحدث إصدار ({ $version }).
-settings-update-downloading = جارٍ تنزيل { $version }… { $percent }%
-settings-update-ready = الإصدار { $version } جاهز. سيتم تثبيته عند إغلاق Aeri.
-settings-update-available = متوفر الإصدار { $version }. { $step }
-settings-update-failed = يعذّر التحقق من وجود تحديثات: { $error }
-settings-update-rate-limited = { $minutes ->
-    [zero] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-    [one] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-    [two] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقتين.
-    [few] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقائق.
-    [many] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-   *[other] يحد GitHub من التحقق من التحديثات على شبكتك. أعد المحاولة بعد { $minutes } دقيقة.
-}
-settings-version = الإصدار { $version }.
-settings-automatic-updates-desc-packaged = التحقق من وجود إصدارات جديدة وإعلامك عند توفر أحدها.
-settings-automatic-updates-desc = تنزيل الإصدارات الجديدة في الخلفية وتثبيتها عند إغلاق التطبيق.
-settings-automatic-updates = التحديثات التلقائية
-settings-update-channel = قناة التحديثات
-settings-nightly = تجريبية (Nightly)
-settings-stable = مستقرة (Stable)
-settings-status = الحالة
-settings-restart-to-update = إعادة التشغيل للتحديث
 settings-download = تنزيل
-settings-check-now = التحقق الآن
-settings-another-copy = نسخة أخرى
-settings-another-copy-desc = تطبيق Aeri مثبّت أيضًا من { $kind }. لإزالة تلك النسخة، شغّل { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = حزمة .deb
-settings-another-copy-arch = حزمة Arch
-settings-another-copy-rpm = حزمة .rpm
-settings-whats-new = ما الجديد
-settings-whats-new-in = ما الجديد في { $version }
 
 ## About
 
@@ -726,18 +609,3 @@ settings-background = الخلفية
 settings-about-background-credit = منفذ منقول من Kawarp، رخصة MIT © Better Lyrics
 settings-fonts-and-icons = الخطوط والأيقونات
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-    [zero] لم يتم تنزيل أي عنصر بعد
-    [one] تنزيل واحد والعدد في ازدياد
-    [two] تنزيلان والعدد في ازدياد
-    [few] { $shown } تنزيلات والعدد في ازدياد
-    [many] { $shown } تنزيلًا والعدد في ازدياد
-   *[other] { $shown } تنزيل والعدد في ازدياد
-}
-settings-counting-downloads = جارٍ حساب التنزيلات…
-settings-sing-desc = تنزيل الغناء: { $size }
-settings-sing-none = غير منزَّل
-settings-sing-remove = إزالة
-settings-sing-removed = تمت إزالة تنزيل الغناء
-settings-sing-remove-failed = تعذّرت إزالة كل تنزيل الغناء: { $error }

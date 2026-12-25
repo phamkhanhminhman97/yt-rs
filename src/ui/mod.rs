@@ -23,15 +23,12 @@ mod find;
 mod hidden;
 mod hotkeys;
 mod integrations;
-mod jam;
 mod karaoke;
 mod lists;
 mod lyric_prefs;
 mod lyrics_ask;
 mod mini;
 mod move_downloads;
-mod notes;
-mod presence;
 mod nowplaying;
 mod offline_playlists;
 mod pace;
@@ -41,9 +38,6 @@ mod playback;
 mod pointer_hide;
 mod queue;
 mod ratings;
-mod recap;
-mod recap_cards;
-mod recap_share;
 mod responses;
 mod resume;
 mod row_drag;
@@ -52,15 +46,12 @@ mod settings_file;
 mod seek_wheel;
 mod shell;
 mod shuffle;
-mod sing;
 mod titlebar;
 mod volume_wheel;
 pub use titlebar::{custom as custom_titlebar, init as init_titlebar, inset as titlebar_inset, set_hwnd as set_titlebar_hwnd};
 #[cfg(target_os = "macos")]
 pub use titlebar::set_view as set_titlebar_view;
-mod transfer;
 mod tube;
-mod recognize;
 mod hook_preview;
 mod song_sound;
 mod undo;
@@ -107,14 +98,8 @@ pub enum Page {
     Playlist(String),
     Artist(String),
     Settings,
-    /// Transfer from Spotify.
-    Transfer,
-    /// Listen together.
-    Jam,
     /// Listen again's own page: its longer list, by the browse params its More link carried.
     ListenAgain(Option<String>),
-    /// Recap: listening stats from the history on this computer.
-    Recap,
     /// One of YouTube's own pages (yt-rs): see `tube`.
     Tube(tube::TubePage),
 }
@@ -307,7 +292,7 @@ pub enum Action {
     Undo,
     /// A song to come dragged to the gap between songs (see `Queue::move_track`), if the
     /// song and its room occurrence, if any, are still at `from`.
-    QueueMove { from: usize, gap: usize, id: String, entry: Option<String> },
+    QueueMove { from: usize, gap: usize, id: String },
     /// A song dragged in from another list, let go at the gap between songs `gap` (see
     /// `Queue::insert_at`).
     QueueInsert { gap: usize, track: Track },
@@ -382,8 +367,6 @@ pub enum Action {
     Mini(bool),
     /// Play/pause what's already loaded (a card's button on the playing item).
     TogglePlay,
-    /// A song chosen on the search page as the Spotify transfer's match.
-    TransferPick(Track),
 }
 
 /// Giving memory back while the window stays hidden (`trim_hidden`).
@@ -425,11 +408,6 @@ enum Dialog {
     ConfirmDeleteUpload { entity: String, title: String },
     /// Clearing the cache (Settings › Storage), asked about first.
     ConfirmClearCache,
-    /// Clearing the listening history (Settings › Storage), asked about first.
-    ConfirmClearHistory,
-    /// Adding one of the user's own audio sources (Settings › Playback › Sources), each
-    /// asked about first.
-    ConfirmSource(crate::sources::UserSource),
     /// Installing or switching to the theme of this id, which came by a link, asked about
     /// first. Settings › Themes doesn't ask.
     ConfirmTheme(String),
@@ -557,11 +535,6 @@ pub struct Channels {
 /// Settings › Network's connection test: not run (`None`), running (`Some(None)`), or
 /// its answer (works, message).
 type ProxyTest = Option<Option<(bool, String)>>;
-/// A check of a source's address: `Some(None)` while it runs, then what it found.
-type SourceCheck = Option<Option<Result<crate::sources::UserSource, crate::sources::AddError>>>;
-/// A test of one of the saved sources: its address, which tells it from the others and is
-/// never shown, and what came of it (`None` while it runs).
-type SourceTest = Option<(String, Option<Result<(), crate::sources::AddError>>)>;
 type PickedCover = (String, anyhow::Result<Vec<u8>>);
 
 pub struct App {
@@ -571,33 +544,6 @@ pub struct App {
     media: Option<Media>,
     /// Keeps the computer awake while playing.
     awake: Option<crate::awake::Awake>,
-    discord: Option<crate::discord::Discord>,
-    discord_enabled: bool,
-    /// Last state sent to Discord, to send only real changes.
-    discord_sent: Option<crate::discord::Card>,
-    /// How the card looks: Settings › Connections › Discord.
-    discord_prefs: crate::discord::Prefs,
-    /// Artists' pictures for the card's badge, by artist id; `None` while asked or when
-    /// there's none.
-    artist_pics: HashMap<String, Option<crate::discord::Badge>>,
-    /// Local WebSocket for a Stream Deck plugin. Off until Connections enables it.
-    remote: crate::remote::Remote,
-    remote_enabled: bool,
-    /// The Last.fm account scrobbles go to; a sign-in in progress and its outcome.
-    lastfm_user: Option<String>,
-    lastfm_busy: Arc<AtomicBool>,
-    lastfm_result: Arc<std::sync::Mutex<Option<Result<String, String>>>>,
-    /// The ListenBrainz account listens go to; the token being typed, a check of it in
-    /// progress and its outcome.
-    listenbrainz_user: Option<String>,
-    listenbrainz_token: String,
-    /// The server typed in Settings; starts as the connected one, so a reconnect keeps it.
-    listenbrainz_server: String,
-    listenbrainz_busy: Arc<AtomicBool>,
-    listenbrainz_result: Arc<std::sync::Mutex<Option<Result<String, String>>>>,
-    /// The play generation Last.fm and ListenBrainz last heard about, and whether it was
-    /// scrobbled.
-    scrobble: Option<(u64, bool)>,
     /// Last session's song, restored paused: Play starts it from here.
     resume_at: Option<Duration>,
     /// That song came from another device's queue, so playing it here is a new play.
@@ -848,11 +794,6 @@ pub struct App {
     /// Settings › Storage › Keep played songs on disk, and the size it's kept to (GB).
     audio_cache: bool,
     audio_cache_gb: u32,
-    /// Settings › Storage › Keep listening history, and the history itself.
-    listening_on: bool,
-    listening: crate::history::History,
-    /// Settings › Playback › Find speakers on your network, which network speakers need.
-    local_network: bool,
     backup_prompt: BackupPrompt,
     reveal_backup_setting: bool,
     backup_setting_highlight_until: f64,
@@ -918,9 +859,6 @@ pub struct App {
     destination: crate::destination::Destination,
     destination_name: String,
     output_devices: Vec<crate::audio::OutputDevice>,
-    /// When speakers were last wanted here (the "Play on" menu up, or the setting turned on):
-    /// with the music playing on this computer, looking for them stops a while after.
-    speakers_wanted: Option<std::time::Instant>,
     /// The two devices the switch shortcut jumps between (Settings > Playback pins them; the
     /// shortcut is unset until it's picked). Sound cards alone, never the same one twice, and
     /// these belong to this computer like the picked device does.
@@ -1049,8 +987,6 @@ pub struct App {
     /// Songs with a sound of their own. While one plays, the equalizer and the speed's
     /// fields above are that song's, and the usual ones wait in here.
     song_sound: song_sound::SongSound,
-    /// Sing's vocal level, in percent: how much of the singer is kept while Sing is on.
-    sing_level: u8,
     /// The next song starts because this one is ending: crossfade into it.
     handoff: bool,
     /// The sleep timer, when it's set (not saved).
@@ -1152,19 +1088,8 @@ pub struct App {
 
     // account / misc
     logged_in: bool,
-    /// The Spotify transfer, running on the network runtime.
-    transfer: Arc<crate::transfer::Transfer>,
-    xfer: transfer::Setup,
-    /// Recognize song (Shazam): what it's doing or found.
-    recognize: Arc<crate::recognize::Recognizer>,
-    /// It paused our playback to listen; play again once it has.
-    recognizing: recognize::Recognizing,
     /// Alt over a song row: the preview of its hook it's playing.
     hook_preview: hook_preview::HookPreview,
-    /// Listen together: the room we're in, if any.
-    jam: jam::Session,
-    /// The Recap page, its story and share cards.
-    recap: recap::Recap,
     signing_in: Arc<AtomicBool>,
     cookie_import_open: bool,
     cookie_input: String,
@@ -1179,24 +1104,8 @@ pub struct App {
     /// Whether the downloads move to the folder by the app's new name.
     move_downloads: move_downloads::MoveDownloads,
 
-    // updates
-    updater: Option<crate::update::Updater>,
     /// The cache Settings › Storage measures and clears.
     storage: crate::cache::Storage,
-    auto_update: bool,
-    /// Updates from the nightly channel rather than stable.
-    update_nightly: bool,
-    /// When the last automatic update check ran (app time, s).
-    update_checked: Option<f64>,
-    update_announced: bool,
-    /// The last version a packaged copy said was out, so it says so once per version.
-    update_seen: Option<String>,
-    /// Release notes dialog (update ready, or "See all notes").
-    notes_dialog: Option<notes::NotesDialog>,
-    /// Version whose "Updated to" card is showing, on the first launch after an update.
-    whats_new: Option<String>,
-    /// The user picked "Restart to update": install on exit, then relaunch.
-    restart_for_update: bool,
     /// Settings › Network: the saved proxy setting (`proxy::active()` is this run's),
     /// the mode picked on the page, the custom address being typed, its error, and
     /// the last connection test (`Some(None)` while one runs).
@@ -1205,13 +1114,6 @@ pub struct App {
     proxy_url: String,
     proxy_error: Option<String>,
     proxy_test: Arc<std::sync::Mutex<ProxyTest>>,
-    /// Settings › Playback › Sources: the address being typed, the check of it, and what
-    /// there is to say of the last change (an error when `false`); and the test of one
-    /// that's saved.
-    source_url: String,
-    source_check: Arc<std::sync::Mutex<SourceCheck>>,
-    source_note: Option<(bool, String)>,
-    source_test: Arc<std::sync::Mutex<SourceTest>>,
     /// Close and start again (the proxy changed).
     restart_app: bool,
     /// The media controls' cover as a local file (video id, `file://` path), fetched
@@ -1357,13 +1259,11 @@ impl App {
         };
         // A song loading: its stalls and retries are timed by frames.
         let buffering = self.buffering.then_some(Duration::from_secs(1));
-        // A jam keeps in step with the others' positions.
-        let jam = self.jam.active().then_some(Duration::from_secs(1));
         // MPRIS widgets count the position on themselves: now and then, it's checked for
         // drift (`media.rs`, `sync`). Windows and macOS keep it themselves.
         let mpris = (cfg!(all(unix, not(target_os = "macos"))) && playing && self.media.is_some())
             .then_some(Duration::from_secs(5));
-        [self.scrobble_wait(), sleep, buffering, jam, mpris].into_iter().flatten().min()
+        [sleep, buffering, mpris].into_iter().flatten().min()
     }
 
     /// Keep the audio thread's spectrum work tied to the one surface that shows it: now
@@ -1396,10 +1296,6 @@ impl App {
         // Dev hook: YTM_FONT=<font name> tries a font without saving it.
         theme::set_font_choice(&dev_var("YTM_FONT").map(str::to_owned).or_else(|| get("font")).unwrap_or_default());
         theme::set_lyric_font_choice(&get("lyric_font").unwrap_or_default());
-        let discord_enabled = get("discord_enabled").is_none_or(|v| v == "1");
-        let remote_enabled = get("remote_enabled").is_some_and(|v| v == "1");
-        let sing_on = get("sing_on").is_some_and(|v| v == "1");
-        let sing_model = get("sing_model");
         let app_icon = crate::appicon::load(backend.data_dir());
         let offline_playlist_scope = backend.playlist_cache_scope();
         let offline_playlists = offline_playlists::Snapshots::load(backend.data_dir(), offline_playlist_scope.as_ref());
@@ -1420,8 +1316,6 @@ impl App {
         );
         crate::downloads::set_per_artist(get("download_folder_per_artist").is_some_and(|v| v == "1"));
         crate::downloads::set_cleanup(get("kept_cleanup").is_some_and(|v| v == "1"));
-        crate::sources::set_downloads(get("sources_downloads").is_some_and(|v| v == "1"));
-        crate::lastfm::init(backend.data_dir());
         let logged_in = backend.is_logged_in();
         saved::reset(logged_in);
         // Before any request: a song started at launch (dev hooks) must see this setting.
@@ -1430,14 +1324,10 @@ impl App {
         backend.set_backup_stream(backup_stream);
         let music_premium = get("music_premium").is_some_and(|v| v == "1");
         backend.set_music_premium(music_premium);
-        // On unless turned off: it stays on this computer. Test instances keep nothing.
-        let listening_on = get("listening_history").is_none_or(|v| v == "1");
-        let listening = crate::history::History::start(backend.data_dir(), audio.status.clone(), listening_on && crate::backend::reports_plays());
         let audio_cache = get("audio_cache").is_some_and(|v| v == "1");
         let audio_cache_gb = get("audio_cache_gb").and_then(|v| v.parse().ok()).filter(|g| crate::audio_cache::CAPS_GB.contains(g)).unwrap_or(crate::audio_cache::DEFAULT_GB);
         backend.set_audio_cache(if audio_cache { crate::audio_cache::cap_bytes(audio_cache_gb) } else { 0 });
         let hide_explicit = get("hide_explicit").is_some_and(|v| v == "1");
-        crate::listenbrainz::init(backend.data_dir());
         let restricted_mode = get("restricted_mode").is_some_and(|v| v == "1");
         backend.set_hide_explicit(hide_explicit, restricted_mode);
         // Until one is saved, the computer's own country.
@@ -1461,12 +1351,7 @@ impl App {
             backend.request(Req::Account);
             backend.warm_signed_in();
         }
-        let transfer_handle = {
-            let b = backend.clone();
-            crate::transfer::Transfer::new(backend.data_dir(), Arc::new(move || b.wake()))
-        };
         let hotkeys = hotkeys::State::new(backend.data_dir());
-        let recap = recap::Recap::new(backend.data_dir());
         let (pinned_a, pinned_b) = distinct_pins(pinned(get("pinned_a"), get("pinned_a_name")), pinned(get("pinned_b"), get("pinned_b_name")));
         let mut app = Self {
             song_sound: song_sound::SongSound::load(backend.data_dir(), get("podcast_speed").and_then(|v| v.parse::<f32>().ok()).filter(|v| v.is_finite()).unwrap_or(1.0).clamp(crate::audio::tempo::MIN_SPEED, crate::audio::tempo::MAX_SPEED)),
@@ -1475,26 +1360,10 @@ impl App {
             ch,
             media,
             awake: crate::awake::Awake::spawn(),
-            discord: discord_enabled.then(crate::discord::Discord::spawn).flatten(),
-            discord_enabled,
-            discord_sent: None,
-            discord_prefs: get("discord").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default(),
-            artist_pics: HashMap::new(),
-            remote: crate::remote::Remote::new(),
-            remote_enabled,
-            lastfm_user: crate::lastfm::user(),
-            lastfm_busy: Default::default(),
-            lastfm_result: Default::default(),
-            scrobble: None,
             resume_at: None,
             resume_counts: false,
             resume_as_song: false,
             listened_at: 0,
-            listenbrainz_user: crate::listenbrainz::user(),
-            listenbrainz_token: String::new(),
-            listenbrainz_server: crate::listenbrainz::server().unwrap_or_default(),
-            listenbrainz_busy: Default::default(),
-            listenbrainz_result: Default::default(),
             queue_checked: None,
             pick_up_queue: get("pick_up_queue").is_none_or(|v| v == "1"),
             resume_on_open: get("resume_on_open").is_some_and(|v| v == "1"),
@@ -1625,9 +1494,6 @@ impl App {
             music_premium,
             audio_cache,
             audio_cache_gb,
-            listening_on,
-            listening,
-            local_network: get("local_network").is_some_and(|v| v == "1"),
             backup_prompt: BackupPrompt::default(),
             reveal_backup_setting: false,
             backup_setting_highlight_until: 0.0,
@@ -1661,20 +1527,11 @@ impl App {
             destination: crate::destination::Destination::parse(&get("output_device").unwrap_or_default()),
             destination_name: get("output_device_name").unwrap_or_default(),
             output_devices: Vec::new(),
-            speakers_wanted: None,
             pinned_a,
             pinned_b,
             pin_devices: Vec::new(),
             language,
-            updater: None,
             storage: Default::default(),
-            auto_update: get("auto_update").is_none_or(|v| v == "1"),
-            update_nightly: crate::update::launch_nightly(
-                get("update_channel").as_deref(),
-                get("last_version").as_deref(),
-                &crate::update::build_version(),
-                crate::update::flatpak(),
-            ),
             close_to_tray: get("close_to_tray").is_some_and(|v| v == "1"),
             autostart: crate::autostart::Start::from_key(&get("autostart").unwrap_or_default()),
             autostart_error: None,
@@ -1707,18 +1564,6 @@ impl App {
             trim: Trim::No,
             good_window: get("window"),
             sidebar_collapsed: get("sidebar_collapsed").is_some_and(|v| v == "1"),
-            update_checked: None,
-            update_announced: false,
-            update_seen: get("update_seen"),
-            notes_dialog: None,
-            // First launch of a newer version than last time: show what changed.
-            // YTM_WHATS_NEW=1 shows the card for this version regardless.
-            whats_new: {
-                let current = crate::update::current_version();
-                let last = get("last_version");
-                (std::env::var_os("YTM_WHATS_NEW").is_some() || last.is_some_and(|v| crate::update::newer(&current, &v))).then_some(current)
-            },
-            restart_for_update: false,
             proxy_saved: crate::proxy::active().clone(),
             proxy_mode: crate::proxy::active().clone(),
             proxy_url: match crate::proxy::active() {
@@ -1727,10 +1572,6 @@ impl App {
             },
             proxy_error: None,
             proxy_test: Default::default(),
-            source_url: String::new(),
-            source_check: Default::default(),
-            source_note: None,
-            source_test: Default::default(),
             restart_app: false,
             media_cover: Default::default(),
             radio_pending: None,
@@ -1801,7 +1642,6 @@ impl App {
             transpose: 0,
             reverb: 0,
             reverb_room: get("reverb_room").map(|v| crate::audio::reverb::RoomSize::from_key(&v)).unwrap_or_default(),
-            sing_level: get("sing_level").and_then(|v| v.parse::<u8>().ok()).unwrap_or(sing::DEFAULT_LEVEL).min(100),
             segments: None,
             heatmaps: HashMap::new(),
             likes: HashMap::new(),
@@ -1865,13 +1705,7 @@ impl App {
             signing_in: Default::default(),
             cookie_import_open: false,
             cookie_input: String::new(),
-            transfer: transfer_handle,
-            xfer: Default::default(),
-            recognize: crate::recognize::Recognizer::new(),
-            recognizing: Default::default(),
             hook_preview: Default::default(),
-            jam: Default::default(),
-            recap,
             toast: None,
             toast_after_unlike: None,
             undo: None,
@@ -1939,9 +1773,6 @@ impl App {
             Ok("listen-again") => app.go(Page::ListenAgain(None)),
             Ok("downloads") => app.go(Page::Library(LibTab::Downloads)),
             Ok("settings") => app.go(Page::Settings),
-            Ok("transfer") => app.go(Page::Transfer),
-            Ok("jam") => app.go(Page::Jam),
-            Ok("recap") => app.go(Page::Recap),
             Ok(p) if p.starts_with("album:") => app.go(Page::Album(p[6..].to_owned())),
             Ok(p) if p.starts_with("mood:") => app.go(Page::Mood(p[5..].to_owned())),
             Ok(p) if p.starts_with("artist:") => app.go(Page::Artist(p[7..].to_owned())),
@@ -1981,7 +1812,6 @@ impl App {
             Ok("art") => app.np_tab = NpTab::Art,
             _ => {}
         }
-        app.jam.name = get("jam_name").unwrap_or_default();
         // Last launch's name, picture and playlists, so they show at once; the account
         // menu and the library replace them when they arrive.
         if app.logged_in
@@ -2002,15 +1832,6 @@ impl App {
         // Dev hook: YTM_QUEUE opens the queue drawer.
         if std::env::var_os("YTM_QUEUE").is_some() {
             app.queue_open = true;
-        }
-        jam::dev_hooks(&mut app);
-        // Sing as it was left; its worker only starts with the first song that needs it.
-        crate::sing::set_level(app.sing_level as f32 / 100.0);
-        if let Some(m) = &sing_model {
-            crate::sing::set_model(m);
-        }
-        if sing_on && crate::sing::install::installed() {
-            crate::sing::set_on(true);
         }
         app.audio.set_normalize(app.normalize);
         crate::covers::set_hidden(app.hide_covers);
@@ -2115,7 +1936,7 @@ impl App {
         // The search tab shown; one not in yet is asked for by the page's load.
         if let Page::Search(q) = &self.page {
             match self.scope_for(q) {
-                Scope::Everywhere if self.search.as_ref().is_some_and(|s| &s.query == q) => self.backend.request(self.search_req(q)),
+                Scope::Everywhere if self.search.as_ref().is_some_and(|s| &s.query == q) => self.backend.request(Req::Search(q.clone())),
                 Scope::Everywhere => {}
                 scope if self.scoped.iter().any(|r| &r.query == q && r.scope == scope) => self.backend.request(Req::SearchIn { query: q.clone(), scope }),
                 _ => {}
@@ -2181,9 +2002,8 @@ impl App {
         self.online_wait = ONLINE_WAIT_FIRST;
         self.reset_search();
         // A page still looked up from a link isn't the newest place to go any more.
-        self.link_pending.take_if(|l| matches!(l, Link::Resolve(_) | Link::SongArtist { .. } | Link::Elsewhere(_)));
+        self.link_pending.take_if(|l| matches!(l, Link::Resolve(_) | Link::SongArtist { .. }));
         self.settings_query.clear();
-        self.xfer.page_shown(&self.page);
         if let Some(id) = self.page_list().map(str::to_owned) {
             self.lists.move_to_front(&id);
         }
@@ -2202,7 +2022,7 @@ impl App {
             // Explore's own list: asked for only when opened without it (a restart, a link).
             Page::NewReleases if self.explore.is_none() => Some(Req::Explore(self.preferred_artist_ids(), self.charts_country.clone())),
             Page::Mood(p) if self.mood.as_ref().is_none_or(|m| &m.params != p) => Some(Req::Mood(p.clone())),
-            Page::Search(q) if self.search.as_ref().is_none_or(|s| &s.query != q) => Some(self.search_req(q)),
+            Page::Search(q) if self.search.as_ref().is_none_or(|s| &s.query != q) => Some(Req::Search(q.clone())),
             Page::Album(id) | Page::Playlist(id) => {
                 self.visit_list(id, matches!(self.page, Page::Album(_)));
                 None
@@ -2315,11 +2135,6 @@ impl App {
             _ => None,
         };
         self.page_changed = -1.0;
-    }
-
-    /// The request for a search of everything: the Spotify import's own query goes signed out.
-    fn search_req(&self, q: &str) -> Req {
-        if self.xfer.signed_out_query.as_deref() == Some(q) { Req::SearchSignedOut(q.to_owned()) } else { Req::Search(q.to_owned()) }
     }
 
     /// The search tab shown for the search `q`: the one picked on it, while signed in.
@@ -2510,24 +2325,17 @@ impl App {
         if self.undo.is_some() || self.shown_folder().is_some() { secs.max(7.0) } else { secs }
     }
 
-    /// Settings › Storage's Clear cache, once asked. An update that's downloading or
-    /// waiting to install keeps its files.
     /// Settings › Storage › Keep played songs on disk, as set now, to the backend; a smaller
     /// size is trimmed to at once.
     pub(super) fn apply_audio_cache(&mut self) {
         self.backend.set_audio_cache(if self.audio_cache { crate::audio_cache::cap_bytes(self.audio_cache_gb) } else { 0 });
     }
 
+    /// Settings › Storage's Clear cache, once asked.
     fn clear_cache(&mut self, ctx: &egui::Context) {
-        use crate::update::State;
-        let keep_updates = self.updater.as_ref().is_some_and(|u| matches!(u.state(), State::Downloading { .. } | State::Ready { .. }));
-        self.storage.clear(ctx, self.backend.data_dir(), keep_updates);
+        self.storage.clear(ctx, self.backend.data_dir());
     }
-
-
 }
-
-
 
 /// Seconds on a clock that keeps going while the window is hidden. egui's
 /// (`ctx.input(|i| i.time)`) stands still then, as only `logic` runs: this one is for what
@@ -2580,11 +2388,10 @@ pub(crate) fn picking<T>(pick: impl FnOnce() -> T) -> T {
 fn auto_mini_allowed(
     enabled: bool,
     google_sign_in: bool,
-    spotify_sign_in: bool,
     tray_interacting: bool,
     picker_open: bool,
 ) -> bool {
-    enabled && !google_sign_in && !spotify_sign_in && !tray_interacting && !picker_open
+    enabled && !google_sign_in && !tray_interacting && !picker_open
 }
 
 fn focus_mini_request(
@@ -2649,7 +2456,7 @@ impl eframe::App for App {
 
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         pace::frame(ctx);
-        // Before anything is timed this frame: toasts and the recognize window expire here.
+        // Before anything is timed this frame: toasts expire here.
         theme::set_anim_speed(ctx, self.anim_speed);
         theme::set_rubber_band(ctx, self.rubber_band);
         self.lyric_view.release_hidden(ctx.cumulative_pass_nr());
@@ -2666,7 +2473,6 @@ impl eframe::App for App {
         let auto_mini = auto_mini_allowed(
             self.auto_mini_on_focus_loss,
             self.signing_in.load(Ordering::Relaxed),
-            self.transfer.signing_in.load(Ordering::Relaxed),
             tray_interacting,
             PICKERS_OPEN.load(Ordering::Relaxed) > 0,
         );
@@ -2711,7 +2517,7 @@ impl eframe::App for App {
         let playing = self.playing() || self.buffering;
         if let Some(m) = &mut self.media {
             // Play and pause from the OS skip the frame while they'd do what `toggle` does.
-            m.set_direct(self.queue.index.is_some() && self.resume_at.is_none() && !self.jam.guest());
+            m.set_direct(self.queue.index.is_some() && self.resume_at.is_none());
             // Not for a song shown without loading, while the last one may still be stopping.
             if self.resume_at.is_none() {
                 m.sync_length(self.audio.status.stream_duration(self.generation));
@@ -2742,7 +2548,6 @@ impl eframe::App for App {
         self.settings_file_picked(ctx, frame);
         self.poll_move_downloads(ctx, frame);
         self.themes_poll();
-        transfer::poll(self, ctx, now);
         let wayland = integrations::is_wayland(frame);
         // Opened again, or a link, before a launch at sign-in has hidden itself: it stays out.
         if crate::deeplink::take_show() {
@@ -2750,7 +2555,7 @@ impl eframe::App for App {
             self.bring_back(ctx, wayland);
         }
         for link in crate::deeplink::take() {
-            // Opened with a link (a song, a playlist, a Jam invite): that's what's wanted,
+            // Opened with a link (a video, a song, a playlist): that's what's wanted,
             // not last session's song, even while the link is still being looked up.
             self.resume_on_open_pending = false;
             self.start_hidden = None;
@@ -2763,10 +2568,8 @@ impl eframe::App for App {
         if std::mem::take(&mut self.resume_on_open_pending) {
             self.resume_on_open();
         }
-        jam::tick(self);
         self.poll_offline_play();
         self.seek_wheel_rest(ctx, now);
-        jam::dev_script(self, ctx, now);
         self.dev_skip(ctx, now);
         if self.page_changed < 0.0 {
             self.page_changed = now;
@@ -2847,16 +2650,10 @@ impl eframe::App for App {
             self.glow = None;
             self.restore_art();
         }
-        self.sync_remote(ctx);
-        self.sync_speaker_search(ctx);
         self.sync_song_sound();
         self.sync_tempo();
-        self.sync_discord(ctx);
         self.sync_song_notification(ctx);
-        self.sync_scrobbles();
-        self.sync_history();
         self.sync_server_queue(refocused, now);
-        self.tick_updates(ctx, now);
         self.tick_themes(ctx, now);
         let np = widgets::NowPlaying {
             song: self.playing_song(),
@@ -2889,10 +2686,6 @@ impl eframe::App for App {
         {
             // Woken for it to run out when nothing else draws (hidden, say).
             ctx.request_repaint_after(Duration::from_secs_f64((t + hold - wall).max(0.0) + 0.01));
-        }
-        recognize::tick(self, ctx);
-        if self.page != Page::Recap || self.mini.busy() {
-            recap::leave(self);
         }
         hook_preview::tick(self, ctx);
         // Frame pacing: idle costs nothing. While a song plays, the now-playing view and a
@@ -2949,7 +2742,6 @@ impl eframe::App for App {
         crate::shader::set_glass_on(self.glass_on);
         let now = ctx.input(|i| i.time);
         self.sync_ratings(&ctx, now);
-        recognize::popout(self, &ctx);
         // In the tray, or minimized: nothing would be seen, so nothing is drawn. eframe skips
         // a minimized window itself, but not one hidden in the tray (it can't tell on Windows
         // or X11), and would otherwise draw the whole window, background and glass included,
@@ -3357,14 +3149,10 @@ impl eframe::App for App {
         }
         theme::set_mode(&ctx, bar_light);
         self.draw_dialog(&ctx);
-        recap::overlays(self, &ctx);
         self.draw_move_downloads(&ctx, frame);
         palette::show(self, &ctx);
         hotkeys::capture_dialog(self, &ctx);
-        notes::card(self, &ctx);
-        notes::dialog(self, &ctx);
         shell::suggestions(self, &ctx);
-        recognize::inline(self, &ctx);
         shell::toast(self, &ctx);
 
         // Full screen may have come or gone this frame, and the buttons go with it.
@@ -3450,20 +3238,11 @@ impl eframe::App for App {
 
     fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
         self.settle_now();
-        self.listening.quit();
         if let (Some(bg), Some(gl)) = (&self.bg, gl) {
             bg.destroy(gl);
             crate::shader::destroy_glass(gl);
         }
-        // A downloaded update installs as the app closes (and relaunches it when the
-        // user asked to restart).
-        let update_ready = self.updater.as_ref().is_some_and(|u| matches!(u.state(), crate::update::State::Ready { .. }));
-        if let Some(u) = &self.updater
-            && (self.restart_for_update || self.auto_update || (self.restart_app && update_ready))
-        {
-            u.install(self.restart_for_update || self.restart_app);
-        }
-        if self.restart_app && !update_ready {
+        if self.restart_app {
             relaunch();
         }
     }
@@ -3474,7 +3253,7 @@ const AUTO_SAVE: Duration = Duration::from_secs(30);
 
 impl App {
     /// Saves while the window is hidden. eframe saves only on frames it draws, none of
-    /// which run then, so something changed meanwhile (from the tray, media keys, a remote)
+    /// which run then, so something changed meanwhile (from the tray, media keys)
     /// would wait for the window to come back. Saved here instead, a while after the
     /// frame that may have changed it: frames run hidden only when something happens.
     /// The file is written only when something in it changed.
@@ -3503,7 +3282,7 @@ impl App {
         // in points at this zoom. Everything else in egui's memory starts fresh.
         storage.set_string("egui", format!("(options:(zoom_factor:{:?}))", self.zoom));
         if std::env::var_os("YTM_MUTE").is_none() {
-            storage.set_string("volume", self.audio.own_volume().to_string());
+            storage.set_string("volume", self.audio.volume().to_string());
         }
         let repeat = match self.queue.repeat {
             Repeat::Off => "off",
@@ -3516,7 +3295,6 @@ impl App {
         storage.set_string("double_click_to_play", b(self.double_click_to_play));
         storage.set_string("smart_shuffle", b(self.smart_shuffle));
         storage.set_string("shuffle_unplayed_albums", b(self.shuffle_unplayed_albums));
-        storage.set_string("jam_name", self.jam.name.clone());
         let cache = self.logged_in.then(|| AccountCache {
             name: self.account_name.clone(),
             avatar: self.account_avatar.clone(),
@@ -3535,9 +3313,7 @@ impl App {
         storage.set_string("backup_stream", b(self.backup_stream));
         storage.set_string("music_premium", b(self.music_premium));
         storage.set_string("audio_cache", b(self.audio_cache));
-        storage.set_string("listening_history", b(self.listening_on));
         storage.set_string("audio_cache_gb", self.audio_cache_gb.to_string());
-        storage.set_string("local_network", b(self.local_network));
         storage.set_string("play_songs", b(self.play_songs));
         storage.set_string("show_video", b(self.show_video));
         storage.set_string("video_quality", self.video_quality.to_string());
@@ -3567,7 +3343,6 @@ impl App {
         storage.set_string("download_lyrics", crate::downloads::file_lyrics().key().to_owned());
         storage.set_string("download_format", crate::downloads::format().key().to_owned());
         storage.set_string("download_opus_only", b(crate::downloads::opus_only()));
-        storage.set_string("sources_downloads", b(crate::sources::downloads()));
         storage.set_string("output_device", self.destination.key());
         storage.set_string("output_device_name", self.destination_name.clone());
         let (pa, pa_name) = self.pinned_a.clone().unzip();
@@ -3577,8 +3352,6 @@ impl App {
         storage.set_string("pinned_b", pb.map(|d| d.key()).unwrap_or_default());
         storage.set_string("pinned_b_name", pb_name.unwrap_or_default());
         storage.set_string("language", self.language.clone().unwrap_or_default());
-        storage.set_string("auto_update", b(self.auto_update));
-        storage.set_string("update_channel", if self.update_nightly { "nightly" } else { "stable" }.to_owned());
         // eframe has just saved the window's geometry. Minimized or in the tray that's
         // 0×0 at -32000, which would reopen as a speck: keep the last real one instead.
         // Covered by other windows, it's where it is.
@@ -3615,17 +3388,7 @@ impl App {
         storage.set_string("hidden_tracks", songs);
         storage.set_string("hidden_song_titles", titles);
         storage.set_string("hidden_artists", artists);
-        // Pretend versions (dev hook) mustn't decide the real "what's new".
-        if std::env::var_os("YTM_UPDATE_AS").is_none() {
-            storage.set_string("last_version", crate::update::current_version());
-        }
-        if let Some(v) = &self.update_seen {
-            storage.set_string("update_seen", v.clone());
-        }
         storage.set_string("theme_updates_seen", self.themes.updates.seen_text());
-        storage.set_string("discord_enabled", b(self.discord_enabled));
-        storage.set_string("discord", serde_json::to_string(&self.discord_prefs).unwrap_or_default());
-        storage.set_string("remote_enabled", b(self.remote_enabled));
         storage.set_string("default_theme", b(false));
         if dev_var("YTM_APPEARANCE").is_none() {
             storage.set_string("appearance", self.appearance.key().to_owned());
@@ -3685,9 +3448,6 @@ impl App {
         storage.set_string("podcast_speed", self.podcast_speed().to_string());
         storage.set_string("keep_pitch", b(usual.tempo.keep_pitch));
         storage.set_string("reverb_room", usual.tempo.room.key().to_owned());
-        storage.set_string("sing_level", self.sing_level.to_string());
-        storage.set_string("sing_on", b(crate::sing::on()));
-        storage.set_string("sing_model", crate::sing::current_model().id.to_owned());
         storage.set_string("show_roman", b(self.show_roman));
         storage.set_string("roman_only", b(self.roman_only));
         storage.set_string("show_trans", b(self.show_trans));
@@ -3750,7 +3510,7 @@ fn frame_pace(raw: &egui::RawInput, full_rate: bool) {
 fn relaunch() {
     let Ok(exe) = std::env::current_exe() else { return };
     log::info!("restarting");
-    crate::update::start_after_exit(&exe);
+    crate::install::start_after_exit(&exe);
 }
 
 /// The last unfiltered Home feed, shown at launch until the new one arrives.
@@ -4080,14 +3840,6 @@ mod art_handover_tests {
     }
 }
 
-/// Whether this is the installed or the portable app, or the .deb, the .rpm, the Arch
-/// package or a Flatpak (which only say a new version is out): updates only apply there.
-/// It can't change while running, and the check touches the disk, so it runs once.
-fn updatable() -> bool {
-    static UPDATABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *UPDATABLE.get_or_init(|| crate::update::installed() || crate::update::portable_dir().is_some() || crate::update::packaged())
-}
-
 pub fn fmt_time(secs: u32) -> String {
     if secs >= 3600 {
         format!("{}:{:02}:{:02}", secs / 3600, (secs % 3600) / 60, secs % 60)
@@ -4296,7 +4048,7 @@ mod session_tests {
         let s: Session = serde_json::from_str(old).unwrap();
         assert!(!s.queue[0].music_video && !s.queue[0].explicit && s.playing_as.is_none());
         // A song (or a session without a song version) saves as before, so an older
-        // version, or a jam guest on one, reads it too.
+        // version reads it too.
         let saved = serde_json::to_string(&s).unwrap();
         assert!(!saved.contains("music_video") && !saved.contains("explicit") && !saved.contains("playing_as") && !saved.contains("source_title"), "{saved}");
         let video = Track { music_video: true, explicit: true, ..s.queue[0].clone() };
@@ -4480,15 +4232,9 @@ mod focus_mini_tests {
     }
 
     #[test]
-    fn sign_in_windows_suppress_auto_mini_until_all_are_closed() {
-        for (enabled, google, spotify, allowed) in [
-            (true, false, false, true),
-            (true, true, false, false),
-            (true, false, true, false),
-            (true, true, true, false),
-            (false, false, false, false),
-        ] {
-            let enabled = auto_mini_allowed(enabled, google, spotify, false, false);
+    fn the_sign_in_window_suppresses_auto_mini() {
+        for (enabled, google, allowed) in [(true, false, true), (true, true, false), (false, false, false)] {
+            let enabled = auto_mini_allowed(enabled, google, false, false);
             let mut f = Focus::default();
             assert_eq!(f.frame(enabled, SHOWN, true, false, 0.0), None);
             assert_eq!(f.frame(enabled, SHOWN, false, false, 0.1), allowed.then_some(true));
@@ -4577,13 +4323,13 @@ mod focus_mini_tests {
 
     #[test]
     fn tray_interaction_suppresses_auto_mini() {
-        assert!(!auto_mini_allowed(true, false, false, true, false));
-        assert!(auto_mini_allowed(true, false, false, false, false));
+        assert!(!auto_mini_allowed(true, false, true, false));
+        assert!(auto_mini_allowed(true, false, false, false));
     }
 
     #[test]
     fn an_open_file_picker_suppresses_auto_mini() {
-        assert!(!auto_mini_allowed(true, false, false, false, true));
+        assert!(!auto_mini_allowed(true, false, false, true));
         let open = || super::PICKERS_OPEN.load(std::sync::atomic::Ordering::Relaxed) > 0;
         assert!(super::picking(open));
         assert!(!open());
@@ -4627,6 +4373,6 @@ mod pin_tests {
         assert_eq!(distinct_pins(a.clone(), None), (a, None));
         // An empty id is nothing pinned.
         assert_eq!(pinned(Some(String::new()), Some("Desk".into())), None);
-        assert_eq!(pinned(Some("wasapi:a".into()), None), Some((Destination::Local(Some("wasapi:a".into())), String::new())));
+        assert_eq!(pinned(Some("wasapi:a".into()), None), Some((Destination(Some("wasapi:a".into())), String::new())));
     }
 }

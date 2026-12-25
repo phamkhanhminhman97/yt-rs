@@ -499,7 +499,7 @@ impl App {
         }
         let liked_whole = self.lists.get(LIKED_MUSIC).is_some_and(|o| o.complete);
         let playing = self.ratings.playing.as_ref().map(|(id, _)| id.as_str());
-        let always = player_reads(&mut wanted, playing, listed.as_deref(), settings.player_button || self.remote_enabled, &self.liked, liked_whole);
+        let always = player_reads(&mut wanted, playing, listed.as_deref(), settings.player_button, &self.liked, liked_whole);
         if enabled {
             wanted.extend(visible);
         }
@@ -526,8 +526,8 @@ impl App {
 }
 
 /// The player's songs whose ratings are wanted, put first in `wanted`; returns how many of
-/// them are asked even when liked. What's playing always is, for the dislike button or a
-/// remote. Otherwise only a heart that Liked Music can't tell is asked for: a song not in
+/// them are asked even when liked. What's playing always is, for the dislike button.
+/// Otherwise only a heart that Liked Music can't tell is asked for: a song not in
 /// it while not all of it is here, as when one resumes before it loads (#933).
 fn player_reads(wanted: &mut Vec<String>, playing: Option<&str>, listed: Option<&str>, button: bool, liked: &HashSet<String>, liked_whole: bool) -> usize {
     let unknown = |id: &str| !liked_whole && !liked.contains(id);
@@ -760,7 +760,7 @@ mod tests {
             let always = player_reads(&mut wanted, playing, listed, button, &liked, whole);
             (wanted, always)
         };
-        // The dislike button (or a remote) wants what's playing, liked or not.
+        // The dislike button wants what's playing, liked or not.
         assert_eq!(reads(Some("liked"), None, true, true), (vec!["liked".to_owned()], 1));
         // Otherwise a liked song needs no read.
         assert_eq!(reads(Some("liked"), Some("liked"), false, false), (vec![], 0));
@@ -808,7 +808,7 @@ mod tests {
         use SongRating::*;
 
         let track = Track { id: "audio".into(), title: "Song".into(), stands_for: Some("video".into()), ..Default::default() };
-        let opts = widgets::RowOpts { number: None, show_album: false, plays_col: false, plays: None, dur_w: 0.0, current: false, playing: false, accent: Color32::RED, time: 0.0, liked: false, added: None, pick: false, selected: None, remove: None, queue_remove: None, album_artists: false, replays: false, hidden: false, artist_col: false };
+        let opts = widgets::RowOpts { number: None, show_album: false, plays_col: false, plays: None, dur_w: 0.0, current: false, playing: false, accent: Color32::RED, time: 0.0, liked: false, added: None, selected: None, remove: None, queue_remove: None, album_artists: false, replays: false, hidden: false, artist_col: false };
         let look = &crate::preset::active().app.row_look;
         // The neutral rating is only known after the account's reply.
         for (rating, icons) in [(None, true), (Some(Indifferent), true), (Some(Like), true), (Some(Dislike), true), (Some(Indifferent), false)] {

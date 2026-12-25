@@ -10,7 +10,6 @@
 settings-playback = Відтворення
 settings-lyrics = Тексти пісень
 settings-appearance = Зовнішній вигляд
-settings-connections = Підключення
 settings-account = Обліковий запис
 settings-general = Загальні
 settings-keyboard-shortcuts = Комбінації клавіш
@@ -60,7 +59,6 @@ settings-cookie-hint = Заголовок Cookie (SAPISID=…; SID=…)
 settings-sign-in = Увійти
 settings-no-channel = { $name } (без каналу)
 settings-another-channel = Інший канал
-settings-channel-not-during-transfer = Недоступно під час перенесення
 settings-switching = Перемикання…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Показує оцінки поруч із �
 settings-ratings-dim-disliked = Приглушувати треки з позначкою «Не подобається»
 settings-ratings-dim-disliked-desc = Показує треки з позначкою «Не подобається» у списках приглушеним кольором.
 settings-ratings-skip-disliked = Пропускати трек із позначкою «Не подобається»
-settings-ratings-skip-disliked-desc = Переходить далі після підтвердження від YouTube Music. Під час спільного прослуховування гості слухають те, що відтворює ведучий.
+settings-ratings-skip-disliked-desc = Переходить далі після підтвердження від YouTube Music.
 settings-ratings-dislike-notices = Сповіщення про позначки «Не подобається»
 settings-ratings-dislike-notices-desc = Показує сповіщення, коли ви додаєте або знімаєте позначку «Не подобається».
 settings-ratings-unlike-notices = Сповіщення про зняття позначки «Подобається»
@@ -144,12 +142,7 @@ settings-pin-a = Закріпити A
 settings-pin-b = Закріпити B
 settings-pin-none = Нічого не закріплено
 settings-this-computer = Цей комп’ютер
-settings-on-your-network = У вашій мережі
 settings-playing-on = Грає на { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Відтворювати на: { $name }
-settings-connecting-to = Підключення до { $name }…
-settings-couldnt-play-on = Не вдалося грати на { $name }: грає на цьому комп’ютері
 settings-windows-default = Типовий у Windows
 settings-system-default = Типовий у системі
 settings-not-connected = { $name } (не підключено)
@@ -173,7 +166,7 @@ settings-centre = По центру
 ## Equalizer
 
 settings-equalizer = Еквалайзер
-settings-equalizer-desc = Налаштовує звучання від глибоких басів до високих частот. Змінюється лише ваш звук. Завантаження та звук інших учасників не змінюються.
+settings-equalizer-desc = Налаштовує звучання від глибоких басів до високих частот.
 settings-preset = Передустановка
 settings-custom = Власна
 settings-equalizer-preset = Передустановка еквалайзера
@@ -209,28 +202,6 @@ settings-reverb-room-size = Розмір приміщення
 settings-reverb-room = Кімната
 settings-reverb-hall = Зал
 settings-reverb-big-hall = Великий зал
-settings-playback-speed-jam-note = Під час спільного прослуховування швидкість повертається до звичайної, щоб усі чули ту саму пісню.
-settings-sources = Джерела
-settings-sources-empty = Додайте власне аудіоджерело — треки гратимуть із нього, якщо воно їх має. Aeri не надає джерел.
-settings-sources-note = Запитуються в цьому порядку, перед YouTube Music. Зміни діють із наступного треку.
-settings-sources-downloads = Завантажувати з джерел
-settings-sources-downloads-desc = Треки, які ви завантажуєте, беруться з ваших джерел, якщо вони там є. Початковий файл зберігається, якщо завантаження не налаштовано на MP3. Файли без втрат можуть бути вдесятеро більшими й навіть більшими, зокрема треки, завантажені автоматично.
-settings-source-address = Адреса джерела
-settings-source-add = Додати
-settings-source-kept-note = Адреса зберігається в Диспетчері облікових даних Windows або, якщо ним не можна скористатися, у файлі, який можете читати лише ви.
-settings-source-kept-note-system = Адреса зберігається у зв’язці ключів системи або, якщо нею не можна скористатися, у файлі, який можете читати лише ви.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = Додано { $name } ({ $host }).
-# Under the source address, when it can't be added.
-settings-source-bad-address = Це не адреса, яку може мати джерело.
-settings-source-insecure = Використовуйте адресу https://. Звичайний http:// працює лише на цьому комп’ютері або в домашній мережі.
-settings-source-unreachable = Не вдалося підключитися до цієї адреси. Можливо, вона недоступна або заблокована вашою мережею чи інтернет-провайдером.
-settings-source-not-a-source = Ця адреса не відповіла так, як відповідає джерело.
-settings-source-no-search = Це джерело не вміє шукати треки, тож його не можна використовувати.
-settings-source-declined = Це джерело не приймає запити від Aeri.
-settings-source-already-added = Це джерело вже є у вашому списку.
-settings-source-save-failed = Не вдалося зберегти джерела: { $error }
-
 ## Music videos
 
 settings-music-videos = Музичні кліпи
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = Світна лінія
 settings-app-icon-duet = Дует
 settings-app-icon-warp = Викривлення
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Дозволяє плагіну Stream Deck на цьому комп’ютері керувати відтворенням.
-settings-lastfm-connected = Прослуховування записуються до профілю { $name }.
-settings-lastfm-allow = Дозвольте доступ для Aeri на сторінці Last.fm, що відкрилася в браузері.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm не отримав дозвіл вчасно
-settings-lastfm-desc = Записує прослуховування до вашого профілю Last.fm.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm недоступний у цій збірці Aeri.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm завершив ваш сеанс. Підключіть його знову в налаштуваннях, щоб продовжити скроблінг.
-settings-disconnect = Від’єднати
-settings-connect = Під’єднати
-settings-listenbrainz-connected = Прослуховування надсилаються до профілю { $name }.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Відтворення надсилається до профілю { $name } на { $server }.
-settings-listenbrainz-desc = Надсилає прослуховування до вашого профілю ListenBrainz.
-settings-user-token = Токен користувача
-settings-listenbrainz-token-hint = Вставте токен користувача ListenBrainz
-settings-listenbrainz-token-link = Отримати токен на listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = спочатку вставте токен користувача
-settings-listenbrainz-token-refused = ListenBrainz не прийняв цей токен
-settings-listenbrainz-server = Сервер
-settings-listenbrainz-server-hint = Залиште порожнім для ListenBrainz або вставте адресу API іншого сервера
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = сервер має бути веб-адресою, наприклад https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = ця адреса сервера не відповідає як API ListenBrainz
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = Пропустити
 settings-network = Мережа
 settings-backup-stream = Резервний потік у разі зупинки пісні
 settings-backup-stream-desc = Якщо ви ввійшли в обліковий запис, а YouTube зупинив пісню для перевірки на бота (таке буває під час використання VPN), відтворити її з потоку з відео. Витрачає більше трафіку.
-settings-local-network = Шукати колонки у вашій мережі
-settings-local-network-desc = Шукає колонки AirPlay та Chromecast у вашій мережі для відтворення музики. Брандмауер може один раз запитати дозвіл.
-settings-local-network-hint = Брандмауер може запитати, чи пропускати застосунок
-settings-airplay-searching = Пошук колонок…
-settings-speakers-searching-more = Шукаємо ще…
-settings-speakers-none = Колонок не знайдено
 settings-backup-stream-prompt-title = Відтворення зупинено
 settings-backup-stream-prompt-body = YouTube зупинив цю пісню для перевірки на бота. Таке буває під час використання VPN. Резервний потік дає змогу продовжити відтворення. Він містить відео, тому витрачає більше трафіку.
 settings-backup-stream-prompt-enable = Увімкнути й повторити
@@ -570,7 +503,7 @@ settings-proxy = Проксі
 settings-proxy-use-system = Використовувати параметри Windows
 settings-proxy-use-system-system = Використовувати параметри системи
 settings-proxy-off = Без проксі
-settings-proxy-desc = Спрямовує весь трафік Aeri через проксі, зокрема треки, тексти, вхід і спільне прослуховування.
+settings-proxy-desc = Спрямовує весь трафік Aeri через проксі, зокрема треки, тексти й вхід.
 settings-proxy-windows-uses = У Windows налаштовано проксі { $proxy }.
 settings-proxy-windows-none = У Windows проксі не налаштовано, тому Aeri підключається напряму.
 settings-proxy-environment-sets = У змінних середовища вказано проксі { $proxy }.
@@ -618,20 +551,6 @@ settings-audio-cache-desc = Треки, які ви слухаєте, лишаю
 settings-audio-cache-limit = Місце для прослуханих треків
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = Використано { $used } з { $limit }
-settings-history = Зберігати історію прослуховування
-settings-history-desc = Записує, що ви слухаєте і скільки прослухали, для статистики. Дані лишаються на цьому комп’ютері й нікуди не надсилаються. Якщо вимкнути, нові записи не зберігаються.
-settings-history-data = Історія прослуховування
-settings-clear-history = Очистити історію
-settings-export-history = Експортувати історію
-settings-history-cleared = Історію прослуховування очищено
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] Експортовано { $count } прослуховування
-    [few] Експортовано { $count } прослуховування
-    [many] Експортовано { $count } прослуховувань
-   *[other] Експортовано { $count } прослуховування
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Відтворити / призупинити
@@ -671,39 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Оновлення
-settings-updates-dev-build = Оновлення доступні у встановленій або портативній версії. Зараз запущено збірку для розробників.
-settings-checking-for-updates = Перевірка оновлень…
-settings-up-to-date = Установлено останню версію ({ $version }).
-settings-update-downloading = Завантаження { $version }… { $percent }%
-settings-update-ready = Версія { $version } готова. Вона встановиться після закриття Aeri.
-settings-update-available = Доступна версія { $version }. { $step }
-settings-update-failed = Не вдалося перевірити оновлення: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилину.
-    [few] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилини.
-    [many] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилин.
-   *[other] GitHub обмежує перевірку оновлень із вашої мережі. Спробуйте знову за { $minutes } хвилини.
-}
-settings-version = Версія { $version }.
-settings-automatic-updates-desc-packaged = Перевіряє наявність нових версій і повідомляє про їхній вихід.
-settings-automatic-updates-desc = Завантажує нові версії у фоновому режимі й установлює їх після закриття застосунку.
-settings-automatic-updates = Автоматичні оновлення
-settings-update-channel = Канал оновлень
-settings-nightly = Нічні збірки
-settings-stable = Стабільний
-settings-status = Стан
-settings-restart-to-update = Перезапустити для оновлення
 settings-download = Завантажити
-settings-check-now = Перевірити зараз
-settings-another-copy = Інша копія
-settings-another-copy-desc = Aeri також установлено через { $kind }. Команда видалення цієї копії: { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = пакет .deb
-settings-another-copy-arch = пакет Arch
-settings-another-copy-rpm = пакет .rpm
-settings-whats-new = Що нового
-settings-whats-new-in = Що нового у { $version }
 
 ## About
 
@@ -719,16 +606,3 @@ settings-background = Тло
 settings-about-background-credit = Порт Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Шрифти й піктограми
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-    [one] Уже { $shown } завантаження
-    [few] Уже { $shown } завантаження
-    [many] Уже { $shown } завантажень
-   *[other] Уже { $shown } завантаження
-}
-settings-counting-downloads = Підрахунок завантажень…
-settings-sing-desc = Завантаження «Співати»: { $size }
-settings-sing-none = Не завантажено
-settings-sing-remove = Видалити
-settings-sing-removed = Завантаження «Співати» видалено
-settings-sing-remove-failed = Не вдалося видалити все завантаження «Співати»: { $error }

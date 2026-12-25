@@ -8,7 +8,7 @@ use crate::downloads::{Moved, Offer};
 use crate::theme;
 
 use super::dialogs::dialog_buttons_or;
-use super::{App, notes, widgets};
+use super::{App, widgets};
 
 /// Where it's kept that it was answered.
 pub(super) const ASKED_KEY: &str = "download_move_asked";
@@ -34,11 +34,6 @@ impl MoveDownloads {
     /// Other dialogs wait while the files move.
     pub(super) fn moving(&self) -> bool {
         matches!(self, Self::Moving(..))
-    }
-
-    /// Still to be asked or answered: the card about the new version waits for it.
-    pub(super) fn pending(&self) -> bool {
-        !matches!(self, Self::Over { .. })
     }
 }
 
@@ -111,7 +106,7 @@ impl App {
         }
         let accent = self.accent_color();
         widgets::modal_extras(ctx, id());
-        let modal = egui::Modal::new(id()).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+        let modal = egui::Modal::new(id()).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
             ui.set_width(460.0_f32.min(ctx.content_rect().width() - 48.0));
             egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);

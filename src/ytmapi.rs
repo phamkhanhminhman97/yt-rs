@@ -619,7 +619,7 @@ impl Api {
     /// So send it again shortly, up to three times, and read music.youtube.com for a
     /// fresh visitor ID and client version only when the request itself looks stale
     /// (400) or for the last try. Reading the page (about 1 MB, one at a time) for every
-    /// refusal held a whole transfer up.
+    /// refusal held a long run of them up.
     async fn retry_anonymous(&self, endpoint: &str, body: &Value, e: anyhow::Error) -> anyhow::Result<Value> {
         let mut last = e;
         for (i, wait) in [500, 1_500, 3_000].into_iter().enumerate() {

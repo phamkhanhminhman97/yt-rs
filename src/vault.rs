@@ -1,4 +1,4 @@
-//! Secrets (the Google and Spotify sign-ins) in the OS credential store: Windows
+//! Secrets (the Google sign-in) in the OS credential store: Windows
 //! Credential Manager, encrypted to the signed-in Windows user, on macOS the login
 //! Keychain, or on Linux the Secret Service (GNOME Keyring, KWallet).
 //!
@@ -446,7 +446,7 @@ mod unix_tests {
         assert!(!refused.has("google session"));
         refused.note("google session");
         assert_eq!(refused.has("google session"), cfg!(target_os = "macos"));
-        assert!(!refused.has("spotify sp_dc"));
+        assert!(!refused.has("another secret"));
     }
 
     /// Saving over a secret in a file replaces the file whole: what's there stays as it

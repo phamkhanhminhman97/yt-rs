@@ -11,7 +11,6 @@ nav-your-mixes = Ваші мікси
 login-youtube = Увійти в YouTube Music
 login-lyrics = Перевірка доступу до текстів
 login-failed = Помилка вікна входу: { $error }
-login-spotify-failed = Помилка вікна входу в Spotify: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = Змінити
 backend-error = Помилка ({ $operation }): { $error }

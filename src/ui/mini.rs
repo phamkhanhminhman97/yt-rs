@@ -2435,7 +2435,7 @@ fn card_body(app: &mut App, ui: &mut Ui, cr: Rect, now: f64) {
             None => app.mini.menu_button = None,
         }
         let head_w = rt - 168.0 - l;
-        // A toast ("Only the host can shuffle the jam", "Sign in to like songs") takes the header's place while
+        // A toast ("Sign in to like songs") takes the header's place while
         // it lasts, kept through its fade-out.
         let toast_id = egui::Id::unique("card-toast");
         if let Some((msg, _)) = &app.toast {

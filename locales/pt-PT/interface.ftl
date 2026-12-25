@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = Transferido (.{ $ext })
 ui-audio-origin-podcast = Podcast
 ui-audio-origin-cached = Fluxo do YouTube Music, guardado no disco
 ui-audio-origin-cached-premium = Fluxo Premium, guardado no disco
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = De { $name }
 ui-audio-more = Clique para ver as informações da música
 ui-duration = Duração
 ui-duration-seconds = { $seconds } s

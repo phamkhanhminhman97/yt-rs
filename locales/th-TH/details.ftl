@@ -11,7 +11,6 @@ nav-your-mixes = มิกซ์ของคุณ
 login-youtube = ลงชื่อเข้าใช้ YouTube Music
 login-lyrics = กำลังตรวจสอบการเข้าถึงเนื้อเพลง
 login-failed = หน้าต่างลงชื่อเข้าใช้ล้มเหลว: { $error }
-login-spotify-failed = หน้าต่างลงชื่อเข้าใช้ Spotify ล้มเหลว: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = แก้ไข
 backend-error = { $operation } ล้มเหลว: { $error }

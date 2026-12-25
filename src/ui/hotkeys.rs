@@ -8,7 +8,7 @@ use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use crate::hotkeys::{Bindings, Cmd, GlobalHotkeys, keycaps, safe_alone, safe_to_grab};
 use crate::theme;
 
-use super::{App, integrations, notes, pages, widgets};
+use super::{App, integrations, pages, widgets};
 
 /// A combination being picked for `cmd`.
 struct Capture {
@@ -91,13 +91,11 @@ pub(super) fn poll(app: &mut App, ctx: &egui::Context, frame: &eframe::Frame) {
     let Some(keys) = &app.hotkeys.active else { return };
     for cmd in keys.pressed() {
         match cmd {
-            // These go to the host in a jam, as the buttons do.
             Cmd::TogglePlay => app.toggle(),
             Cmd::Next => app.next(),
             Cmd::Prev => app.prev(),
             Cmd::VolumeUp => app.nudge_volume(true),
             Cmd::VolumeDown => app.nudge_volume(false),
-            Cmd::Recognize => super::recognize::toggle(app),
             Cmd::ToggleWindow => app.toggle_window(ctx),
             Cmd::SwitchDevice => app.toggle_pinned_device(),
             Cmd::OpenSettings => {}
@@ -183,7 +181,7 @@ pub(super) fn capture_dialog(app: &mut App, ctx: &egui::Context) {
     let error = app.hotkeys.capture.as_ref().and_then(|c| c.error.clone());
     let mut cancelled = false;
     let mut cleared = false;
-    egui::Modal::new(egui::Id::unique("hotkey-capture")).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+    egui::Modal::new(egui::Id::unique("hotkey-capture")).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
         ui.set_width(400.0_f32.min(ctx.content_rect().width() - 48.0));
         egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
             ui.spacing_mut().item_spacing = vec2(0.0, 0.0);

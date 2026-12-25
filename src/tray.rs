@@ -9,7 +9,7 @@
 //! have no tray, or get one later: `visible` says whether the icon has one to be in.
 //!
 //! The menu shows the song and has play/pause, next and previous, which do what the
-//! media keys do, and Recognize song.
+//! media keys do.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -24,7 +24,6 @@ pub enum Cmd {
     PlayPause,
     Next,
     Prev,
-    Recognize,
     Quit,
 }
 
@@ -120,7 +119,7 @@ impl Tray {
                 use ksni::blocking::TrayMethods;
                 // A Flatpak may not own the icon's usual D-Bus name: the sandbox refuses it,
                 // and the tray takes the connection's own name as well.
-                let handle = match tray.disable_dbus_name(crate::update::flatpak()).assume_sni_available(wait).spawn() {
+                let handle = match tray.disable_dbus_name(crate::install::flatpak()).assume_sni_available(wait).spawn() {
                     Ok(handle) => handle,
                     Err(e) => {
                         let _ = tx.send(Err(e));
@@ -403,7 +402,6 @@ mod desktop {
                 "play" => push(Cmd::PlayPause, &wake),
                 "next" => push(Cmd::Next, &wake),
                 "prev" => push(Cmd::Prev, &wake),
-                "recognize" => push(Cmd::Recognize, &wake),
                 "toggle" => push(Cmd::Toggle, &wake),
                 "quit" => push(Cmd::Quit, &wake),
                 _ => {}
@@ -421,7 +419,6 @@ mod desktop {
             &next,
             &prev,
             &PredefinedMenuItem::separator(),
-            &MenuItem::with_id("recognize", crate::tr!("recognize-song"), true, None),
             &toggle,
             &MenuItem::with_id("quit", crate::tr!("window-quit"), true, None),
         ])?;
@@ -560,12 +557,6 @@ impl ksni::Tray for LinuxTray {
             }
             .into(),
             MenuItem::Separator,
-            StandardItem {
-                label: crate::tr!("recognize-song").to_owned(),
-                activate: Box::new(|t: &mut Self| t.push(Cmd::Recognize)),
-                ..Default::default()
-            }
-            .into(),
             StandardItem {
                 label: toggle_label,
                 activate: Box::new(|t: &mut Self| t.push(Cmd::Toggle)),

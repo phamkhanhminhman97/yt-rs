@@ -11,7 +11,6 @@ nav-your-mixes = Mix'leriniz
 login-youtube = YouTube Music'de oturum açın
 login-lyrics = Şarkı sözü erişimi doğrulanıyor
 login-failed = Oturum açma penceresi başarısız oldu: { $error }
-login-spotify-failed = Spotify oturum açma penceresi başarısız oldu: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = Düzenle
 backend-error = { $operation } başarısız oldu: { $error }

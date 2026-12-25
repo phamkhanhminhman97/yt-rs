@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = לנקות את המטמון?
 dialog-cache-freed-size = פעולה זו תפנה { $size }.
-dialog-clear-history-title = לנקות את היסטוריית ההאזנה?
-dialog-clear-history-body = כל השמעה שנרשמה במחשב הזה תימחק, בכל החשבונות. אי אפשר לבטל את הפעולה.
 dialog-cache-frees-space = פעולה זו תפנה מקום.
 dialog-delete-playlist-title = למחוק את הפלייליסט?
 dialog-delete-playlist = מחיקת פלייליסט
 dialog-delete-upload-title = למחוק את ההעלאה?
 dialog-delete-upload = מחיקת העלאה
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = להוסיף את המקור הזה?
-dialog-add-source = הוספת מקור
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = להתקין את ערכת הנושא הזו?
 dialog-theme-link-body = Aeri יוריד את ערכת הנושא { $id } מגלריית ערכות הנושא ויעבור אליה.
@@ -22,8 +17,6 @@ dialog-theme-link-install = התקנת ערכת נושא
 dialog-theme-switch-title = להחליף ערכת נושא?
 dialog-theme-switch-body = לעבור לערכת הנושא המובנית { $name }?
 dialog-theme-switch = החלפה
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = אל { $name } ({ $host }) יישלחו הכותרת והאומן של השירים שאתם מפעילים ושל אלה שבתור, וגם של אלה שתורידו אם תפעילו הורדה ממקורות, והוא יכול לראות את כתובת ה-IP שלכם, או של הפרוקסי אם אתם משתמשים באחד. Aeri לא מספק מקורות ולא בודק אותם. יש להוסיף רק מקורות שאתם סומכים עליהם ויש לכם זכות להשתמש בהם.
 dialog-name = שם
 dialog-my-playlist = הפלייליסט שלי
 dialog-search-playlists = חיפוש בפלייליסטים שלך

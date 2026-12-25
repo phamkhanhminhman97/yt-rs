@@ -11,7 +11,6 @@ nav-your-mixes = Bản phối của bạn
 login-youtube = Đăng nhập vào YouTube Music
 login-lyrics = Đang xác minh quyền truy cập lời bài hát
 login-failed = Cửa sổ đăng nhập không thành công: { $error }
-login-spotify-failed = Cửa sổ đăng nhập Spotify không thành công: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = Chỉnh sửa
 backend-error = { $operation } không thành công: { $error }

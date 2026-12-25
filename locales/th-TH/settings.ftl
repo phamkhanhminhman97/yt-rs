@@ -10,7 +10,6 @@
 settings-playback = การเล่น
 settings-lyrics = เนื้อเพลง
 settings-appearance = รูปลักษณ์
-settings-connections = การเชื่อมต่อ
 settings-account = บัญชี
 settings-general = ทั่วไป
 settings-keyboard-shortcuts = แป้นพิมพ์ลัด
@@ -60,7 +59,6 @@ settings-cookie-hint = ส่วนหัว Cookie (SAPISID=…; SID=…)
 settings-sign-in = ลงชื่อเข้าใช้
 settings-no-channel = { $name } (ไม่มีช่อง)
 settings-another-channel = อีกช่อง
-settings-channel-not-during-transfer = ไม่ใช่ในขณะที่ดำเนินการถ่ายโอน
 settings-switching = กำลังสลับ...
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = แสดงการให้คะแนน
 settings-ratings-dim-disliked = เพลงที่ไม่ชอบติ่มซำ
 settings-ratings-dim-disliked-desc = แสดงเพลงที่ไม่ชอบด้วยสีที่ไม่ออกเสียงในรายการเพลง
 settings-ratings-skip-disliked = ไม่ชอบ ข้ามไปยังเพลงถัดไป
-settings-ratings-skip-disliked-desc = ก้าวหน้าหลังจาก YouTube Music ยืนยันการไม่ชอบ แขกรับเชิญใน Listen จะติดตามการเล่นของผู้จัดด้วยกัน
+settings-ratings-skip-disliked-desc = ก้าวหน้าหลังจาก YouTube Music ยืนยันการไม่ชอบ
 settings-ratings-dislike-notices = ไม่ชอบการแจ้งเตือน
 settings-ratings-dislike-notices-desc = แสดงข้อความเมื่อมีการบันทึกหรือลบการไม่ชอบ
 settings-ratings-unlike-notices = ชอบการแจ้งเตือนการลบ
@@ -144,12 +142,7 @@ settings-pin-a = ปักหมุด A
 settings-pin-b = ปักหมุด B
 settings-pin-none = ยังไม่ได้ปักหมุด
 settings-this-computer = คอมพิวเตอร์นี้
-settings-on-your-network = บนเครือข่ายของคุณ
 settings-playing-on = กำลังเล่นบน { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = เล่นบน: { $name }
-settings-connecting-to = กำลังเชื่อมต่อกับ { $name }…
-settings-couldnt-play-on = เล่นบน { $name } ไม่ได้: เล่นบนคอมพิวเตอร์นี้
 settings-windows-default = ค่าเริ่มต้นของ Windows
 settings-system-default = ค่าเริ่มต้นของระบบ
 settings-not-connected = { $name } (ไม่ได้เชื่อมต่อ)
@@ -173,7 +166,7 @@ settings-centre = ตรงกลาง
 ## Equalizer
 
 settings-equalizer = อีควอไลเซอร์
-settings-equalizer-desc = ปรับเสียงจากเสียงเบสทุ้มลึกไปจนถึงเสียงแหลม การเปลี่ยนแปลงเฉพาะสิ่งที่คุณได้ยิน: ไม่ใช่การดาวน์โหลด หรือสิ่งที่คนอื่นได้ยิน
+settings-equalizer-desc = ปรับเสียงจากเสียงเบสทุ้มลึกไปจนถึงเสียงแหลม
 settings-preset = ตั้งค่าล่วงหน้า
 settings-custom = กำหนดเอง
 settings-equalizer-preset = อีควอไลเซอร์ที่ตั้งไว้ล่วงหน้า
@@ -209,28 +202,6 @@ settings-reverb-room-size = ขนาดห้อง
 settings-reverb-room = ห้อง
 settings-reverb-hall = หอประชุม
 settings-reverb-big-hall = หอประชุมใหญ่
-settings-playback-speed-jam-note = กลับมาเป็นปกติในขณะที่คุณติดขัด ทุกคนจึงได้ยินเพลงเดียวกัน
-settings-sources = แหล่ง
-settings-sources-empty = เพิ่มแหล่งเสียงของคุณเอง แล้วเพลงจะเล่นจากแหล่งนั้นเมื่อแหล่งมีเพลง Aeri ไม่ได้จัดหาแหล่งใด ๆ
-settings-sources-note = ถามตามลำดับนี้ ก่อน YouTube Music การเปลี่ยนแปลงมีผลตั้งแต่เพลงถัดไป
-settings-sources-downloads = ดาวน์โหลดจากแหล่ง
-settings-sources-downloads-desc = เพลงที่คุณดาวน์โหลดมาจากแหล่งของคุณเมื่อแหล่งมีเพลงนั้น ไฟล์ต้นฉบับจะถูกเก็บไว้ เว้นแต่ตั้งค่าดาวน์โหลดเป็น MP3 ไฟล์ lossless อาจใหญ่กว่าสิบเท่าหรือมากกว่า รวมถึงเพลงที่ดาวน์โหลดอัตโนมัติ
-settings-source-address = ที่อยู่แหล่ง
-settings-source-add = เพิ่ม
-settings-source-kept-note = ที่อยู่ถูกเก็บใน Windows Credential Manager หรือถ้าใช้ไม่ได้ ก็ในไฟล์ที่มีแต่คุณที่อ่านได้
-settings-source-kept-note-system = ที่อยู่ถูกเก็บในพวงกุญแจของระบบ หรือถ้าใช้ไม่ได้ ก็ในไฟล์ที่มีแต่คุณที่อ่านได้
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = เพิ่ม { $name } ({ $host }) แล้ว
-# Under the source address, when it can't be added.
-settings-source-bad-address = นั่นไม่ใช่ที่อยู่ที่แหล่งมีได้
-settings-source-insecure = ใช้ที่อยู่ https:// http:// ธรรมดาใช้ได้เฉพาะบนคอมพิวเตอร์นี้หรือเครือข่ายบ้านของคุณ
-settings-source-unreachable = เชื่อมต่อที่อยู่นั้นไม่ได้ อาจไม่ทำงาน หรือถูกเครือข่ายหรือผู้ให้บริการอินเทอร์เน็ตของคุณบล็อก
-settings-source-not-a-source = ที่อยู่นั้นไม่ได้ตอบแบบที่แหล่งตอบ
-settings-source-no-search = แหล่งนั้นค้นหาเพลงไม่ได้ จึงใช้ไม่ได้
-settings-source-declined = แหล่งนี้ไม่รับคำขอจาก Aeri
-settings-source-already-added = แหล่งนั้นอยู่ในรายการของคุณแล้ว
-settings-source-save-failed = บันทึกแหล่งของคุณไม่ได้: { $error }
-
 ## Music videos
 
 settings-music-videos = มิวสิควิดีโอ
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = เส้นเรืองแสง
 settings-app-icon-duet = ดูเอต
 settings-app-icon-warp = วาร์ป
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = ให้ปลั๊กอิน Stream Deck บนคอมพิวเตอร์เครื่องนี้ควบคุมการเล่น
-settings-lastfm-connected = กำลังเล่นสิ่งที่คุณเล่นในโปรไฟล์ของ { $name }
-settings-lastfm-allow = อนุญาต Aeri บนเพจ Last.fm ที่เปิดในเบราว์เซอร์ของคุณ
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = ไม่ได้รับอนุญาต Last.fm ภายในเวลาที่กำหนด
-settings-lastfm-desc = เลื่อนสิ่งที่คุณเล่นไปยังโปรไฟล์ Last.fm ของคุณ
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm ไม่พร้อมใช้งานในบิลด์นี้ของ Aeri
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm ออกจากระบบของคุณแล้ว เชื่อมต่ออีกครั้งในการตั้งค่าเพื่อสครอบเบิลต่อ
-settings-disconnect = ตัดการเชื่อมต่อ
-settings-connect = เชื่อมต่อ
-settings-listenbrainz-connected = กำลังส่งสิ่งที่คุณเล่นไปที่โปรไฟล์ของ { $name }
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = กำลังส่งสิ่งที่คุณเล่นไปยังโปรไฟล์ของ { $name } บน { $server }
-settings-listenbrainz-desc = ส่งสิ่งที่คุณเล่นไปที่โปรไฟล์ ListenBrainz ของคุณ
-settings-user-token = โทเค็นผู้ใช้
-settings-listenbrainz-token-hint = วางโทเค็นผู้ใช้ ListenBrainz ของคุณ
-settings-listenbrainz-token-link = รับโทเค็นของคุณบน Listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = วางโทเค็นผู้ใช้ของคุณก่อน
-settings-listenbrainz-token-refused = ListenBrainz ไม่ยอมรับโทเค็นนั้น
-settings-listenbrainz-server = เซิร์ฟเวอร์
-settings-listenbrainz-server-hint = เว้นว่างสำหรับ ListenBrainz หรือวางที่อยู่ API ของเซิร์ฟเวอร์อื่น
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = เซิร์ฟเวอร์ควรเป็นที่อยู่เว็บ เช่น https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = ที่อยู่เซิร์ฟเวอร์นั้นไม่ตอบกลับเหมือน ListenBrainz API
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = ข้าม
 settings-network = เครือข่าย
 settings-backup-stream = สตรีมสำรองเมื่อเพลงหยุด
 settings-backup-stream-desc = เมื่อเข้าสู่ระบบแล้ว หาก YouTube หยุดเพลงเพื่อตรวจสอบว่าคุณไม่ใช่บอท (อาจเกิดขึ้นเมื่อใช้ VPN) จะเล่นจากสตรีมที่มีวิดีโอรวมอยู่ด้วย จึงใช้ข้อมูลมากขึ้น
-settings-local-network = ค้นหาลำโพงในเครือข่ายของคุณ
-settings-local-network-desc = ค้นหาลำโพง AirPlay และ Chromecast ในเครือข่ายของคุณเพื่อเล่นเพลง ไฟร์วอลล์อาจขออนุญาตแอปหนึ่งครั้ง
-settings-local-network-hint = ไฟร์วอลล์อาจถามให้แอปผ่าน
-settings-airplay-searching = กำลังหาลำโพง…
-settings-speakers-searching-more = กำลังหาเพิ่ม…
-settings-speakers-none = ไม่พบลำโพง
 settings-backup-stream-prompt-title = การเล่นหยุดลง
 settings-backup-stream-prompt-body = YouTube หยุดเพลงนี้เพื่อตรวจสอบว่าคุณไม่ใช่บอท ซึ่งอาจเกิดขึ้นเมื่อใช้ VPN สตรีมสำรองช่วยให้เล่นต่อได้ แต่มีวิดีโอรวมอยู่ด้วยจึงใช้ข้อมูลมากขึ้น
 settings-backup-stream-prompt-enable = เปิดใช้แล้วลองอีกครั้ง
@@ -570,7 +503,7 @@ settings-proxy = หนังสือมอบฉันทะ
 settings-proxy-use-system = ใช้การตั้งค่า Windows
 settings-proxy-use-system-system = ใช้การตั้งค่าระบบ
 settings-proxy-off = ไม่มีพร็อกซี
-settings-proxy-desc = ส่งทุกสิ่งที่ Aeri ดึงมาผ่านพร็อกซี: เพลง เนื้อเพลง ลงชื่อเข้าใช้ และฟังด้วยกัน
+settings-proxy-desc = ส่งทุกสิ่งที่ Aeri ดึงมาผ่านพร็อกซี: เพลง เนื้อเพลง และการลงชื่อเข้าใช้
 settings-proxy-windows-uses = Windows ถูกตั้งค่าให้ใช้ { $proxy }
 settings-proxy-windows-none = Windows ไม่ได้ตั้งค่าให้ใช้พรอกซี ดังนั้น Aeri จึงเชื่อมต่อโดยตรง
 settings-proxy-environment-sets = สภาพแวดล้อมตั้งค่า { $proxy }
@@ -618,17 +551,6 @@ settings-audio-cache-desc = เพลงที่คุณเล่นถูก�
 settings-audio-cache-limit = พื้นที่สำหรับเพลงที่เล่น
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = ใช้แล้ว { $used } จาก { $limit }
-settings-history = เก็บประวัติการฟัง
-settings-history-desc = บันทึกสิ่งที่คุณเล่นและฟังไปมากน้อยเพียงใด เพื่อใช้ในสถิติการฟัง ข้อมูลอยู่บนคอมพิวเตอร์เครื่องนี้และไม่ถูกส่งไปที่ใด เมื่อปิด จะไม่บันทึกรายการใหม่
-settings-history-data = ประวัติการฟัง
-settings-clear-history = ล้างประวัติ
-settings-export-history = ส่งออกประวัติ
-settings-history-cleared = ล้างประวัติการฟังแล้ว
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-   *[other] ส่งออกการเล่น { $count } รายการแล้ว
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = เล่น / หยุดชั่วคราว
@@ -668,34 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = อัปเดต
-settings-updates-dev-build = การอัปเดตใช้งานได้เฉพาะในแอปที่ติดตั้งหรือพกพาเท่านั้น (นี่คือรุ่นการพัฒนา)
-settings-checking-for-updates = กำลังตรวจสอบการอัปเดต...
-settings-up-to-date = คุณกำลังใช้เวอร์ชันล่าสุด ({ $version })
-settings-update-downloading = กำลังดาวน์โหลด { $version }… { $percent }%
-settings-update-ready = เวอร์ชัน { $version } พร้อมใช้งานแล้ว จะติดตั้งเมื่อคุณปิด Aeri
-settings-update-available = เวอร์ชัน { $version } ออกแล้ว { $step }
-settings-update-failed = ไม่สามารถตรวจสอบการอัปเดต: { $error }
-settings-update-rate-limited = GitHub กำลังจำกัดการตรวจอัปเดตจากเครือข่ายของคุณ ลองอีกครั้งใน { $minutes } นาที
-settings-version = เวอร์ชัน { $version }.
-settings-automatic-updates-desc-packaged = ตรวจสอบเวอร์ชันใหม่และแจ้งให้คุณทราบเมื่อมีการออก
-settings-automatic-updates-desc = ดาวน์โหลดเวอร์ชันใหม่ในเบื้องหลังและติดตั้งเมื่อคุณปิดแอป
-settings-automatic-updates = อัปเดตอัตโนมัติ
-settings-update-channel = อัปเดตช่อง
-settings-nightly = ทุกคืน
-settings-stable = เสถียร
-settings-status = สถานะ
-settings-restart-to-update = เริ่มต้นใหม่เพื่ออัปเดต
 settings-download = ดาวน์โหลด
-settings-check-now = ตรวจสอบเลย
-settings-another-copy = อีกฉบับหนึ่ง
-settings-another-copy-desc = Aeri ได้รับการติดตั้งจาก { $kind } ด้วย หากต้องการลบสำเนานั้น ให้รัน { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = แพ็กเกจ .deb
-settings-another-copy-arch = แพ็กเกจ Arch
-settings-another-copy-rpm = แพ็กเกจ .rpm
-settings-whats-new = มีอะไรใหม่
-settings-whats-new-in = มีอะไรใหม่ใน { $version }
 
 ## About
 
@@ -711,11 +606,3 @@ settings-background = พื้นหลัง
 settings-about-background-credit = พอร์ตของ Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = แบบอักษรและไอคอน
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • ลูไซด์ (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = ดาวน์โหลดแล้ว { $shown } ครั้ง
-settings-counting-downloads = กำลังนับการดาวน์โหลด...
-settings-sing-desc = ไฟล์ดาวน์โหลดของ ร้องตาม: { $size }
-settings-sing-none = ยังไม่ได้ดาวน์โหลด
-settings-sing-remove = ลบ
-settings-sing-removed = ลบไฟล์ดาวน์โหลดของ ร้องตาม แล้ว
-settings-sing-remove-failed = ลบไฟล์ดาวน์โหลดของ ร้องตาม ไม่ครบ: { $error }

@@ -8,8 +8,7 @@ use egui::{Color32, Rect, Response, Ui, pos2, vec2};
 use super::{Action, App, widgets};
 use crate::theme::{self, icon};
 
-/// The shortest stretch that loops: long enough that going back shows as a seek to a
-/// jam's guests (a jump of over 1.5 s) and comes after SponsorBlock's 1.5 s between skips.
+/// The shortest stretch that loops: long enough that going back comes after SponsorBlock's 1.5 s between skips.
 const MIN_LEN: f64 = 2.0;
 
 /// How long a seek takes to show in the position: no second one meanwhile.
@@ -121,8 +120,8 @@ impl App {
     /// Back to the start at the end, as `skip_segments` skips: checked each frame, and
     /// woken for the end when nothing else draws.
     pub(super) fn keep_looping(&mut self, ctx: &egui::Context) {
-        // Another song plays: the loop was the last one's. A jam guest plays the host's.
-        if self.ab_loop.is_some() && (self.ab_loop().is_none() || self.jam.guest()) {
+        // Another song plays: the loop was the last one's.
+        if self.ab_loop.is_some() && self.ab_loop().is_none() {
             self.ab_loop = None;
         }
         if self.resume_at.is_some() || self.buffering || !self.playing() {
@@ -153,10 +152,9 @@ impl App {
     }
 }
 
-/// A seek bar's right-click menu: a loop from or to the point clicked on `line`. Not for a
-/// jam's guests, whose playback is the host's.
+/// A seek bar's right-click menu: a loop from or to the point clicked on `line`.
 pub(super) fn loop_menu(app: &mut App, ui: &Ui, resp: &Response, line: Rect, total: f32, pos: f32) {
-    if total <= 0.0 || app.jam.guest() {
+    if total <= 0.0 {
         return;
     }
     // The point clicked, kept for the song it was clicked on.

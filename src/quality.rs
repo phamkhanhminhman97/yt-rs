@@ -73,8 +73,6 @@ pub enum Origin {
     /// A stream kept on disk when it last played (Settings › Storage), and whether it was
     /// Premium's.
     Cached { premium: bool },
-    /// One of the user's own sources, by the name it gave itself.
-    Source { name: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -160,7 +158,6 @@ impl StreamInfo {
             Origin::Podcast => crate::tr!("ui-audio-origin-podcast").to_owned(),
             Origin::Cached { premium: false } => crate::tr!("ui-audio-origin-cached").to_owned(),
             Origin::Cached { premium: true } => crate::tr!("ui-audio-origin-cached-premium").to_owned(),
-            Origin::Source { name } => crate::tr!("ui-audio-origin-source", name = name.as_str()),
         }
     }
 }
@@ -308,22 +305,21 @@ mod tests {
     #[test]
     fn a_lossless_file_reads_its_bit_depth_and_rate() {
         let from = |codec, bits, rate| {
-            let mut i = StreamInfo::new(codec, None, None, Origin::Source { name: "My server".into() });
+            let mut i = StreamInfo::new(codec, None, None, Origin::Podcast);
             (i.bit_depth, i.sample_rate) = (bits, rate);
             i
         };
         let i = from(Codec::Flac, Some(24), Some(96_000));
         assert_eq!(i.short().as_deref(), Some("FLAC · 24-bit · 96 kHz"));
         assert_eq!(i.full().as_deref(), Some("FLAC · 24-bit · 96 kHz"));
-        assert_eq!(i.origin_label(), "From My server");
         assert_eq!(from(Codec::Alac, Some(16), Some(44_100)).full().as_deref(), Some("ALAC · 16-bit · 44.1 kHz"));
         assert_eq!(from(Codec::Wav, Some(24), Some(48_000)).full().as_deref(), Some("WAV · 24-bit · 48 kHz"));
         // What the file doesn't say isn't made up: nothing reads as lossless by its name alone.
         assert_eq!(from(Codec::Flac, None, None).full().as_deref(), Some("FLAC"));
         assert_eq!(from(Codec::Flac, Some(0), Some(0)).full().as_deref(), Some("FLAC"));
         assert_eq!(from(Codec::Unknown, None, Some(44_100)).short(), None);
-        // A source's lossy file reads as any other does.
-        let mut lossy = StreamInfo::new(Codec::Aac, None, Some(256), Origin::Source { name: "My server".into() });
+        // A lossy file reads as any other does.
+        let mut lossy = StreamInfo::new(Codec::Aac, None, Some(256), Origin::Podcast);
         lossy.sample_rate = Some(44_100);
         assert_eq!(lossy.full().as_deref(), Some("AAC · 256 kbps · 44.1 kHz"));
     }
@@ -364,7 +360,7 @@ mod tests {
             ("Ogg", Unknown, None, None, None, None, None),
         ];
         for &(inside, codec, kbps, bits, rate, pill, full) in table {
-            let mut i = StreamInfo::new(codec, None, kbps, Origin::Source { name: "My server".into() });
+            let mut i = StreamInfo::new(codec, None, kbps, Origin::Podcast);
             (i.bit_depth, i.sample_rate) = (bits, rate);
             assert_eq!(i.short().as_deref(), pill, "{codec:?} in {inside}, {kbps:?} kbps, {bits:?} bits, {rate:?} Hz");
             assert_eq!(i.full().as_deref(), full, "{codec:?} in {inside}, {kbps:?} kbps, {bits:?} bits, {rate:?} Hz");

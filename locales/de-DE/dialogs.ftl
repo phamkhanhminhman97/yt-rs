@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = Cache leeren?
 dialog-cache-freed-size = Dadurch werden { $size } frei.
-dialog-clear-history-title = Hörverlauf löschen?
-dialog-clear-history-body = Jede auf diesem Computer vermerkte Wiedergabe wird gelöscht, für alle Konten. Das lässt sich nicht rückgängig machen.
 dialog-cache-frees-space = Dadurch wird Speicherplatz frei.
 dialog-delete-playlist-title = Playlist löschen?
 dialog-delete-playlist = Playlist löschen
 dialog-delete-upload-title = Upload löschen?
 dialog-delete-upload = Upload löschen
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = Diese Quelle hinzufügen?
-dialog-add-source = Quelle hinzufügen
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = Dieses Design installieren?
 dialog-theme-link-body = Aeri lädt das Design { $id } aus der Design-Galerie herunter und wechselt dazu.
@@ -22,8 +17,6 @@ dialog-theme-link-install = Design installieren
 dialog-theme-switch-title = Design wechseln?
 dialog-theme-switch-body = Zum mitgelieferten Design { $name } wechseln?
 dialog-theme-switch = Wechseln
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = { $name } ({ $host }) erhält Titel und Interpret der Titel, die du abspielst, derer, die als Nächstes kommen, und derer, die du herunterlädst, wenn du „Von Quellen herunterladen“ einschaltest, und kann deine IP-Adresse sehen oder die deines Proxys, falls du einen verwendest. Aeri stellt keine Quellen bereit und prüft sie nicht. Füge nur solche hinzu, denen du vertraust und die du nutzen darfst.
 dialog-name = Name
 dialog-my-playlist = Meine Playlist
 dialog-search-playlists = Deine Playlists durchsuchen

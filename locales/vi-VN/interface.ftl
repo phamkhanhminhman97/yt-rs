@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = Đã tải xuống (.{ $ext })
 ui-audio-origin-podcast = Podcast
 ui-audio-origin-cached = Luồng YouTube Music, giữ trên đĩa
 ui-audio-origin-cached-premium = Luồng Premium, giữ trên đĩa
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = Từ { $name }
 ui-audio-more = Nhấp để xem thông tin bài hát
 ui-duration = Thời lượng
 ui-duration-seconds = { $seconds } giây

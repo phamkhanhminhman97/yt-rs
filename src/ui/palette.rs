@@ -7,7 +7,7 @@ use crate::model::{Target, Thumb, Track};
 use crate::theme::{self, icon};
 
 use super::pages::SettingsTab;
-use super::{Action, App, LibTab, Page, Repeat, START_PAGES, jam, notes, start_page, widgets};
+use super::{Action, App, LibTab, Page, Repeat, START_PAGES, start_page, widgets};
 
 /// How many commands run lately rank higher.
 const RECENT: usize = 8;
@@ -62,9 +62,7 @@ enum Act {
     Queue,
     Mini,
     FullScreen,
-    Jam,
     NewPlaylist,
-    Recognize,
     // The playing song's, as its menu has them: for whatever plays when it runs.
     AddToPlaylist,
     /// Or Remove dislike.
@@ -129,7 +127,7 @@ fn song_acts(t: &Track, logged_in: bool, disliked: bool, file: SongFile) -> Vec<
     if t.first_artist_id().is_some() {
         out.push((Act::Artist, crate::tr!("player-go-to-artist"), icon::USER));
     }
-    if crate::jam::is_video_id(&t.id) {
+    if crate::link::is_video_id(&t.id) {
         out.push((Act::SongInfo, crate::tr!("ui-song-info"), icon::MUSIC));
     }
     out
@@ -152,7 +150,7 @@ fn song_action(act: Act, t: Track, logged_in: bool, disliked: bool, file: SongFi
         Act::Radio => Action::Radio(t),
         Act::Album => Action::Open(Target::Album(widgets::go_to_album(&t, None)?)),
         Act::Artist => Action::Open(Target::Artist(t.first_artist_id()?.to_owned())),
-        Act::SongInfo if crate::jam::is_video_id(&t.id) => Action::SongInfo(t),
+        Act::SongInfo if crate::link::is_video_id(&t.id) => Action::SongInfo(t),
         _ => return None,
     })
 }
@@ -194,9 +192,9 @@ struct Entry {
 /// Settings' categories and sections, by their titles. One named as its category opens
 /// that; any other is looked for with Settings' own search.
 /// As Settings titles them, in this run's language: a search for one finds it there.
-fn sections() -> [(&'static str, SettingsTab); 36] {
+fn sections() -> [(&'static str, SettingsTab); 32] {
     use SettingsTab::*;
-    let mut all = [("", General); 36];
+    let mut all = [("", General); 32];
     // Each category as itself, then the sections that aren't named as theirs.
     for (slot, tab) in all.iter_mut().zip(SettingsTab::ALL) {
         *slot = (tab.label(), tab);
@@ -207,7 +205,6 @@ fn sections() -> [(&'static str, SettingsTab); 36] {
         (tr!("settings-background"), Appearance),
         (tr!("settings-section-motion"), Appearance),
         (tr!("settings-app-icon"), Appearance),
-        ("Discord", Connections),
         (tr!("settings-section-between-songs"), Playback),
         (tr!("settings-section-translation"), Lyrics),
         (tr!("settings-playback-speed"), Playback),
@@ -216,12 +213,10 @@ fn sections() -> [(&'static str, SettingsTab); 36] {
         (tr!("settings-content"), Content),
         (tr!("settings-song-ratings"), Content),
         (tr!("settings-colours"), Themes),
-        (crate::tr!("transfer-import"), Connections),
         (tr!("settings-window"), General),
         (crate::tr!("extra-system-shortcuts"), Shortcuts),
         (tr!("settings-network"), Advanced),
         (tr!("settings-storage"), Downloads),
-        (tr!("settings-updates"), About),
     ]);
     all
 }
@@ -281,9 +276,6 @@ fn entries(app: &App) -> Vec<Entry> {
             add(Group::Pages, Command::Go(page), &label, "", glyph);
         }
     }
-    add(Group::Pages, Command::Go(Page::Jam), crate::tr!("nav-listen-together"), "", icon::USERS);
-    add(Group::Pages, Command::Go(Page::Recap), crate::tr!("nav-recap"), "", icon::CHART);
-    add(Group::Pages, Command::Go(Page::Transfer), crate::tr!("transfer-title"), "", icon::UPLOAD);
     add(Group::Pages, Command::Go(Page::Settings), crate::tr!("settings-title"), "", icon::SETTINGS);
     let song = app.current().is_some();
     if song {
@@ -327,13 +319,6 @@ fn entries(app: &App) -> Vec<Entry> {
     add(Group::Actions, act(Act::Repeat), label, "", glyph);
     add(Group::Actions, act(Act::Queue), if app.queue_shown() { crate::tr!("player-hide-queue") } else { crate::tr!("player-show-queue") }, "Q", icon::LIST_MUSIC);
     add(Group::Actions, act(Act::Mini), crate::tr!("settings-mini-player"), "Ctrl + M", icon::PICTURE_IN_PICTURE);
-    let jam = match (app.jam.active(), app.jam.is_host()) {
-        (false, _) => crate::tr!("jam-start"),
-        (true, true) => crate::tr!("jam-end"),
-        (true, false) => crate::tr!("jam-leave"),
-    };
-    add(Group::Actions, act(Act::Jam), jam, "", icon::USERS);
-    add(Group::Actions, act(Act::Recognize), crate::tr!("recognize-song"), crate::tr!("recognize-experimental"), icon::HEADPHONES);
     if app.logged_in {
         add(Group::Actions, act(Act::NewPlaylist), crate::tr!("ui-new-playlist"), "", icon::LIST_PLUS);
     }
@@ -575,7 +560,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context) {
     let screen = ctx.content_rect();
     widgets::modal_extras(ctx, id());
     let area = egui::Modal::default_area(id()).anchor(Align2::CENTER_TOP, vec2(0.0, (screen.height() * 0.12).max(24.0)));
-    let modal = egui::Modal::new(id()).area(area).frame(notes::surface()).backdrop_color(theme::shade(0.45)).show(ctx, |ui| {
+    let modal = egui::Modal::new(id()).area(area).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.45)).show(ctx, |ui| {
         ui.set_width(560.0_f32.min(screen.width() - 32.0));
         ui.spacing_mut().item_spacing = Vec2::ZERO;
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 54.0), Sense::hover());
@@ -727,8 +712,7 @@ fn row(ui: &mut Ui, e: &Entry, selected: bool, unlike: Option<egui::Id>, enter_p
 /// Does what it says, the way its button or key does.
 fn run_command(app: &mut App, ctx: &egui::Context, cmd: Command) {
     // Full screen covers the pages: out of it first, as Esc would.
-    let to_page = matches!(cmd, Command::Go(_) | Command::Setting(..) | Command::Open(_) | Command::Search(_) | Command::Act(Act::Album | Act::Artist))
-        || (cmd == Command::Act(Act::Jam) && !app.jam.active());
+    let to_page = matches!(cmd, Command::Go(_) | Command::Setting(..) | Command::Open(_) | Command::Search(_) | Command::Act(Act::Album | Act::Artist));
     if to_page && app.fullscreen {
         app.set_fullscreen(ctx, false);
     }
@@ -767,14 +751,7 @@ fn run_command(app: &mut App, ctx: &egui::Context, cmd: Command) {
                 app.set_np_open(true);
                 app.toggle_fullscreen(ctx);
             }
-            Act::Jam if app.jam.active() => jam::leave(app),
-            Act::Jam => {
-                jam::start(app);
-                // Its code and link are there, to share.
-                app.actions.push(Action::Go(Page::Jam));
-            }
             Act::NewPlaylist => app.actions.push(Action::NewPlaylist(Vec::new())),
-            Act::Recognize => super::recognize::start(app),
             Act::AddToPlaylist | Act::Dislike | Act::Artist | Act::Album | Act::CopyLink | Act::SongInfo | Act::Download | Act::Radio => {
                 // The song playing now: another may have started since the palette opened.
                 let Some(t) = app.playing_track().cloned() else { return };
@@ -803,7 +780,7 @@ mod tests {
     #[test]
     fn sections_are_in_settings() {
         // A renamed section would else turn into a plain search for its old name.
-        let code = [include_str!("pages.rs"), include_str!("hotkeys.rs"), include_str!("transfer.rs"), include_str!("presence.rs")]
+        let code = [include_str!("pages.rs"), include_str!("hotkeys.rs")]
             .concat()
             .replace("crate::", "");
         // A section's title, written out or by its message's id.
@@ -1077,7 +1054,7 @@ mod tests {
         assert!(matches!(run(Act::CopyLink), Some(Action::Share(Target::Song(s))) if s.id == t.id));
         assert!(matches!(run(Act::Radio), Some(Action::Radio(s)) if s.id == t.id));
         // Not the song's: run elsewhere.
-        for act in [Act::TogglePlay, Act::Next, Act::Like, Act::Lyrics, Act::NewPlaylist, Act::Recognize] {
+        for act in [Act::TogglePlay, Act::Next, Act::Like, Act::Lyrics, Act::NewPlaylist] {
             assert!(run(act).is_none());
         }
     }

@@ -753,7 +753,7 @@ pub(super) fn open_link(app: &mut App, link: &crate::link::Link) -> bool {
 /// would play next, not a radio of YouTube Music's. True when it's this module's to see to.
 pub(super) fn top_up(app: &mut App) -> bool {
     let Some(id) = app.current_id().filter(|id| app.tube.played.contains(*id)).map(str::to_owned) else { return false };
-    if !app.autoplay || app.jam.guest() || app.queue.fill.is_some() || !app.queue.at_end_past(&app.hiding) || app.queue.repeat == super::Repeat::All {
+    if !app.autoplay || app.queue.fill.is_some() || !app.queue.at_end_past(&app.hiding) || app.queue.repeat == super::Repeat::All {
         return true;
     }
     let Some(w) = app.tube.watch.as_ref().filter(|w| w.id == id && matches!(w.load, Load::Ready)) else { return true };

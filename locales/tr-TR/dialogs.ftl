@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = Önbellek temizlensin mi?
 dialog-cache-freed-size = Bu, { $size }'de yer açar.
-dialog-clear-history-title = Dinleme geçmişi silinsin mi?
-dialog-clear-history-body = Bu bilgisayarda kaydedilen her çalma, tüm hesaplar için silinir. Bu işlem geri alınamaz.
 dialog-cache-frees-space = Bu, alanı boşaltır.
 dialog-delete-playlist-title = Çalma listesi silinsin mi?
 dialog-delete-playlist = Çalma listesini sil
 dialog-delete-upload-title = Yükleme silinsin mi?
 dialog-delete-upload = Yüklemeyi sil
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = Bu kaynak eklensin mi?
-dialog-add-source = Kaynak ekle
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = Bu tema yüklensin mi?
 dialog-theme-link-body = Aeri, tema galerisinden { $id } temasını indirip ona geçecek.
@@ -22,8 +17,6 @@ dialog-theme-link-install = Temayı yükle
 dialog-theme-switch-title = Tema değiştirilsin mi?
 dialog-theme-switch-body = Yerleşik tema { $name } temasına geçilsin mi?
 dialog-theme-switch = Değiştir
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = { $name } ({ $host }) kaynağına çaldığınız şarkıların ve sıradakilerin, Kaynaklardan indir açıksa indirdiklerinizin de başlığı ve sanatçısı gönderilir; IP adresinizi veya kullanıyorsanız vekilinizin adresini görebilir. Aeri kaynak sağlamaz veya denetlemez. Yalnızca güvendiğiniz ve kullanma hakkınız olan kaynakları ekleyin.
 dialog-name = Ad
 dialog-my-playlist = Çalma listem
 dialog-search-playlists = Çalma listelerinizde arayın

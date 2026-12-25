@@ -10,7 +10,6 @@
 settings-playback = प्लेबैक
 settings-lyrics = गाने के बोल
 settings-appearance = दिखावट
-settings-connections = कनेक्शन
 settings-account = खाता
 settings-general = सामान्य
 settings-keyboard-shortcuts = कीबोर्ड शॉर्टकट
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie हेडर (SAPISID=…; SID=…)
 settings-sign-in = साइन इन करें
 settings-no-channel = { $name } (कोई चैनल नहीं)
 settings-another-channel = एक और चैनल
-settings-channel-not-during-transfer = स्थानांतरण चलने के दौरान नहीं
 settings-switching = स्विचिंग…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = अवधि के साथ रेटिं
 settings-ratings-dim-disliked = डिम को गाने नापसंद थे
 settings-ratings-dim-disliked-desc = नापसंद किए गए गानों को गाने की सूची में म्यूट रंगों में दिखाएं।
 settings-ratings-skip-disliked = नापसंद अगले ट्रैक पर चला जाता है
-settings-ratings-skip-disliked-desc = YouTube Music के बाद नापसंद नापसंद की पुष्टि करता है। लिसन में मेहमान एक साथ मेज़बान के प्लेबैक का अनुसरण करते हैं।
+settings-ratings-skip-disliked-desc = YouTube Music के बाद नापसंद नापसंद की पुष्टि करता है।
 settings-ratings-dislike-notices = सूचनाएं नापसंद करें
 settings-ratings-dislike-notices-desc = जब कोई नापसंद सहेजा जाता है या हटा दिया जाता है तो एक संदेश दिखाएं।
 settings-ratings-unlike-notices = निष्कासन सूचनाओं की तरह
@@ -144,12 +142,7 @@ settings-pin-a = पिन A
 settings-pin-b = पिन B
 settings-pin-none = कुछ पिन नहीं
 settings-this-computer = यह कंप्यूटर
-settings-on-your-network = आपके नेटवर्क पर
 settings-playing-on = { $name } पर चल रहा है
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = इस पर चलाएँ: { $name }
-settings-connecting-to = { $name } से जुड़ रहा है…
-settings-couldnt-play-on = { $name } पर नहीं चला सके: इस कंप्यूटर पर चल रहा है
 settings-windows-default = Windows डिफ़ॉल्ट
 settings-system-default = सिस्टम डिफ़ॉल्ट
 settings-not-connected = { $name } (कनेक्टेड नहीं)
@@ -173,7 +166,7 @@ settings-centre = केंद्र
 ## Equalizer
 
 settings-equalizer = तुल्यकारक
-settings-equalizer-desc = ध्वनि को गहरे बास से तिगुना तक आकार दें। केवल वही बदलता है जो आप सुनते हैं: डाउनलोड नहीं, या जाम में अन्य लोग क्या सुनते हैं।
+settings-equalizer-desc = ध्वनि को गहरे बास से तिगुना तक आकार दें।
 settings-preset = प्रीसेट
 settings-custom = कस्टम
 settings-equalizer-preset = इक्वलाइज़र प्रीसेट
@@ -209,28 +202,6 @@ settings-reverb-room-size = कमरे का आकार
 settings-reverb-room = कमरा
 settings-reverb-hall = हॉल
 settings-reverb-big-hall = बड़ा हॉल
-settings-playback-speed-jam-note = जब आप जाम में हों तो वापस सामान्य हो जाएं, ताकि हर कोई एक ही गाना सुन सके।
-settings-sources = स्रोत
-settings-sources-empty = अपना ऑडियो स्रोत जोड़ें, और जब उसके पास गाने हों तो वे उसी से चलते हैं। Aeri कोई स्रोत नहीं देता।
-settings-sources-note = इसी क्रम में पूछा जाता है, YouTube Music से पहले। बदलाव अगले गाने से लागू होते हैं।
-settings-sources-downloads = स्रोतों से डाउनलोड
-settings-sources-downloads-desc = जो गाने आप डाउनलोड करते हैं, वे आपके स्रोतों से आते हैं जब उनके पास हों। मूल फ़ाइल रखी जाती है जब तक डाउनलोड MP3 पर न हों। बिना हानि वाली फ़ाइलें दस गुना या उससे बड़ी हो सकती हैं, अपने आप डाउनलोड होने वाले गानों सहित।
-settings-source-address = स्रोत का पता
-settings-source-add = जोड़ें
-settings-source-kept-note = पता Windows Credential Manager में रखा जाता है, या अगर उसका इस्तेमाल न हो सके तो एक ऐसी फ़ाइल में जिसे सिर्फ़ आप पढ़ सकते हैं।
-settings-source-kept-note-system = पता सिस्टम की कीरिंग में रखा जाता है, या अगर उसका इस्तेमाल न हो सके तो एक ऐसी फ़ाइल में जिसे सिर्फ़ आप पढ़ सकते हैं।
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name } ({ $host }) जोड़ा गया।
-# Under the source address, when it can't be added.
-settings-source-bad-address = यह ऐसा पता नहीं है जो किसी स्रोत का हो सके।
-settings-source-insecure = https:// पता इस्तेमाल करें। सादा http:// केवल इस कंप्यूटर या आपके घर के नेटवर्क पर काम करता है।
-settings-source-unreachable = उस पते से जुड़ नहीं सके। हो सकता है वह बंद हो, या आपके नेटवर्क या इंटरनेट प्रदाता ने उसे रोक रखा हो।
-settings-source-not-a-source = उस पते ने स्रोत की तरह जवाब नहीं दिया।
-settings-source-no-search = वह स्रोत गाने नहीं खोज सकता, इसलिए उसका इस्तेमाल नहीं हो सकता।
-settings-source-declined = यह स्रोत Aeri से अनुरोध स्वीकार नहीं करता।
-settings-source-already-added = वह स्रोत पहले से आपकी सूची में है।
-settings-source-save-failed = आपके स्रोत सहेजे नहीं जा सके: { $error }
-
 ## Music videos
 
 settings-music-videos = संगीत वीडियो
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = लिट लाइन
 settings-app-icon-duet = डुएट
 settings-app-icon-warp = वार्प
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = इस कंप्यूटर पर एक Stream Deck प्लगइन को प्लेबैक नियंत्रित करने दें।
-settings-lastfm-connected = आप जो भी खेलते हैं उसे { $name } की प्रोफ़ाइल पर स्क्रॉल करें।
-settings-lastfm-allow = अपने ब्राउज़र में खुले Last.fm पेज पर Aeri को अनुमति दें।
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm को समय पर अनुमति नहीं मिली
-settings-lastfm-desc = आप अपनी Last.fm प्रोफ़ाइल पर जो भी खेलते हैं उसे स्क्रोबल करें।
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = इस Aeri बिल्ड में Last.fm उपलब्ध नहीं है।
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm ने आपको साइन आउट कर दिया। स्क्रॉबल जारी रखने के लिए सेटिंग्स में इसे फिर से कनेक्ट करें।
-settings-disconnect = डिस्कनेक्ट करें
-settings-connect = कनेक्ट करें
-settings-listenbrainz-connected = आप जो भी खेलते हैं उसे { $name } की प्रोफ़ाइल पर भेजा जा रहा है।
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = आप जो चलाते हैं उसे { $server } पर { $name } की प्रोफ़ाइल पर भेजा जा रहा है।
-settings-listenbrainz-desc = आप जो भी खेलते हैं उसे अपनी ListenBrainz प्रोफ़ाइल पर भेजें।
-settings-user-token = उपयोगकर्ता टोकन
-settings-listenbrainz-token-hint = अपना ListenBrainz उपयोगकर्ता टोकन चिपकाएँ
-settings-listenbrainz-token-link = listenbrainz.org पर अपना टोकन प्राप्त करें
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = पहले अपना उपयोगकर्ता टोकन पेस्ट करें
-settings-listenbrainz-token-refused = ListenBrainz ने उस टोकन को स्वीकार नहीं किया
-settings-listenbrainz-server = सर्वर
-settings-listenbrainz-server-hint = ListenBrainz के लिए खाली छोड़ें, या किसी अन्य सर्वर का API पता पेस्ट करें
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = सर्वर एक वेब पता होना चाहिए, जैसे https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = वह सर्वर पता ListenBrainz API की तरह जवाब नहीं देता
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = छोड़ दें
 settings-network = नेटवर्क
 settings-backup-stream = गाने रुकने पर वैकल्पिक स्ट्रीम
 settings-backup-stream-desc = साइन इन करने पर, अगर YouTube यह जाँचने के लिए गाना रोक दे कि आप बॉट तो नहीं हैं (VPN पर ऐसा हो सकता है), तो वीडियो वाली स्ट्रीम से गाना चलाएँ। इसमें अधिक डेटा लगता है।
-settings-local-network = अपने नेटवर्क पर स्पीकर ढूँढें
-settings-local-network-desc = अपने नेटवर्क पर AirPlay और Chromecast स्पीकर खोजें ताकि संगीत उन पर चल सके। आपका फ़ायरवॉल एक बार ऐप को अनुमति देने के लिए पूछ सकता है।
-settings-local-network-hint = फ़ायरवॉल ऐप को जाने देने के लिए पूछ सकता है
-settings-airplay-searching = स्पीकर ढूँढ रहे हैं…
-settings-speakers-searching-more = और ढूँढ रहे हैं…
-settings-speakers-none = कोई स्पीकर नहीं मिला
 settings-backup-stream-prompt-title = गाना रुक गया
 settings-backup-stream-prompt-body = YouTube ने यह जाँचने के लिए गाना रोक दिया कि आप बॉट तो नहीं हैं। VPN इस्तेमाल करने पर ऐसा हो सकता है। वैकल्पिक स्ट्रीम से गाना चल सकता है। इसमें वीडियो भी शामिल है, इसलिए अधिक डेटा लगता है।
 settings-backup-stream-prompt-enable = चालू करके फिर कोशिश करें
@@ -570,7 +503,7 @@ settings-proxy = प्रॉक्सी
 settings-proxy-use-system = Windows की सेटिंग इस्तेमाल करें
 settings-proxy-use-system-system = सिस्टम की सेटिंग इस्तेमाल करें
 settings-proxy-off = कोई प्रॉक्सी नहीं
-settings-proxy-desc = Aeri द्वारा प्राप्त सभी चीजें प्रॉक्सी के माध्यम से भेजें: गाने, गीत, साइन-इन और एक साथ सुनें।
+settings-proxy-desc = Aeri द्वारा प्राप्त सभी चीजें प्रॉक्सी के माध्यम से भेजें: गाने, गीत और साइन-इन।
 settings-proxy-windows-uses = Windows को { $proxy } का उपयोग करने के लिए सेट किया गया है।
 settings-proxy-windows-none = Windows प्रॉक्सी का उपयोग करने के लिए सेट नहीं है, इसलिए Aeri सीधे कनेक्ट होता है।
 settings-proxy-environment-sets = पर्यावरण { $proxy } सेट करता है।
@@ -618,18 +551,6 @@ settings-audio-cache-desc = जो गाने आप चलाते हैं
 settings-audio-cache-limit = चलाए गए गानों के लिए जगह
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $limit } में से { $used } इस्तेमाल
-settings-history = सुनने का इतिहास रखें
-settings-history-desc = आप क्या चलाते हैं और कितना सुनते हैं, यह आँकड़ों के लिए दर्ज करता है। यह इसी कंप्यूटर पर रहता है और कहीं नहीं भेजा जाता। बंद होने पर कुछ नया दर्ज नहीं होता।
-settings-history-data = सुनने का इतिहास
-settings-clear-history = इतिहास साफ़ करें
-settings-export-history = इतिहास निर्यात करें
-settings-history-cleared = सुनने का इतिहास साफ़ हो गया
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] { $count } प्ले निर्यात की गई
-   *[other] { $count } प्ले निर्यात की गईं
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = चलाएं/रोकें
@@ -669,37 +590,7 @@ settings-esc = एस्क
 
 ## Updates
 
-settings-updates = अद्यतन
-settings-updates-dev-build = अपडेट केवल इंस्टॉल किए गए या पोर्टेबल ऐप में काम करते हैं (यह एक डेवलपमेंट बिल्ड है)।
-settings-checking-for-updates = अपडेट की जांच की जा रही है...
-settings-up-to-date = आप नवीनतम संस्करण ({ $version }) पर हैं।
-settings-update-downloading = डाउनलोड हो रहा है { $version }… { $percent }%
-settings-update-ready = संस्करण { $version } तैयार है। जब आप Aeri बंद करते हैं तो यह इंस्टॉल हो जाता है।
-settings-update-available = संस्करण { $version } आ गया है। { $step }
-settings-update-failed = अपडेट की जांच नहीं की जा सकी: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub आपके नेटवर्क से अपडेट जाँच सीमित कर रहा है। { $minutes } मिनट में फिर कोशिश करें।
-   *[other] GitHub आपके नेटवर्क से अपडेट जाँच सीमित कर रहा है। { $minutes } मिनट में फिर कोशिश करें।
-}
-settings-version = संस्करण { $version }।
-settings-automatic-updates-desc-packaged = नए संस्करणों की जांच करें और जब कोई संस्करण आ जाए तो आपको बताएं।
-settings-automatic-updates-desc = पृष्ठभूमि में नए संस्करण डाउनलोड करें और ऐप बंद करने पर उन्हें इंस्टॉल करें।
-settings-automatic-updates = स्वचालित अपडेट
-settings-update-channel = चैनल अपडेट करें
-settings-nightly = रात्रिकालीन
-settings-stable = स्थिर
-settings-status = स्थिति
-settings-restart-to-update = अद्यतन करने के लिए पुनः आरंभ करें
 settings-download = डाउनलोड करें
-settings-check-now = अभी जांचें
-settings-another-copy = एक और प्रति
-settings-another-copy-desc = { $kind } से Aeri भी इंस्टॉल किया गया है। उस प्रतिलिपि को हटाने के लिए, { $cmd } चलाएँ
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = .deb पैकेज
-settings-another-copy-arch = Arch पैकेज
-settings-another-copy-rpm = .rpm पैकेज
-settings-whats-new = नया क्या है
-settings-whats-new-in = { $version } में नया क्या है
 
 ## About
 
@@ -715,11 +606,3 @@ settings-background = पृष्ठभूमि
 settings-about-background-credit = Kawarp का एक बंदरगाह, एमआईटी © Better Lyrics
 settings-fonts-and-icons = फ़ॉन्ट और चिह्न
 settings-about-fonts-credit = Inter, DM Sans, Google सैन्स फ्लेक्स, Figtree, Instrument Sans (एसआईएल ओएफएल 1.1) • ल्यूसाइड (आईएससी)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = अब तक { $shown } डाउनलोड
-settings-counting-downloads = डाउनलोड की गिनती हो रही है...
-settings-sing-desc = साथ गाएँ का डाउनलोड: { $size }
-settings-sing-none = डाउनलोड नहीं हुआ
-settings-sing-remove = हटाएँ
-settings-sing-removed = साथ गाएँ का डाउनलोड हटाया गया
-settings-sing-remove-failed = साथ गाएँ का पूरा डाउनलोड नहीं हटाया जा सका: { $error }

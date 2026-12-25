@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = İndirildi (.{ $ext })
 ui-audio-origin-podcast = Podcast
 ui-audio-origin-cached = YouTube Music akışı, diskte tutuluyor
 ui-audio-origin-cached-premium = Premium akış, diskte tutuluyor
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = { $name } kaynağından
 ui-audio-more = Şarkı bilgisi için tıklayın
 ui-duration = Süre
 ui-duration-seconds = { $seconds } sn

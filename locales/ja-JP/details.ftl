@@ -11,7 +11,6 @@ nav-your-mixes = あなたのミックス
 login-youtube = YouTube Music にログイン
 login-lyrics = 歌詞へのアクセスを確認中
 login-failed = ログインウィンドウを開けませんでした：{ $error }
-login-spotify-failed = Spotify のログインウィンドウを開けませんでした：{ $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = 編集
 backend-error = { $operation } に失敗しました：{ $error }

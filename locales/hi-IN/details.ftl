@@ -11,7 +11,6 @@ nav-your-mixes = आपके मिश्रण
 login-youtube = YouTube Music में साइन इन करें
 login-lyrics = गीत के बोल की पहुंच का सत्यापन किया जा रहा है
 login-failed = साइन-इन विंडो विफल: { $error }
-login-spotify-failed = Spotify साइन-इन विंडो विफल: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = संपादित करें
 backend-error = { $operation } विफल: { $error }

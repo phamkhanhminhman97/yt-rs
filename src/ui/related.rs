@@ -102,7 +102,7 @@ pub fn panel(app: &mut App, ui: &mut Ui, now: f64) {
                             for t in tracks {
                                 let o = widgets::RowOpts { dur_w, ..rows.opts(&app.liked, t, None, false) };
                                 let resp = widgets::track_row(ui, t, &o, &mut app.actions);
-                                if widgets::row_activated(ui, &resp, rows.transfer_pick) {
+                                if widgets::row_activated(ui, &resp) {
                                     picked = Some(Track::clone(t));
                                 }
                             }

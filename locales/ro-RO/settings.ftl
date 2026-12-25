@@ -10,7 +10,6 @@
 settings-playback = Redare
 settings-lyrics = Versuri
 settings-appearance = Aspect
-settings-connections = Conexiuni
 settings-account = Cont
 settings-general = General
 settings-keyboard-shortcuts = Comenzi rapide de la tastatură
@@ -60,7 +59,6 @@ settings-cookie-hint = Antet Cookie (SAPISID=…; SID=…)
 settings-sign-in = Conectează-te
 settings-no-channel = { $name } (fără canal)
 settings-another-channel = Alt canal
-settings-channel-not-during-transfer = Indisponibil în timpul transferului
 settings-switching = Se schimbă canalul…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Arată evaluările lângă durată. Treci cu 
 settings-ratings-dim-disliked = Estompează piesele care nu îți plac
 settings-ratings-dim-disliked-desc = Afișează în culori estompate piesele marcate cu „Nu îmi place” în liste.
 settings-ratings-skip-disliked = Treci la piesa următoare când alegi „Nu îmi place”
-settings-ratings-skip-disliked-desc = Treci mai departe după confirmarea de la YouTube Music. În „Ascultați împreună”, invitații urmează redarea gazdei.
+settings-ratings-skip-disliked-desc = Treci mai departe după confirmarea de la YouTube Music.
 settings-ratings-dislike-notices = Notificări pentru aprecieri negative
 settings-ratings-dislike-notices-desc = Arată un mesaj când se salvează sau se retrage o apreciere negativă.
 settings-ratings-unlike-notices = Notificări la retragerea aprecierilor
@@ -144,12 +142,7 @@ settings-pin-a = Dispozitivul A
 settings-pin-b = Dispozitivul B
 settings-pin-none = Niciun dispozitiv fixat
 settings-this-computer = Acest computer
-settings-on-your-network = În rețeaua ta
 settings-playing-on = Se redă pe { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Redă pe: { $name }
-settings-connecting-to = Se conectează la { $name }…
-settings-couldnt-play-on = Redarea pe { $name } a eșuat. Se redă pe acest computer
 settings-windows-default = Implicit în Windows
 settings-system-default = Implicit în sistem
 settings-not-connected = { $name } (neconectat)
@@ -173,7 +166,7 @@ settings-centre = Centru
 ## Equalizer
 
 settings-equalizer = Egalizator
-settings-equalizer-desc = Reglează sunetul de la bas profund la înalte. Modificările afectează doar ce auzi tu. Descărcările și sunetul celorlalți participanți la sesiune rămân neschimbate.
+settings-equalizer-desc = Reglează sunetul de la bas profund la înalte.
 settings-preset = Presetare
 settings-custom = Personalizat
 settings-equalizer-preset = Presetare egalizator
@@ -209,26 +202,6 @@ settings-reverb-room-size = Dimensiunea încăperii
 settings-reverb-room = Cameră
 settings-reverb-hall = Sală
 settings-reverb-big-hall = Sală mare
-settings-playback-speed-jam-note = În timpul unei sesiuni se revine la redarea normală, ca toată lumea să audă aceeași piesă.
-settings-sources = Surse
-settings-sources-empty = Adaugă propria sursă audio. Piesele disponibile acolo se vor reda din acea sursă. Aeri nu oferă surse.
-settings-sources-note = Sursele sunt verificate în această ordine, înainte de YouTube Music. Modificările se aplică de la următoarea piesă.
-settings-sources-downloads = Descarcă din surse
-settings-sources-downloads-desc = Piesele se descarcă din sursele tale dacă sunt disponibile acolo. Se păstrează fișierul original, cu excepția cazului în care ai ales formatul MP3. Fișierele audio fără pierderi pot ocupa de cel puțin zece ori mai mult spațiu, inclusiv la descărcările automate.
-settings-source-address = Adresa sursei
-settings-source-add = Adaugă
-settings-source-kept-note = Adresa se păstrează în Managerul de acreditări Windows sau, dacă acesta nu poate fi folosit, într-un fișier pe care doar tu îl poți citi.
-settings-source-kept-note-system = Adresa se păstrează în depozitul de chei al sistemului sau, dacă acesta nu poate fi folosit, într-un fișier pe care doar tu îl poți citi.
-settings-source-added = S-a adăugat sursa { $name } ({ $host }).
-settings-source-bad-address = Adresa nu este validă pentru o sursă audio.
-settings-source-insecure = Folosește o adresă care începe cu https://. Adresele care încep cu http:// funcționează doar pe acest computer sau în rețeaua de acasă.
-settings-source-unreachable = Nu s-a putut stabili conexiunea la această adresă. Este posibil ca sursa să fie indisponibilă sau ca rețeaua ori furnizorul de internet să blocheze conexiunea.
-settings-source-not-a-source = Răspunsul primit de la această adresă nu corespunde unei surse audio.
-settings-source-no-search = Sursa nu poate căuta piese, așa că nu poate fi folosită.
-settings-source-declined = Sursa nu acceptă cereri de la Aeri.
-settings-source-already-added = Această sursă este deja în listă.
-settings-source-save-failed = Nu s-au putut salva sursele: { $error }
-
 ## Music videos
 
 settings-music-videos = Videoclipuri muzicale
@@ -420,38 +393,6 @@ settings-app-icon-lit-line = Linie luminoasă
 settings-app-icon-duet = Duet
 settings-app-icon-warp = Distorsiune
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Permite unui modul Stream Deck de pe acest computer să controleze redarea.
-settings-lastfm-connected = Piesele ascultate se înregistrează pe profilul { $name }.
-settings-lastfm-allow = Autorizează Aeri pe pagina Last.fm deschisă în browser.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Autorizarea Last.fm nu s-a încheiat la timp
-settings-lastfm-desc = Înregistrează piesele ascultate pe profilul tău Last.fm.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm nu este disponibil în această versiune Aeri.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm te-a deconectat. Reconectează-te din Setări pentru a continua înregistrarea pieselor ascultate.
-settings-disconnect = Deconectează
-settings-connect = Conectează
-settings-listenbrainz-connected = Piesele ascultate se trimit către profilul { $name }.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Piesele ascultate se trimit către profilul { $name } de pe { $server }.
-settings-listenbrainz-desc = Trimite piesele ascultate către profilul tău ListenBrainz.
-settings-user-token = Token de utilizator
-settings-listenbrainz-token-hint = Lipește tokenul tău de utilizator ListenBrainz
-settings-listenbrainz-token-link = Obține tokenul de pe listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = lipește mai întâi tokenul de utilizator
-settings-listenbrainz-token-refused = ListenBrainz nu a acceptat tokenul
-settings-listenbrainz-server = Server
-settings-listenbrainz-server-hint = Lasă câmpul gol pentru ListenBrainz sau lipește adresa API a altui server
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = introdu o adresă web pentru server, de exemplu https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = răspunsul serverului nu corespunde API-ului ListenBrainz
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -558,12 +499,6 @@ settings-no-opus-skip = Omite piesa
 settings-network = Rețea
 settings-backup-stream = Flux de rezervă când se opresc piesele
 settings-backup-stream-desc = Dacă te-ai conectat la cont și YouTube oprește o piesă pentru a verifica dacă ești robot (se poate întâmpla când folosești un VPN), redă piesa din fluxul care include și videoclipul. Consumă mai multe date.
-settings-local-network = Caută boxe în rețea
-settings-local-network-desc = Caută boxe AirPlay și Chromecast în rețeaua ta pentru a reda muzică pe ele. Este posibil ca firewallul să îți ceară o singură dată să permiți accesul aplicației.
-settings-local-network-hint = Este posibil ca firewallul să îți ceară să permiți accesul aplicației
-settings-airplay-searching = Se caută boxe…
-settings-speakers-searching-more = Se caută alte boxe…
-settings-speakers-none = Nu s-au găsit boxe
 settings-backup-stream-prompt-title = Redare oprită
 settings-backup-stream-prompt-body = YouTube a oprit piesa pentru a verifica dacă ești robot. Acest lucru se poate întâmpla când folosești un VPN. Poți reda piesa printr-un flux de rezervă care include și videoclipul, deci consumă mai multe date.
 settings-backup-stream-prompt-enable = Activează și încearcă din nou
@@ -573,7 +508,7 @@ settings-proxy = Proxy
 settings-proxy-use-system = Folosește setările Windows
 settings-proxy-use-system-system = Folosește setările sistemului
 settings-proxy-off = Fără proxy
-settings-proxy-desc = Trimite printr-un proxy toate solicitările Aeri, inclusiv cele pentru piese, versuri, conectare și „Ascultați împreună”.
+settings-proxy-desc = Trimite printr-un proxy toate solicitările Aeri, inclusiv cele pentru piese, versuri și conectare.
 settings-proxy-windows-uses = Windows este configurat să folosească { $proxy }.
 settings-proxy-windows-none = Windows nu are un proxy configurat, așa că Aeri se conectează direct.
 settings-proxy-environment-sets = Variabilele de mediu indică { $proxy }.
@@ -620,19 +555,6 @@ settings-audio-cache = Păstrează pe disc piesele redate
 settings-audio-cache-desc = Piesele redate rămân în memoria cache ca să nu fie descărcate din nou când le reasculți. Piesele descărcate au în continuare prioritate. Dacă dezactivezi opțiunea, piesele rămân pe disc până când golești memoria cache.
 settings-audio-cache-limit = Spațiu pentru piesele redate
 settings-audio-cache-used = Spațiu utilizat: { $used } din { $limit }
-settings-history = Păstrează istoricul de ascultare
-settings-history-desc = Notează ce asculți și cât auzi, pentru statisticile tale. Rămâne pe acest computer și nu este trimis nicăieri. Dacă e oprit, nu se mai notează nimic nou.
-settings-history-data = Istoric de ascultare
-settings-clear-history = Golește istoricul
-settings-export-history = Exportă istoricul
-settings-history-cleared = Istoricul de ascultare a fost golit
-# { $count } is how many plays were written to the file.
-settings-history-exported = { RO_PLURAL($count) ->
-    [one] S-a exportat { $count } redare
-    [few] S-au exportat { $count } redări
-   *[other] S-au exportat { $count } de redări
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Redare / pauză
@@ -672,38 +594,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Actualizări
-settings-updates-dev-build = Actualizările sunt disponibile doar în aplicația instalată sau portabilă. Aceasta este o versiune de dezvoltare.
-settings-checking-for-updates = Se caută actualizări…
-settings-up-to-date = Folosești cea mai recentă versiune ({ $version }).
-settings-update-downloading = Se descarcă { $version }… { $percent }%
-settings-update-ready = Versiunea { $version } este pregătită. Se va instala când închizi Aeri.
-settings-update-available = A apărut versiunea { $version }. { $step }
-settings-update-failed = Nu s-au putut căuta actualizări: { $error }
-settings-update-rate-limited = { RO_PLURAL($minutes) ->
-    [one] GitHub limitează verificările de actualizări din rețeaua ta. Încearcă din nou peste un minut.
-    [few] GitHub limitează verificările de actualizări din rețeaua ta. Încearcă din nou peste { $minutes } minute.
-   *[other] GitHub limitează verificările de actualizări din rețeaua ta. Încearcă din nou peste { $minutes } de minute.
-}
-settings-version = Versiunea { $version }.
-settings-automatic-updates-desc-packaged = Caută versiuni noi și anunță-mă când apare una.
-settings-automatic-updates-desc = Descarcă versiunile noi în fundal și instalează-le la închiderea aplicației.
-settings-automatic-updates = Actualizări automate
-settings-update-channel = Canal de actualizare
-settings-nightly = Nightly
-settings-stable = Stabil
-settings-status = Stare
-settings-restart-to-update = Repornește pentru actualizare
 settings-download = Descarcă
-settings-check-now = Verifică acum
-settings-another-copy = Altă instalare
-settings-another-copy-desc = Aeri este instalat și din { $kind }. Pentru a elimina acea copie, rulează { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = pachetul .deb
-settings-another-copy-arch = pachetul Arch
-settings-another-copy-rpm = pachetul .rpm
-settings-whats-new = Noutăți
-settings-whats-new-in = Noutăți în { $version }
 
 ## About
 
@@ -719,15 +610,3 @@ settings-background = Fundal
 settings-about-background-credit = O adaptare a Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Fonturi și pictograme
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { RO_PLURAL($count) ->
-    [one] { $shown } descărcare până acum
-    [few] { $shown } descărcări până acum
-   *[other] { $shown } de descărcări până acum
-}
-settings-counting-downloads = Se numără descărcările…
-settings-sing-desc = Fișiere descărcate pentru modul „Cântă”: { $size }
-settings-sing-none = Fișierele nu au fost descărcate
-settings-sing-remove = Elimină
-settings-sing-removed = S-au eliminat fișierele descărcate pentru modul „Cântă”
-settings-sing-remove-failed = Nu s-au putut elimina toate fișierele descărcate pentru modul „Cântă”: { $error }

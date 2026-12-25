@@ -217,8 +217,8 @@ pub(super) fn section(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
                 ui.horizontal(|ui| {
                     let w = (ui.available_width() - 46.0).max(1.0);
                     let resp = ui.allocate_ui_with_layout(vec2(w, height), Layout::top_down(Align::Min), |ui| widgets::track_row(ui, t, &o, &mut app.actions)).inner;
-                    // As every song row: Double-click to play, and a transfer match picked.
-                    if widgets::row_activated(ui, &resp, rows.transfer_pick) {
+                    // As every song row: Double-click to play.
+                    if widgets::row_activated(ui, &resp) {
                         play = Some(i);
                     }
                     if widgets::icon_button(ui, icon::LIST_PLUS, 18.0, tr!("ui-suggested-add"), false).clicked() {
@@ -229,7 +229,7 @@ pub(super) fn section(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
         }
     }
     if let Some(i) = play {
-        app.actions.push(rows.play(Action::Play(shown.iter().copied().cloned().collect(), i)));
+        app.actions.push(Action::Play(shown.iter().copied().cloned().collect(), i));
     }
     // Into the playlist at once, which takes it off the list; back on it if that fails.
     let added = add.map(|i| shown[i].clone());

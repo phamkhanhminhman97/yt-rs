@@ -1,7 +1,6 @@
-//! Links the app is launched with: jam links (`aeri://jam/CODE`,
-//! `https://aerimusic.app/jam/?c=CODE`) and YouTube Music or YouTube links
+//! Links the app is launched with: YouTube Music or YouTube links
 //! (`link::parse`), which take a shared theme's link too (`aeri://theme/ID`). The scheme
-//! and address from before the app was renamed (`SCHEMES`, `JAM_PAGES`) work as well.
+//! from before the app was renamed (`SCHEMES`) works as well.
 //!
 //! Clicking a link launches a new process with the URL as its argument. If another
 //! instance is already running, the new one hands the link over a named pipe (a Unix
@@ -10,13 +9,10 @@
 
 use std::sync::Mutex;
 
-use crate::jam::normalize_code as normalize;
 use crate::link::Link;
 
 /// The app's own URL schemes: its name, and the one it had before.
 pub const SCHEMES: [&str; 2] = ["aeri", "ytm-rs"];
-/// The website's page that share links go to, and where it was before.
-const JAM_PAGES: [&str; 2] = ["aerimusic.app/jam", "grapedjuice.github.io/ytm-rs/jam"];
 
 /// Whether a link's scheme (any case) is one of the app's own.
 pub fn own_scheme(scheme: &str) -> bool {
@@ -37,46 +33,8 @@ const SHOW_MSG: &str = "show";
 #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 const HERE_MSG: &str = "here";
 /// Older versions' updater relaunches with this: the old copy may still be exiting, so
-/// don't hand over to it. (Relaunches now wait for it to exit: see `update::wait_for_predecessor`.)
+/// don't hand over to it. (Relaunches now wait for it to exit: see `install::wait_for_predecessor`.)
 const RELAUNCH_FLAG: &str = "--relaunch";
-
-/// The room code in a launch argument, if it is a jam link:
-/// `aeri://jam/CODE[/]` (any case) or the https share link with `?c=CODE`.
-pub fn parse(arg: &str) -> Option<String> {
-    let arg = arg.trim().trim_matches('"');
-    let (scheme, rest) = arg.split_once("://")?;
-    let rest = rest.split('#').next().unwrap_or("");
-    if own_scheme(scheme) {
-        // `jam/CODE`, `jam/CODE/`, or `jam/?c=CODE`.
-        let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
-        let path = path.trim_end_matches('/');
-        let (host, code) = path.split_once('/').unwrap_or((path, ""));
-        if !host.eq_ignore_ascii_case("jam") {
-            return None;
-        }
-        if !code.is_empty() {
-            return normalize(code);
-        }
-        return query_param(query, "c").and_then(normalize);
-    }
-    if scheme.eq_ignore_ascii_case("https") || scheme.eq_ignore_ascii_case("http") {
-        let (path, query) = rest.split_once('?')?;
-        let lower = path.to_ascii_lowercase();
-        let path = lower.trim_end_matches('/').trim_end_matches("/index.html");
-        if !JAM_PAGES.contains(&path) {
-            return None;
-        }
-        return query_param(query, "c").and_then(normalize);
-    }
-    None
-}
-
-fn query_param<'a>(query: &'a str, name: &str) -> Option<&'a str> {
-    query.split('&').find_map(|kv| {
-        let (k, v) = kv.split_once('=').unwrap_or((kv, ""));
-        (k == name).then_some(v)
-    })
-}
 
 /// The first link among the process arguments, and the message that hands it to a
 /// running instance.
@@ -92,19 +50,16 @@ pub fn from_args() -> Option<(Link, String)> {
 /// What tells a running instance, which may be an older version, of the link `word` is.
 fn message(link: &Link, word: &str) -> String {
     match link {
-        // Its bare code, which is all that older versions understand.
-        Link::Jam(code) => code.clone(),
         // By the app's old scheme, the one they know.
         Link::Theme(id) => format!("ytm-rs://theme/{id}"),
         _ => word.to_owned(),
     }
 }
 
-/// What a message from a later launch links to: a jam's code, or a link as given.
+/// What a message from a later launch links to.
 #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 fn received(msg: &str) -> Option<Link> {
-    let msg = msg.trim();
-    normalize(msg).map(Link::Jam).or_else(|| crate::link::parse(msg))
+    crate::link::parse(msg.trim())
 }
 
 /// Queue a link for the UI (e.g. from the launch arguments).
@@ -149,7 +104,7 @@ fn pipe_name() -> String {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
         .collect();
-    format!(r"\\.\pipe\ytm-rs-jam-{user}{}", profile_suffix())
+    format!(r"\\.\pipe\ytm-rs-link-{user}{}", profile_suffix())
 }
 
 /// Empty, or `-HASH` of a dev profile's `YTM_DATA_DIR`.
@@ -178,7 +133,7 @@ fn runtime_dir(xdg: Option<std::ffi::OsString>, tmp: &std::path::Path, uid: u32)
 }
 
 #[cfg(windows)]
-pub use win::{forward_to_running, listen, register_protocol};
+pub use win::{forward_to_running, listen};
 
 #[cfg(target_os = "linux")]
 pub use unix::{forward_to_running, listen};
@@ -191,9 +146,6 @@ pub fn forward_to_running(_code: &str) -> bool {
 #[cfg(not(any(windows, target_os = "linux")))]
 pub fn listen(_wake: impl Fn() + Send + 'static) {}
 
-#[cfg(not(windows))]
-pub fn register_protocol() {}
-
 /// The Linux version of the pipe: a Unix socket in a directory only this user can use.
 #[cfg(target_os = "linux")]
 mod unix {
@@ -205,8 +157,7 @@ mod unix {
     use super::push;
 
     /// The socket's directory, or None if it isn't this user's alone. Anyone can create
-    /// files in `/tmp`: a socket another user put there would take our launches (and
-    /// jam codes), and the app would never open.
+    /// files in `/tmp`: a socket another user put there would take our launches, and the app would never open.
     fn dir() -> Option<PathBuf> {
         let uid = unsafe { libc::getuid() };
         let dir = super::runtime_dir(std::env::var_os("XDG_RUNTIME_DIR"), &std::env::temp_dir(), uid);
@@ -232,7 +183,7 @@ mod unix {
 
     /// The socket and its lock file in `dir`.
     pub(super) fn paths(dir: &Path) -> (PathBuf, PathBuf) {
-        let name = format!("ytm-rs-jam{}", super::profile_suffix());
+        let name = format!("ytm-rs-link{}", super::profile_suffix());
         (dir.join(format!("{name}.sock")), dir.join(format!("{name}.lock")))
     }
 
@@ -343,7 +294,6 @@ mod win {
         ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE,
         PIPE_WAIT,
     };
-    use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, REG_SZ, RegSetKeyValueW};
     use windows::core::HSTRING;
 
     use super::{pipe_name, push};
@@ -396,13 +346,13 @@ mod win {
         };
         if handle.is_invalid() {
             // ERROR_ACCESS_DENIED here means another instance already serves it.
-            log::info!("jam link pipe not served by this instance: {}", windows::core::Error::from_thread());
+            log::info!("link pipe not served by this instance: {}", windows::core::Error::from_thread());
             return;
         }
         let pipe = Pipe(handle);
         let spawned = std::thread::Builder::new().name("deeplink".into()).spawn(move || serve(pipe, wake));
         if let Err(e) = spawned {
-            log::warn!("jam link listener: {e}");
+            log::warn!("link listener: {e}");
         }
     }
 
@@ -412,7 +362,7 @@ mod win {
             if let Err(e) = connected {
                 // A client that connected between create/disconnect and this call.
                 if e.code() != ERROR_PIPE_CONNECTED.to_hresult() {
-                    log::warn!("jam link pipe: {e}");
+                    log::warn!("link pipe: {e}");
                     std::thread::sleep(std::time::Duration::from_millis(200));
                     continue;
                 }
@@ -448,47 +398,9 @@ mod win {
                     push(link);
                     wake();
                 }
-                None => log::warn!("jam link pipe: ignored an invalid message"),
+                None => log::warn!("link pipe: ignored an invalid message"),
             }
         }
-    }
-
-    /// Register the app's URL protocols (`SCHEMES`) for this user, pointing at this exe.
-    /// Call only from an installed copy, so dev builds don't take the protocols over.
-    pub fn register_protocol() {
-        match std::env::current_exe() {
-            Ok(exe) => {
-                for scheme in super::SCHEMES {
-                    if let Err(e) = register_at(HKEY_CURRENT_USER, &format!(r"Software\Classes\{scheme}"), scheme, &exe.to_string_lossy()) {
-                        log::warn!("registering the {scheme}: protocol: {e}");
-                    }
-                }
-            }
-            Err(e) => log::warn!("registering the app's protocols: {e}"),
-        }
-    }
-
-    pub(super) fn register_at(root: HKEY, key: &str, scheme: &str, exe: &str) -> windows::core::Result<()> {
-        let set = |sub: &str, name: &str, value: &str| -> windows::core::Result<()> {
-            let path = if sub.is_empty() { key.to_string() } else { format!(r"{key}\{sub}") };
-            let data: Vec<u16> = value.encode_utf16().chain(Some(0)).collect();
-            let name = HSTRING::from(name);
-            unsafe {
-                RegSetKeyValueW(
-                    root,
-                    &HSTRING::from(path),
-                    if name.is_empty() { windows::core::PCWSTR::null() } else { windows::core::PCWSTR(name.as_ptr()) },
-                    REG_SZ.0,
-                    Some(data.as_ptr().cast()),
-                    (data.len() * 2) as u32,
-                )
-            }
-            .ok()
-        };
-        set("", "", &format!("URL:{scheme} Protocol"))?;
-        set("", "URL Protocol", "")?;
-        set("DefaultIcon", "", &format!("\"{exe}\",0"))?;
-        set(r"shell\open\command", "", &format!("\"{exe}\" \"%1\""))
     }
 }
 
@@ -497,70 +409,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn app_protocol() {
-        assert_eq!(parse("aeri://jam/ABC234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("Aeri://JAM/aBc234/").as_deref(), Some("ABC234"));
-        assert_eq!(parse("\"aeri://jam/?c=xyz789\"").as_deref(), Some("XYZ789"));
-        assert_eq!(parse("ytm-rs://jam/ABC234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("ytm-rs://jam/JMAB-C234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("ytm-rs://jam/abc234/").as_deref(), Some("ABC234"));
-        assert_eq!(parse("YTM-RS://JAM/aBc234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("\"ytm-rs://jam/ABC234\"").as_deref(), Some("ABC234"));
-        assert_eq!(parse("ytm-rs://jam/?c=xyz789").as_deref(), Some("XYZ789"));
-    }
-
-    #[test]
-    fn share_link() {
-        assert_eq!(crate::jam::share_link("ABC234"), "https://aerimusic.app/jam/?c=ABC234");
-        assert_eq!(parse("https://aerimusic.app/jam/?c=ABC234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("https://AeriMusic.app/jam?c=abc234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("https://aerimusic.app/jam/index.html?x=1&c=abc234#top").as_deref(), Some("ABC234"));
-        assert_eq!(parse("https://grapedjuice.github.io/ytm-rs/jam/?c=ABC234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("https://grapedjuice.github.io/ytm-rs/jam?c=abc234").as_deref(), Some("ABC234"));
-        assert_eq!(parse("https://grapedjuice.github.io/ytm-rs/jam/index.html?x=1&c=abc234#top").as_deref(), Some("ABC234"));
-    }
-
-    #[test]
-    fn rejects() {
-        for bad in [
-            "",
-            "%1",
-            "ABC234",
-            "ytm-rs://jam/",
-            "ytm-rs://jam/ABC23",      // too short
-            "ytm-rs://jam/ABC2345",    // too long
-            "ytm-rs://jam/ABC0I1",     // 0, I, 1 are not in the alphabet
-            "ytm-rs://jam/ABC234/xyz", // extra path
-            "ytm-rs://room/ABC234",
-            "aeri://jam/",
-            "aeri://jam/ABC234/xyz",
-            "aeri://room/ABC234",
-            "aeris://jam/ABC234",
-            "https://example.com/ytm-rs/jam/?c=ABC234",
-            "https://aerimusic.app/?c=ABC234",
-            "https://aerimusic.app/jam/",
-            "https://aerimusic.app/ytm-rs/jam/?c=ABC234",
-            "https://aerimusic.app.evil.example/jam/?c=ABC234",
-            "https://grapedjuice.github.io/ytm-rs/?c=ABC234",
-            "https://grapedjuice.github.io/ytm-rs/jam/",
-            "--login",
-        ] {
-            assert_eq!(parse(bad), None, "{bad}");
-        }
-    }
-
-    #[test]
     fn queue() {
-        push(Link::Jam("ABC234".into()));
-        push(Link::Jam("XYZ789".into()));
-        assert_eq!(take(), [Link::Jam("ABC234".into()), Link::Jam("XYZ789".into())]);
+        push(Link::Theme("one".into()));
+        push(Link::Theme("two".into()));
+        assert_eq!(take(), [Link::Theme("one".into()), Link::Theme("two".into())]);
         assert!(take().is_empty());
     }
 
     #[test]
     fn messages_from_later_launches() {
-        // A jam's bare code, as every version sends it.
-        assert_eq!(received("abc234\n"), Some(Link::Jam("ABC234".into())));
         // A song as it was linked, with its playlist and start time (#615).
         assert_eq!(
             received("https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PL0123456789&t=90&si=xyz\n"),
@@ -580,8 +437,6 @@ mod tests {
     fn messages_to_the_running_copy() {
         let sent = |word: &str| message(&crate::link::parse(word).unwrap(), word);
         // As versions from before the app was renamed know them.
-        assert_eq!(sent("aeri://jam/abc234"), "ABC234");
-        assert_eq!(sent("https://aerimusic.app/jam/?c=ABC234"), "ABC234");
         assert_eq!(sent("aeri://theme/midnight-drive?from=site"), "ytm-rs://theme/midnight-drive");
         assert_eq!(sent("https://youtu.be/dQw4w9WgXcQ"), "https://youtu.be/dQw4w9WgXcQ");
     }
@@ -635,41 +490,5 @@ mod tests {
         rx.recv_timeout(std::time::Duration::from_secs(10)).expect("the launch got through");
         assert!(take_show());
         let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn register_under_scratch_key() {
-        use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegDeleteTreeW, RegGetValueW};
-        use windows::core::HSTRING;
-        let key = format!(r"Software\ytm-rs-deeplink-test-{}", std::process::id());
-        win::register_at(HKEY_CURRENT_USER, &key, "aeri", r"C:\x\ytm-rs.exe").unwrap();
-        let read = |sub: &str, name: &str| -> String {
-            let mut buf = [0u16; 256];
-            let mut len = (buf.len() * 2) as u32;
-            let path = if sub.is_empty() { key.clone() } else { format!(r"{key}\{sub}") };
-            let r = unsafe {
-                RegGetValueW(
-                    HKEY_CURRENT_USER,
-                    &HSTRING::from(path),
-                    &HSTRING::from(name),
-                    RRF_RT_REG_SZ,
-                    None,
-                    Some(buf.as_mut_ptr().cast()),
-                    Some(&mut len),
-                )
-            };
-            assert!(r.is_ok(), "{sub}\\{name}: {r:?}");
-            String::from_utf16_lossy(&buf[..(len as usize / 2).saturating_sub(1)])
-        };
-        let results = (read("", ""), read("", "URL Protocol"), read("DefaultIcon", ""), read(r"shell\open\command", ""));
-        unsafe {
-            let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(key.as_str()));
-            let _ = windows::Win32::System::Registry::RegDeleteKeyW(HKEY_CURRENT_USER, &HSTRING::from(key.as_str()));
-        }
-        assert_eq!(results.0, "URL:aeri Protocol");
-        assert_eq!(results.1, "");
-        assert_eq!(results.2, r#""C:\x\ytm-rs.exe",0"#);
-        assert_eq!(results.3, r#""C:\x\ytm-rs.exe" "%1""#);
     }
 }

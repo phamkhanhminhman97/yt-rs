@@ -10,7 +10,6 @@
 settings-playback = Oynatma
 settings-lyrics = Şarkı sözleri
 settings-appearance = Görünüm
-settings-connections = Bağlantılar
 settings-account = Hesap
 settings-general = Genel
 settings-keyboard-shortcuts = Klavye kısayolları
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie üst bilgisi (SAPISID=…; SID=…)
 settings-sign-in = Oturum aç
 settings-no-channel = { $name } (Kanal yok)
 settings-another-channel = Başka bir kanal
-settings-channel-not-during-transfer = Aktarım yürütülürken olmaz
 settings-switching = Değiştiriliyor…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Sürenin yanında derecelendirmeleri göster.
 settings-ratings-dim-disliked = Dim'in beğenmediği şarkılar
 settings-ratings-dim-disliked-desc = Beğenilmeyen şarkıları şarkı listelerinde sessiz renklerde gösterin.
 settings-ratings-skip-disliked = Beğenmeme sonraki parçaya atlar
-settings-ratings-skip-disliked-desc = YouTube Music beğenmemeyi onaylayınca sonraki şarkıya geçer. Birlikte dinlemede misafirler oda sahibinin oynatmasını takip eder.
+settings-ratings-skip-disliked-desc = YouTube Music beğenmemeyi onaylayınca sonraki şarkıya geçer.
 settings-ratings-dislike-notices = Bildirimleri beğenmedim
 settings-ratings-dislike-notices-desc = Beğenmediğiniz bir şey kaydedildiğinde veya kaldırıldığında bir mesaj göster.
 settings-ratings-unlike-notices = Kaldırma bildirimlerini beğen
@@ -144,12 +142,7 @@ settings-pin-a = Sabitle A
 settings-pin-b = Sabitle B
 settings-pin-none = Hiçbir şey sabitlenmedi
 settings-this-computer = Bu bilgisayar
-settings-on-your-network = Ağınızda
 settings-playing-on = { $name } üzerinde çalıyor
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Şurada çal: { $name }
-settings-connecting-to = { $name } bağlantısı kuruluyor…
-settings-couldnt-play-on = { $name } üzerinde çalınamadı: bu bilgisayarda çalıyor
 settings-windows-default = Windows varsayılan
 settings-system-default = Sistem varsayılanı
 settings-not-connected = { $name } (bağlı değil)
@@ -173,7 +166,7 @@ settings-centre = Merkez
 ## Equalizer
 
 settings-equalizer = Ekolayzer
-settings-equalizer-desc = Sesi derin bastan tize kadar şekillendirin. Yalnızca sizin duyduğunuz değişir: indirmeler ya da Jam'deki diğer kişilerin duyduğu değişmez.
+settings-equalizer-desc = Sesi derin bastan tize kadar şekillendirin.
 settings-preset = Ön Ayar
 settings-custom = Özel
 settings-equalizer-preset = Ekolayzer ön ayarı
@@ -209,28 +202,6 @@ settings-reverb-room-size = Oda boyutu
 settings-reverb-room = Oda
 settings-reverb-hall = Salon
 settings-reverb-big-hall = Büyük salon
-settings-playback-speed-jam-note = Jam'deyken normale döner, böylece herkes aynı şarkıyı duyar.
-settings-sources = Kaynaklar
-settings-sources-empty = Kendi ses kaynağınızı ekleyin; kaynakta varsa şarkılar oradan çalınır. Aeri hiçbir kaynak sağlamaz.
-settings-sources-note = Bu sırayla, YouTube Music'den önce sorulur. Değişiklikler sonraki şarkıdan itibaren geçerlidir.
-settings-sources-downloads = Kaynaklardan indir
-settings-sources-downloads-desc = İndirdiğiniz şarkılar, kaynaklarınızda varsa oradan gelir. İndirmeler MP3 olarak ayarlanmadıkça özgün dosya korunur. Kayıpsız dosyalar on kat veya daha büyük olabilir; otomatik indirilen şarkılar da buna dahildir.
-settings-source-address = Kaynak adresi
-settings-source-add = Ekle
-settings-source-kept-note = Adres Windows Kimlik Bilgisi Yöneticisi'nde tutulur; kullanılamazsa yalnızca sizin okuyabileceğiniz bir dosyada.
-settings-source-kept-note-system = Adres sistemin anahtarlığında tutulur; kullanılamazsa yalnızca sizin okuyabileceğiniz bir dosyada.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name } ({ $host }) eklendi.
-# Under the source address, when it can't be added.
-settings-source-bad-address = Bu, bir kaynağın sahip olabileceği bir adres değil.
-settings-source-insecure = https:// adresi kullanın. Düz http:// yalnızca bu bilgisayarda veya ev ağınızda çalışır.
-settings-source-unreachable = Bu adrese bağlanılamadı. Kapalı olabilir veya ağınız ya da internet sağlayıcınız tarafından engelleniyor olabilir.
-settings-source-not-a-source = Bu adres bir kaynağın yanıt verdiği gibi yanıt vermedi.
-settings-source-no-search = Bu kaynak şarkı arayamıyor, bu yüzden kullanılamaz.
-settings-source-declined = Bu kaynak Aeri isteklerini kabul etmiyor.
-settings-source-already-added = Bu kaynak zaten listenizde.
-settings-source-save-failed = Kaynaklarınız kaydedilemedi: { $error }
-
 ## Music videos
 
 settings-music-videos = Müzik videoları
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = Işıklı çizgi
 settings-app-icon-duet = Düet
 settings-app-icon-warp = Warp
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Bu bilgisayardaki bir Stream Deck eklentisinin oynatmayı kontrol etmesine izin verin.
-settings-lastfm-connected = Oynadığınız içerik { $name }'nin profiline aktarılıyor.
-settings-lastfm-allow = Tarayıcınızda açılan Last.fm sayfasında Aeri'ye izin verin.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm için zamanında izin verilmedi
-settings-lastfm-desc = Oynattığınız şeyi Last.fm profilinize scrobble yapın.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm bu Aeri derlemesinde kullanılamıyor.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm oturumunuzu kapattı. Scrobble’a devam etmek için Ayarlar’dan yeniden bağlayın.
-settings-disconnect = Bağlantıyı kes
-settings-connect = Bağlan
-settings-listenbrainz-connected = Oynadığınız içerik { $name }'nin profiline gönderiliyor.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Çaldığınız içerik { $server } üzerindeki { $name } profiline gönderiliyor.
-settings-listenbrainz-desc = Oynadıklarınızı ListenBrainz profilinize gönderin.
-settings-user-token = Kullanıcı jetonu
-settings-listenbrainz-token-hint = ListenBrainz kullanıcı belirtecinizi yapıştırın
-settings-listenbrainz-token-link = Listenbrainz.org'dan jetonunuzu alın
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = önce kullanıcı belirtecinizi yapıştırın
-settings-listenbrainz-token-refused = ListenBrainz bu belirteci kabul etmedi
-settings-listenbrainz-server = Sunucu
-settings-listenbrainz-server-hint = ListenBrainz için boş bırakın veya başka bir sunucunun API adresini yapıştırın
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = sunucu bir web adresi olmalı, örneğin https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = bu sunucu adresi ListenBrainz API’si gibi yanıt vermiyor
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = Atla
 settings-network = Ağ
 settings-backup-stream = Şarkı durduğunda yedek akış kullan
 settings-backup-stream-desc = Oturum açıkken YouTube bot kontrolü nedeniyle bir şarkıyı durdurursa (VPN kullanırken olabilir), videoyu da içeren bir akıştan çalar. Daha fazla veri kullanır.
-settings-local-network = Ağınızdaki hoparlörleri bul
-settings-local-network-desc = Müzik çalabilmek için ağınızdaki AirPlay ve Chromecast hoparlörlerini arar. Güvenlik duvarınız uygulama için bir kez izin isteyebilir.
-settings-local-network-hint = Güvenlik duvarı uygulamayı geçirmeyi sorabilir
-settings-airplay-searching = Hoparlörler aranıyor…
-settings-speakers-searching-more = Daha fazlası aranıyor…
-settings-speakers-none = Hoparlör bulunamadı
 settings-backup-stream-prompt-title = Oynatma durduruldu
 settings-backup-stream-prompt-body = YouTube bot kontrolü nedeniyle bu şarkıyı durdurdu. VPN kullanırken olabilir. Yedek akışla çalmaya devam edebilirsiniz. Video da içerdiği için daha fazla veri kullanır.
 settings-backup-stream-prompt-enable = Etkinleştir ve yeniden dene
@@ -570,7 +503,7 @@ settings-proxy = Vekil
 settings-proxy-use-system = Windows ayarlarını kullan
 settings-proxy-use-system-system = Sistem ayarlarını kullan
 settings-proxy-off = Proxy yok
-settings-proxy-desc = Aeri'nin getirdiği her şeyi bir proxy aracılığıyla gönderin: şarkılar, şarkı sözleri, oturum açma ve birlikte dinleme.
+settings-proxy-desc = Aeri'nin getirdiği her şeyi bir proxy aracılığıyla gönderin: şarkılar, şarkı sözleri ve oturum açma.
 settings-proxy-windows-uses = Windows, { $proxy }'yi kullanacak şekilde ayarlandı.
 settings-proxy-windows-none = Windows proxy kullanacak şekilde ayarlanmadığından Aeri doğrudan bağlanır.
 settings-proxy-environment-sets = Ortam { $proxy }'yi ayarlar.
@@ -618,18 +551,6 @@ settings-audio-cache-desc = Çaldığınız şarkılar önbellekte tutulur; yeni
 settings-audio-cache-limit = Çalınan şarkılar için alan
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $limit } içinden { $used } kullanıldı
-settings-history = Dinleme geçmişini tut
-settings-history-desc = Ne çaldığınızı ve ne kadarını dinlediğinizi, dinleme istatistikleriniz için kaydeder. Bu bilgisayarda kalır ve hiçbir yere gönderilmez. Kapalıyken yeni bir şey kaydedilmez.
-settings-history-data = Dinleme geçmişi
-settings-clear-history = Geçmişi sil
-settings-export-history = Geçmişi dışa aktar
-settings-history-cleared = Dinleme geçmişi silindi
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] { $count } çalma dışa aktarıldı
-   *[other] { $count } çalma dışa aktarıldı
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Oynat / duraklat
@@ -669,34 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Güncellemeler
-settings-updates-dev-build = Güncellemeler yalnızca yüklü veya taşınabilir uygulamada çalışır (bu bir geliştirme sürümüdür).
-settings-checking-for-updates = Güncellemeler kontrol ediliyor…
-settings-up-to-date = En son sürümdesiniz ({ $version }).
-settings-update-downloading = { $version } indiriliyor… { $percent }%
-settings-update-ready = { $version } Sürümü hazır. Aeri'yi kapattığınızda yüklenir.
-settings-update-available = { $version } Sürümü çıktı. { $step }
-settings-update-failed = Güncellemeler kontrol edilemedi: { $error }
-settings-update-rate-limited = GitHub ağınızdaki güncelleme denetimlerini sınırlıyor. { $minutes } dakika sonra yeniden deneyin.
-settings-version = Sürüm { $version }.
-settings-automatic-updates-desc-packaged = Yeni sürümleri kontrol edin ve çıktığında size haber verin.
-settings-automatic-updates-desc = Arka planda yeni sürümleri indirin ve uygulamayı kapattığınızda yükleyin.
-settings-automatic-updates = Otomatik güncellemeler
-settings-update-channel = Kanalı güncelle
-settings-nightly = Gecelik
-settings-stable = Kararlı
-settings-status = Durum
-settings-restart-to-update = Güncellemek için yeniden başlatın
 settings-download = İndir
-settings-check-now = Şimdi kontrol et
-settings-another-copy = Başka bir kopya
-settings-another-copy-desc = Aeri ayrıca { $kind }'den yüklenir. Bu kopyayı kaldırmak için { $cmd } komutunu çalıştırın
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = .deb paketi
-settings-another-copy-arch = Arch paketi
-settings-another-copy-rpm = .rpm paketi
-settings-whats-new = Yenilikler
-settings-whats-new-in = { $version }'deki yenilikler
 
 ## About
 
@@ -712,11 +606,3 @@ settings-background = Arkaplan
 settings-about-background-credit = Kawarp limanı, MIT © Better Lyrics
 settings-fonts-and-icons = Yazı tipleri ve simgeler
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = Şu ana kadar { $shown } indirme
-settings-counting-downloads = İndirmeler sayılıyor…
-settings-sing-desc = Birlikte söyle indirmesi: { $size }
-settings-sing-none = İndirilmedi
-settings-sing-remove = Kaldır
-settings-sing-removed = Birlikte söyle indirmesi kaldırıldı
-settings-sing-remove-failed = Birlikte söyle indirmesinin tümü kaldırılamadı: { $error }

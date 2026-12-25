@@ -7,16 +7,11 @@ mod appicon;
 mod autostart;
 mod fork;
 mod fullscreen;
-mod dash;
 mod hls;
 mod proxy;
 mod quality;
-mod raster;
-mod recap;
 mod renderer;
 mod rtss;
-mod airplay;
-mod chromecast;
 mod art;
 mod audio;
 mod awake;
@@ -29,28 +24,19 @@ mod canvas;
 mod covers;
 mod deeplink;
 mod destination;
-mod discord;
-mod elsewhere;
 #[cfg(target_os = "macos")]
 mod dock_icon;
 mod downloads;
 mod hotkeys;
 mod images;
-mod jam;
 mod innertube;
+mod install;
 mod jsc;
 mod heatmap;
-mod history;
 mod hook;
-mod lastfm;
-mod scrobble_store;
-#[cfg(test)]
-mod scrobble_tests;
 mod login;
 mod link;
-mod listenbrainz;
 mod locale;
-mod lookups;
 mod lyrics;
 mod lyrics_cache;
 #[cfg(target_os = "macos")]
@@ -66,16 +52,11 @@ mod open;
 mod opus;
 mod playlist_export;
 mod preset;
-mod recognize;
-mod remote;
 mod shader;
-mod sing;
-mod sources;
 mod sponsorblock;
 mod stream;
 mod theme;
 mod themes_site;
-mod transfer;
 mod translate;
 mod tray;
 mod trim;
@@ -83,7 +64,6 @@ mod tube;
 mod turnstile;
 mod tv;
 mod ui;
-mod update;
 mod video;
 mod webmusic;
 mod ytdlp;
@@ -117,29 +97,19 @@ fn main() -> eframe::Result {
             unsafe { libc::mallopt(libc::M_MMAP_THRESHOLD, 128 * 1024) };
         }
     }
-    // Sing's worker (a copy of the app, started by Sing): it never returns.
-    sing::worker::run_if_asked();
-    // The updater's helper, run from its copy in the updates folder.
-    if update::apply_main() {
-        return Ok(());
-    }
     // A relaunch: let the copy that started this one finish exiting.
-    update::wait_for_predecessor();
+    install::wait_for_predecessor();
     // Child-process modes for the webview windows (see login.rs / turnstile.rs).
     let mut args = std::env::args_os().skip(1);
     if let (Some(flag), Some(dir)) = (args.next(), args.next()) {
-        if flag == login::FLAG || flag == login::SPOTIFY_FLAG || flag == turnstile::FLAG {
+        if flag == login::FLAG || flag == turnstile::FLAG {
             // The parent hands its proxy setting down through the environment.
             proxy::init(std::path::Path::new(""));
             let language = args.next().and_then(|arg| arg.into_string().ok());
             i18n::init(language.as_deref());
         }
         if flag == login::FLAG {
-            login::child_main(login::Site::Google, dir.into());
-            return Ok(());
-        }
-        if flag == login::SPOTIFY_FLAG {
-            login::child_main(login::Site::Spotify, dir.into());
+            login::child_main(dir.into());
             return Ok(());
         }
         if flag == turnstile::FLAG {
@@ -147,7 +117,7 @@ fn main() -> eframe::Result {
             return Ok(());
         }
     }
-    // A link (a jam's, or a song, album, artist or playlist on YouTube Music or YouTube):
+    // A link (a video, song, album, artist or playlist on YouTube or YouTube Music):
     // hand it to the running instance if there is one, else open it once this one is up.
     // Before `init_logging`, which would truncate the running instance's log file.
     if let Some((link, msg)) = deeplink::from_args() {
@@ -161,14 +131,8 @@ fn main() -> eframe::Result {
     init_logging();
     settle_window_system();
     trim_heap_periodically();
-    update::clean_portable();
     stream::init_dev_hooks();
     proxy::init(&data_dir());
-    // The user's own audio sources, read from the credential store: off this thread, so
-    // the window doesn't wait for it. A song started before they're read plays from YouTube.
-    std::thread::spawn(|| drop(sources::load(&data_dir())));
-    // What a run that ended badly left of a download from one of them.
-    std::thread::spawn(|| backend::sweep_own_parts(&data_dir()));
     rtss::init(&data_dir());
     // Installed themes, before the saved one is looked up by its id.
     preset::load_installed(&preset::themes_dir(&data_dir()));
@@ -273,11 +237,6 @@ fn main() -> eframe::Result {
             theme::follow_system_scheme(wake);
             // Whether song notifications can show here (Windows: a Start menu entry).
             notify::look_up();
-            // Keep `aeri:` and `ytm-rs:` links pointing at this copy; dev builds leave it alone
-            // (even with YTM_UPDATE_FORCE).
-            if update::installed() && !cfg!(debug_assertions) {
-                deeplink::register_protocol();
-            }
 
             let volume = cc
                 .storage
@@ -293,8 +252,6 @@ fn main() -> eframe::Result {
             let volume = if std::env::var_os("YTM_MUTE").is_some() { 0.0 } else { volume };
 
             let device = destination::Destination::parse(&cc.storage.and_then(|s| s.get_string("output_device")).unwrap_or_default());
-            // Before the audio engine, which looks for picked network speakers if it may.
-            destination::set_allowed(cc.storage.and_then(|s| s.get_string("local_network")).is_some_and(|v| v == "1"));
 
             let (audio_tx, audio_rx) = unbounded();
             let audio = audio::spawn(volume, log_volume, device, audio_tx, wake);
@@ -373,11 +330,11 @@ fn main() -> eframe::Result {
     );
     // Start a fresh process on the other renderer: eframe's event loop and GPU state
     // cannot be reset after a failed start. Pass on this launch's arguments, such as a
-    // jam link waiting to be joined.
+    // link waiting to be opened.
     let relaunch_on = |on| {
         let args = renderer::retry_args(std::env::args_os().skip(1), on);
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
-        std::env::current_exe().is_ok_and(|exe| update::start_after_exit_with_args(&exe, &args))
+        std::env::current_exe().is_ok_and(|exe| install::start_after_exit_with_args(&exe, &args))
     };
     if let Err(error) = &run {
         match renderer {
@@ -498,9 +455,7 @@ fn keep_last_log(dir: &std::path::Path) {
 fn init_logging() {
     let mut builder = env_logger::Builder::from_env(
         // A test build can be made more talkative: YTM_DEFAULT_LOG=warn,ytm_rs=debug cargo build.
-        // The Discord crate warns on every failed connect, and we retry every 15 s while Discord
-        // is closed, which would bury the rest of the log.
-        env_logger::Env::default().default_filter_or(option_env!("YTM_DEFAULT_LOG").unwrap_or("warn,ytm_rs=info,discord_rich_presence=error")),
+        env_logger::Env::default().default_filter_or(option_env!("YTM_DEFAULT_LOG").unwrap_or("warn,ytm_rs=info")),
     );
     if let Some(path) = log_file_path() {
         if let Some(dir) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
@@ -676,7 +631,7 @@ pub fn data_dir() -> std::path::PathBuf {
     if let Some(d) = std::env::var_os("YTM_DATA_DIR") {
         return d.into();
     }
-    if let Some(dir) = update::portable_dir() {
+    if let Some(dir) = install::portable_dir() {
         return dir.join("data");
     }
     directories::ProjectDirs::from("", "", fork::NAME).expect("no home directory").data_dir().to_path_buf()
@@ -769,7 +724,7 @@ mod tests {
 
     #[test]
     fn keeping_the_last_log_leaves_other_files_alone() {
-        let others = [("app.ron", "settings"), ("worker.log", "sing"), ("ytm-rs.log.txt", "a copy")];
+        let others = [("app.ron", "settings"), ("worker.log", "worker"), ("ytm-rs.log.txt", "a copy")];
         let after = after_keep_last_log("others", &[others[0], others[1], ("ytm-rs.log", "last"), others[2]]);
         assert_eq!(after, files(&[("aeri.prev.log", "last"), others[0], others[1], others[2]]));
     }

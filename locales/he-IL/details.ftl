@@ -11,7 +11,6 @@ nav-your-mixes = המיקסים שלך
 login-youtube = התחברות ל-YouTube Music
 login-lyrics = מאמתים גישה למילים
 login-failed = חלון ההתחברות נכשל: { $error }
-login-spotify-failed = חלון ההתחברות ל-Spotify נכשל: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = עריכה
 backend-error = הפעולה { $operation } נכשלה: { $error }

@@ -10,7 +10,6 @@
 settings-playback = Phát nhạc
 settings-lyrics = Lời bài hát
 settings-appearance = Giao diện
-settings-connections = Kết nối
 settings-account = Tài khoản
 settings-general = Chung
 settings-keyboard-shortcuts = Phím tắt
@@ -60,7 +59,6 @@ settings-cookie-hint = Tiêu đề Cookie (SAPISID=…; SID=…)
 settings-sign-in = Đăng nhập
 settings-no-channel = { $name } (Không có kênh)
 settings-another-channel = Một kênh khác
-settings-channel-not-during-transfer = Không trong khi quá trình truyền đang diễn ra
 settings-switching = Đang chuyển đổi…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Hiển thị xếp hạng bên cạnh thời 
 settings-ratings-dim-disliked = Dim những bài hát không thích
 settings-ratings-dim-disliked-desc = Hiển thị các bài hát không thích ở chế độ tắt tiếng trong danh sách bài hát.
 settings-ratings-skip-disliked = Không thích chuyển sang bài hát tiếp theo
-settings-ratings-skip-disliked-desc = Nâng cao sau khi YouTube Music xác nhận việc không thích. Khách trong Listen cùng nhau theo dõi quá trình phát của chủ nhà.
+settings-ratings-skip-disliked-desc = Chuyển bài sau khi YouTube Music xác nhận lượt không thích.
 settings-ratings-dislike-notices = Thông báo không thích
 settings-ratings-dislike-notices-desc = Hiển thị thông báo khi lượt không thích được lưu hoặc xóa.
 settings-ratings-unlike-notices = Thông báo xóa lượt thích
@@ -144,12 +142,7 @@ settings-pin-a = Ghim A
 settings-pin-b = Ghim B
 settings-pin-none = Chưa ghim gì
 settings-this-computer = Máy này
-settings-on-your-network = Trên mạng của bạn
 settings-playing-on = Đang phát trên { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Phát trên: { $name }
-settings-connecting-to = Đang kết nối tới { $name }…
-settings-couldnt-play-on = Không phát được trên { $name }: đang phát trên máy này
 settings-windows-default = Windows mặc định
 settings-system-default = Mặc định của hệ thống
 settings-not-connected = { $name } (không được kết nối)
@@ -173,7 +166,7 @@ settings-centre = Trung tâm
 ## Equalizer
 
 settings-equalizer = Bộ chỉnh âm
-settings-equalizer-desc = Định hình âm thanh từ âm trầm sâu đến âm bổng. Chỉ những gì bạn nghe thấy mới thay đổi: không phải nội dung tải xuống hoặc những gì người khác đang nghe.
+settings-equalizer-desc = Chỉnh âm thanh từ trầm sâu đến cao. Chỉ thay đổi những gì bạn nghe, nội dung tải xuống giữ nguyên.
 settings-preset = Đặt trước
 settings-custom = Tùy chỉnh
 settings-equalizer-preset = Cài đặt sẵn bộ chỉnh âm
@@ -209,28 +202,6 @@ settings-reverb-room-size = Kích thước phòng
 settings-reverb-room = Phòng
 settings-reverb-hall = Hội trường
 settings-reverb-big-hall = Hội trường lớn
-settings-playback-speed-jam-note = Trở lại bình thường khi bạn đang gặp khó khăn, nên mọi người đều nghe cùng một bài hát.
-settings-sources = Nguồn
-settings-sources-empty = Thêm nguồn âm thanh của riêng bạn, và bài hát sẽ phát từ nguồn đó khi nguồn có bài. Aeri không cung cấp nguồn nào.
-settings-sources-note = Được hỏi theo thứ tự này, trước YouTube Music. Thay đổi áp dụng từ bài hát tiếp theo.
-settings-sources-downloads = Tải xuống từ nguồn
-settings-sources-downloads-desc = Bài bạn tải xuống lấy từ nguồn của bạn khi nguồn có bài đó. Tệp gốc được giữ trừ khi tải xuống được đặt thành MP3. Tệp lossless có thể lớn gấp mười lần trở lên, kể cả bài được tải tự động.
-settings-source-address = Địa chỉ nguồn
-settings-source-add = Thêm
-settings-source-kept-note = Địa chỉ được lưu trong Trình quản lý thông tin xác thực Windows, hoặc nếu không dùng được thì trong một tệp chỉ bạn đọc được.
-settings-source-kept-note-system = Địa chỉ được lưu trong vòng khóa của hệ thống, hoặc nếu không dùng được thì trong một tệp chỉ bạn đọc được.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = Đã thêm { $name } ({ $host }).
-# Under the source address, when it can't be added.
-settings-source-bad-address = Đó không phải địa chỉ mà một nguồn có thể có.
-settings-source-insecure = Hãy dùng địa chỉ https://. http:// thường chỉ hoạt động trên máy tính này hoặc mạng nhà bạn.
-settings-source-unreachable = Không kết nối được địa chỉ đó. Có thể máy chủ đang tắt, hoặc bị mạng hay nhà cung cấp internet của bạn chặn.
-settings-source-not-a-source = Địa chỉ đó không trả lời như một nguồn.
-settings-source-no-search = Nguồn đó không tìm được bài hát, nên không dùng được.
-settings-source-declined = Nguồn này không chấp nhận yêu cầu từ Aeri.
-settings-source-already-added = Nguồn đó đã có trong danh sách của bạn.
-settings-source-save-failed = Không lưu được nguồn của bạn: { $error }
-
 ## Music videos
 
 settings-music-videos = Video ca nhạc
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = Đường sáng
 settings-app-icon-duet = Song ca
 settings-app-icon-warp = Warp
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Cho phép plugin Stream Deck trên máy tính này điều khiển quá trình phát lại.
-settings-lastfm-connected = Ghi lại những gì bạn chơi vào hồ sơ của { $name }.
-settings-lastfm-allow = Cho phép Aeri trên trang Last.fm đã mở trong trình duyệt của bạn.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm chưa được cấp phép kịp thời
-settings-lastfm-desc = Ghi nhanh nội dung bạn chơi vào hồ sơ Last.fm của bạn.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm không khả dụng trong bản dựng Aeri này.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm đã đăng xuất bạn. Hãy kết nối lại trong Cài đặt để tiếp tục scrobble.
-settings-disconnect = Ngắt kết nối
-settings-connect = Kết nối
-settings-listenbrainz-connected = Gửi những gì bạn chơi tới hồ sơ của { $name }.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Đang gửi nội dung bạn phát tới hồ sơ của { $name } trên { $server }.
-settings-listenbrainz-desc = Gửi nội dung bạn chơi tới hồ sơ ListenBrainz của bạn.
-settings-user-token = Mã thông báo của người dùng
-settings-listenbrainz-token-hint = Dán mã thông báo người dùng ListenBrainz của bạn
-settings-listenbrainz-token-link = Nhận mã thông báo của bạn trên listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = hãy dán mã thông báo người dùng trước
-settings-listenbrainz-token-refused = ListenBrainz không chấp nhận mã thông báo đó
-settings-listenbrainz-server = Máy chủ
-settings-listenbrainz-server-hint = Để trống cho ListenBrainz, hoặc dán địa chỉ API của máy chủ khác
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = máy chủ phải là địa chỉ web, ví dụ https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = địa chỉ máy chủ đó không phản hồi như API ListenBrainz
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = Bỏ qua
 settings-network = Mạng
 settings-backup-stream = Luồng dự phòng khi bài hát bị dừng
 settings-backup-stream-desc = Khi đã đăng nhập, nếu YouTube dừng bài hát để kiểm tra bạn có phải bot không (có thể xảy ra khi dùng VPN), phát bằng luồng có kèm video. Tốn nhiều dữ liệu hơn.
-settings-local-network = Tìm loa trên mạng của bạn
-settings-local-network-desc = Tìm loa AirPlay và Chromecast trên mạng của bạn để phát nhạc. Tường lửa có thể hỏi một lần để cho phép ứng dụng.
-settings-local-network-hint = Tường lửa có thể hỏi để cho ứng dụng đi qua
-settings-airplay-searching = Đang tìm loa…
-settings-speakers-searching-more = Đang tìm thêm…
-settings-speakers-none = Không thấy loa
 settings-backup-stream-prompt-title = Đã dừng phát
 settings-backup-stream-prompt-body = YouTube đã dừng bài hát này để kiểm tra bạn có phải bot không. Điều này có thể xảy ra khi dùng VPN. Luồng dự phòng cho phép phát tiếp. Luồng có kèm video nên tốn nhiều dữ liệu hơn.
 settings-backup-stream-prompt-enable = Bật và thử lại
@@ -570,7 +503,7 @@ settings-proxy = Ủy nhiệm
 settings-proxy-use-system = Dùng cài đặt Windows
 settings-proxy-use-system-system = Dùng cài đặt hệ thống
 settings-proxy-off = Không proxy
-settings-proxy-desc = Gửi mọi thứ Aeri tìm nạp thông qua proxy: bài hát, lời bài hát, đăng nhập và Nghe cùng nhau.
+settings-proxy-desc = Gửi mọi thứ Aeri tìm nạp thông qua proxy: bài hát, lời bài hát và đăng nhập.
 settings-proxy-windows-uses = Windows được đặt để sử dụng { $proxy }.
 settings-proxy-windows-none = Windows không được đặt để sử dụng proxy, vì vậy Aeri kết nối trực tiếp.
 settings-proxy-environment-sets = Bộ môi trường { $proxy }.
@@ -618,17 +551,6 @@ settings-audio-cache-desc = Bài bạn phát được giữ trong bộ nhớ đ�
 settings-audio-cache-limit = Dung lượng cho bài đã phát
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = Đã dùng { $used } / { $limit }
-settings-history = Giữ lịch sử nghe
-settings-history-desc = Ghi lại những gì bạn phát và bạn nghe bao nhiêu, cho thống kê. Dữ liệu ở lại máy này và không được gửi đi đâu. Khi tắt, không ghi thêm gì mới.
-settings-history-data = Lịch sử nghe
-settings-clear-history = Xóa lịch sử
-settings-export-history = Xuất lịch sử
-settings-history-cleared = Đã xóa lịch sử nghe
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-   *[other] Đã xuất { $count } lần phát
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Phát/tạm dừng
@@ -668,34 +590,7 @@ settings-esc = Thoát
 
 ## Updates
 
-settings-updates = Cập nhật
-settings-updates-dev-build = Các bản cập nhật chỉ hoạt động trong ứng dụng đã cài đặt hoặc ứng dụng di động (đây là bản dựng phát triển).
-settings-checking-for-updates = Đang kiểm tra cập nhật…
-settings-up-to-date = Bạn đang sử dụng phiên bản mới nhất ({ $version }).
-settings-update-downloading = Đang tải xuống { $version }… { $percent }%
-settings-update-ready = Phiên bản { $version } đã sẵn sàng. Nó cài đặt khi bạn đóng Aeri.
-settings-update-available = Phiên bản { $version } đã ra mắt. { $step }
-settings-update-failed = Không thể kiểm tra các bản cập nhật: { $error }
-settings-update-rate-limited = GitHub đang giới hạn việc kiểm tra bản cập nhật từ mạng của bạn. Hãy thử lại sau { $minutes } phút.
-settings-version = Phiên bản { $version }.
-settings-automatic-updates-desc-packaged = Kiểm tra các phiên bản mới và cho bạn biết khi nào có phiên bản mới.
-settings-automatic-updates-desc = Tải xuống các phiên bản mới ở chế độ nền và cài đặt chúng khi bạn đóng ứng dụng.
-settings-automatic-updates = Cập nhật tự động
-settings-update-channel = Cập nhật kênh
-settings-nightly = Hàng đêm
-settings-stable = Ổn định
-settings-status = Trạng thái
-settings-restart-to-update = Khởi động lại để cập nhật
 settings-download = Tải xuống
-settings-check-now = Kiểm tra ngay
-settings-another-copy = Một bản khác
-settings-another-copy-desc = Aeri cũng được cài đặt từ { $kind }. Để xóa bản sao đó, hãy chạy { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = gói .deb
-settings-another-copy-arch = gói Arch
-settings-another-copy-rpm = gói .rpm
-settings-whats-new = Có gì mới
-settings-whats-new-in = { $version } có gì mới
 
 ## About
 
@@ -711,11 +606,3 @@ settings-background = Nền
 settings-about-background-credit = Một cổng của Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Phông chữ và biểu tượng
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $shown } lượt tải xuống tính đến nay
-settings-counting-downloads = Đang đếm số lượt tải xuống…
-settings-sing-desc = Bản tải xuống của Hát theo: { $size }
-settings-sing-none = Chưa tải xuống
-settings-sing-remove = Gỡ
-settings-sing-removed = Đã gỡ bản tải xuống của Hát theo
-settings-sing-remove-failed = Không gỡ hết bản tải xuống của Hát theo: { $error }

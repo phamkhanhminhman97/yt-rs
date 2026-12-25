@@ -10,7 +10,6 @@
 settings-playback = Pemutaran
 settings-lyrics = Lirik
 settings-appearance = Tampilan
-settings-connections = Koneksi
 settings-account = Akun
 settings-general = Umum
 settings-keyboard-shortcuts = Pintasan keyboard
@@ -60,7 +59,6 @@ settings-cookie-hint = Header Cookie (SAPISID=…; SID=…)
 settings-sign-in = Masuk
 settings-no-channel = { $name } (Tanpa channel)
 settings-another-channel = Channel lain
-settings-channel-not-during-transfer = Tidak dapat dilakukan saat transfer sedang berjalan
 settings-switching = Beralih channel…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Tampilkan penilaian di samping durasi. Arahka
 settings-ratings-dim-disliked = Redupkan lagu yang tidak disuka
 settings-ratings-dim-disliked-desc = Lagu yang tidak Anda sukai ditampilkan dengan warna pudar di daftar lagu.
 settings-ratings-skip-disliked = Tidak suka langsung lompat ke lagu berikutnya
-settings-ratings-skip-disliked-desc = Lanjut ke lagu berikutnya setelah YouTube Music mengonfirmasi tidak suka. Tamu di Mendengarkan bersama mengikuti pemutaran host.
+settings-ratings-skip-disliked-desc = Lanjut ke lagu berikutnya setelah YouTube Music mengonfirmasi tidak suka.
 settings-ratings-dislike-notices = Notifikasi tidak suka
 settings-ratings-dislike-notices-desc = Munculkan pesan saat "tidak suka" disimpan atau dibatalkan.
 settings-ratings-unlike-notices = Notifikasi hapus suka
@@ -144,12 +142,7 @@ settings-pin-a = Sematan A
 settings-pin-b = Sematan B
 settings-pin-none = Tidak ada yang disematkan
 settings-this-computer = Komputer ini
-settings-on-your-network = Di jaringanmu
 settings-playing-on = Diputar di { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Putar di: { $name }
-settings-connecting-to = Menyambung ke { $name }…
-settings-couldnt-play-on = Tidak dapat memutar di { $name }: diputar di komputer ini
 settings-windows-default = Default Windows
 settings-system-default = Default sistem
 settings-not-connected = { $name } (tidak tersambung)
@@ -173,7 +166,7 @@ settings-centre = Tengah
 ## Equalizer
 
 settings-equalizer = Equalizer
-settings-equalizer-desc = Atur suara dari bass rendah hingga treble. Hanya audio yang Anda dengar yang terpengaruh; tidak mengubah file unduhan atau audio yang didengar peserta lain di sesi Mendengarkan bersama.
+settings-equalizer-desc = Atur suara dari bass rendah hingga treble.
 settings-preset = Preset
 settings-custom = Kustom
 settings-equalizer-preset = Preset equalizer
@@ -209,28 +202,6 @@ settings-reverb-room-size = Ukuran ruangan
 settings-reverb-room = Ruangan
 settings-reverb-hall = Aula
 settings-reverb-big-hall = Aula besar
-settings-playback-speed-jam-note = Kembali ke normal selama Anda berada di sesi Jam, agar semua orang mendengarkan lagu yang sama.
-settings-sources = Sumber
-settings-sources-empty = Tambahkan sumber audio Anda sendiri, dan lagu diputar darinya jika sumber itu memilikinya. Aeri tidak menyediakan sumber apa pun.
-settings-sources-note = Ditanyakan dalam urutan ini, sebelum YouTube Music. Perubahan berlaku mulai lagu berikutnya.
-settings-sources-downloads = Unduh dari sumber
-settings-sources-downloads-desc = Lagu yang Anda unduh berasal dari sumber Anda jika sumber itu memilikinya. File asli disimpan kecuali unduhan diatur ke MP3. File lossless dapat sepuluh kali lebih besar atau lebih, termasuk lagu yang diunduh secara otomatis.
-settings-source-address = Alamat sumber
-settings-source-add = Tambah
-settings-source-kept-note = Alamat disimpan di Windows Credential Manager, atau, jika tidak dapat digunakan, dalam file yang hanya dapat dibaca oleh Anda.
-settings-source-kept-note-system = Alamat disimpan di keyring sistem, atau, jika tidak dapat digunakan, dalam file yang hanya dapat dibaca oleh Anda.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name } ({ $host }) ditambahkan.
-# Under the source address, when it can't be added.
-settings-source-bad-address = Itu bukan alamat yang dapat dimiliki sumber.
-settings-source-insecure = Gunakan alamat https://. http:// biasa hanya berfungsi di komputer ini atau jaringan rumah Anda.
-settings-source-unreachable = Tidak dapat terhubung ke alamat itu. Mungkin sedang tidak aktif, atau diblokir oleh jaringan atau penyedia internet Anda.
-settings-source-not-a-source = Alamat itu tidak menjawab seperti sumber.
-settings-source-no-search = Sumber itu tidak dapat mencari lagu, jadi tidak dapat digunakan.
-settings-source-declined = Sumber ini tidak menerima permintaan dari Aeri.
-settings-source-already-added = Sumber itu sudah ada di daftar Anda.
-settings-source-save-failed = Tidak dapat menyimpan sumber Anda: { $error }
-
 ## Music videos
 
 settings-music-videos = Video musik
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = Garis menyala
 settings-app-icon-duet = Duet
 settings-app-icon-warp = Warp
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Izinkan plugin Stream Deck di komputer ini untuk mengontrol pemutaran.
-settings-lastfm-connected = Lagu yang kamu putar di-scrobble ke profil { $name }.
-settings-lastfm-allow = Izinkan Aeri di halaman Last.fm yang kebuka di browsermu.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = izin Last.fm melewati batas waktu
-settings-lastfm-desc = Scrobble lagu yang kamu putar ke profil Last.fm kamu.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm tidak tersedia di build Aeri ini.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm mengeluarkan Anda. Hubungkan lagi di Pengaturan agar scrobbling tetap berjalan.
-settings-disconnect = Putuskan
-settings-connect = Sambungkan
-settings-listenbrainz-connected = Lagu yang kamu putar dikirim ke profil { $name }.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Mengirim lagu yang kamu putar ke profil { $name } di { $server }.
-settings-listenbrainz-desc = Kirim lagu yang kamu putar ke profil ListenBrainz kamu.
-settings-user-token = Token pengguna
-settings-listenbrainz-token-hint = Tempel token pengguna ListenBrainz kamu
-settings-listenbrainz-token-link = Ambil tokenmu di listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = tempel token pengguna Anda terlebih dahulu
-settings-listenbrainz-token-refused = ListenBrainz tidak menerima token tersebut
-settings-listenbrainz-server = Server
-settings-listenbrainz-server-hint = Kosongkan untuk ListenBrainz, atau tempel alamat API server lain
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = server harus berupa alamat web, misalnya https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = alamat server itu tidak menjawab seperti API ListenBrainz
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = Lewati
 settings-network = Jaringan
 settings-backup-stream = Stream cadangan saat lagu berhenti
 settings-backup-stream-desc = Saat sudah masuk, kalau YouTube menghentikan lagu karena cek bot (bisa terjadi kalau pakai VPN), lagu diputar dari stream bawaan videonya. Pakai lebih banyak data.
-settings-local-network = Cari speaker di jaringanmu
-settings-local-network-desc = Cari speaker AirPlay dan Chromecast di jaringan Anda agar musik dapat diputar di sana. Firewall Anda mungkin meminta izin sekali untuk aplikasi ini.
-settings-local-network-hint = Firewall mungkin bertanya untuk mengizinkan aplikasi
-settings-airplay-searching = Mencari speaker…
-settings-speakers-searching-more = Mencari lagi…
-settings-speakers-none = Speaker tidak ditemukan
 settings-backup-stream-prompt-title = Pemutaran berhenti
 settings-backup-stream-prompt-body = YouTube menghentikan lagu ini karena cek bot, yang bisa terjadi kalau pakai VPN. Stream cadangan bisa memutarnya sebagai gantinya. Stream ini bawaan videonya, jadi pakai lebih banyak data.
 settings-backup-stream-prompt-enable = Aktifkan dan coba lagi
@@ -570,7 +503,7 @@ settings-proxy = Proxy
 settings-proxy-use-system = Pakai pengaturan Windows
 settings-proxy-use-system-system = Pakai pengaturan sistem
 settings-proxy-off = Tanpa proxy
-settings-proxy-desc = Kirim semua yang diambil Aeri lewat proxy: lagu, lirik, proses masuk, dan Mendengarkan bersama.
+settings-proxy-desc = Kirim semua yang diambil Aeri lewat proxy: lagu, lirik, dan proses masuk.
 settings-proxy-windows-uses = Windows dikonfigurasi untuk menggunakan { $proxy }.
 settings-proxy-windows-none = Windows tidak dikonfigurasi menggunakan proxy, sehingga Aeri terhubung langsung.
 settings-proxy-environment-sets = Environment mengatur { $proxy }.
@@ -618,17 +551,6 @@ settings-audio-cache-desc = Lagu yang Anda putar disimpan di cache, jadi memutar
 settings-audio-cache-limit = Ruang untuk lagu yang diputar
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } dari { $limit } terpakai
-settings-history = Simpan riwayat dengar
-settings-history-desc = Mencatat apa yang Anda putar dan seberapa banyak yang didengar, untuk statistik. Catatan tetap di komputer ini dan tidak dikirim ke mana pun. Jika dimatikan, tidak ada catatan baru.
-settings-history-data = Riwayat dengar
-settings-clear-history = Hapus riwayat
-settings-export-history = Ekspor riwayat
-settings-history-cleared = Riwayat dengar dihapus
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-   *[other] { $count } pemutaran diekspor
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Putar / jeda
@@ -668,34 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Pembaruan
-settings-updates-dev-build = Pembaruan hanya berfungsi pada aplikasi yang terpasang atau versi portabel (ini merupakan build pengembangan).
-settings-checking-for-updates = Lagi ngecek pembaruan…
-settings-up-to-date = Anda sudah menggunakan versi terbaru ({ $version }).
-settings-update-downloading = Mengunduh { $version }… { $percent }%
-settings-update-ready = Versi { $version } sudah siap. Akan dipasang saat Anda menutup Aeri.
-settings-update-available = Versi { $version } telah dirilis. { $step }
-settings-update-failed = Gagal memeriksa pembaruan: { $error }
-settings-update-rate-limited = GitHub sedang membatasi pemeriksaan pembaruan dari jaringan Anda. Coba lagi dalam { $minutes } menit.
-settings-version = Versi { $version }.
-settings-automatic-updates-desc-packaged = Periksa versi baru dan beri tahu Anda saat versi tersebut telah dirilis.
-settings-automatic-updates-desc = Unduh versi baru di latar belakang dan pasang saat Anda menutup aplikasi.
-settings-automatic-updates = Pembaruan otomatis
-settings-update-channel = Jalur pembaruan
-settings-nightly = Nightly
-settings-stable = Stable
-settings-status = Status
-settings-restart-to-update = Mulai ulang untuk memperbarui
 settings-download = Unduh
-settings-check-now = Periksa sekarang
-settings-another-copy = Salinan lain
-settings-another-copy-desc = Aeri juga terpasang melalui { $kind }. Untuk menghapus salinan tersebut, jalankan { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = paket .deb
-settings-another-copy-arch = paket Arch
-settings-another-copy-rpm = paket .rpm
-settings-whats-new = Yang baru
-settings-whats-new-in = Yang baru di { $version }
 
 ## About
 
@@ -711,13 +606,3 @@ settings-background = Latar belakang
 settings-about-background-credit = Port dari Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Font dan ikon
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-   *[other] { $shown } unduhan dan terus bertambah
-}
-settings-counting-downloads = Menghitung jumlah unduhan…
-settings-sing-desc = Unduhan Nyanyi: { $size }
-settings-sing-none = Belum diunduh
-settings-sing-remove = Hapus
-settings-sing-removed = Unduhan Nyanyi dihapus
-settings-sing-remove-failed = Tidak dapat menghapus semua unduhan Nyanyi: { $error }

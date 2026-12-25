@@ -10,7 +10,6 @@
 settings-playback = הפעלה
 settings-lyrics = מילים
 settings-appearance = מראה
-settings-connections = חיבורים
 settings-account = חשבון
 settings-general = כללי
 settings-keyboard-shortcuts = קיצורי מקשים
@@ -60,7 +59,6 @@ settings-cookie-hint = כותרת Cookie (SAPISID=…; SID=…)
 settings-sign-in = התחברות
 settings-no-channel = { $name } (ללא ערוץ)
 settings-another-channel = ערוץ אחר
-settings-channel-not-during-transfer = לא בזמן העברה
 settings-switching = מחליף…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = מציג דירוגים לצד משך השי�
 settings-ratings-dim-disliked = עמעום שירים עם דיסלייק
 settings-ratings-dim-disliked-desc = מציג שירים עם דיסלייק בצבעים עמומים ברשימות שירים.
 settings-ratings-skip-disliked = דיסלייק מדלג לרצועה הבאה
-settings-ratings-skip-disliked-desc = ממשיך לשיר הבא אחרי ש-YouTube Music מאשר את הדיסלייק. אורחים בהאזנה משותפת עוקבים אחרי ההשמעה של המארח.
+settings-ratings-skip-disliked-desc = ממשיך לשיר הבא אחרי ש-YouTube Music מאשר את הדיסלייק.
 settings-ratings-dislike-notices = התראות דיסלייק
 settings-ratings-dislike-notices-desc = מציג הודעה כשדיסלייק נשמר או מוסר.
 settings-ratings-unlike-notices = התראות הסרת לייק
@@ -144,12 +142,7 @@ settings-pin-a = הצמדה א׳
 settings-pin-b = הצמדה ב׳
 settings-pin-none = שום דבר לא מוצמד
 settings-this-computer = המחשב הזה
-settings-on-your-network = ברשת שלך
 settings-playing-on = מתנגן ב-{ $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = הפעלה ב: { $name }
-settings-connecting-to = מתחבר אל { $name }…
-settings-couldnt-play-on = לא ניתן להפעיל ב-{ $name }: מתנגן במחשב הזה
 settings-windows-default = ברירת המחדל של Windows
 settings-system-default = ברירת המחדל של המערכת
 settings-not-connected = { $name } (לא מחובר)
@@ -173,7 +166,7 @@ settings-centre = מרכז
 ## Equalizer
 
 settings-equalizer = אקולייזר
-settings-equalizer-desc = עיצוב הצליל מבס עמוק ועד גבהים. משפיע רק על מה שנשמע אצלך: לא על הורדות, ולא על מה ששומעים אחרים בהאזנה משותפת.
+settings-equalizer-desc = עיצוב הצליל מבס עמוק ועד גבהים.
 settings-preset = הגדרה מוכנה
 settings-custom = מותאם אישית
 settings-equalizer-preset = הגדרה מוכנה לאקולייזר
@@ -209,28 +202,6 @@ settings-reverb-room-size = גודל החדר
 settings-reverb-room = חדר
 settings-reverb-hall = אולם
 settings-reverb-big-hall = אולם גדול
-settings-playback-speed-jam-note = חוזר לרגיל בזמן האזנה משותפת, כך שכולם שומעים את אותו שיר.
-settings-sources = מקורות
-settings-sources-empty = אפשר להוסיף מקור שמע משלכם, ושירים יתנגנו ממנו כשיש לו אותם. Aeri לא מספק מקורות.
-settings-sources-note = נשאלים בסדר הזה, לפני YouTube Music. השינויים חלים מהשיר הבא.
-settings-sources-downloads = הורדה ממקורות
-settings-sources-downloads-desc = שירים שאתם מורידים מגיעים מהמקורות שלכם כשיש להם אותם. הקובץ המקורי נשמר אלא אם ההורדות מוגדרות ל-MP3. קבצים בלי אובדן יכולים להיות גדולים פי עשרה או יותר, כולל שירים שיורדים אוטומטית.
-settings-source-address = כתובת המקור
-settings-source-add = הוספה
-settings-source-kept-note = הכתובת נשמרת ב-Windows Credential Manager, ואם אי אפשר להשתמש בו, בקובץ שרק לכם יש גישה אליו.
-settings-source-kept-note-system = הכתובת נשמרת בצרור המפתחות של המערכת, ואם אי אפשר להשתמש בו, בקובץ שרק לכם יש גישה אליו.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name } ({ $host }) נוסף.
-# Under the source address, when it can't be added.
-settings-source-bad-address = זו לא כתובת שמקור יכול לקבל.
-settings-source-insecure = יש להשתמש בכתובת https://. ‏http:// רגיל עובד רק במחשב הזה או ברשת הביתית.
-settings-source-unreachable = לא ניתן להתחבר לכתובת הזו. ייתכן שהיא לא זמינה, או חסומה ברשת או אצל ספק האינטרנט.
-settings-source-not-a-source = הכתובת הזו לא ענתה כמו שמקור עונה.
-settings-source-no-search = המקור הזה לא יכול לחפש שירים, ולכן אי אפשר להשתמש בו.
-settings-source-declined = המקור הזה לא מקבל בקשות מ-Aeri.
-settings-source-already-added = המקור הזה כבר ברשימה שלכם.
-settings-source-save-failed = לא ניתן לשמור את המקורות: { $error }
-
 ## Music videos
 
 settings-music-videos = קליפים
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = קו מוארך
 settings-app-icon-duet = דואט
 settings-app-icon-warp = עיוות
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = מאפשר לתוסף Stream Deck במחשב הזה לשלוט בהשמעה.
-settings-lastfm-connected = שולח סקרובלים של מה שמתנגן לפרופיל של { $name }.
-settings-lastfm-allow = יש לאשר את Aeri בדף Last.fm שנפתח בדפדפן.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm לא אושר בזמן
-settings-lastfm-desc = שליחת סקרובלים של מה שמתנגן לפרופיל Last.fm שלך.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm לא זמין בגרסה הזו של Aeri.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm ניתק אותך. יש להתחבר אליו שוב בהגדרות כדי להמשיך לשלוח סקרובלים.
-settings-disconnect = ניתוק
-settings-connect = חיבור
-settings-listenbrainz-connected = שולח את מה שמתנגן לפרופיל של { $name }.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = שולח את מה שמתנגן לפרופיל של { $name } ב-{ $server }.
-settings-listenbrainz-desc = שליחת מה שמתנגן לפרופיל ListenBrainz שלך.
-settings-user-token = אסימון משתמש
-settings-listenbrainz-token-hint = יש להדביק את אסימון המשתמש של ListenBrainz
-settings-listenbrainz-token-link = קבלת האסימון ב-listenbrainz.org
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = יש להדביק קודם את אסימון המשתמש
-settings-listenbrainz-token-refused = ListenBrainz לא קיבל את האסימון הזה
-settings-listenbrainz-server = שרת
-settings-listenbrainz-server-hint = אפשר להשאיר ריק עבור ListenBrainz, או להדביק כתובת API של שרת אחר
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = השרת צריך להיות כתובת אינטרנט, כמו https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = כתובת השרת הזו לא מגיבה כמו API של ListenBrainz
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -558,12 +497,6 @@ settings-no-opus-skip = דילוג
 settings-network = רשת
 settings-backup-stream = זרם גיבוי כשהשירים נעצרים
 settings-backup-stream-desc = בהתחברות, כש-YouTube עוצר שיר בבדיקת בוטים (זה יכול לקרות ב-VPN), משמיע אותו מזרם שמגיע עם הסרטון. צורך יותר נתונים.
-settings-local-network = חיפוש רמקולים ברשת
-settings-local-network-desc = מחפש רמקולי AirPlay ו-Chromecast ברשת שלך, כדי שאפשר יהיה להשמיע בהם. חומת האש עשויה לבקש פעם אחת לאפשר לאפליקציה לעבור.
-settings-local-network-hint = חומת האש עשויה לבקש לאפשר לאפליקציה לעבור
-settings-airplay-searching = מחפש רמקולים…
-settings-speakers-searching-more = מחפש עוד…
-settings-speakers-none = לא נמצאו רמקולים
 settings-backup-stream-prompt-title = ההשמעה נעצרה
 settings-backup-stream-prompt-body = YouTube עצר את השיר הזה בבדיקת בוטים, מה שיכול לקרות ב-VPN. זרם גיבוי יכול להשמיע אותו במקום. הוא מגיע עם הסרטון, ולכן צורך יותר נתונים.
 settings-backup-stream-prompt-enable = הפעלה וניסיון חוזר
@@ -573,7 +506,7 @@ settings-proxy = פרוקסי
 settings-proxy-use-system = שימוש בהגדרות Windows
 settings-proxy-use-system-system = שימוש בהגדרות המערכת
 settings-proxy-off = ללא פרוקסי
-settings-proxy-desc = שליחת כל מה ש-Aeri מביא דרך פרוקסי: שירים, מילים, התחברות והאזנה משותפת.
+settings-proxy-desc = שליחת כל מה ש-Aeri מביא דרך פרוקסי: שירים, מילים והתחברות.
 settings-proxy-windows-uses = Windows מוגדר להשתמש ב-{ $proxy }.
 settings-proxy-windows-none = Windows לא מוגדר להשתמש בפרוקסי, ולכן Aeri מתחבר ישירות.
 settings-proxy-environment-sets = הסביבה מגדירה את { $proxy }.
@@ -621,19 +554,6 @@ settings-audio-cache-desc = שירים שאתם מפעילים נשמרים במ
 settings-audio-cache-limit = מקום לשירים שהושמעו
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } מתוך { $limit } בשימוש
-settings-history = שמירת היסטוריית האזנה
-settings-history-desc = רושמת מה מושמע וכמה ממנו נשמע, לסטטיסטיקות ההאזנה. היא נשארת במחשב הזה ולא נשלחת לשום מקום. כשהאפשרות כבויה, לא נרשם שום דבר חדש.
-settings-history-data = היסטוריית האזנה
-settings-clear-history = ניקוי ההיסטוריה
-settings-export-history = ייצוא ההיסטוריה
-settings-history-cleared = היסטוריית ההאזנה נוקתה
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] יוצאה השמעה אחת
-    [two] יוצאו שתי השמעות
-   *[other] יוצאו { $count } השמעות
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = הפעלה / השהיה
@@ -673,38 +593,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = עדכונים
-settings-updates-dev-build = עדכונים עובדים רק באפליקציה המותקנת או הניידת (זו גרסת פיתוח).
-settings-checking-for-updates = בודק עדכונים…
-settings-up-to-date = הגרסה שלך עדכנית ({ $version }).
-settings-update-downloading = מוריד את { $version }… { $percent }%
-settings-update-ready = גרסה { $version } מוכנה. היא מותקנת כשסוגרים את Aeri.
-settings-update-available = גרסה { $version } זמינה. { $step }
-settings-update-failed = לא ניתן לבדוק עדכונים: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub מגביל בדיקות עדכון מהרשת שלך. אפשר לנסות שוב בעוד דקה אחת.
-    [two] GitHub מגביל בדיקות עדכון מהרשת שלך. אפשר לנסות שוב בעוד שתי דקות.
-   *[other] GitHub מגביל בדיקות עדכון מהרשת שלך. אפשר לנסות שוב בעוד { $minutes } דקות.
-}
-settings-version = גרסה { $version }.
-settings-automatic-updates-desc-packaged = בודק אם יש גרסאות חדשות ומודיע כשיוצאת אחת.
-settings-automatic-updates-desc = מוריד גרסאות חדשות ברקע ומתקין אותן כשסוגרים את האפליקציה.
-settings-automatic-updates = עדכונים אוטומטיים
-settings-update-channel = ערוץ עדכונים
-settings-nightly = Nightly
-settings-stable = יציב
-settings-status = סטטוס
-settings-restart-to-update = הפעלה מחדש לעדכון
 settings-download = הורדה
-settings-check-now = בדיקה עכשיו
-settings-another-copy = עותק נוסף
-settings-another-copy-desc = Aeri מותקן גם מ{ $kind }. כדי להסיר את העותק הזה, יש להריץ { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = ה-.deb
-settings-another-copy-arch = חבילת Arch
-settings-another-copy-rpm = ה-.rpm
-settings-whats-new = מה חדש
-settings-whats-new-in = מה חדש ב-{ $version }
 
 ## About
 
@@ -720,15 +609,3 @@ settings-background = רקע
 settings-about-background-credit = פורט של Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = גופנים וסמלים
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-    [one] הורדה אחת ועוד נספרות
-    [two] שתי הורדות ועוד נספרות
-   *[other] { $shown } הורדות ועוד נספרות
-}
-settings-counting-downloads = סופר הורדות…
-settings-sing-desc = הורדת השירה: { $size }
-settings-sing-none = לא הורד
-settings-sing-remove = הסרה
-settings-sing-removed = הורדת השירה הוסרה
-settings-sing-remove-failed = לא ניתן להסיר את כל הורדת השירה: { $error }

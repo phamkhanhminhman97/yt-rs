@@ -11,10 +11,8 @@ use crate::link::Link;
 use crate::model::{ShelfKind, Target, Track};
 use crate::ytm::{HomePage, Scope};
 
-use crate::remote::{Cmd, RepeatMode};
-
 use super::dialogs::DownloadConfirmation;
-use super::{Action, App, Dialog, HomeState, LibTab, ListenAgainState, Page, PlayingAs, Repeat, Sleep, SongCredits, dev_var};
+use super::{Action, App, Dialog, HomeState, LibTab, ListenAgainState, Page, PlayingAs, Sleep, SongCredits, dev_var};
 
 impl App {
     pub(super) fn pump(&mut self, ctx: &egui::Context, now: f64) {
@@ -33,7 +31,6 @@ impl App {
         while let Ok(ev) = self.ch.audio_rx.try_recv() {
             match ev {
                 AudioEvent::Started { generation } => self.queue.confirm_playback(generation),
-                AudioEvent::Finished { generation } if generation == self.generation && self.jam.guest() => self.listening.end(crate::history::End::Done),
                 AudioEvent::Finished { generation } if generation == self.generation && self.sleep == Some(Sleep::SongEnd) => {
                     self.left_at_end();
                     self.sleep_at_song_end();
@@ -71,8 +68,8 @@ impl App {
                 // Looping a stretch, `keep_looping` goes back at its end: a song whose music
                 // ends before its length asks for the next one before that end (and asks
                 // again after the seek back). Missed, `Finished` goes back.
-                AudioEvent::Ending { generation } if generation == self.generation && !self.jam.guest() && self.sleep != Some(Sleep::SongEnd) && self.ab_stretch().is_some() => {}
-                AudioEvent::Ending { generation } if generation == self.generation && !self.jam.guest() && self.sleep != Some(Sleep::SongEnd) => {
+                AudioEvent::Ending { generation } if generation == self.generation && self.sleep != Some(Sleep::SongEnd) && self.ab_stretch().is_some() => {}
+                AudioEvent::Ending { generation } if generation == self.generation && self.sleep != Some(Sleep::SongEnd) => {
                     self.handoff = true;
                     self.go_on_from_end();
                     self.handoff = false;
@@ -87,7 +84,6 @@ impl App {
         }
         while let Ok(ev) = self.ch.media_rx.try_recv() {
             match ev {
-                MediaControlEvent::Play | MediaControlEvent::Pause if self.jam.guest() => self.toggle(),
                 MediaControlEvent::Play if self.resume_at.is_some() => self.toggle(),
                 MediaControlEvent::Play => self.audio.send(AudioCmd::Resume),
                 MediaControlEvent::Pause | MediaControlEvent::Stop => self.audio.send(AudioCmd::Pause),
@@ -97,7 +93,7 @@ impl App {
                 // The window from the OS's media controls (KDE's, say; GNOME's use the .desktop file).
                 MediaControlEvent::Raise => self.show_window(ctx),
                 MediaControlEvent::Quit => self.quit(ctx),
-                // As the Shuffle and Repeat buttons do (a jam guest can't shuffle); either
+                // As the Shuffle and Repeat buttons do; either
                 // way the widget hears back what the app has now.
                 MediaControlEvent::SetShuffle(on) => {
                     if on != self.queue.shuffled() {
@@ -118,7 +114,7 @@ impl App {
                         self.audio.set_volume(v);
                     }
                 }
-                // Seeks go the way the seek bar's do: to the host in a jam, to the start
+                // Seeks go the way the seek bar's do: to the start
                 // point of a song not loaded yet, and none without a length to keep them in.
                 ev => {
                     let len = self.audio.status.duration().or(self.current().and_then(|t| t.duration).map(|d| Duration::from_secs(d as u64)));
@@ -130,11 +126,8 @@ impl App {
                 }
             }
         }
-        for cmd in self.remote.drain() {
-            self.on_remote(cmd);
-        }
-        // Playing here (not at a jam host's position): where it's left is noted.
-        if self.left_from.is_none() && !self.jam.guest() && self.audio.status.started(self.generation) {
+        // Playing: where it's left is noted.
+        if self.left_from.is_none() && self.audio.status.started(self.generation) {
             self.left_from = self.current().map(|t| t.id.clone());
         }
         if self.buffering && self.audio.status.started(self.generation) {
@@ -183,75 +176,6 @@ impl App {
                 // An empty box signed in shows the account's recent searches.
                 None if !q.is_empty() || self.logged_in => self.backend.request(Req::Suggest { query: q, round: self.suggest_round }),
                 None => {}
-            }
-        }
-    }
-
-    fn on_remote(&mut self, cmd: Cmd) {
-        match cmd {
-            Cmd::Toggle => self.toggle(),
-            Cmd::Next => self.next(),
-            Cmd::Prev => self.prev(),
-            Cmd::VolumeUp => self.nudge_volume(true),
-            Cmd::VolumeDown => self.nudge_volume(false),
-            Cmd::SetVolume(v) => self.audio.set_volume(v.clamp(0.0, 1.0)),
-            Cmd::Like(v) => {
-                // Asked for outright: holding the heart is for clicks that might slip.
-                if let Some(action) = self.heard_like_action(v.unwrap_or(!self.heard_liked())) {
-                    self.apply(action);
-                }
-            }
-            Cmd::Dislike(v) => {
-                let Some(track) = self.playing_track().cloned() else { return };
-                let disliked = self.ratings.get(&track.id) == Some(crate::ytm::SongRating::Dislike);
-                let want = v.unwrap_or(!disliked);
-                if want && !disliked {
-                    self.apply(Action::Dislike(track));
-                } else if !want && disliked {
-                    self.apply(Action::RemoveDislike(track.id));
-                }
-            }
-            Cmd::Shuffle => self.toggle_shuffle(),
-            Cmd::Repeat(mode) => {
-                self.queue.repeat = match mode {
-                    Some(RepeatMode::Off) => Repeat::Off,
-                    Some(RepeatMode::All) => Repeat::All,
-                    Some(RepeatMode::One) => Repeat::One,
-                    None => self.queue.repeat.next(),
-                };
-            }
-            Cmd::Jump { index, id } => {
-                let guest = self.jam.guest();
-                match remote_jump(&self.queue.entries, self.queue.index, index, id.as_deref(), guest) {
-                    Some(i) => self.apply(Action::QueueJump(i)),
-                    None if guest => log::info!("remote: jump ignored, a jam guest can't jump from a remote"),
-                    None => {}
-                }
-            }
-            Cmd::Seek(at) => {
-                // As the seek bar's: to the host in a jam, kept within the song (its listed
-                // length while it loads), and dropped while no length is known.
-                let len = self.seek_length();
-                if len > 0.0 {
-                    self.apply(Action::Seek(at.as_secs_f32().min(len)));
-                }
-            }
-            Cmd::Enqueue { id, next } => {
-                let link = Link::Song { id, list: None, start: None };
-                let to = if next { LinkUse::PlayNext } else { LinkUse::Queue };
-                self.backend.request(Req::Link { link, to });
-            }
-            Cmd::Remove { index, id } => {
-                if remote_jump(&self.queue.entries, self.queue.index, index, id.as_deref(), self.jam.guest()).is_some() {
-                    self.apply(Action::QueueRemove(index));
-                }
-            }
-            Cmd::Move { from, to, id } => {
-                if remote_move(&mut self.queue, from, to, id.as_deref(), self.jam.guest()) {
-                    // The host's own order, which By listener would undo.
-                    self.jam.order = super::jam::Order::Added;
-                    self.prefetch_next();
-                }
             }
         }
     }
@@ -309,8 +233,7 @@ impl App {
             }
             Resp::SongAlbum { video_id, album } => {
                 if self.queue.name_album(&video_id, &album) && self.current_id() == Some(video_id.as_str()) {
-                    // What shows the song follows: the media controls here, Discord at its
-                    // next sync, and the animated cover, not looked for without an album.
+                    // What shows the song follows: the media controls here, and the animated cover, not looked for without an album.
                     if let Some(shown) = self.playing_track().cloned() {
                         self.show_in_media(&shown);
                     }
@@ -580,9 +503,6 @@ impl App {
             Resp::Suggestions { id, generation, epoch, batch } => {
                 self.suggested.on_resp(&id, generation, epoch, self.backend.api().epoch(), batch, now);
             }
-            Resp::ArtistPicture { id, pic } => {
-                self.artist_pics.insert(id, pic);
-            }
             Resp::Segments { video_id, segments } => {
                 if self.playing_id() == Some(video_id.as_str()) {
                     log::info!("sponsorblock: {} segment(s) for {video_id}", segments.len());
@@ -683,8 +603,7 @@ impl App {
                 }
             }
             Resp::Link { found: Ok(LinkTo::Song(t)), to: LinkUse::Queue, .. } => self.apply(Action::Enqueue(t)),
-            Resp::Link { found: Ok(LinkTo::Song(t)), to: LinkUse::PlayNext, .. } => self.apply(Action::PlayNext(t)),
-            Resp::Link { found: Err(e), to: LinkUse::Queue | LinkUse::PlayNext, .. } => self.toast(e),
+            Resp::Link { found: Err(e), to: LinkUse::Queue, .. } => self.toast(e),
             Resp::Link { link, found, .. } => {
                 // Unless something else was asked for meanwhile.
                 if self.link_pending.take_if(|l| *l == link).is_none() {
@@ -694,18 +613,11 @@ impl App {
                     Err(e) => self.toast(e),
                     Ok(LinkTo::Page(target)) => self.apply(Action::Open(target)),
                     Ok(LinkTo::Song(t)) => self.play_from_link(&link, |app| app.play_linked(t)),
-                    // Someone else's jam takes just the song.
-                    Ok(LinkTo::InList(_, mut tracks, i)) if self.jam.guest() => self.play_linked(tracks.swap_remove(i)),
                     Ok(LinkTo::InList(source, tracks, i)) => self.play_from_link(&link, |app| {
                         app.queue_list = super::queue::QueueList::of(&source);
                         app.queue_source = Some(source);
                         app.play_list(tracks, i);
                     }),
-                    Ok(LinkTo::Search(q)) => {
-                        self.toast(crate::tr!("link-search-instead"));
-                        self.apply(Action::Go(Page::Search(q)));
-                    }
-                    Ok(LinkTo::Transfer(id)) => super::transfer::open_playlist(self, &id),
                 }
             }
             // Unless something else was asked to play meanwhile; shuffled as last asked. A Play
@@ -804,7 +716,7 @@ impl App {
                     self.ratings.invalidate(id);
                 }
                 if done == 0 {
-                    // A Spotify transfer is adding to Liked Music (maybe paused): this waits for it.
+                    // Another run of likes is going: this waits for it.
                     self.toast(crate::tr!("status-waiting-transfer"));
                 } else if total > 1 && done < total && (like || self.rating_settings.unlike_notices) {
                     let mut note = if like {
@@ -969,7 +881,7 @@ impl App {
                 }
             }
             Resp::PlayingAs { generation, listed, song } => {
-                // For the track it was looked up for: joining a jam swaps the queue without a new play.
+                // For the track it was looked up for.
                 if generation == self.generation
                     && self.current_id() == Some(listed.as_str())
                     && let Some(track) = self.current().cloned()
@@ -992,10 +904,6 @@ impl App {
                     };
                     self.show_in_media(&shown);
                     self.refresh_lyrics(shown);
-                    // A jam began while it was being looked up: everyone plays the host's upload.
-                    if self.jam.active() {
-                        self.play_listed_upload();
-                    }
                 }
             }
             Resp::StagedSong { generation, listed, song } => {
@@ -1315,15 +1223,9 @@ impl App {
     /// A song couldn't play: skip it, or stop when skipping can't help.
     fn on_play_error(&mut self, generation: u64, msg: String, offer_backup_at: Option<Duration>, without_premium: bool) {
         if generation == self.generation {
-            // A preview it was to take over doesn't play on without it.
-            if self.audio.status.carried_at(generation).is_some() {
-                self.audio.send(crate::audio::AudioCmd::EndPreview);
-            }
             if offer_backup_at.is_some_and(|at| self.offer_backup_stream(at)) {
                 return;
             }
-            // Broken off, not moved on from, when it's skipped below.
-            self.listening.end(crate::history::End::Stopped);
             self.buffering = false;
             let title = self.current().map(|t| t.title.clone()).unwrap_or_default();
             let has_next = !self.queue.at_end() && self.queue.index.is_some();
@@ -1340,7 +1242,7 @@ impl App {
             }
             let upload = self.current().is_some_and(crate::ytm::is_upload);
             let reason = failure_reason(&msg, upload, without_premium && self.logged_in);
-            if has_next && !self.jam.guest() && self.skip_streak < MAX_SKIPS {
+            if has_next && self.skip_streak < MAX_SKIPS {
                 // Don't stall the queue on one unplayable song.
                 self.skip_streak += 1;
                 self.toast(crate::tr!("status-skipped-track", title = title.as_str(), reason = reason));
@@ -1349,8 +1251,7 @@ impl App {
                 self.skip_streak = 0;
                 // The last song: radio's next songs, when they come, go on from it.
                 self.ended = !has_next;
-                // A guest's song is the room's to start again (`jam::sync`).
-                if self.ended && !self.jam.guest() {
+                if self.ended {
                     self.park_at_start();
                 }
                 self.toast(crate::tr!("status-track-failed", title = title.as_str(), reason = reason));
@@ -1669,119 +1570,5 @@ mod account_block_tests {
             assert_eq!(failure_reason(&msg, false, false), msg);
         }
         assert!(matches!(account_block("sign in to play this song", false), Some(AccountBlock::SignIn)));
-    }
-}
-
-/// Where a remote client's jump to `index` goes, if anywhere. The client's list may be
-/// from before the queue changed: with `id`, a different song there now is left alone.
-/// Nor is the playing song restarted when the list was a moment behind.
-///
-/// A jam guest's queue is a copy of the host's, and the host is sent only the place, so a
-/// song the host moves meanwhile would play instead: a guest's remote doesn't jump.
-fn remote_jump(
-    entries: &[super::queue::Entry],
-    playing: Option<usize>,
-    index: usize,
-    id: Option<&str>,
-    jam_guest: bool,
-) -> Option<usize> {
-    let there = entries.get(index)?;
-    let moved = id.is_some_and(|id| there.track.id != id);
-    (!jam_guest && !moved && Some(index) != playing).then_some(index)
-}
-
-/// The gap `move_track` takes for a remote's move, which names where the song ends up:
-/// before the song at `to`, or after it when moving down, as that song shifts up.
-fn remote_move_gap(from: usize, to: usize) -> usize {
-    if to > from { to + 1 } else { to }
-}
-
-/// A remote client's move of the song at `from` to `to`: only to a place in the queue,
-/// with `id` only while that song is still at `from`, and never for a jam guest (the
-/// host's queue is the host's to order). Whether the queue changed.
-fn remote_move(queue: &mut super::queue::Queue, from: usize, to: usize, id: Option<&str>, jam_guest: bool) -> bool {
-    to < queue.entries.len()
-        && remote_jump(&queue.entries, None, from, id, jam_guest).is_some()
-        && queue.move_track(from, remote_move_gap(from, to))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::super::queue::Entry;
-    use super::*;
-
-    fn queue(ids: &[&str]) -> Vec<Entry> {
-        ids.iter().map(|id| Entry::new(Track { id: (*id).into(), ..Default::default() }, None)).collect()
-    }
-
-    #[test]
-    fn a_remote_jump_plays_the_song_only_while_it_is_still_there() {
-        let q = queue(&["a", "b", "c"]);
-        assert_eq!(remote_jump(&q, Some(0), 2, Some("c"), false), Some(2));
-        assert_eq!(remote_jump(&q, Some(0), 2, None, false), Some(2));
-        // The song moved, or the queue got shorter, since the client's list.
-        assert_eq!(remote_jump(&q, Some(0), 2, Some("b"), false), None);
-        assert_eq!(remote_jump(&q, Some(0), 3, Some("d"), false), None);
-        assert_eq!(remote_jump(&q, Some(0), 3, None, false), None);
-        // The playing song isn't started over.
-        assert_eq!(remote_jump(&q, Some(2), 2, Some("c"), false), None);
-    }
-
-    #[test]
-    fn a_remote_move_puts_the_song_where_it_asked() {
-        for (from, to, order) in [(1, 3, ["a", "c", "d", "b"]), (3, 1, ["a", "d", "b", "c"]), (0, 1, ["b", "a", "c", "d"])] {
-            let mut q = super::super::queue::Queue::new(Repeat::Off);
-            q.entries = queue(&["a", "b", "c", "d"]);
-            assert!(q.move_track(from, remote_move_gap(from, to)));
-            assert_eq!(q.entries.iter().map(|e| e.track.id.as_str()).collect::<Vec<_>>(), order);
-        }
-    }
-
-    #[test]
-    fn a_remote_move_out_of_place_or_stale_changes_nothing() {
-        let ids = |q: &super::super::queue::Queue| q.entries.iter().map(|e| e.track.id.clone()).collect::<Vec<_>>();
-        let mut q = super::super::queue::Queue::new(Repeat::Off);
-        q.entries = queue(&["a", "b", "c", "d"]);
-        q.index = Some(1);
-        // Past the end, from or to; onto itself; a song that moved since; a jam guest.
-        assert!(!remote_move(&mut q, 4, 0, None, false));
-        assert!(!remote_move(&mut q, 0, 4, None, false));
-        assert!(!remote_move(&mut q, usize::MAX, usize::MAX, None, false));
-        assert!(!remote_move(&mut q, 2, 2, None, false));
-        assert!(!remote_move(&mut q, 2, 0, Some("b"), false));
-        assert!(!remote_move(&mut q, 2, 0, Some("c"), true));
-        assert_eq!(ids(&q), ["a", "b", "c", "d"]);
-        assert_eq!(q.index, Some(1));
-        // A song moved past the one playing: that one goes on playing.
-        assert!(remote_move(&mut q, 3, 0, Some("d"), false));
-        assert_eq!(ids(&q), ["d", "a", "b", "c"]);
-        assert_eq!(q.index, Some(2));
-        // The playing song itself, to the end: it's still the one playing.
-        assert!(remote_move(&mut q, 2, 3, Some("b"), false));
-        assert_eq!(ids(&q), ["d", "a", "c", "b"]);
-        assert_eq!(q.index, Some(3));
-        // Empty queue.
-        let mut empty = super::super::queue::Queue::new(Repeat::Off);
-        assert!(!remote_move(&mut empty, 0, 0, None, false));
-    }
-
-    #[test]
-    fn a_remote_remove_spares_the_playing_song_and_stale_rows() {
-        let q = queue(&["a", "b", "c"]);
-        // What `Cmd::Remove` checks before it takes a song out, as a jump does.
-        assert_eq!(remote_jump(&q, Some(1), 1, None, false), None);
-        assert_eq!(remote_jump(&q, Some(1), 3, None, false), None);
-        assert_eq!(remote_jump(&q, Some(1), 2, Some("b"), false), None);
-        assert_eq!(remote_jump(&q, Some(1), 2, Some("c"), true), None);
-        assert_eq!(remote_jump(&q, Some(1), 2, Some("c"), false), Some(2));
-        assert_eq!(remote_jump(&[], None, 0, None, false), None);
-    }
-
-    #[test]
-    fn a_jam_guests_remote_does_not_jump() {
-        // Its index is the guest's copy of the queue, and the host may have moved songs.
-        let q = queue(&["a", "b", "c"]);
-        assert_eq!(remote_jump(&q, Some(0), 2, Some("c"), true), None);
-        assert_eq!(remote_jump(&q, Some(0), 1, None, true), None);
     }
 }

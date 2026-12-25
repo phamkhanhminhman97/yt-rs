@@ -10,7 +10,6 @@
 settings-playback = 재생
 settings-lyrics = 가사
 settings-appearance = 모양
-settings-connections = 연결
 settings-account = 계정
 settings-general = 일반
 settings-keyboard-shortcuts = 키보드 단축키
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie 헤더(SAPISID=…; SID=…)
 settings-sign-in = 로그인
 settings-no-channel = { $name }(채널 없음)
 settings-another-channel = 다른 채널
-settings-channel-not-during-transfer = 전송이 실행되는 동안은 아님
 settings-switching = 전환 중…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = 기간 옆에 평점을 표시합니다. 등�
 settings-ratings-dim-disliked = 싫어하는 노래 희미해
 settings-ratings-dim-disliked-desc = 노래 목록에서 싫어하는 노래를 음소거 색상으로 표시합니다.
 settings-ratings-skip-disliked = 싫어요는 다음 트랙으로 건너뜁니다.
-settings-ratings-skip-disliked-desc = YouTube Music가 싫어요를 확인한 후 진행합니다. 함께 듣기의 게스트는 호스트의 재생을 따라갑니다.
+settings-ratings-skip-disliked-desc = YouTube Music가 싫어요를 확인한 후 진행합니다.
 settings-ratings-dislike-notices = 알림을 싫어함
 settings-ratings-dislike-notices-desc = 싫어요가 저장되거나 삭제되면 메시지를 표시합니다.
 settings-ratings-unlike-notices = 삭제 알림 좋아요
@@ -144,12 +142,7 @@ settings-pin-a = 고정 A
 settings-pin-b = 고정 B
 settings-pin-none = 고정된 장치 없음
 settings-this-computer = 이 컴퓨터
-settings-on-your-network = 네트워크에서
 settings-playing-on = { $name }에서 재생 중
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = 재생 기기: { $name }
-settings-connecting-to = { $name }에 연결하는 중…
-settings-couldnt-play-on = { $name }에서 재생하지 못했습니다. 이 컴퓨터에서 재생합니다
 settings-windows-default = Windows 기본값
 settings-system-default = 시스템 기본값
 settings-not-connected = { $name }(연결되지 않음)
@@ -173,7 +166,7 @@ settings-centre = 센터
 ## Equalizer
 
 settings-equalizer = 평형 장치
-settings-equalizer-desc = 깊은 저음부터 고음까지 사운드를 형성합니다. 내가 듣는 내용만 변경됩니다. 다운로드나 Jam에 참여한 다른 사람이 듣는 내용은 변경되지 않습니다.
+settings-equalizer-desc = 깊은 저음부터 고음까지 사운드를 형성합니다.
 settings-preset = 프리셋
 settings-custom = 커스텀
 settings-equalizer-preset = 이퀄라이저 프리셋
@@ -209,28 +202,6 @@ settings-reverb-room-size = 공간 크기
 settings-reverb-room = 방
 settings-reverb-hall = 홀
 settings-reverb-big-hall = 큰 홀
-settings-playback-speed-jam-note = 잼 중에도 정상으로 돌아가서 모두가 같은 노래를 듣게 됩니다.
-settings-sources = 출처
-settings-sources-empty = 직접 오디오 출처를 추가하면, 그 출처에 있는 곡은 거기서 재생됩니다. Aeri는 출처를 제공하지 않습니다.
-settings-sources-note = YouTube Music보다 먼저, 이 순서대로 요청합니다. 변경은 다음 곡부터 적용됩니다.
-settings-sources-downloads = 출처에서 다운로드
-settings-sources-downloads-desc = 다운로드하는 곡이 출처에 있으면 거기서 받습니다. 다운로드를 MP3로 두지 않으면 원본 파일을 그대로 둡니다. 무손실 파일은 열 배 이상 클 수 있으며, 자동으로 받는 곡도 포함됩니다.
-settings-source-address = 출처 주소
-settings-source-add = 추가
-settings-source-kept-note = 주소는 Windows Credential Manager에 보관되며, 쓸 수 없으면 본인만 읽을 수 있는 파일에 보관됩니다.
-settings-source-kept-note-system = 주소는 시스템 키링에 보관되며, 쓸 수 없으면 본인만 읽을 수 있는 파일에 보관됩니다.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name }({ $host })을(를) 추가했습니다.
-# Under the source address, when it can't be added.
-settings-source-bad-address = 출처가 가질 수 있는 주소가 아닙니다.
-settings-source-insecure = https:// 주소를 사용하세요. 일반 http://는 이 컴퓨터나 집 네트워크에서만 됩니다.
-settings-source-unreachable = 그 주소에 연결하지 못했습니다. 서비스가 내려갔거나, 네트워크 또는 인터넷 제공자가 막고 있을 수 있습니다.
-settings-source-not-a-source = 그 주소가 출처처럼 응답하지 않았습니다.
-settings-source-no-search = 그 출처는 곡을 찾을 수 없어 사용할 수 없습니다.
-settings-source-declined = 이 출처는 Aeri의 요청을 받지 않습니다.
-settings-source-already-added = 그 출처는 이미 목록에 있습니다.
-settings-source-save-failed = 출처를 저장하지 못했습니다: { $error }
-
 ## Music videos
 
 settings-music-videos = 뮤직 비디오
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = 빛나는 선
 settings-app-icon-duet = 듀엣
 settings-app-icon-warp = 워프
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = 이 컴퓨터의 Stream Deck 플러그인으로 재생을 제어할 수 있습니다.
-settings-lastfm-connected = 플레이하는 내용을 { $name }의 프로필로 스크롤합니다.
-settings-lastfm-allow = 브라우저에서 열린 Last.fm 페이지에서 Aeri를 허용합니다.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = 시간 내에 Last.fm 권한이 허용되지 않았습니다
-settings-lastfm-desc = 연주하는 내용을 Last.fm 프로필로 스크롤하세요.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = 이 Aeri 빌드에서는 Last.fm을 사용할 수 없습니다.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm에서 로그아웃되었습니다. 스크로블을 계속하려면 설정에서 다시 연결하세요.
-settings-disconnect = 연결 끊기
-settings-connect = 연결하다
-settings-listenbrainz-connected = 플레이한 내용을 { $name }의 프로필로 보냅니다.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = 재생 중인 곡을 { $server }의 { $name } 프로필로 보내는 중.
-settings-listenbrainz-desc = 플레이한 내용을 ListenBrainz 프로필로 보내세요.
-settings-user-token = 사용자 토큰
-settings-listenbrainz-token-hint = ListenBrainz 사용자 토큰을 붙여넣으세요.
-settings-listenbrainz-token-link = Listenbrainz.org에서 토큰을 받으세요.
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = 먼저 사용자 토큰을 붙여넣으세요
-settings-listenbrainz-token-refused = ListenBrainz가 해당 토큰을 거부했습니다
-settings-listenbrainz-server = 서버
-settings-listenbrainz-server-hint = ListenBrainz는 비워 두거나, 다른 서버의 API 주소를 붙여넣으세요
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = 서버는 https://music.example.com/apis/listenbrainz/1 같은 웹 주소여야 합니다
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = 해당 서버 주소가 ListenBrainz API처럼 응답하지 않습니다
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = 건너뛰기
 settings-network = 회로망
 settings-backup-stream = 노래가 멈추면 대체 스트림 사용
 settings-backup-stream-desc = 로그인한 상태에서 YouTube가 봇 확인으로 노래를 중지하면(VPN 사용 시 발생할 수 있음) 동영상이 포함된 스트림으로 재생합니다. 데이터를 더 많이 사용합니다.
-settings-local-network = 네트워크에서 스피커 찾기
-settings-local-network-desc = 네트워크에서 AirPlay 및 Chromecast 스피커를 찾아 음악을 재생합니다. 방화벽이 앱 허용 여부를 한 번 물을 수 있습니다.
-settings-local-network-hint = 방화벽이 앱을 허용할지 물을 수 있습니다
-settings-airplay-searching = 스피커를 찾는 중…
-settings-speakers-searching-more = 더 찾는 중…
-settings-speakers-none = 스피커를 찾지 못했습니다
 settings-backup-stream-prompt-title = 재생이 중단되었습니다
 settings-backup-stream-prompt-body = YouTube가 봇 확인을 위해 이 노래를 중지했습니다. VPN 사용 시 발생할 수 있습니다. 대체 스트림으로 재생을 계속할 수 있습니다. 동영상이 포함되어 데이터를 더 많이 사용합니다.
 settings-backup-stream-prompt-enable = 사용 설정 후 다시 시도
@@ -570,7 +503,7 @@ settings-proxy = 대리
 settings-proxy-use-system = Windows 설정 사용
 settings-proxy-use-system-system = 시스템 설정 사용
 settings-proxy-off = 프록시 없음
-settings-proxy-desc = 노래, 가사, 로그인 및 듣기 등 Aeri가 가져오는 모든 항목을 프록시를 통해 보냅니다.
+settings-proxy-desc = 노래, 가사, 로그인 등 Aeri가 가져오는 모든 항목을 프록시를 통해 보냅니다.
 settings-proxy-windows-uses = Windows는 { $proxy }를 사용하도록 설정되어 있습니다.
 settings-proxy-windows-none = Windows는 프록시를 사용하도록 설정되지 않았으므로 Aeri가 직접 연결됩니다.
 settings-proxy-environment-sets = 환경은 { $proxy }를 설정합니다.
@@ -618,18 +551,6 @@ settings-audio-cache-desc = 재생한 곡을 캐시에 두어, 다시 재생할 
 settings-audio-cache-limit = 재생한 곡용 공간
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $limit } 중 { $used } 사용
-settings-history = 재생 기록 유지
-settings-history-desc = 재생한 곡과 얼마나 들었는지를 기록해 청취 통계에 사용합니다. 이 컴퓨터에만 남고 어디로도 전송되지 않습니다. 끄면 새 기록이 남지 않습니다.
-settings-history-data = 재생 기록
-settings-clear-history = 기록 지우기
-settings-export-history = 기록 내보내기
-settings-history-cleared = 재생 기록을 지웠습니다
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] 재생 { $count }개를 내보냈습니다
-   *[other] 재생 { $count }개를 내보냈습니다
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = 재생/일시정지
@@ -669,34 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = 업데이트
-settings-updates-dev-build = 업데이트는 설치된 앱이나 휴대용 앱(개발 빌드)에서만 작동합니다.
-settings-checking-for-updates = 업데이트 확인 중…
-settings-up-to-date = 최신 버전({ $version })을 사용하고 있습니다.
-settings-update-downloading = { $version } 다운로드 중… { $percent }%
-settings-update-ready = 버전 { $version }가 준비되었습니다. Aeri를 닫으면 설치됩니다.
-settings-update-available = 버전 { $version }가 나왔습니다. { $step }
-settings-update-failed = 업데이트를 확인할 수 없습니다: { $error }
-settings-update-rate-limited = GitHub이 이 네트워크의 업데이트 확인을 제한하고 있습니다. { $minutes }분 후에 다시 시도하세요.
-settings-version = 버전 { $version }.
-settings-automatic-updates-desc-packaged = 새 버전을 확인하고 버전이 나오면 알려주세요.
-settings-automatic-updates-desc = 백그라운드에서 새 버전을 다운로드하고 앱을 닫을 때 설치하세요.
-settings-automatic-updates = 자동 업데이트
-settings-update-channel = 채널 업데이트
-settings-nightly = 야간
-settings-stable = 안정적인
-settings-status = 상태
-settings-restart-to-update = 업데이트하려면 다시 시작하세요.
 settings-download = 다운로드
-settings-check-now = 지금 확인하세요
-settings-another-copy = 또 다른 사본
-settings-another-copy-desc = Aeri는 { $kind }에서도 설치됩니다. 해당 복사본을 제거하려면 { $cmd }를 실행하세요.
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = .deb 패키지
-settings-another-copy-arch = Arch 패키지
-settings-another-copy-rpm = .rpm 패키지
-settings-whats-new = 새로운 소식
-settings-whats-new-in = { $version }의 새로운 기능
 
 ## About
 
@@ -712,11 +606,3 @@ settings-background = 배경
 settings-about-background-credit = Kawarp 포트, MIT © Better Lyrics
 settings-fonts-and-icons = 글꼴 및 아이콘
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans(SIL OFL 1.1) • Lucide(ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = 현재까지 다운로드 { $shown }회
-settings-counting-downloads = 다운로드 횟수를 계산하는 중…
-settings-sing-desc = 따라 부르기 다운로드: { $size }
-settings-sing-none = 다운로드하지 않음
-settings-sing-remove = 제거
-settings-sing-removed = 따라 부르기 다운로드를 제거했습니다
-settings-sing-remove-failed = 따라 부르기 다운로드를 모두 제거하지 못했습니다: { $error }

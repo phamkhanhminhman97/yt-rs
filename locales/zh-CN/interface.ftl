@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = 已下载（.{ $ext }）
 ui-audio-origin-podcast = 播客
 ui-audio-origin-cached = YouTube Music 流，已保存在磁盘上
 ui-audio-origin-cached-premium = Premium 流，已保存在磁盘上
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = 来自 { $name }
 ui-audio-more = 点击查看歌曲信息
 ui-duration = 持续时间
 ui-duration-seconds = { $seconds } 秒

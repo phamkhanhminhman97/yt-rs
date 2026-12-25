@@ -225,8 +225,8 @@ impl App {
         self.seek_wheel.song = song;
     }
 
-    /// A seek to `at`, seconds: one elsewhere than the wheel's (Previous back to the start,
-    /// a jam guest's) ends the wheel's.
+    /// A seek to `at`, seconds: one elsewhere than the wheel's (Previous back to the start)
+    /// ends the wheel's.
     pub(super) fn seek_wheel_seeked(&mut self, at: f32) {
         if self.seek_wheel.target.is_some_and(|t| (t - at).abs() > 0.01) {
             self.seek_wheel_drop();
@@ -246,9 +246,7 @@ impl App {
         let total = self.seek_length();
         let pos = self.seek_drag.unwrap_or(self.audio.status.position_smooth().as_secs_f32()).min(total.max(0.0));
         let (down, pointer) = ctx.input(|i| (i.pointer.any_down(), i.pointer.latest_pos()));
-        // Nor for a jam guest the host hasn't given control: the bar would move, then go
-        // back once the host said no.
-        if down || self.jam.guest_without_control() {
+        if down {
             self.seek_wheel.over = None;
         }
         if self.seek_wheel.take(events, time, pointer, pos, total) {
@@ -283,12 +281,12 @@ impl App {
     }
 
     /// Whether a key may seek: a song is on and not played out (one waiting at its start
-    /// can still move its start point), no seek bar is being dragged (it has the position,
-    /// as it does from the wheel), and in a jam, only with the host's say-so.
+    /// can still move its start point), and no seek bar is being dragged (it has the position,
+    /// as it does from the wheel).
     fn key_can_seek(&self, ctx: &egui::Context) -> bool {
         let down = ctx.input(|i| i.pointer.any_down());
         let played_out = self.ended && self.resume_at.is_none();
-        !(self.current().is_none() || played_out || down || self.jam.guest_without_control())
+        !(self.current().is_none() || played_out || down)
     }
 
     /// 0 to 9: straight to that tenth of the song, as a click on the seek bar would.
@@ -303,7 +301,7 @@ impl App {
         ctx.request_repaint();
     }
 
-    /// In the frame, after the actions and the jam's news (a song changed by them isn't seeked
+    /// In the frame, after the actions (a song changed by them isn't seeked
     /// in): the seek once the wheel rests, and the position shown back to playback's once it's
     /// there.
     pub(super) fn seek_wheel_rest(&mut self, ctx: &egui::Context, now: f64) {

@@ -43,8 +43,8 @@ impl Direct {
         Self { audio, open: Arc::new(AtomicBool::new(false)) }
     }
 
-    /// Whether play and pause are only the player's now: something is queued and loaded,
-    /// and this isn't a guest's end of a jam (whose host plays). Kept up by the UI.
+    /// Whether play and pause are only the player's now: something is queued and loaded.
+    /// Kept up by the UI.
     pub fn set_open(&self, open: bool) {
         self.open.store(open, Ordering::Relaxed);
     }
@@ -304,7 +304,7 @@ impl Media {
     }
 
     /// The OS asked for shuffle: it goes out again on the next sync, changed or not, so a
-    /// widget that showed it before the app said no (a jam guest) goes back to what the
+    /// widget that showed it before the app said no goes back to what the
     /// app has.
     pub fn resend_shuffle(&mut self) {
         self.shuffle = None;

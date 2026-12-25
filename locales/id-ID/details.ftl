@@ -11,7 +11,6 @@ nav-your-mixes = Mix Anda
 login-youtube = Masuk ke YouTube Music
 login-lyrics = Memverifikasi akses lirik
 login-failed = Gagal membuka jendela masuk: { $error }
-login-spotify-failed = Gagal membuka jendela masuk Spotify: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = Edit
 backend-error = { $operation } gagal: { $error }

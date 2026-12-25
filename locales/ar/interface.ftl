@@ -36,8 +36,6 @@ ui-audio-origin-downloaded = منزَّل (.{ $ext })
 ui-audio-origin-podcast = بودكاست
 ui-audio-origin-cached = بث YouTube Music، محفوظ على القرص
 ui-audio-origin-cached-premium = بث Premium، محفوظ على القرص
-# $name: what one of the listener's own audio sources calls itself.
-ui-audio-origin-source = من { $name }
 ui-audio-more = انقر لمعلومات الأغنية
 ui-duration = المدة
 ui-duration-seconds = { $seconds } ث

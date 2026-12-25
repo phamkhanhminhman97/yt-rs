@@ -1,6 +1,6 @@
 # yt-rs
 
-[Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs) là app viết bằng Rust, chỉ dùng được với YouTube Music. Mình muốn xem cả YouTube trong một app như vậy nên fork về, thêm phần tìm và xem video. Phần nghe nhạc của Aeri vẫn còn đủ.
+[Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs) là app viết bằng Rust, chỉ dùng được với YouTube Music. Mình muốn xem cả YouTube trong một app như vậy nên fork về, thêm phần tìm và xem video. Phần nghe nhạc cơ bản của Aeri vẫn dùng được. Mình bỏ bớt những thứ không cần cho nhẹ máy, gồm Discord, Last.fm, điều khiển từ xa, nghe chung, Chromecast với AirPlay, chuyển playlist Spotify, Recap, nhận diện bài hát, tách giọng để hát theo và tự cập nhật.
 
 ![Trang xem video](docs/yt-rs/xem.jpg)
 
@@ -40,6 +40,6 @@ App lấy dữ liệu qua API nội bộ của YouTube, không phải app chính
 
 ## Mã nguồn
 
-Ai muốn đọc hay sửa mã thì xem [YT-RS.md](YT-RS.md), trong đó có bản đồ mã, lệnh kiểm tra và cách kéo bản vá từ Aeri. App gửi dữ liệu đi đâu thì Aeri đã ghi trong [PRIVACY.md](PRIVACY.md).
+Ai muốn đọc hay sửa mã thì xem [YT-RS.md](YT-RS.md), trong đó có bản đồ mã, lệnh kiểm tra và cách kéo bản vá từ Aeri. App gửi dữ liệu đi đâu thì Aeri đã ghi trong [PRIVACY.md](PRIVACY.md), trong đó có cả mấy phần yt-rs không còn.
 
 Phần lớn mã là của [Aeri và những người đóng góp](https://github.com/grapedjuice/ytm-rs), họ cũng có [danh sách các dự án đã dùng](https://github.com/grapedjuice/ytm-rs#acknowledgements). yt-rs giữ nguyên giấy phép [GPL-3.0](LICENSE).

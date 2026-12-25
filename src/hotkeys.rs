@@ -22,14 +22,13 @@ pub enum Cmd {
     Prev,
     VolumeUp,
     VolumeDown,
-    Recognize,
     ToggleWindow,
     SwitchDevice,
     OpenSettings,
 }
 
 impl Cmd {
-    pub const GLOBAL: [Cmd; 8] = [Self::TogglePlay, Self::Next, Self::Prev, Self::VolumeUp, Self::VolumeDown, Self::Recognize, Self::ToggleWindow, Self::SwitchDevice];
+    pub const GLOBAL: [Cmd; 7] = [Self::TogglePlay, Self::Next, Self::Prev, Self::VolumeUp, Self::VolumeDown, Self::ToggleWindow, Self::SwitchDevice];
 
     fn all() -> impl Iterator<Item = Cmd> {
         Self::GLOBAL.into_iter().chain([Self::OpenSettings])
@@ -42,7 +41,6 @@ impl Cmd {
             Self::Prev => crate::tr!("player-previous-song"),
             Self::VolumeUp => crate::tr!("window-keyboard-volume-up"),
             Self::VolumeDown => crate::tr!("window-keyboard-volume-down"),
-            Self::Recognize => crate::tr!("recognize-song"),
             Self::ToggleWindow => crate::tr!("settings-shortcut-toggle-window"),
             Self::SwitchDevice => crate::tr!("settings-shortcut-device"),
             Self::OpenSettings => crate::tr!("settings-shortcut-open-settings"),
@@ -59,7 +57,6 @@ pub struct Bindings {
     prev: String,
     volume_up: String,
     volume_down: String,
-    recognize: String,
     toggle_window: String,
     switch_device: String,
     open_settings: String,
@@ -82,7 +79,6 @@ impl Default for Bindings {
             volume_up: combo("Equal"),
             volume_down: combo("Minus"),
             // None until it's set: a combination taken from every app on upgrade isn't asked for.
-            recognize: String::new(),
             toggle_window: String::new(),
             switch_device: String::new(),
             // The Mac app menu already has Settings… on ⌘,.
@@ -102,7 +98,6 @@ impl Bindings {
             Cmd::Prev => &self.prev,
             Cmd::VolumeUp => &self.volume_up,
             Cmd::VolumeDown => &self.volume_down,
-            Cmd::Recognize => &self.recognize,
             Cmd::ToggleWindow => &self.toggle_window,
             Cmd::SwitchDevice => &self.switch_device,
             Cmd::OpenSettings => &self.open_settings,
@@ -116,7 +111,6 @@ impl Bindings {
             Cmd::Prev => &mut self.prev,
             Cmd::VolumeUp => &mut self.volume_up,
             Cmd::VolumeDown => &mut self.volume_down,
-            Cmd::Recognize => &mut self.recognize,
             Cmd::ToggleWindow => &mut self.toggle_window,
             Cmd::SwitchDevice => &mut self.switch_device,
             Cmd::OpenSettings => &mut self.open_settings,
@@ -385,8 +379,8 @@ mod tests {
     #[test]
     fn every_default_is_a_distinct_valid_combination() {
         let d = Bindings::default();
-        // Recognize song and showing or hiding the window start unset.
-        for cmd in [Cmd::Recognize, Cmd::ToggleWindow] {
+        // Showing or hiding the window starts unset.
+        for cmd in [Cmd::SwitchDevice, Cmd::ToggleWindow] {
             assert_eq!(d.get(cmd), "");
             assert!(keycaps(d.get(cmd)).is_empty());
         }

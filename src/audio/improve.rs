@@ -15,7 +15,7 @@
 //! where it was. Lyrics are timed to no one file, and stay within that much.
 
 use super::*;
-use crate::quality::{Origin, StreamInfo};
+use crate::quality::Origin;
 
 mod align;
 
@@ -36,7 +36,7 @@ pub struct Better {
 type Taken = Box<dyn FnOnce(&Arc<Shared>) + Send>;
 
 /// The new decoder, ready for the mixer.
-pub(super) type Song = Box<tempo::Tempo<crate::sing::Sing<TrackDecoder>>>;
+pub(super) type Song = Box<tempo::Tempo<TrackDecoder>>;
 
 /// How far ahead of the song the new decoder is placed: the time there is to fill the
 /// memory past it. Doubled each time that wasn't enough.
@@ -51,9 +51,6 @@ const MIN_LEFT: Duration = Duration::from_secs(20);
 /// differs by its silence, a second or two; further apart it may be another cut of the song,
 /// where the same position is another place in it.
 const LENGTHS: Duration = Duration::from_secs(3);
-/// How much higher a compressed source's bitrate has to be: under that, with another codec,
-/// it may well sound no better.
-const HIGHER: f32 = 1.5;
 /// Long enough to hide that the two don't line up to the sample, too short to hear.
 pub(super) const FADE_MS: u32 = 30;
 /// A song sought this many times while it's being prepared (an A-B loop of a few seconds,
@@ -73,24 +70,10 @@ fn shifted(at: Duration, offset: i64) -> Option<Duration> {
 }
 
 /// Whether a song playing from `now` gains from going over to `new`.
-fn gains(now: &Shared, new: &Shared) -> bool {
-    let lossless = |i: &StreamInfo| i.codec.lossless();
-    // A source's file is what was asked for, a downloaded one the listener's choice, and a
-    // podcast's isn't a song.
-    if now.own || now.feed || now.info().is_some_and(|i| matches!(i.origin, Origin::Downloaded { .. })) {
-        return false;
-    }
-    // It stops where what came of it ends: any that goes on is better.
-    if now.error().is_some() {
-        return true;
-    }
-    let Some(new) = new.info() else { return false };
-    match now.info() {
-        Some(now) if lossless(now) => false,
-        _ if lossless(new) => true,
-        Some(now) => now.kbps.zip(new.kbps).is_some_and(|(now, new)| new as f32 >= now as f32 * HIGHER),
-        None => false,
-    }
+fn gains(now: &Shared) -> bool {
+    // A downloaded one is the listener's choice, and a podcast's isn't a song. It stops where
+    // what came of it ends: any that goes on is better.
+    !now.feed && !now.info().is_some_and(|i| matches!(i.origin, Origin::Downloaded { .. })) && now.error().is_some()
 }
 
 /// What a `Preparing` ended with.
@@ -174,10 +157,10 @@ impl Improving {
     /// `better` for the song that's playing, unless that one is as good, or it isn't the same.
     pub fn new(better: Better, playing: &Playing) -> Option<Self> {
         let i = Self { better, song: None, at: None, job: None, tries: 0, taken: false, offset: Arc::new(std::sync::atomic::AtomicI64::new(UNKNOWN)) };
-        let new = Duration::from_millis(i.better.shared.length_ms());
+        let new = Duration::from_millis(i.better.shared.duration_ms);
         let why = match (playing.shared, playing.length) {
             _ if i.better.generation != playing.generation => "another song plays",
-            (Some(now), _) if !gains(now, &i.better.shared) => "it's no better than what plays",
+            (Some(now), _) if !gains(now) => "it's no better than what plays",
             (Some(_), Some(now)) if now.abs_diff(new) <= LENGTHS => return Some(i),
             _ => "it doesn't run as long as what plays",
         };
@@ -187,11 +170,6 @@ impl Improving {
 
     pub fn generation(&self) -> u64 {
         self.better.generation
-    }
-
-    /// It's a file of one of the user's sources.
-    pub fn own(&self) -> bool {
-        self.better.shared.own
     }
 
     /// The song was sought: wherever the decoder was placed isn't where it's needed.
@@ -237,9 +215,7 @@ impl Improving {
             return Step::Wait(SOON);
         }
         let Some(at) = self.at else {
-            // With the vocals turned down, theirs would have to be made again from the new
-            // file first, with the song held silent meanwhile: once they're back up.
-            if !playing.settled || crate::sing::on() {
+            if !playing.settled {
                 return Step::Wait(SOON);
             }
             self.tries += 1;
@@ -257,7 +233,7 @@ impl Improving {
             self.job = Some(stop);
             return Step::Wait(SOON);
         };
-        if !playing.steady || crate::sing::on() {
+        if !playing.steady {
             // (Passed while it couldn't: placed again, below.)
             return Step::Wait(SOON);
         }
@@ -354,8 +330,7 @@ fn prepare(job: Job) -> Prepared {
             None => stream::decoder(shared.clone(), true).map_err(|e| e.to_string()).and_then(|mut d| {
                 rodio::Source::try_seek(&mut d, there).map_err(|e| e.to_string())?;
                 let ms = Arc::new(AtomicU64::new(0));
-                let sing = crate::sing::Sing::new(d, Some(shared.clone()), there, Duration::ZERO);
-                Ok((Box::new(tempo::Tempo::new(sing, speed.clone(), there, ms.clone())), ms))
+                Ok((Box::new(tempo::Tempo::new(d, speed.clone(), there, ms.clone())), ms))
             }),
         };
         let (s, song_ms) = match placed {
@@ -365,7 +340,7 @@ fn prepare(job: Job) -> Prepared {
                 return Prepared::Failed("it can't be placed");
             }
         };
-        let left = Duration::from_millis(shared.length_ms()).saturating_sub(there);
+        let left = Duration::from_millis(shared.duration_ms).saturating_sub(there);
         // Time for the audio thread to hear of it, and take its turn.
         let margin = Duration::from_millis(200).mul_f32(speed.get());
         let ready = loop {
@@ -430,7 +405,7 @@ fn prepare(job: Job) -> Prepared {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::quality::Codec;
+    use crate::quality::{Codec, StreamInfo};
     use std::num::NonZero;
 
     const RATE: usize = 48_000;
@@ -453,7 +428,7 @@ mod tests {
         data
     }
 
-    /// A source's file of `secs` of the song, its blocks from `missing` on still to come:
+    /// Another stream of `secs` of the song, its blocks from `missing` on still to come:
     /// what's returned puts them there.
     fn own(secs: usize, missing: usize) -> (Arc<Shared>, impl FnOnce()) {
         own_as(secs, missing, RATE, 0.0)
@@ -461,9 +436,8 @@ mod tests {
 
     fn own_as(secs: usize, missing: usize, rate: usize, late: f64) -> (Arc<Shared>, impl FnOnce()) {
         let data = wav(secs, rate, late);
-        let shared = Shared::source(data.len() as u64, false, false);
-        shared.set_length(secs as u64 * 1000);
-        shared.set_info(StreamInfo::new(Codec::Wav, None, None, Origin::Source { name: "Mine".into() }));
+        let shared = Shared::new(data.len() as u64, secs as u64 * 1000, None, false, false);
+        shared.set_info(StreamInfo::new(Codec::Wav, None, None, Origin::Stream));
         let blocks = shared.split_for_test(&data);
         let later = blocks.clone();
         blocks.into_iter().enumerate().take(missing).for_each(|(i, b)| shared.put_for_test(i, b));
@@ -482,7 +456,7 @@ mod tests {
         Better { generation: 1, shared: shared.clone(), wanted: Box::new(|| true), taken: Box::new(|_| {}), declined: Box::new(|s| s.cancel()) }
     }
 
-    /// The song that plays, from YouTube.
+    /// The song that plays, from a stream that was refused.
     struct Now {
         shared: Arc<Shared>,
         song_ms: Arc<AtomicU64>,
@@ -496,6 +470,7 @@ mod tests {
         fn new() -> Self {
             let shared = Shared::from_bytes(wav(SECS, RATE, 0.0), SECS as u64 * 1000, Some(-4.0));
             shared.set_info(StreamInfo::new(Codec::Opus, None, Some(130), Origin::Stream));
+            shared.fail_for_test("403", true, true);
             Self { shared, song_ms: Arc::default(), speed: Arc::default(), status: Arc::default(), settled: true, steady: true }
         }
 
@@ -562,10 +537,10 @@ mod tests {
         assert!(!now.shared.cancelled() && !file.cancelled());
     }
 
-    /// What plays as an MP4 is read only once it's all come: waited for, without giving up
-    /// on it; one too long to be kept whole isn't gone over from.
+    /// What plays as an MP4 is read only once it's all come: one refused before that, or too
+    /// long to be kept whole, isn't gone over from.
     #[test]
-    fn an_mp4_that_plays_is_waited_for_or_not_gone_over_from() {
+    fn an_mp4_cut_short_isnt_gone_over_from() {
         let head = include_bytes!("../testdata/ramp-24-48.m4a");
         let mp4 = |total: u64| {
             let shared = Shared::new(total, SECS as u64 * 1000, Some(-4.0), false, false);
@@ -582,14 +557,7 @@ mod tests {
         failed.fail_for_test("403", true, true);
         assert!(matches!(align::offset(&failed, &own(SECS, usize::MAX).0, Duration::from_secs(20)), Err(align::Unsure::Never(_))));
         let (tx, rx) = unbounded();
-        let now = Now { shared: coming, ..Now::new() };
-        let (file, _) = own(SECS, usize::MAX);
-        let mut i = Improving::new(better(&file), &now.playing()).unwrap();
-        assert!(matches!(i.step(&now.playing(), &tx), Step::Wait(_)));
-        // Spent as tries, they would all have been over long before this.
-        assert!(rx.recv_timeout(ALIGN_NEXT * 2).is_err(), "it gave up");
-        i.sought();
-        assert!(matches!(improved(&rx).1, Prepared::Stopped(_)));
+        long.fail_for_test("403", true, true);
         let now = Now { shared: long, ..Now::new() };
         let (file, _) = own(SECS, usize::MAX);
         let mut i = Improving::new(better(&file), &now.playing()).unwrap();
@@ -678,28 +646,18 @@ mod tests {
 
     #[test]
     fn only_a_better_stream_of_the_same_song_is_gone_over_to() {
-        let info = |codec, kbps, origin| {
-            let s = Shared::source(64, false, false);
-            s.set_info(StreamInfo::new(codec, None, kbps, origin));
-            s
-        };
-        let source = |codec, kbps| info(codec, kbps, Origin::Source { name: "Mine".into() });
-        let (flac, aac256, mp3) = (source(Codec::Flac, None), source(Codec::Aac, Some(256)), source(Codec::Mp3, Some(320)));
-        assert!(gains(&youtube(Codec::Opus, 130), &flac) && gains(&youtube(Codec::Aac, 256), &flac));
-        assert!(gains(&youtube(Codec::Opus, 130), &aac256));
-        assert!(!gains(&youtube(Codec::Aac, 256), &aac256) && !gains(&youtube(Codec::Opus, 256), &mp3));
-        assert!(!gains(&youtube(Codec::Opus, 130), &source(Codec::Aac, None)), "nothing says how good it is");
-        assert!(!gains(&mp3, &flac), "a source's already");
+        // Only what was refused partway is gone over from, and not a download or a podcast.
+        let playing = youtube(Codec::Opus, 130);
+        assert!(!gains(&playing));
+        playing.fail_for_test("403", true, true);
+        assert!(gains(&playing));
         let saved = Shared::from_bytes(vec![0; 64], 1000, None);
         saved.set_info(StreamInfo::new(Codec::Aac, None, Some(130), Origin::Downloaded { ext: "m4a".into() }));
-        assert!(!gains(&saved, &flac));
-        // Refused partway, what plays is gone over from to any other, but a source's file.
-        let refused = youtube(Codec::Opus, 130);
-        assert!(!gains(&refused, &youtube(Codec::Aac, 128)));
-        refused.fail_for_test("403", true, true);
-        assert!(gains(&refused, &youtube(Codec::Aac, 128)));
-        mp3.fail_for_test("403", true, true);
-        assert!(!gains(&mp3, &youtube(Codec::Aac, 128)));
+        let feed = Shared::feed(64, 1000, false);
+        for other in [saved, feed] {
+            other.fail_for_test("403", true, true);
+            assert!(!gains(&other));
+        }
         // Another length is another cut; and one that isn't used stops downloading.
         let now = Now::new();
         for (secs, fits) in [(SECS, true), (SECS + 3, true), (SECS - 3, true), (SECS + 4, false), (SECS - 5, false)] {

@@ -9,7 +9,7 @@ use crate::model::{Target, Track};
 use crate::theme;
 use crate::ytm::Duplicates;
 
-use super::{Action, App, Dialog, NewCover, Page, BackupPrompt, SongCredits, notes, pages, widgets};
+use super::{Action, App, Dialog, NewCover, Page, BackupPrompt, SongCredits, pages, widgets};
 
 /// State for the manual lyrics search and local file import dialog.
 pub(super) struct ManualLyrics {
@@ -150,7 +150,6 @@ impl App {
             || self.done_adds.waiting()
             || !self.download_confirmations.is_empty()
             || self.backup_prompt == BackupPrompt::Open
-            || self.notes_dialog.is_some()
             || self.palette.is_open()
             || self.hotkeys.capturing()
             || egui::Popup::is_any_open(ctx)
@@ -211,34 +210,6 @@ impl App {
                     self.dialog = None;
                 }
                 Some(false) => self.dialog = None,
-                None => {}
-            }
-            return;
-        }
-        if let Some(Dialog::ConfirmClearHistory) = &self.dialog {
-            match confirm(ctx, crate::tr!("dialog-clear-history-title"), crate::tr!("dialog-clear-history-body"), crate::tr!("settings-clear"), crate::tr!("settings-clear-history")) {
-                Some(true) => {
-                    self.listening.clear();
-                    self.dialog = None;
-                }
-                Some(false) => self.dialog = None,
-                None => {}
-            }
-            return;
-        }
-        if let Some(Dialog::ConfirmSource(source)) = &self.dialog {
-            let body = crate::tr!("dialog-add-source-body", name = source.name.as_str(), host = source.host());
-            match question(ctx, crate::tr!("dialog-add-source-title"), &body, crate::tr!("dialog-add-source"), self.accent_color()) {
-                Some(true) => {
-                    if let Some(Dialog::ConfirmSource(source)) = self.dialog.take() {
-                        super::pages::add_source(self, source);
-                    }
-                }
-                // Not added: the address isn't left in the field to be added by mistake.
-                Some(false) => {
-                    self.dialog = None;
-                    self.source_url.clear();
-                }
                 None => {}
             }
             return;
@@ -335,8 +306,6 @@ impl App {
             Dialog::ConfirmDelete { .. } => crate::tr!("dialog-delete-playlist"),
             Dialog::ConfirmDeleteUpload { .. } => crate::tr!("dialog-delete-upload"),
             Dialog::ConfirmClearCache => crate::tr!("settings-clear-cache"),
-            Dialog::ConfirmClearHistory => crate::tr!("settings-clear-history"),
-            Dialog::ConfirmSource(_) => crate::tr!("dialog-add-source"),
             Dialog::ConfirmTheme(_) => crate::tr!("dialog-theme-link-title"),
             Dialog::ConfirmAddDuplicates { .. } => crate::tr!("dialog-add-duplicates-title"),
             Dialog::Collaborate { .. } => crate::tr!("ui-collaborate"),
@@ -372,12 +341,12 @@ impl App {
                 Dialog::Description { .. } => 8,
                 Dialog::ManualLyrics(_) => 9,
                 Dialog::ThemeUpdates(_) => 10,
-                Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmClearHistory | Dialog::ConfirmSource(_) | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => 6,
+                Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => 6,
             },
         ));
         // The same modal card as "Delete playlist?" and the update dialog.
         widgets::modal_extras(ctx, modal_id);
-        let modal = egui::Modal::new(modal_id).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+        let modal = egui::Modal::new(modal_id).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
             ui.set_width(440.0_f32.min(ctx.content_rect().width() - 48.0));
             egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
@@ -513,7 +482,7 @@ impl App {
                     }
                     Dialog::Description { text, .. } => done = description_dialog(ui, text),
                     Dialog::ThemeUpdates(asked) => done = self.theme_updates_dialog(ui, asked, accent),
-                    Dialog::ManualLyrics(_) | Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmClearHistory | Dialog::ConfirmSource(_) | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => unreachable!("drawn on their own, above"),
+                    Dialog::ManualLyrics(_) | Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => unreachable!("drawn on their own, above"),
                 }
             });
         });
@@ -674,7 +643,7 @@ impl App {
     fn backup_stream_dialog(&mut self, ctx: &egui::Context) {
         let id = egui::Id::unique("backup-stream-dialog");
         widgets::modal_extras(ctx, id);
-        let modal = egui::Modal::new(id).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+        let modal = egui::Modal::new(id).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
             ui.set_width(400.0_f32.min(ctx.content_rect().width() - 48.0));
             egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
                 ui.label(egui::RichText::new(tr!("settings-backup-stream-prompt-title")).font(theme::bold(22.0)).color(theme::text()));
@@ -859,7 +828,7 @@ pub(super) fn search_field(ui: &mut Ui, query: &mut String, height: f32) -> bool
     edit.changed()
 }
 
-/// A labelled text box on a glass fill, like the jam and transfer pages' inputs.
+/// A labelled text box on a glass fill.
 pub(super) fn text_field(ui: &mut Ui, label: &str, text: &mut String, multiline: bool, hint: &str) -> egui::Response {
     use egui::{Sense, vec2};
     field_label(ui, label);
@@ -1254,7 +1223,7 @@ fn download_confirmation(ctx: &egui::Context, prompt: &DownloadConfirmation, acc
     };
     let id = egui::Id::unique("confirm-download");
     widgets::modal_extras(ctx, id);
-    let modal = egui::Modal::new(id).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+    let modal = egui::Modal::new(id).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
         ui.set_width(440.0_f32.min(ctx.content_rect().width() - 48.0));
         egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
             ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
@@ -1281,7 +1250,7 @@ fn download_confirmation(ctx: &egui::Context, prompt: &DownloadConfirmation, acc
 fn question(ctx: &egui::Context, heading: &str, body: &str, label: &str, accent: Color32) -> Option<bool> {
     let id = egui::Id::unique("confirm-question");
     widgets::modal_extras(ctx, id);
-    let modal = egui::Modal::new(id).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+    let modal = egui::Modal::new(id).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
         ui.set_width(440.0_f32.min(ctx.content_rect().width() - 48.0));
         egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
             ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
@@ -1314,7 +1283,7 @@ fn dismissed<T>(modal: &egui::ModalResponse<T>) -> bool {
 fn confirm(ctx: &egui::Context, heading: &str, body: &str, label: &str, name: &str) -> Option<bool> {
     let mut answer = None;
     widgets::modal_extras(ctx, egui::Id::unique("confirm-delete"));
-    let modal = egui::Modal::new(egui::Id::unique("confirm-delete")).frame(notes::surface()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
+    let modal = egui::Modal::new(egui::Id::unique("confirm-delete")).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
         ui.set_width(400.0_f32.min(ctx.content_rect().width() - 48.0));
         egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
             ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);

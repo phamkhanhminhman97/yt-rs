@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = Limpar cache?
 dialog-cache-freed-size = Isso libera { $size }.
-dialog-clear-history-title = Limpar histórico de reprodução?
-dialog-clear-history-body = Todas as reproduções registadas neste computador serão eliminadas, de todas as contas. Isto não pode ser anulado.
 dialog-cache-frees-space = Isso libera espaço.
 dialog-delete-playlist-title = Eliminar lista de reprodução?
 dialog-delete-playlist = Eliminar lista de reprodução
 dialog-delete-upload-title = Eliminar upload?
 dialog-delete-upload = Eliminar upload
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = Adicionar esta fonte?
-dialog-add-source = Adicionar fonte
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = Instalar este tema?
 dialog-theme-link-body = O Aeri vai transferir o tema { $id } da galeria de temas e mudar para ele.
@@ -22,8 +17,6 @@ dialog-theme-link-install = Instalar tema
 dialog-theme-switch-title = Mudar de tema?
 dialog-theme-switch-body = Mudar para o tema incluído { $name }?
 dialog-theme-switch = Mudar
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = { $name } ({ $host }) vai receber o título e o artista das músicas que reproduz e das seguintes, e das que transferir se ativar Transferir das fontes, e pode ver o seu IP, ou o do proxy se usar um. O Aeri não fornece nem verifica fontes. Adicione apenas as que confia e tem o direito de usar.
 dialog-name = Nome
 dialog-my-playlist = Minha lista de reprodução
 dialog-search-playlists = Pesquisar nas suas listas de reprodução

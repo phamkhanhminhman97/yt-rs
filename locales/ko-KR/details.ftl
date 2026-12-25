@@ -11,7 +11,6 @@ nav-your-mixes = 내 믹스
 login-youtube = YouTube Music에 로그인하세요
 login-lyrics = 가사 접근 확인 중
 login-failed = 로그인 창 실패: { $error }
-login-spotify-failed = Spotify 로그인 창 실패: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = 편집
 backend-error = { $operation } 실패: { $error }

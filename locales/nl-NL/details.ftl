@@ -11,7 +11,6 @@ nav-your-mixes = Jouw mixen
 login-youtube = Inloggen bij YouTube Music
 login-lyrics = Toegang tot songteksten controleren
 login-failed = Aanmeldvenster mislukt: { $error }
-login-spotify-failed = Spotify-aanmeldvenster mislukt: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = Bewerken
 backend-error = { $operation } mislukt: { $error }

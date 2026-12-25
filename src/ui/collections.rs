@@ -327,14 +327,14 @@ impl App {
     }
 
     /// Where `row` is in your own playlist, when Remove from playlist can take it out
-    /// there: as on the playlist's page, and not in someone else's jam.
+    /// there: as on the playlist's page.
     pub(super) fn own_row(&self, row: &Row) -> Option<usize> {
         self.editing().then(|| own_row_in(&self.lists, self.deleting(), row))?
     }
 
-    /// Signed in, and not in someone else's jam: your own playlists can be changed.
+    /// Signed in: your own playlists can be changed.
     pub(super) fn editing(&self) -> bool {
-        self.logged_in && !self.jam.guest()
+        self.logged_in
     }
 
     /// The album or playlist on screen.
@@ -369,15 +369,13 @@ impl App {
             self.load_done(&id, done);
         }
         self.sync_card_count(&id);
-        // Its card's play button was pressed before it was here (in someone else's jam the host plays).
+        // Its card's play button was pressed before it was here.
         if let Some((Target::Playlist(p), shuffled)) = &self.play_pending
             && *p == id
         {
             let shuffled = *shuffled;
             self.play_pending = None;
-            if !self.jam.guest() {
-                self.play_opened(id, shuffled);
-            }
+            self.play_opened(id, shuffled);
         }
     }
 

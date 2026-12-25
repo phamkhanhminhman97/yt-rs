@@ -10,7 +10,6 @@
 settings-playback = Wiedergabe
 settings-lyrics = Liedtexte
 settings-appearance = Darstellung
-settings-connections = Verbindungen
 settings-account = Konto
 settings-general = Allgemein
 settings-keyboard-shortcuts = Tastenkürzel
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie-Header (SAPISID=…; SID=…)
 settings-sign-in = Anmelden
 settings-no-channel = { $name } (kein Kanal)
 settings-another-channel = Anderer Kanal
-settings-channel-not-during-transfer = Während der Übertragung nicht verfügbar
 settings-switching = Wird gewechselt…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = Zeigt Bewertungen neben der Dauer. Zeige mit 
 settings-ratings-dim-disliked = Titel mit „Mag ich nicht“ abblenden
 settings-ratings-dim-disliked-desc = Zeigt Titel mit „Mag ich nicht“ in Listen in gedämpften Farben an.
 settings-ratings-skip-disliked = Bei „Mag ich nicht“ weiterschalten
-settings-ratings-skip-disliked-desc = Springt weiter, sobald YouTube Music die Bewertung bestätigt. Beim gemeinsamen Hören folgen Gäste der Wiedergabe des Gastgebers.
+settings-ratings-skip-disliked-desc = Springt weiter, sobald YouTube Music die Bewertung bestätigt.
 settings-ratings-dislike-notices = Hinweise zu „Mag ich nicht“
 settings-ratings-dislike-notices-desc = Zeigt beim Speichern oder Entfernen von „Mag ich nicht“ einen Hinweis an.
 settings-ratings-unlike-notices = Hinweise beim Entfernen von Likes
@@ -144,12 +142,7 @@ settings-pin-a = A anheften
 settings-pin-b = B anheften
 settings-pin-none = Nichts angeheftet
 settings-this-computer = Dieser Computer
-settings-on-your-network = In deinem Netzwerk
 settings-playing-on = Wiedergabe auf { $name }
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = Wiedergabe auf: { $name }
-settings-connecting-to = Verbinden mit { $name }…
-settings-couldnt-play-on = Wiedergabe auf { $name } nicht möglich: Wiedergabe auf diesem Computer
 settings-windows-default = Windows-Standard
 settings-system-default = Systemstandard
 settings-not-connected = { $name } (nicht verbunden)
@@ -173,7 +166,7 @@ settings-centre = Mitte
 ## Equalizer
 
 settings-equalizer = Equalizer
-settings-equalizer-desc = Passt den Klang von tiefen Bässen bis zu den Höhen an. Das wirkt nur auf deinen Ton. Downloads und andere Teilnehmer einer gemeinsamen Sitzung bleiben unberührt.
+settings-equalizer-desc = Passt den Klang von tiefen Bässen bis zu den Höhen an.
 settings-preset = Voreinstellung
 settings-custom = Benutzerdefiniert
 settings-equalizer-preset = Equalizer-Voreinstellung
@@ -209,28 +202,6 @@ settings-reverb-room-size = Raumgröße
 settings-reverb-room = Raum
 settings-reverb-hall = Halle
 settings-reverb-big-hall = Große Halle
-settings-playback-speed-jam-note = Beim gemeinsamen Hören gilt die normale Geschwindigkeit, damit alle dasselbe hören.
-settings-sources = Quellen
-settings-sources-empty = Füge eine eigene Audioquelle hinzu, dann spielen Titel von dort, wenn sie sie hat. Aeri stellt keine Quellen bereit.
-settings-sources-note = Sie werden in dieser Reihenfolge vor YouTube Music gefragt. Änderungen gelten ab dem nächsten Titel.
-settings-sources-downloads = Von Quellen herunterladen
-settings-sources-downloads-desc = Titel, die du herunterlädst, kommen von deinen Quellen, wenn sie sie haben. Die Originaldatei bleibt erhalten, außer Downloads sind auf MP3 gestellt. Verlustfreie Dateien können zehnmal so groß oder größer sein, auch bei automatisch heruntergeladenen Titeln.
-settings-source-address = Quelladresse
-settings-source-add = Hinzufügen
-settings-source-kept-note = Die Adresse wird in der Windows-Anmeldeinformationsverwaltung gespeichert oder, wenn die nicht benutzt werden kann, in einer Datei, die nur du lesen kannst.
-settings-source-kept-note-system = Die Adresse liegt im Schlüsselbund des Systems oder, wenn der nicht benutzt werden kann, in einer Datei, die nur du lesen kannst.
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = { $name } ({ $host }) hinzugefügt.
-# Under the source address, when it can't be added.
-settings-source-bad-address = Das ist keine Adresse, die eine Quelle haben kann.
-settings-source-insecure = Verwende eine https://-Adresse. Einfaches http:// funktioniert nur auf diesem Computer oder in deinem Heimnetzwerk.
-settings-source-unreachable = Zu dieser Adresse konnte keine Verbindung hergestellt werden. Sie ist vielleicht nicht erreichbar oder von deinem Netzwerk oder Internetanbieter blockiert.
-settings-source-not-a-source = Diese Adresse hat nicht wie eine Quelle geantwortet.
-settings-source-no-search = Diese Quelle kann keine Titel nachschlagen und kann daher nicht verwendet werden.
-settings-source-declined = Diese Quelle nimmt keine Anfragen von Aeri an.
-settings-source-already-added = Diese Quelle ist schon in deiner Liste.
-settings-source-save-failed = Deine Quellen konnten nicht gespeichert werden: { $error }
-
 ## Music videos
 
 settings-music-videos = Musikvideos
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = Leuchtlinie
 settings-app-icon-duet = Duett
 settings-app-icon-warp = Warp
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = Erlaubt einem Stream-Deck-Plug-in auf diesem Computer, die Wiedergabe zu steuern.
-settings-lastfm-connected = Deine Wiedergaben werden an das Profil von { $name } gescrobbelt.
-settings-lastfm-allow = Erlaube Aeri den Zugriff auf der Last.fm-Seite, die sich im Browser geöffnet hat.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Der Zugriff wurde auf Last.fm nicht rechtzeitig erlaubt
-settings-lastfm-desc = Scrobbelt deine Wiedergaben an dein Last.fm-Profil.
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm ist in diesem Build von Aeri nicht verfügbar.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm hat dich abgemeldet. Verbinde es in den Einstellungen erneut, um weiter zu scrobblen.
-settings-disconnect = Verbindung trennen
-settings-connect = Verbinden
-settings-listenbrainz-connected = Deine Wiedergaben werden an das Profil von { $name } gesendet.
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = Wiedergaben werden an das Profil von { $name } auf { $server } gesendet.
-settings-listenbrainz-desc = Sendet deine Wiedergaben an dein ListenBrainz-Profil.
-settings-user-token = Benutzertoken
-settings-listenbrainz-token-hint = ListenBrainz-Benutzertoken einfügen
-settings-listenbrainz-token-link = Token auf listenbrainz.org abrufen
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = füge zuerst dein Benutzertoken ein
-settings-listenbrainz-token-refused = ListenBrainz hat dieses Token nicht akzeptiert
-settings-listenbrainz-server = Server
-settings-listenbrainz-server-hint = Leer lassen für ListenBrainz, oder die API-Adresse eines anderen Servers einfügen
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = der Server sollte eine Webadresse sein, z. B. https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = diese Serveradresse antwortet nicht wie die ListenBrainz-API
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = Überspringen
 settings-network = Netzwerk
 settings-backup-stream = Ersatzstream bei Wiedergabeabbrüchen
 settings-backup-stream-desc = Wenn du angemeldet bist und YouTube einen Song wegen einer Bot-Prüfung stoppt (etwa bei einer VPN-Verbindung), wird ein Stream mit Video verwendet. Verbraucht mehr Daten.
-settings-local-network = Lautsprecher im Netzwerk suchen
-settings-local-network-desc = Sucht nach AirPlay- und Chromecast-Lautsprechern in deinem Netzwerk, um Musik darauf abzuspielen. Deine Firewall fragt eventuell einmal nach, ob die App zugelassen werden soll.
-settings-local-network-hint = Die Firewall fragt vielleicht, ob die App durchgelassen werden darf
-settings-airplay-searching = Suche nach Lautsprechern…
-settings-speakers-searching-more = Suche nach weiteren…
-settings-speakers-none = Keine Lautsprecher gefunden
 settings-backup-stream-prompt-title = Wiedergabe angehalten
 settings-backup-stream-prompt-body = YouTube hat diesen Song wegen einer Bot-Prüfung angehalten. Das kann bei einer VPN-Verbindung passieren. Ein Ersatzstream ermöglicht die Wiedergabe. Er enthält auch das Video und verbraucht mehr Daten.
 settings-backup-stream-prompt-enable = Aktivieren und erneut versuchen
@@ -570,7 +503,7 @@ settings-proxy = Proxy
 settings-proxy-use-system = Windows-Einstellungen verwenden
 settings-proxy-use-system-system = Systemeinstellungen verwenden
 settings-proxy-off = Kein Proxy
-settings-proxy-desc = Leitet den gesamten Datenverkehr von Aeri über einen Proxy, einschließlich Titeln, Liedtexten, Anmeldung und gemeinsamem Hören.
+settings-proxy-desc = Leitet den gesamten Datenverkehr von Aeri über einen Proxy, einschließlich Titeln, Liedtexten und Anmeldung.
 settings-proxy-windows-uses = Windows verwendet { $proxy }.
 settings-proxy-windows-none = In Windows ist kein Proxy eingerichtet. Aeri verbindet sich direkt.
 settings-proxy-environment-sets = Die Umgebung gibt { $proxy } vor.
@@ -618,18 +551,6 @@ settings-audio-cache-desc = Titel, die du abspielst, bleiben im Cache, damit ein
 settings-audio-cache-limit = Speicherplatz für abgespielte Titel
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } von { $limit } belegt
-settings-history = Hörverlauf behalten
-settings-history-desc = Vermerkt, was du abspielst und wie viel davon du hörst, für deine Hörstatistik. Das bleibt auf diesem Computer und wird nirgendwohin gesendet. Ausgeschaltet wird nichts Neues vermerkt.
-settings-history-data = Hörverlauf
-settings-clear-history = Verlauf löschen
-settings-export-history = Verlauf exportieren
-settings-history-cleared = Hörverlauf gelöscht
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] { $count } Wiedergabe exportiert
-   *[other] { $count } Wiedergaben exportiert
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = Wiedergabe / Pause
@@ -669,37 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = Updates
-settings-updates-dev-build = Updates funktionieren nur in der installierten oder portablen App. Dies ist ein Entwicklungs-Build.
-settings-checking-for-updates = Suche nach Updates…
-settings-up-to-date = Du verwendest die neueste Version ({ $version }).
-settings-update-downloading = { $version } wird geladen… { $percent } %
-settings-update-ready = Version { $version } ist bereit. Die Installation startet beim Schließen von Aeri.
-settings-update-available = Version { $version } ist verfügbar. { $step }
-settings-update-failed = Update-Suche fehlgeschlagen: { $error }
-settings-update-rate-limited = { $minutes ->
-    [one] GitHub begrenzt gerade die Update-Suche aus deinem Netzwerk. Versuch es in { $minutes } Minute erneut.
-   *[other] GitHub begrenzt gerade die Update-Suche aus deinem Netzwerk. Versuch es in { $minutes } Minuten erneut.
-}
-settings-version = Version { $version }.
-settings-automatic-updates-desc-packaged = Sucht nach neuen Versionen und meldet, wenn eine verfügbar ist.
-settings-automatic-updates-desc = Lädt neue Versionen im Hintergrund und installiert sie beim Schließen der App.
-settings-automatic-updates = Automatische Updates
-settings-update-channel = Updatekanal
-settings-nightly = Nightly
-settings-stable = Stabil
-settings-status = Status
-settings-restart-to-update = Zum Aktualisieren neu starten
 settings-download = Herunterladen
-settings-check-now = Jetzt prüfen
-settings-another-copy = Weitere Installation
-settings-another-copy-desc = Aeri wurde auch über { $kind } installiert. Befehl zum Entfernen dieser Installation: { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = das .deb-Paket
-settings-another-copy-arch = das Arch-Paket
-settings-another-copy-rpm = das .rpm-Paket
-settings-whats-new = Neuerungen
-settings-whats-new-in = Neu in { $version }
 
 ## About
 
@@ -715,14 +606,3 @@ settings-background = Hintergrund
 settings-about-background-credit = Portierung von Kawarp, MIT © Better Lyrics
 settings-fonts-and-icons = Schriften und Symbole
 settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = { $count ->
-    [one] Schon { $shown } Download
-   *[other] Schon { $shown } Downloads
-}
-settings-counting-downloads = Downloads werden gezählt…
-settings-sing-desc = Download von Mitsingen: { $size }
-settings-sing-none = Nicht heruntergeladen
-settings-sing-remove = Entfernen
-settings-sing-removed = Download von Mitsingen entfernt
-settings-sing-remove-failed = Der Download von Mitsingen konnte nicht vollständig entfernt werden: { $error }

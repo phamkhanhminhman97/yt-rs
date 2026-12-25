@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = Очистити кеш?
 dialog-cache-freed-size = Буде звільнено { $size }.
-dialog-clear-history-title = Очистити історію прослуховування?
-dialog-clear-history-body = Усі прослуховування, записані на цьому комп’ютері, буде видалено для всіх облікових записів. Цю дію не можна скасувати.
 dialog-cache-frees-space = Це звільнить місце.
 dialog-delete-playlist-title = Видалити список відтворення?
 dialog-delete-playlist = Видалити список відтворення
 dialog-delete-upload-title = Видалити завантажений трек?
 dialog-delete-upload = Видалити завантажений трек
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = Додати це джерело?
-dialog-add-source = Додати джерело
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = Встановити цю тему?
 dialog-theme-link-body = Aeri завантажить тему { $id } з галереї тем і перемкнеться на неї.
@@ -22,8 +17,6 @@ dialog-theme-link-install = Встановити тему
 dialog-theme-switch-title = Змінити тему?
 dialog-theme-switch-body = Перемкнутися на вбудовану тему { $name }?
 dialog-theme-switch = Змінити
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = { $name } ({ $host }) отримає назву й виконавця треків, які ви слухаєте, і тих, що стоять далі, а також тих, які ви завантажуєте, якщо ввімкнено «Завантажувати з джерел», і може бачити вашу IP-адресу або адресу проксі, якщо ви ним користуєтеся. Aeri не надає й не перевіряє джерела. Додавайте лише ті, яким довіряєте і які маєте право використовувати.
 dialog-name = Назва
 dialog-my-playlist = Мій список відтворення
 dialog-search-playlists = Пошук у ваших плейлистах

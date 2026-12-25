@@ -204,11 +204,6 @@ fn count_in(locale: &str, n: u64) -> String {
     format!("{}{}", decimal_in(language, s.strip_suffix(".0").unwrap_or(&s)), units[at].1)
 }
 
-/// `n` written in full as this run's language does: "2,764", "2.764".
-pub fn grouped(n: u64) -> String {
-    full_in(primary(), n)
-}
-
 /// `n` written in full, its thousands grouped as `language` does: "6,950,622", "6.950.622"
 /// in German.
 fn full_in(language: &str, n: u64) -> String {
@@ -481,11 +476,11 @@ mod tests {
         }
 
         for (count, expected) in [
-            (0, "0 piese adăugate"), (1, "1 piesă adăugată"), (2, "2 piese adăugate"), (20, "20 de piese adăugate"),
-            (100, "100 de piese adăugate"), (101, "101 piese adăugate"), (119, "119 piese adăugate"), (120, "120 de piese adăugate"),
+            (0, "0 piese"), (1, "1 piesă"), (2, "2 piese"), (20, "20 de piese"),
+            (100, "100 de piese"), (101, "101 piese"), (119, "119 piese"), (120, "120 de piese"),
         ] {
             let args = FluentArgs::from_iter([("count", arg(count))]);
-            assert_eq!(lookup("ro-RO", "sync-added", Some(&args)), expected);
+            assert_eq!(lookup("ro-RO", "status-songs", Some(&args)), expected);
         }
     }
 

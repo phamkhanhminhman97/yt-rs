@@ -1,99 +1,12 @@
-//! Discord, Last.fm, ListenBrainz, remote control, the system media controls, the app icon, updates and the tray.
+//! The system media controls, the app icon, updates and the tray.
 
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use crate::backend;
 
-use super::{App, dev_var, notes, updatable};
+use super::{App, dev_var};
 
 impl App {
-    pub(super) fn set_discord_enabled(&mut self, enabled: bool) {
-        self.discord_enabled = enabled;
-        if enabled {
-            if self.discord.is_none() {
-                self.discord = crate::discord::Discord::spawn();
-            }
-        } else {
-            if let Some(discord) = self.discord.take() {
-                discord.set(None);
-            }
-            self.discord_sent = None;
-        }
-    }
-
-    /// What's playing, as Discord would get it, paused or not.
-    pub(super) fn discord_presence(&self) -> Option<crate::discord::Presence> {
-        let t = self.playing_track()?;
-        let now = crate::unix_ms() as i64;
-        // In real time: a song at 2x is over in half its length.
-        let speed = self.audio.status.speed() as f64;
-        let start_ms = now - (self.audio.status.position().as_millis() as f64 / speed) as i64;
-        let dur = (self.audio.status.duration_ms.load(Ordering::Relaxed) as f64 / speed) as i64;
-        Some(crate::discord::Presence {
-            video_id: t.id.clone(),
-            title: t.title.clone(),
-            artist: t.artist_line(),
-            // Not an uploaded song's artist or album: only its uploader can open those.
-            artist_id: t.first_artist_id().filter(|id| !crate::ytm::uploaded(id)).map(str::to_owned),
-            album: t.album.as_ref().map(|a| a.name.clone()),
-            album_id: t.album.as_ref().and_then(|a| a.id.clone()).filter(|id| !crate::ytm::uploaded(id)),
-            art: backend::art_url(t),
-            artist_pic: t.first_artist_id().and_then(|id| self.artist_pics.get(id).cloned().flatten()),
-            app_icon: self.app_icon,
-            start_ms,
-            end_ms: (dur > 0).then_some(start_ms + dur),
-            paused: !self.playing() || self.buffering,
-            jam: self.jam.code().map(crate::jam::share_link),
-        })
-    }
-
-    /// Mirror playback into Discord. Cheap enough to run every frame: it only sends when
-    /// the card would look different, as on a new song, play/pause, a seek or new settings.
-    pub(super) fn sync_discord(&mut self, ctx: &egui::Context) {
-        if self.discord.is_none() {
-            return;
-        }
-        self.want_artist_pic();
-        let Some(d) = &self.discord else { return };
-        // A name is sent once it's typed, not a letter at a time: Discord limits how often
-        // the card may change.
-        let typing = ctx.memory(|m| m.has_focus(super::presence::name_id()));
-        let prefs = &self.discord_prefs;
-        let typed;
-        let prefs = if typing {
-            let name = self.discord_sent.as_ref().and_then(|c| c.name.clone()).unwrap_or_default();
-            typed = crate::discord::Prefs { app_name: name, ..prefs.clone() };
-            &typed
-        } else {
-            prefs
-        };
-        let want = self.discord_presence().filter(|p| !p.paused || prefs.when_paused).map(|p| crate::discord::Card::new(&p, prefs));
-        let same = match (&want, &self.discord_sent) {
-            (Some(a), Some(b)) => a.same(b),
-            (a, b) => a.is_none() && b.is_none(),
-        };
-        if !same {
-            d.set(want.clone());
-            self.discord_sent = want;
-        }
-    }
-
-    /// Look up the playing artist's picture once, when the card's badge shows it.
-    fn want_artist_pic(&mut self) {
-        let p = &self.discord_prefs;
-        if p.badge != crate::discord::BadgeShows::Artist || !p.art || p.hide_details {
-            return;
-        }
-        let Some(a) = self.playing_track().and_then(|t| t.artists.iter().find(|a| a.id.is_some())) else { return };
-        let id = a.id.clone().unwrap_or_default();
-        if !self.artist_pics.contains_key(&id) {
-            let name = a.name.clone();
-            self.artist_pics.insert(id.clone(), None);
-            self.backend.request(backend::Req::ArtistPicture { id, name });
-        }
-    }
-
     /// The window's title, which the taskbar and Alt+Tab show: the current song, or the
     /// app's name with none. Named like a browser's picture in picture while the mini
     /// player is the video: Wayland lets no app put itself above others, but a KDE window
@@ -164,203 +77,6 @@ impl App {
         });
     }
 
-    /// Mirror playback to remote clients (a Stream Deck plugin or similar), and keep the
-    /// socket open only while the setting is on. Runs every frame; clients are told only
-    /// when the snapshot changes.
-    pub(super) fn sync_remote(&mut self, ctx: &egui::Context) {
-        if !self.remote_enabled {
-            if self.remote.is_running() {
-                self.remote.stop();
-            }
-            return;
-        }
-        if !self.remote.is_running() {
-            let wake = ctx.clone();
-            self.remote.start(move || wake.request_repaint());
-        }
-        let up_next = self.remote.up_next(self.queue.entries.iter().map(|e| &e.track), self.queue.index);
-        let track = self.playing_track();
-        self.remote.publish(crate::remote::Snapshot {
-            id: track.map(|t| t.id.clone()),
-            index: self.queue.index,
-            title: track.map(|t| t.title.clone()).unwrap_or_default(),
-            artist: track.map(|t| t.artist_line()).unwrap_or_default(),
-            album: track.and_then(|t| t.album.as_ref().map(|a| a.name.clone())),
-            cover_url: track.and_then(backend::art_url),
-            playing: self.playing(),
-            liked: self.heard_liked(),
-            disliked: track.is_some_and(|t| self.ratings.get(&t.id) == Some(crate::ytm::SongRating::Dislike)),
-            repeat: match self.queue.repeat {
-                super::Repeat::Off => crate::remote::RepeatMode::Off,
-                super::Repeat::All => crate::remote::RepeatMode::All,
-                super::Repeat::One => crate::remote::RepeatMode::One,
-            },
-            shuffle: self.queue.shuffled(),
-            volume: (self.audio.volume() * 100.0).round() / 100.0,
-            position: self.audio.status.position().as_secs(),
-            duration: self.audio.status.duration().map(|d| d.as_secs()).unwrap_or(0),
-            up_next,
-        });
-        // The window may be hidden, and nothing else would move the position along. Only
-        // for a client: with none connected, nobody sees it.
-        if self.playing() && self.remote.has_clients() {
-            ctx.request_repaint_after(Duration::from_secs(1));
-        }
-    }
-
-    /// Tell Last.fm and ListenBrainz what's playing, and scrobble it once it has played
-    /// half its length or 4 minutes (songs under 30 s don't count). Runs every frame, like
-    /// Discord's.
-    pub(super) fn sync_scrobbles(&mut self) {
-        let result = self.lastfm_result.lock().unwrap().take();
-        if let Some(r) = result {
-            match r {
-                Ok(name) => {
-                    self.toast(crate::tr!("settings-lastfm-connected", name = name.as_str()));
-                    // Only when nothing was listening already, so this play isn't sent twice.
-                    if self.listenbrainz_user.is_none() {
-                        self.scrobble = None;
-                    }
-                    self.lastfm_user = Some(name);
-                }
-                Err(e) => self.toast(crate::tr!("backend-error", operation = "Last.fm", error = e.to_string())),
-            }
-        }
-        // Wait until the window shows, so the notice isn't spent in the tray.
-        if !self.window_hidden && crate::lastfm::take_revoked() && self.lastfm_user.take().is_some() {
-            self.toast(crate::tr!("settings-lastfm-signed-out"));
-        }
-        let result = self.listenbrainz_result.lock().unwrap().take();
-        if let Some(r) = result {
-            match r {
-                Ok(name) => {
-                    self.toast(crate::tr!("settings-listenbrainz-connected", name = name.as_str()));
-                    if self.lastfm_user.is_none() {
-                        self.scrobble = None;
-                    }
-                    self.listenbrainz_user = Some(name);
-                    self.listenbrainz_token.clear();
-                }
-                Err(e) => self.toast(crate::tr!("backend-error", operation = "ListenBrainz", error = e.to_string())),
-            }
-        }
-        let (lastfm, listenbrainz) = (self.lastfm_user.is_some(), self.listenbrainz_user.is_some());
-        if !lastfm && !listenbrainz {
-            return;
-        }
-        // A song's music video picked on its switch is still that song.
-        let Some(t) = self.heard_song().filter(|_| self.playing() && !self.buffering) else { return };
-        let pos = self.audio.status.position();
-        let dur = Duration::from_millis(self.audio.status.duration_ms.load(Ordering::Relaxed));
-        let now = crate::unix_secs() as i64;
-        let play = crate::lastfm::Scrobble {
-            artist: t.artists.first().map(|a| a.name.clone()).unwrap_or_default(),
-            // The song's own title, without the translation YouTube adds ("夜に駆ける (Yoru ni Kakeru)").
-            track: crate::lyrics::scrobble_title(&t.title),
-            album: t.album.as_ref().map(|a| a.name.clone()),
-            duration: (!dur.is_zero()).then_some(dur.as_secs() as u32),
-            // When it started, in real time.
-            timestamp: now - (pos.as_secs_f64() / self.audio.status.speed() as f64) as i64,
-        };
-        if play.artist.is_empty() {
-            return;
-        }
-        let listen = crate::listenbrainz::Listen {
-            artist: t.artist_line(),
-            track: play.track.clone(),
-            album: play.album.clone(),
-            duration: play.duration,
-            timestamp: play.timestamp,
-            video_id: t.id.clone(),
-        };
-        let http = self.backend.http();
-        let due = dur >= Duration::from_secs(30) && pos >= (dur / 2).min(Duration::from_secs(240));
-        if self.scrobble.is_none_or(|(g, _)| g != self.generation) {
-            // A play that starts past the mark (last session's song picked up, a long track
-            // where it was left) was counted when it got there before.
-            self.scrobble = Some((self.generation, due));
-            if lastfm {
-                self.backend.spawn(crate::lastfm::now_playing(&http, &play));
-            }
-            if listenbrainz {
-                self.backend.spawn(crate::listenbrainz::now_playing(&http, &listen));
-            }
-            return;
-        }
-        if due && self.scrobble.is_some_and(|(_, done)| !done) {
-            self.scrobble = Some((self.generation, true));
-            if lastfm {
-                self.backend.spawn(crate::lastfm::scrobble(&http, play));
-            }
-            if listenbrainz {
-                self.backend.spawn(crate::listenbrainz::listen(&http, listen));
-            }
-        }
-    }
-
-    /// How long until the playing song has played enough to scrobble, while it hasn't yet:
-    /// the hidden window wakes for it then (`sync_scrobbles`).
-    pub(super) fn scrobble_wait(&self) -> Option<Duration> {
-        if (self.lastfm_user.is_none() && self.listenbrainz_user.is_none()) || !self.playing() || self.buffering {
-            return None;
-        }
-        let (generation, done) = self.scrobble?;
-        if generation != self.generation || done {
-            return None;
-        }
-        let dur = Duration::from_millis(self.audio.status.duration_ms.load(Ordering::Relaxed));
-        if dur < Duration::from_secs(30) {
-            return None;
-        }
-        let left = (dur / 2).min(Duration::from_secs(240)).saturating_sub(self.audio.status.position());
-        // The song's position moves at its speed; a little after, so it's past the mark.
-        Some(left.div_f64(f64::from(self.audio.status.speed()).max(0.1)) + Duration::from_millis(50))
-    }
-
-    pub(super) fn lastfm_sign_in(&mut self) {
-        if self.lastfm_busy.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let (busy, result, http, backend) = (self.lastfm_busy.clone(), self.lastfm_result.clone(), self.backend.http(), self.backend.clone());
-        self.backend.spawn(async move {
-            let r = crate::lastfm::sign_in(&http).await.map_err(|e| format!("{e:#}"));
-            *result.lock().unwrap() = Some(r);
-            busy.store(false, Ordering::Relaxed);
-            backend.wake();
-        });
-    }
-
-    pub(super) fn lastfm_sign_out(&mut self) {
-        crate::lastfm::sign_out();
-        self.lastfm_user = None;
-        if self.listenbrainz_user.is_none() {
-            self.scrobble = None;
-        }
-    }
-
-    /// Check the pasted token with the typed server (ListenBrainz when empty), then keep it.
-    pub(super) fn listenbrainz_connect(&mut self) {
-        if self.listenbrainz_busy.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let (server, token) = (self.listenbrainz_server.trim().to_owned(), self.listenbrainz_token.trim().to_owned());
-        let (busy, result, http, backend) = (self.listenbrainz_busy.clone(), self.listenbrainz_result.clone(), self.backend.http(), self.backend.clone());
-        self.backend.spawn(async move {
-            let r = crate::listenbrainz::connect(&http, &server, &token).await.map_err(|e| format!("{e:#}"));
-            *result.lock().unwrap() = Some(r);
-            busy.store(false, Ordering::Relaxed);
-            backend.wake();
-        });
-    }
-
-    pub(super) fn listenbrainz_sign_out(&mut self) {
-        crate::listenbrainz::sign_out();
-        self.listenbrainz_user = None;
-        if self.lastfm_user.is_none() {
-            self.scrobble = None;
-        }
-    }
-
     /// Switch the window, tray and shortcuts to another icon.
     pub(crate) fn set_app_icon(&mut self, ctx: &egui::Context, id: &'static str) {
         if id == self.app_icon {
@@ -385,60 +101,6 @@ impl App {
         // `tray_window` makes it again with the new icon.
         self.tray = None;
         log::info!("app icon: {id}");
-    }
-
-    /// Automatic update checks: shortly after launch, then every six hours.
-    pub(super) fn tick_updates(&mut self, ctx: &egui::Context, now: f64) {
-        use crate::update::{State, Updater};
-        if self.updater.is_none() {
-            let c = ctx.clone();
-            self.updater = Some(Updater::new(self.backend.data_dir(), self.update_nightly, move || c.request_repaint()));
-        }
-        let Some(u) = self.updater.clone() else { return };
-        // After a check GitHub turned down for its rate limit (a manual one too), again when the limit ends.
-        let next = match u.state() {
-            State::RateLimited { until } => now + until.saturating_duration_since(std::time::Instant::now()).as_secs_f64(),
-            _ => self.update_checked.map_or(8.0, |t| t + 6.0 * 3600.0),
-        };
-        let due = now >= next && !matches!(u.state(), State::Ready { .. });
-        let enabled = self.auto_update && updatable() && dev_var("YTM_BACKGROUND").is_none_or(|_| dev_var("YTM_UPDATE_FORCE").is_some() || dev_var("YTM_UPDATE_FEED").is_some());
-        if enabled && due {
-            self.update_checked = Some(now);
-            u.check();
-        } else if enabled && !matches!(u.state(), State::Ready { .. }) {
-            // An idle app doesn't repaint on its own: wake up when the next check is due.
-            ctx.request_repaint_after(Duration::from_secs_f64((next - now).max(0.5) + 0.1));
-        }
-        let state = u.state();
-        if let Some(version) = to_announce(&state, self.update_announced, self.update_seen.as_deref(), self.dialog.is_some()) {
-            self.update_announced = true;
-            if matches!(state, State::Available { .. }) {
-                self.update_seen = Some(version.clone());
-            }
-            self.notes_dialog = Some(notes::NotesDialog { version, ready: true });
-        }
-    }
-
-    /// Switch between the stable and nightly update channels, and look for an update
-    /// on the new one if updates are automatic.
-    pub(super) fn set_update_nightly(&mut self, nightly: bool) {
-        if nightly == self.update_nightly {
-            return;
-        }
-        self.update_nightly = nightly;
-        log::info!("update channel: {}", if nightly { "nightly" } else { "stable" });
-        if let Some(u) = &self.updater {
-            u.set_nightly(nightly);
-            if self.auto_update && updatable() {
-                u.check();
-            }
-        }
-    }
-
-    /// Close the app so the downloaded update installs, then relaunch it.
-    pub(super) fn restart_to_update(&mut self, ctx: &egui::Context) {
-        self.restart_for_update = true;
-        self.quit(ctx);
     }
 
     /// Close and start again, e.g. so a new proxy setting takes effect.
@@ -560,7 +222,6 @@ impl App {
                 crate::tray::Cmd::PlayPause => self.toggle(),
                 crate::tray::Cmd::Next => self.next(),
                 crate::tray::Cmd::Prev => self.prev(),
-                crate::tray::Cmd::Recognize => super::recognize::toggle(self),
                 crate::tray::Cmd::Quit => self.quit(ctx),
             }
         }
@@ -650,10 +311,8 @@ impl App {
     /// drawing needs. The pictures' textures and their downloaded copies go, the blur's
     /// textures shrink, then Windows is asked to page out what's left unused. Shown again,
     /// the covers come back from the disk cache. `YTM_TRIM_AFTER=<secs>` changes the wait.
-    /// Not while the song-recognition card is up: it's a window of its own, shown with the
-    /// app's hidden, and its cover would go blank.
     pub(super) fn trim_hidden(&mut self, ctx: &egui::Context) {
-        if !self.window_hidden || self.recognize.phase().is_some() {
+        if !self.window_hidden {
             self.hidden_since = None;
             self.trim = super::Trim::No;
             return;
@@ -796,19 +455,6 @@ fn tray_click_toggles(last: &mut Option<std::time::Instant>, now: std::time::Ins
     true
 }
 
-/// The update to open the window about now: not over a dialog (`open`), which one press of
-/// Escape would close along with it, but once that's closed.
-fn to_announce(state: &crate::update::State, announced: bool, seen: Option<&str>, open: bool) -> Option<String> {
-    use crate::update::State;
-    match state {
-        _ if announced || open => None,
-        State::Ready { version, .. } => Some(version.clone()),
-        // A packaged copy (.deb, .rpm, Arch, Flatpak): once per version, not every launch (the sidebar keeps saying so).
-        State::Available { version, .. } if seen != Some(version) => Some(version.clone()),
-        _ => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -894,20 +540,5 @@ mod tests {
         assert!(back_from_tray(true, &mut left));
         // Once only.
         assert!(!back_from_tray(true, &mut left));
-    }
-
-    #[test]
-    fn an_update_waits_for_the_dialog_on_screen() {
-        use crate::update::State;
-        let ready = State::Ready { version: "9.0.0".into(), installer: Default::default() };
-        let available = State::Available { version: "9.0.0".into(), url: String::new() };
-        for state in [&ready, &available] {
-            assert_eq!(to_announce(state, false, None, true), None);
-            assert_eq!(to_announce(state, false, None, false).as_deref(), Some("9.0.0"));
-            assert_eq!(to_announce(state, true, None, false), None);
-        }
-        assert_eq!(to_announce(&available, false, Some("9.0.0"), false), None);
-        assert_eq!(to_announce(&available, false, Some("8.0.0"), false).as_deref(), Some("9.0.0"));
-        assert_eq!(to_announce(&State::Checking, false, None, false), None);
     }
 }

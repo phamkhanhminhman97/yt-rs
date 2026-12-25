@@ -47,7 +47,7 @@ pub fn launched() -> bool {
 
 /// Whether the app can put itself in the system's list here.
 pub fn supported() -> bool {
-    !crate::update::flatpak()
+    !crate::install::flatpak()
 }
 
 /// Have the system start this copy when the user signs in, or no longer. Copies share
@@ -61,7 +61,7 @@ pub fn set(on: bool) -> anyhow::Result<()> {
 /// The file to start: the AppImage rather than the binary mounted from it for this run,
 /// and Nix's wrapper rather than the binary it sets up GTK for.
 fn exe() -> anyhow::Result<PathBuf> {
-    let exe = if crate::update::appimage() {
+    let exe = if crate::install::appimage() {
         std::env::var_os("APPIMAGE")
             .map(PathBuf::from)
             .filter(|f| f.is_absolute())
@@ -129,7 +129,7 @@ mod imp {
     pub fn set(on: bool, exe: &Path) -> anyhow::Result<()> {
         let home = std::env::var_os("HOME").map(PathBuf::from).ok_or_else(|| anyhow::anyhow!("no home folder"))?;
         let file = home.join(format!("Library/LaunchAgents/{}.plist", crate::fork::LAUNCH_AGENT));
-        let args = match crate::update::bundle_of(exe) {
+        let args = match crate::install::bundle_of(exe) {
             // Unmoved out of quarantine, it runs from a random copy that's gone next time.
             Some(app) if on && app.to_string_lossy().contains("/AppTranslocation/") => {
                 anyhow::bail!("move the app to Applications first")

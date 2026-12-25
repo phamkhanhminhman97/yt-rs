@@ -11,7 +11,6 @@ nav-your-mixes = Seus mixes
 login-youtube = Entrar no YouTube Music
 login-lyrics = A verificar acesso às letras
 login-failed = Falha na janela de início de sessão: { $error }
-login-spotify-failed = Falha no início de sessão do Spotify: { $error }
 # The sign-in window's Edit menu on macOS, which holds Cut, Copy, Paste and Select All.
 login-menu-edit = Editar
 backend-error = Falha em { $operation }: { $error }

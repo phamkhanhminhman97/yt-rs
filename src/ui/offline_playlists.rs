@@ -39,7 +39,6 @@ pub(super) struct PendingPlay {
     generation: u64,
     allow_song: bool,
     clean: bool,
-    guest: bool,
     ready: Receiver<crate::downloads::CheckedPlaylist>,
 }
 
@@ -141,7 +140,6 @@ impl App {
             || pending.generation != self.generation
             || pending.allow_song != self.new_queue_allows_song_versions()
             || pending.clean != self.hide_explicit
-            || pending.guest != self.jam.guest()
         {
             self.offline_play_pending = None;
             return;
@@ -240,7 +238,7 @@ pub(super) fn draw(app: &mut App, ui: &mut Ui, rows: &Rows) -> bool {
             opts.added = Some(crate::tr!("nav-offline-track-missing").to_owned());
         }
         let resp = ui.add_enabled_ui(available, |ui| widgets::track_row(ui, track, &opts, &mut app.actions)).inner;
-        if widgets::row_activated(ui, &resp, false) {
+        if widgets::row_activated(ui, &resp) {
             picked = Some(i);
         }
     });
@@ -252,7 +250,7 @@ pub(super) fn draw(app: &mut App, ui: &mut Ui, rows: &Rows) -> bool {
         let tracks = tracks.into_iter().cloned().collect();
         app.drop_pending_play();
         let ready = app.backend.check_offline_playlist(tracks, picked, allow_song, clean);
-        app.offline_play_pending = Some(PendingPlay { generation: app.generation, allow_song, clean, guest: app.jam.guest(), ready });
+        app.offline_play_pending = Some(PendingPlay { generation: app.generation, allow_song, clean, ready });
     }
     true
 }

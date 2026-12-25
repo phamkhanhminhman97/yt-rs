@@ -34,7 +34,7 @@ fn retry_in(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<Render
     })
 }
 
-/// The relaunch's arguments: this launch's own (a jam link to join, say), without the
+/// The relaunch's arguments: this launch's own (a link to open, say), without the
 /// predecessor's `--after=` or an earlier retry flag, plus the flag to retry on `on`.
 pub fn retry_args(args: impl Iterator<Item = std::ffi::OsString>, on: Renderer) -> Vec<String> {
     let mut out: Vec<String> = args

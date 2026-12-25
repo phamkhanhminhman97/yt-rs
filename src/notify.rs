@@ -200,8 +200,8 @@ mod os {
 
     impl Default for Os {
         fn default() -> Self {
-            let linked = crate::update::installed() && !cfg!(debug_assertions);
-            Self { launch: linked.then_some("ytm-rs://show") }
+            // No copy of yt-rs registers the link that would bring the window back.
+            Self { launch: None }
         }
     }
 

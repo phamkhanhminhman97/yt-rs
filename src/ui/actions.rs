@@ -11,7 +11,7 @@ use crate::ytm::SongRating;
 use super::lists::{self, LIBRARY_SONGS, LIKED_MUSIC};
 use super::queue::{QueueFill, QueueList};
 use super::undo::Undo;
-use super::{Action, App, Dialog, LibTab, NpTab, Page, SongCredits, Unlike, jam, palette, transfer};
+use super::{Action, App, Dialog, LibTab, NpTab, Page, SongCredits, Unlike, palette};
 
 impl App {
     pub(super) fn heard_like_action(&self, like: bool) -> Option<Action> {
@@ -89,15 +89,6 @@ impl App {
     }
 
     pub(super) fn apply(&mut self, a: Action) {
-        // In someone else's jam, playback changes become requests to the host.
-        let a = if self.jam.guest() {
-            match jam::guest_action(self, a) {
-                Some(a) => a,
-                None => return,
-            }
-        } else {
-            a
-        };
         match a {
             // Clicking the song that's already playing pauses/resumes it, not restart it —
             // unless it's clicked in another list than the queue's, which plays it again from there.
@@ -134,7 +125,6 @@ impl App {
                 self.play_shuffled(self.listed(tracks), fill);
             }
             Action::TogglePlay => self.toggle(),
-            Action::TransferPick(t) => transfer::use_pick(self, t),
             // Kept already: at once. A playlist that isn't starts with its first page.
             Action::PlayCollection(Target::Album(id) | Target::Playlist(id), shuffle) if self.opened(&id).is_some() => self.play_opened(id, shuffle),
             Action::PlayCollection(target, shuffle) => {
@@ -160,17 +150,6 @@ impl App {
                 self.backend.request(Req::PlayCollection { target });
             }
             Action::Open(Target::Song(t)) | Action::Radio(t) if self.explicit_hidden(&t) => {}
-            // Hosting a jam, a song clicked plays now and what people queued stays after it.
-            // Its Radio button and Start radio still put a radio in the queue's place.
-            Action::Open(Target::Song(t)) if self.jam.is_host() => {
-                if self.playing_song().is(&t.id) {
-                    return;
-                }
-                let entry = super::jam::host_entry(self, t, false);
-                self.queue.play_now(entry);
-                super::jam::reorder(self);
-                self.play_current();
-            }
             // Autoplay off: a song clicked plays on its own, with no similar songs after it
             // (#648). Its Radio button and Start radio still put a radio in the queue's place.
             Action::Open(Target::Song(t)) if !self.autoplay => {
@@ -194,9 +173,8 @@ impl App {
             Action::OpenLink(link, queue) => self.open_link(link, queue),
             Action::PlayNext(t) | Action::Enqueue(t) | Action::QueueInsert { track: t, .. } if self.explicit_hidden(&t) => {}
             Action::PlayNext(t) => {
-                let entry = super::jam::host_entry(self, t, true);
+                let entry = self.queued(t);
                 let start = self.queue.play_next(entry);
-                super::jam::reorder(self);
                 self.toast(crate::tr!("status-playing-next"));
                 if start {
                     self.play_current();
@@ -205,9 +183,8 @@ impl App {
                 }
             }
             Action::Enqueue(t) => {
-                let entry = super::jam::host_entry(self, t, false);
+                let entry = self.queued(t);
                 let start = self.queue.enqueue(entry);
-                super::jam::reorder(self);
                 self.toast(crate::tr!("status-added-queue"));
                 if start {
                     self.play_current();
@@ -239,8 +216,6 @@ impl App {
             }
             Action::QueueNext(i) => {
                 if self.queue.move_track(i, self.queue.index.map_or(0, |c| c + 1)) {
-                    // The host's own order, which By listener would undo.
-                    self.jam.order = super::jam::Order::Added;
                     self.prefetch_next();
                 }
                 self.toast(crate::tr!("status-playing-next"));
@@ -252,18 +227,14 @@ impl App {
             }
             Action::Undo => self.undo(),
             Action::QueueInsert { gap, track } => {
-                // Dropped where the host wants it: As added, so By listener doesn't move it.
-                self.jam.order = super::jam::Order::Added;
-                let entry = super::jam::host_entry(self, track, false);
+                let entry = self.queued(track);
                 self.queue.insert_at(gap, entry);
                 self.toast(crate::tr!("status-added-queue"));
                 self.prefetch_next();
             }
-            Action::QueueMove { from, gap, id, entry } => {
-                let same_row = self.queue.entries.get(from).is_some_and(|e| e.track.id == id && e.jam_id() == entry.as_deref());
+            Action::QueueMove { from, gap, id } => {
+                let same_row = self.queue.entries.get(from).is_some_and(|e| e.track.id == id);
                 if same_row && self.queue.move_track(from, gap) {
-                    // The host's own order, which By listener would undo.
-                    self.jam.order = super::jam::Order::Added;
                     self.prefetch_next();
                 }
             }
@@ -278,7 +249,7 @@ impl App {
                 // song's music video goes with Video off; Video on leaves a song be.
                 if self.show_video == self.current().is_some_and(Track::has_video) {
                     self.play_listed_upload();
-                } else if !self.show_video && self.current().is_some_and(|t| t.music_video) && self.play_songs && !self.jam.active() {
+                } else if !self.show_video && self.current().is_some_and(|t| t.music_video) && self.play_songs {
                     self.play_song_version();
                 }
                 // Set here, it speaks for this play too; an earlier switch choice gives way.
@@ -355,7 +326,7 @@ impl App {
             Action::Dislike(t) => {
                 if !self.logged_in { self.toast(crate::tr!("status-sign-in-rate")); return; }
                 let id = Some(t.id.as_str());
-                let skip_generation = (!self.jam.guest() && (self.current_id() == id || self.playing_id() == id)).then_some(self.generation);
+                let skip_generation = (self.current_id() == id || self.playing_id() == id).then_some(self.generation);
                 self.rating(|id| id == t.id);
                 self.ratings.confirm(&t.id, crate::ytm::SongRating::Dislike);
                 self.set_liked(std::slice::from_ref(&t), false);
@@ -646,7 +617,6 @@ impl App {
         }
         match (&link, known) {
             (Link::Page(target), _) => return self.apply(Action::Open(target.clone())),
-            (Link::Jam(code), _) => return jam::open_link(self, code.clone()),
             (Link::Theme(id), _) => return self.ask_theme_link(id.clone()),
             (Link::Song { .. }, Some(t)) if queue => return self.apply(Action::Enqueue(t)),
             (Link::Song { list: None, .. }, Some(t)) => return self.play_from_link(&link, |app| app.play_linked(t)),
@@ -658,12 +628,6 @@ impl App {
                 }
                 self.drop_pending_play();
             }
-            (Link::SpotifyPlaylist(id), _) => return transfer::open_playlist(self, id),
-            // Reading the other service and searching takes a few seconds.
-            (Link::Elsewhere(item), _) => {
-                self.toast(if item.album() { crate::tr!("link-finding-album") } else { crate::tr!("link-finding-song") });
-                self.drop_pending_play();
-            }
             (Link::Resolve(_) | Link::SongArtist { .. }, _) => {}
         }
         self.link_pending = Some(link.clone());
@@ -672,9 +636,7 @@ impl App {
 
     /// Play what `link` led to with `play`, its song starting where the link says (#597).
     pub(super) fn play_from_link(&mut self, link: &Link, play: impl FnOnce(&mut Self)) {
-        // Someone else's jam plays at the host's position.
         if let Link::Song { id, start: Some(s), .. } = link
-            && !self.jam.guest()
         {
             self.link_start = Some((id.clone(), Duration::from_secs((*s).into())));
             // Last session's song, not loaded yet: it starts there, not where it was left
@@ -713,6 +675,15 @@ impl App {
         self.find.hiding = std::sync::Arc::clone(&self.hiding);
     }
 
+    /// `track` for the queue, with its length: Home's songs come without one, which Up next
+    /// would leave blank.
+    fn queued(&self, mut track: Track) -> super::queue::Entry {
+        if track.duration.is_none() {
+            track.duration = crate::downloads::duration(&track.id).or_else(|| self.queue.duration(&track.id)).or_else(|| self.lists.duration(&track.id));
+        }
+        track.into()
+    }
+
     /// An album's or playlist's songs after the current one (`next`), in their order, or at
     /// the end of the queue. Nothing playing, they start.
     pub(super) fn queue_tracks(&mut self, tracks: Vec<Track>, next: bool) {
@@ -721,10 +692,8 @@ impl App {
         if tracks.is_empty() {
             return;
         }
-        // In a jam, the first is the host's Play next, as a song's is: By listener keeps it next.
-        let entries: Vec<_> = tracks.into_iter().enumerate().map(|(i, t)| jam::host_entry(self, t, next && i == 0)).collect();
+        let entries: Vec<_> = tracks.into_iter().map(|t| self.queued(t)).collect();
         let start = self.queue.add_many(entries, next);
-        jam::reorder(self);
         self.toast(if next { crate::tr!("status-playing-next") } else { crate::tr!("status-added-queue") });
         if start {
             self.play_current();
@@ -736,7 +705,7 @@ impl App {
     /// The song of a link: as from its card, but one that's on and paused goes on too.
     pub(super) fn play_linked(&mut self, t: Track) {
         let hidden = self.hide_explicit && t.explicit;
-        let paused = !hidden && !self.playing() && !self.jam.guest() && self.playing_song().is(&t.id);
+        let paused = !hidden && !self.playing() && self.playing_song().is(&t.id);
         self.drop_pending_play();
         self.apply(Action::Open(Target::Song(t)));
         if paused {
@@ -925,18 +894,17 @@ impl App {
     /// connected is still picked, as in Play on, and the system's default plays until it's
     /// back: the toast says so rather than that it's playing there.
     pub(super) fn toggle_pinned_device(&mut self) {
-        use crate::destination::Destination;
         let Some((to, name)) = next_pin(&self.destination, self.pinned_a.clone(), self.pinned_b.clone()) else {
             return;
         };
-        let said = match &to {
-            Destination::Local(Some(id)) => {
+        let said = match &to.0 {
+            Some(id) => {
                 // Listed as Play on lists them, around the device playing, so its label
                 // finds this one too.
                 self.output_devices = crate::audio::output_devices(Some(id));
                 super::pages::card_label(id, &name, &self.output_devices)
             }
-            _ => Ok(name.clone()),
+            None => Ok(name.clone()),
         };
         self.set_destination(to, name);
         self.toast(match said {
@@ -1045,16 +1013,6 @@ impl App {
             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(on));
         }
         ctx.request_repaint();
-    }
-}
-
-/// The song a song row's click would play, for choosing a transfer match with it instead
-/// (`Rows::play`). Only rows ask: a page's Play, Resume and Radio pills, a menu's Start
-/// radio and the like still play while a match is being chosen.
-pub(super) fn picked_track(a: &Action) -> Option<Track> {
-    match a {
-        Action::Play(tracks, i) | Action::PlayFound(tracks, i) => tracks.get(*i).cloned(),
-        _ => None,
     }
 }
 
@@ -1528,43 +1486,23 @@ mod unlike_tests {
 }
 
 #[cfg(test)]
-mod transfer_pick_tests {
-    use super::*;
-
-    #[test]
-    fn a_click_that_plays_a_song_names_it_for_the_match() {
-        let track = |id: &str| Track { id: id.into(), ..Track::default() };
-        let t = track("abc123");
-        assert_eq!(picked_track(&Action::Play(vec![track("x"), t.clone()], 1)).unwrap().id, "abc123");
-        assert_eq!(picked_track(&Action::PlayFound(vec![t.clone()], 0)).unwrap().id, "abc123");
-        // No one song: a radio, Shuffle, a whole album, a card opened, a page, no song.
-        assert_eq!(picked_track(&Action::Radio(t.clone())), None);
-        assert_eq!(picked_track(&Action::Play(vec![], 0)), None);
-        assert_eq!(picked_track(&Action::Shuffle(vec![t.clone()])), None);
-        assert_eq!(picked_track(&Action::PlayCollection(Target::Album("MPRE123".into()), false)), None);
-        assert_eq!(picked_track(&Action::Open(Target::Song(t))), None);
-        assert_eq!(picked_track(&Action::Go(Page::Transfer)), None);
-    }
-}
-
-#[cfg(test)]
 mod pinned_device_tests {
     use super::*;
 
     #[test]
     fn the_switch_lands_on_the_pin_not_playing() {
         use crate::destination::Destination;
-        let card = |id: &str| (Destination::Local(Some(id.to_owned())), id.to_owned());
+        let card = |id: &str| (Destination(Some(id.to_owned())), id.to_owned());
         let (a, b) = (card("a"), card("b"));
         // Playing through A: to B. Playing through B, or the system's default: to A.
-        assert_eq!(next_pin(&Destination::Local(Some("a".into())), Some(a.clone()), Some(b.clone())).map(|(d, _)| d), Some(Destination::Local(Some("b".into()))));
-        assert_eq!(next_pin(&Destination::Local(Some("b".into())), Some(a.clone()), Some(b.clone())).map(|(d, _)| d), Some(Destination::Local(Some("a".into()))));
-        assert_eq!(next_pin(&Destination::Local(None), Some(a.clone()), Some(b.clone())).map(|(d, _)| d), Some(Destination::Local(Some("a".into()))));
+        assert_eq!(next_pin(&Destination(Some("a".into())), Some(a.clone()), Some(b.clone())).map(|(d, _)| d), Some(Destination(Some("b".into()))));
+        assert_eq!(next_pin(&Destination(Some("b".into())), Some(a.clone()), Some(b.clone())).map(|(d, _)| d), Some(Destination(Some("a".into()))));
+        assert_eq!(next_pin(&Destination(None), Some(a.clone()), Some(b.clone())).map(|(d, _)| d), Some(Destination(Some("a".into()))));
         // One pin or none: nowhere to go.
-        assert_eq!(next_pin(&Destination::Local(None), Some(a.clone()), None), None);
-        assert_eq!(next_pin(&Destination::Local(None), None, None), None);
+        assert_eq!(next_pin(&Destination(None), Some(a.clone()), None), None);
+        assert_eq!(next_pin(&Destination(None), None, None), None);
         // The same card pinned twice, as saved by hand: nowhere to go either.
-        assert_eq!(next_pin(&Destination::Local(Some("a".into())), Some(a.clone()), Some(a.clone())), None);
-        assert_eq!(next_pin(&Destination::Local(None), Some(a.clone()), Some((a.0.clone(), "other name".into()))), None);
+        assert_eq!(next_pin(&Destination(Some("a".into())), Some(a.clone()), Some(a.clone())), None);
+        assert_eq!(next_pin(&Destination(None), Some(a.clone()), Some((a.0.clone(), "other name".into()))), None);
     }
 }

@@ -10,7 +10,6 @@
 settings-playback = 播放
 settings-lyrics = 歌詞
 settings-appearance = 外觀
-settings-connections = 連線
 settings-account = 帳戶
 settings-general = 一般
 settings-keyboard-shortcuts = 鍵盤快速鍵
@@ -60,7 +59,6 @@ settings-cookie-hint = Cookie 標頭（SAPISID=…; SID=…）
 settings-sign-in = 登入
 settings-no-channel = { $name }（沒有頻道）
 settings-another-channel = 另一個頻道
-settings-channel-not-during-transfer = 轉移執行時不能切換
 settings-switching = 切換中…
 
 ## Playback
@@ -114,7 +112,7 @@ settings-ratings-list-icons-desc = 在時間長度旁顯示評分。停在還沒
 settings-ratings-dim-disliked = 調暗不喜歡的歌
 settings-ratings-dim-disliked-desc = 在歌曲清單裡用比較淡的顏色顯示不喜歡的歌。
 settings-ratings-skip-disliked = 按不喜歡就跳下一首
-settings-ratings-skip-disliked-desc = YouTube Music 確認不喜歡後就往前跳。一起聽裡的來賓會跟著主持人的播放。
+settings-ratings-skip-disliked-desc = YouTube Music 確認不喜歡後就往前跳。
 settings-ratings-dislike-notices = 不喜歡通知
 settings-ratings-dislike-notices-desc = 存下或移除不喜歡時顯示訊息。
 settings-ratings-unlike-notices = 移除喜歡通知
@@ -144,12 +142,7 @@ settings-pin-a = 釘選 A
 settings-pin-b = 釘選 B
 settings-pin-none = 沒有釘選
 settings-this-computer = 這部電腦
-settings-on-your-network = 在你的網路上
 settings-playing-on = 正在 { $name } 上播放
-# The player bar's "Play on" button, with speakers picked that aren't playing (not found yet, or let go of while nothing plays).
-settings-play-on-picked = 播放到：{ $name }
-settings-connecting-to = 正在連到 { $name }…
-settings-couldnt-play-on = 無法在 { $name } 上播放：改在這部電腦上播
 settings-windows-default = Windows 預設
 settings-system-default = 系統預設
 settings-not-connected = { $name }（未連線）
@@ -173,7 +166,7 @@ settings-centre = 置中
 ## Equalizer
 
 settings-equalizer = 等化器
-settings-equalizer-desc = 從低音到高音調整音色。只有你聽到的會變：下載的不會，一起聽裡別人聽到的也不會。
+settings-equalizer-desc = 從低音到高音調整音色。
 settings-preset = 預設
 settings-custom = 自訂
 settings-equalizer-preset = 等化器預設
@@ -209,28 +202,6 @@ settings-reverb-room-size = 房間大小
 settings-reverb-room = 房間
 settings-reverb-hall = 大廳
 settings-reverb-big-hall = 大禮堂
-settings-playback-speed-jam-note = 在一起聽裡會回到正常，這樣大家聽到的才一樣。
-settings-sources = 來源
-settings-sources-empty = 加上你自己的音訊來源後，來源裡有的歌就從那裡播。Aeri 不提供任何來源。
-settings-sources-note = 照這個順序問，而且比 YouTube Music 先問。變更從下一首開始生效。
-settings-sources-downloads = 從來源下載
-settings-sources-downloads-desc = 你下載的歌如果來源裡有，就從那裡拿。除非下載設成 MP3，否則留原本的檔。無損檔可能大十倍以上，自動下載的歌也一樣。
-settings-source-address = 來源位址
-settings-source-add = 加入
-settings-source-kept-note = 位址存在 Windows 認證管理員裡；不能用時，就存在只有你能讀的檔案裡。
-settings-source-kept-note-system = 位址存在系統鑰匙圈裡；不能用時，就存在只有你能讀的檔案裡。
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-settings-source-added = 已加入 { $name }（{ $host }）。
-# Under the source address, when it can't be added.
-settings-source-bad-address = 那不是來源能用的位址。
-settings-source-insecure = 請用 https:// 位址。一般的 http:// 只在這部電腦或家裡網路上能用。
-settings-source-unreachable = 連不到那個位址。可能掛了，或被你的網路或網路業者擋住。
-settings-source-not-a-source = 那個位址沒有用來源該有的方式回應。
-settings-source-no-search = 那個來源不能查歌，所以不能用。
-settings-source-declined = 這個來源不接受 Aeri 的請求。
-settings-source-already-added = 那個來源已經在你的清單裡。
-settings-source-save-failed = 存不了你的來源：{ $error }
-
 ## Music videos
 
 settings-music-videos = 音樂影片
@@ -420,38 +391,6 @@ settings-app-icon-lit-line = 發光線
 settings-app-icon-duet = 二重唱
 settings-app-icon-warp = 穿梭
 
-## Connections
-
-settings-stream-deck = Stream Deck
-settings-stream-deck-desc = 讓這部電腦上的 Stream Deck 外掛控制播放。
-settings-lastfm-connected = 正在把你聽的歌記錄到 { $name } 的個人檔案。
-settings-lastfm-allow = 在瀏覽器開啟的 Last.fm 頁面上允許 Aeri。
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = 來不及在那頁允許
-settings-lastfm-desc = 把你聽的歌記錄到你的 Last.fm 個人檔案。
-# When this copy of Aeri was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = 這個版本的 Aeri 無法使用 Last.fm。
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm 已將你登出，請在設定中重新連線以繼續記錄。
-settings-disconnect = 中斷連線
-settings-connect = 連線
-settings-listenbrainz-connected = 正在把你聽的歌傳到 { $name } 的個人檔案。
-# When connected to a server other than listenbrainz.org. { $server } is its host name, such as "music.example.com".
-settings-listenbrainz-connected-server = 正在將您播放的內容傳送到 { $server } 上 { $name } 的個人檔案。
-settings-listenbrainz-desc = 把你聽的歌傳到你的 ListenBrainz 個人檔案。
-settings-user-token = 使用者 token
-settings-listenbrainz-token-hint = 貼上你的 ListenBrainz 使用者 token
-settings-listenbrainz-token-link = 到 listenbrainz.org 拿你的 token
-# After "ListenBrainz: ", when Connect is pressed.
-settings-listenbrainz-token-missing = 請先貼上你的使用者 token
-settings-listenbrainz-token-refused = ListenBrainz 不接受這個 token
-settings-listenbrainz-server = 伺服器
-settings-listenbrainz-server-hint = ListenBrainz 可留空，或貼上其他伺服器的 API 位址
-# After "ListenBrainz: ", when the Server field isn't a web address.
-settings-listenbrainz-server-invalid = 伺服器應為網址，例如 https://music.example.com/apis/listenbrainz/1
-# After "ListenBrainz: ", when the Server address answers, but not as a ListenBrainz API.
-settings-listenbrainz-not-a-server = 該伺服器位址未以 ListenBrainz API 方式回應
-
 ## Language
 
 # { $language } is the system's language, in its own name.
@@ -555,12 +494,6 @@ settings-no-opus-skip = 略過
 settings-network = 網路
 settings-backup-stream = 歌被卡住時用備用串流
 settings-backup-stream-desc = 登入後，YouTube 用驗證把歌卡掉時（用 VPN 可能會遇到），改播影片帶的那個串流。會多用一點流量。
-settings-local-network = 在你的網路上尋找喇叭
-settings-local-network-desc = 在網路上找 AirPlay 和 Chromecast 喇叭來播音樂。防火牆可能會跳出來問一次要不要放行。
-settings-local-network-hint = 防火牆可能會問要不要放行
-settings-airplay-searching = 正在找喇叭…
-settings-speakers-searching-more = 正在繼續找…
-settings-speakers-none = 找不到喇叭
 settings-backup-stream-prompt-title = 播放停止了
 settings-backup-stream-prompt-body = YouTube 用驗證把這首歌卡掉了，用 VPN 時可能遇到。備用串流可以接著播，它帶著影片，會多用一點流量。
 settings-backup-stream-prompt-enable = 開啟並重試
@@ -570,7 +503,7 @@ settings-proxy = Proxy
 settings-proxy-use-system = 使用 Windows 設定
 settings-proxy-use-system-system = 使用系統設定
 settings-proxy-off = 不用 Proxy
-settings-proxy-desc = Aeri 抓的所有東西都走 Proxy：歌曲、歌詞、登入和一起聽。
+settings-proxy-desc = Aeri 抓的所有東西都走 Proxy：歌曲、歌詞和登入。
 settings-proxy-windows-uses = Windows 設了用 { $proxy }。
 settings-proxy-windows-none = Windows 沒設 Proxy，Aeri 直接連。
 settings-proxy-environment-sets = 環境變數設了 { $proxy }。
@@ -618,18 +551,6 @@ settings-audio-cache-desc = 你播過的歌會留在快取裡，再播一次就�
 settings-audio-cache-limit = 播過的歌可用空間
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = 已用 { $used } / { $limit }
-settings-history = 保留聆聽紀錄
-settings-history-desc = 記下你播放的內容和聽了多少，供聆聽統計使用。紀錄只留在這台電腦上，不會傳到任何地方。關閉後不再記下新內容。
-settings-history-data = 聆聽紀錄
-settings-clear-history = 清除紀錄
-settings-export-history = 匯出紀錄
-settings-history-cleared = 已清除聆聽紀錄
-# { $count } is how many plays were written to the file.
-settings-history-exported = { $count ->
-    [one] 已匯出 { $count } 次播放
-   *[other] 已匯出 { $count } 次播放
-    }
-
 ## Keyboard shortcuts
 
 settings-play-pause = 播放 / 暫停
@@ -669,34 +590,7 @@ settings-esc = Esc
 
 ## Updates
 
-settings-updates = 更新
-settings-updates-dev-build = 只有裝好的版和免安裝版才能更新（這是開發版）。
-settings-checking-for-updates = 正在檢查更新…
-settings-up-to-date = 已經是最新版（{ $version }）。
-settings-update-downloading = 正在下載 { $version }… { $percent }%
-settings-update-ready = { $version } 版已就緒。關掉 Aeri 時就會裝好。
-settings-update-available = { $version } 版出了。{ $step }
-settings-update-failed = 查不到更新：{ $error }
-settings-update-rate-limited = GitHub 在限制你這個網路的更新檢查。{ $minutes } 分鐘後再試。
-settings-version = 版本 { $version }。
-settings-automatic-updates-desc-packaged = 有新版時檢查並告訴你。
-settings-automatic-updates-desc = 在背景下好新版，關掉應用程式時裝好。
-settings-automatic-updates = 自動更新
-settings-update-channel = 更新頻道
-settings-nightly = Nightly
-settings-stable = 穩定版
-settings-status = 狀態
-settings-restart-to-update = 重新啟動以更新
 settings-download = 下載
-settings-check-now = 立即檢查
-settings-another-copy = 另一份
-settings-another-copy-desc = Aeri 還從 { $kind } 裝了一份。要刪那份請跑 { $cmd }
-# { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
-settings-another-copy-deb = .deb 那份
-settings-another-copy-arch = Arch 套件那份
-settings-another-copy-rpm = .rpm 那份
-settings-whats-new = 新功能
-settings-whats-new-in = { $version } 的新功能
 
 ## About
 
@@ -712,11 +606,3 @@ settings-background = 背景
 settings-about-background-credit = 移植 Kawarp，MIT © Better Lyrics
 settings-fonts-and-icons = 字型和圖示
 settings-about-fonts-credit = Inter、DM Sans、Google Sans Flex、Figtree、Instrument Sans (SIL OFL 1.1) • Lucide (ISC)
-# { $shown } is { $count } written with its thousands separators.
-settings-downloads-and-counting = 已下載 { $shown } 首，還在計算。
-settings-counting-downloads = 正在數下載量…
-settings-sing-desc = 跟唱的下載：{ $size }
-settings-sing-none = 尚未下載
-settings-sing-remove = 移除
-settings-sing-removed = 已移除跟唱的下載
-settings-sing-remove-failed = 無法完全移除跟唱的下載：{ $error }

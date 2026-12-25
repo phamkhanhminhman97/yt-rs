@@ -35,7 +35,6 @@ ui-audio-origin-downloaded = Descărcată (.{ $ext })
 ui-audio-origin-podcast = Podcast
 ui-audio-origin-cached = Flux YouTube Music salvat pe disc
 ui-audio-origin-cached-premium = Flux Premium salvat pe disc
-ui-audio-origin-source = De la { $name }
 ui-audio-more = Dă clic pentru detalii despre piesă
 ui-duration = Durată
 ui-duration-seconds = { $seconds } s

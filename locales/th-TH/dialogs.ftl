@@ -2,16 +2,11 @@
 
 dialog-clear-cache-title = ล้างแคช?
 dialog-cache-freed-size = สิ่งนี้ทำให้ { $size } ว่างขึ้น
-dialog-clear-history-title = ล้างประวัติการฟังหรือไม่
-dialog-clear-history-body = การเล่นทุกครั้งที่บันทึกไว้ในคอมพิวเตอร์เครื่องนี้จะถูกลบ สำหรับทุกบัญชี การกระทำนี้ย้อนกลับไม่ได้
 dialog-cache-frees-space = ซึ่งจะทำให้มีพื้นที่ว่างมากขึ้น
 dialog-delete-playlist-title = ลบเพลย์ลิสต์ใช่ไหม
 dialog-delete-playlist = ลบเพลย์ลิสต์
 dialog-delete-upload-title = ลบการอัปโหลดใช่ไหม
 dialog-delete-upload = ลบการอัพโหลด
-# Before each of the listener's own audio sources is added.
-dialog-add-source-title = เพิ่มแหล่งนี้หรือไม่
-dialog-add-source = เพิ่มแหล่ง
 # Before a theme that came by a link is downloaded. { $id }: the theme's ID in the link.
 dialog-theme-link-title = ติดตั้งธีมนี้หรือไม่
 dialog-theme-link-body = Aeri จะดาวน์โหลดธีม { $id } จากคลังธีม แล้วสลับไปใช้ธีมนั้น
@@ -22,8 +17,6 @@ dialog-theme-link-install = ติดตั้งธีม
 dialog-theme-switch-title = สลับธีมหรือไม่
 dialog-theme-switch-body = สลับไปใช้ธีมที่มีมาให้ { $name } หรือไม่
 dialog-theme-switch = สลับ
-# { $name }: what the source calls itself. { $host }: the host name in its address.
-dialog-add-source-body = { $name } ({ $host }) จะได้รับชื่อเพลงและศิลปินของเพลงที่คุณเล่นและเพลงถัดไป รวมถึงเพลงที่คุณดาวน์โหลดหากเปิดดาวน์โหลดจากแหล่ง และอาจเห็นที่อยู่ IP ของคุณ หรือของพร็อกซีหากคุณใช้ Aeri ไม่ได้จัดหาหรือตรวจสอบแหล่ง เพิ่มเฉพาะแหล่งที่คุณไว้ใจและมีสิทธิ์ใช้
 dialog-name = ชื่อ
 dialog-my-playlist = เพลย์ลิสต์ของฉัน
 dialog-search-playlists = ค้นหาเพลย์ลิสต์ของคุณ

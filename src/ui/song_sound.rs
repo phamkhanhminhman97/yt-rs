@@ -43,8 +43,7 @@ impl Default for Tempo {
 }
 
 impl Tempo {
-    /// What's heard of it: nothing when it isn't `in_use` (switched off, or in a jam, where everyone
-    /// hears the same song). It's kept all the same. Fast with the pitch kept, the transpose
+    /// What's heard of it: nothing when it isn't `in_use` (switched off). It's kept all the same. Fast with the pitch kept, the transpose
     /// can only go so low.
     pub fn heard(self, in_use: bool) -> Self {
         if in_use {
@@ -89,8 +88,7 @@ pub struct Saved {
     pub title: String,
     pub artist: String,
     pub eq: Eq,
-    /// None when it was saved with the speed and effects out of use (switched off, or in a
-    /// jam): it plays with the usual ones.
+    /// None when it was saved with the speed and effects out of use (switched off): it plays with the usual ones.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tempo: Option<Tempo>,
 }
@@ -412,9 +410,9 @@ impl App {
         self.song_sound.crossfading_into == Some(self.generation) && !self.audio.status.started(self.generation)
     }
 
-    /// Speed and effects are switched on, and not left out as in a jam.
+    /// Speed and effects are switched on.
     pub(super) fn tempo_in_use(&self) -> bool {
-        self.tempo_on && !self.jam.active()
+        self.tempo_on
     }
 
     /// What the staged `song` will be heard at.
@@ -620,19 +618,6 @@ mod tests {
         p.songs.store.put_back(vec![gone]);
         p.frame();
         assert_eq!((p.live, p.usual()), (at_speed(1.5), Sound::default()));
-    }
-
-    #[test]
-    fn a_jam_plays_a_remembered_song_at_the_normal_speed_and_leaves_it_as_saved() {
-        let mut p = Player::default();
-        let own = Sound { eq: Eq { on: true, ..Eq::default() }, tempo: Tempo { transpose: 2, reverb: 40, ..at_speed(1.25).tempo } };
-        p.songs.store.add(saved("a", own));
-        p.play(&["a"]);
-        assert_eq!(p.live.tempo.heard(false), Tempo::default());
-        assert!(p.live.eq.on, "only this listener hears the equalizer");
-        p.frame();
-        assert_eq!(p.songs.store.songs[0].tempo, Some(own.tempo));
-        assert_eq!(p.live.tempo.heard(true), own.tempo, "and back after it");
     }
 
     #[test]
@@ -847,7 +832,7 @@ mod tests {
         let (speed, normal) = (Speed::default(), Speed::default());
         low.heard(true).put_in(&speed);
         assert_eq!((speed.get(), speed.keeps_pitch(), speed.pitch()), (1.5, true, crate::audio::tempo::pitch_ratio(-5)));
-        // Switched off, or in a jam.
+        // Switched off.
         low.heard(false).put_in(&speed);
         assert_eq!((speed.get(), speed.pitch()), (normal.get(), normal.pitch()));
         assert_eq!(low.heard(false).reverb, 0);

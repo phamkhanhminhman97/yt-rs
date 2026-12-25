@@ -1035,10 +1035,8 @@ pub mod icon {
     pub const HEART: char = '\u{e0f2}';
     pub const THUMBS_DOWN: char = '\u{e189}';
     pub const LIST_MUSIC: char = '\u{e2e0}';
-    /// Lucide 0.460's, added to the subset with `airplay` (the font's own codepoints).
+    /// Lucide 0.460's, added to the subset (the font's own codepoints).
     pub const MONITOR_SPEAKER: char = '\u{e210}';
-    pub const AIRPLAY: char = '\u{e039}';
-    pub const CAST: char = '\u{e06a}';
     pub const MIC_VOCAL: char = '\u{e349}';
     pub const X: char = '\u{e1b2}';
     pub const HISTORY: char = '\u{e1f5}';
@@ -1053,7 +1051,6 @@ pub mod icon {
     pub const SETTINGS: char = '\u{e154}';
     pub const LOG_OUT: char = '\u{e10e}';
     pub const MUSIC: char = '\u{e122}';
-    pub const SPARKLES: char = '\u{e412}';
     pub const CHECK: char = '\u{e06c}';
     pub const CIRCLE_USER: char = '\u{e461}';
     pub const EXPAND: char = '\u{e21a}';
@@ -1066,8 +1063,6 @@ pub mod icon {
     pub const CLOCK: char = '\u{f0001}';
     pub const COPY: char = '\u{e09e}';
     pub const LINK: char = '\u{e102}';
-    pub const CROWN: char = '\u{e1d6}';
-    pub const HEADPHONES: char = '\u{e0f1}';
     pub const DOWNLOAD: char = '\u{e0b2}';
     pub const FOLDER_OPEN: char = '\u{e247}';
     pub const PIN: char = '\u{e259}';

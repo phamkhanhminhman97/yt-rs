@@ -819,27 +819,11 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
     nav(ui, icon::HOUSE, crate::tr!("settings-home"), Page::Home, matches!(p, Page::Home | Page::ListenAgain(_)), &mut go_to);
     nav(ui, icon::COMPASS, crate::tr!("nav-explore"), Page::Explore, matches!(p, Page::Explore | Page::NewReleases | Page::Mood(_)), &mut go_to);
     nav(ui, icon::LIBRARY, crate::tr!("nav-library"), Page::Library(LibTab::Playlists), matches!(p, Page::Library(_)), &mut go_to);
-    let jam_label = match app.jam.member_count() {
-        n if app.jam.active() && n > 0 => crate::tr!("jam-listening-count", count = n),
-        _ => crate::tr!("nav-listen-together").to_owned(),
-    };
-    nav(ui, icon::USERS, &jam_label, Page::Jam, p == Page::Jam, &mut go_to);
-    nav(ui, icon::CHART, crate::tr!("nav-recap"), Page::Recap, p == Page::Recap, &mut go_to);
 
-    let transferring = super::transfer::sidebar_visible(app, ui.input(|i| i.time));
-    // A downloaded update (Restart), or for a packaged copy a new one that's out (its notes).
-    let (ready, available) = match app.updater.as_ref().map(|u| u.state()) {
-        Some(crate::update::State::Ready { version, .. }) => (Some(version), false),
-        Some(crate::update::State::Available { version, .. }) => (Some(version), true),
-        _ => (None, false),
-    };
-    // Settings' row, however tall the theme makes it, the transfer card and the update's:
-    // the list ends above them rather than run under them.
-    // Each card is 6 pt and the gap egui leaves below its row, then the card: the transfer's
-    // 58 pt, the update's 52.
-    let card_h = |h: f32| 6.0 + ui.spacing().item_spacing.y + h;
+    // Settings' row, however tall the theme makes it: the list ends above it rather than
+    // run under it.
     let divider_h = if item.hide_divider { 0.0 } else { 1.0 + 16.0 + ui.spacing().item_spacing.y };
-    let bottom_h = nav_h + 8.0 + divider_h + if transferring { card_h(58.0) } else { 0.0 } + if ready.is_some() { card_h(52.0) } else { 0.0 };
+    let bottom_h = nav_h + 8.0 + divider_h;
     // The Library page asks to sign in itself (all but Downloads, which needs no account): two
     // prompts side by side would be one too many.
     let asks = !app.logged_in && !matches!(&p, Page::Library(tab) if *tab != LibTab::Downloads);
@@ -1044,37 +1028,9 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         ui.painter().rect_filled(line, 0.0, theme::glass(0.08));
         ui.add_space(8.0);
     }
-    let mut restart = false;
     ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
         nav(ui, icon::SETTINGS, crate::tr!("settings-title"), Page::Settings, app.settings_open, &mut go_to);
-        if transferring {
-            super::transfer::sidebar_card(app, ui, collapsed, a, icon_x);
-        }
-        if let Some(v) = &ready {
-            ui.add_space(6.0);
-            let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 52.0), Sense::click());
-            let title = if available { crate::tr!("window-update-available") } else { crate::tr!("settings-restart-to-update") };
-            let mut resp = named(resp, title).on_hover_cursor(egui::CursorIcon::PointingHand);
-            if collapsed {
-                resp = resp.on_hover_text(if available { crate::tr!("window-release-available", version = v.as_str()) } else { crate::tr!("window-update-to", version = v.as_str()) });
-            }
-            let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
-            ui.painter().rect_filled(rect, theme::corner(12.0), theme::with_alpha(look.accent, 0.22 + 0.12 * h));
-            icon_at(ui, pos2(rect.left() + icon_x, rect.center().y), icon::SPARKLES, 18.0, theme::text());
-            if a > 0.0 {
-                ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 17.0), Align2::LEFT_CENTER, title, theme::semibold(13.5), theme::with_alpha(theme::text(), a));
-                ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("Aeri {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
-            }
-            if resp.clicked() && available {
-                app.notes_dialog = Some(super::notes::NotesDialog { version: v.clone(), ready: true });
-            } else {
-                restart = resp.clicked();
-            }
-        }
     });
-    if restart {
-        app.restart_to_update(ui.ctx());
-    }
     if let Some(page) = go_to {
         app.actions.push(Action::Go(page));
     }
@@ -1427,7 +1383,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         let search_icon = if sl.accent_icon { app.accent_color() } else { theme::text_dim() };
         icon_at(ui, pos2(rect.left() + 22.0, rect.center().y), icon::SEARCH, 17.0, search_icon);
         let clearable = !app.search_text.is_empty();
-        let inner = Rect::from_min_max(pos2(rect.left() + 42.0, rect.top() + 4.0), pos2(rect.right() - if clearable { 78.0 } else { 46.0 }, rect.bottom() - 4.0));
+        let inner = Rect::from_min_max(pos2(rect.left() + 42.0, rect.top() + 4.0), pos2(rect.right() - if clearable { 46.0 } else { 14.0 }, rect.bottom() - 4.0));
         // Up and Down walk the suggestions (past either end back to what was typed). Taken
         // before the box sees them, where they'd move the caret. Only bare arrows (Shift
         // selects text), and only suggestions for what's typed now, not ones still being replaced.
@@ -1474,22 +1430,8 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         if edit.gained_focus() && app.search_text.trim().is_empty() && app.logged_in {
             app.suggest_due = Some(ui.input(|i| i.time));
         }
-        // Recognize song, at the box's end: in the accent while it listens, and a click stops it.
-        let busy = app.recognize.busy();
-        let b = Rect::from_center_size(pos2(rect.right() - 25.0, rect.center().y), Vec2::splat(30.0));
-        let name = if busy { crate::tr!("recognize-cancel") } else { crate::tr!("recognize-overline") };
-        let resp = named(ui.interact(b, ui.scope_id().with("search-recognize"), Sense::click()), name).on_hover_text(name).on_hover_cursor(egui::CursorIcon::PointingHand);
-        let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
-        if h > 0.0 {
-            ui.painter().circle_filled(b.center(), 15.0, theme::glass(0.10 * h));
-        }
-        let fg = if busy { app.accent_color() } else { theme::lerp_color(theme::text_dim(), theme::text(), h) };
-        icon_at(ui, b.center(), icon::HEADPHONES, 16.0, fg);
-        if resp.clicked() {
-            super::recognize::toggle(app);
-        }
         if clearable {
-            let x = Rect::from_center_size(pos2(rect.right() - 57.0, rect.center().y), Vec2::splat(30.0));
+            let x = Rect::from_center_size(pos2(rect.right() - 25.0, rect.center().y), Vec2::splat(30.0));
             let resp = named(ui.interact(x, ui.scope_id().with("search-clear"), Sense::click()), crate::tr!("nav-clear-search")).on_hover_cursor(egui::CursorIcon::PointingHand);
             let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
             if h > 0.0 {
@@ -1757,12 +1699,7 @@ fn link_row(ui: &mut Ui, app: &mut App, link: Link) {
                 Link::Page(Target::Playlist(_)) => (icon::LIST_MUSIC, crate::tr!("link-open-playlist")),
                 Link::Page(Target::Artist(_)) | Link::SongArtist { .. } => (icon::USER, crate::tr!("link-open-artist")),
                 Link::Resolve(_) => (icon::LINK, crate::tr!("link-open")),
-                Link::Jam(_) => (icon::USERS, crate::tr!("nav-listen-together")),
                 Link::Theme(_) => (icon::DOWNLOAD, crate::tr!("themes-link-install")),
-                Link::Elsewhere(item) if item.album() => (icon::DISC_3, crate::tr!("link-find-album")),
-                Link::Elsewhere(crate::elsewhere::Item::Short(_)) => (icon::LINK, crate::tr!("link-open")),
-                Link::Elsewhere(_) => (icon::MUSIC, crate::tr!("link-find-song")),
-                Link::SpotifyPlaylist(_) => (icon::UPLOAD, crate::tr!("link-transfer-playlist")),
             };
             let line = matches!(link, Link::Song { .. }).then(|| preview.and_then(Result::err).map_or(hint, String::as_str));
             // With a line under it, as tall as with its song.
@@ -1945,8 +1882,7 @@ pub(super) fn tempo_parts(speed: f32, transpose: i32, reverb: u8) -> impl Iterat
 /// pitch or reverb isn't normal, and its tooltip says what's set. The dot is a short bar
 /// while the song plays with a sound of its own. Opens sliders for them.
 fn tempo_button(app: &mut App, ui: &mut Ui, r: Rect, size: f32, rest: f32, accent: Color32, dot_floor: f32) {
-    let jam = app.jam.active();
-    let changed = !jam && app.tempo_changed();
+    let changed = app.tempo_changed();
     let own = app.song_sound.is_own();
     let name = crate::tr!("settings-playback-speed");
     let resp = named(ui.interact(r, ui.scope_id().with("tempo"), Sense::click()), name)
@@ -1982,53 +1918,44 @@ fn tempo_button(app: &mut App, ui: &mut Ui, r: Rect, size: f32, rest: f32, accen
         widgets::menu_body(ui, 248.0);
         let pad = 10.0;
         ui.add_space(6.0);
-        if jam {
-            ui.horizontal(|ui| {
-                ui.add_space(pad);
-                ui.add(egui::Label::new(egui::RichText::new(p::tempo_in_jam()).font(theme::regular(12.5)).color(theme::text_dim())).wrap());
-            });
-            ui.add_space(6.0);
-        }
-        ui.add_enabled_ui(!jam, |ui| {
-            tempo_slider(ui, crate::tr!("settings-speed"), &p::times(if jam { 1.0 } else { app.speed }), &mut app.speed, (MIN_SPEED, MAX_SPEED, 0.05), 1.0);
-            let mut transpose = app.transpose as f32;
-            let max = MAX_SEMITONES as f32;
-            tempo_slider(ui, crate::tr!("settings-transpose"), &p::semitones(app.transpose), &mut transpose, (-max, max, 1.0), 0.0);
-            app.transpose = transpose.round() as i32;
-            let mut reverb = app.reverb as f32;
-            tempo_slider(ui, crate::tr!("settings-reverb"), &p::reverb_amount(app.reverb), &mut reverb, (0.0, 100.0, 5.0), 0.0);
-            app.reverb = reverb.round() as u8;
-            // The room sizes share the sliders' width.
-            ui.horizontal(|ui| {
-                ui.add_space(pad);
-                let rooms = crate::audio::reverb::RoomSize::ALL;
-                let gap = 6.0;
-                ui.spacing_mut().item_spacing.x = gap;
-                let each = (ui.available_width() - pad - gap * (rooms.len() - 1) as f32) / rooms.len() as f32;
-                for room in rooms {
-                    if widgets::chip_at_least(ui, room.label(), room == app.reverb_room, each).clicked() {
-                        app.reverb_room = room;
-                    }
+        tempo_slider(ui, crate::tr!("settings-speed"), &p::times(app.speed), &mut app.speed, (MIN_SPEED, MAX_SPEED, 0.05), 1.0);
+        let mut transpose = app.transpose as f32;
+        let max = MAX_SEMITONES as f32;
+        tempo_slider(ui, crate::tr!("settings-transpose"), &p::semitones(app.transpose), &mut transpose, (-max, max, 1.0), 0.0);
+        app.transpose = transpose.round() as i32;
+        let mut reverb = app.reverb as f32;
+        tempo_slider(ui, crate::tr!("settings-reverb"), &p::reverb_amount(app.reverb), &mut reverb, (0.0, 100.0, 5.0), 0.0);
+        app.reverb = reverb.round() as u8;
+        // The room sizes share the sliders' width.
+        ui.horizontal(|ui| {
+            ui.add_space(pad);
+            let rooms = crate::audio::reverb::RoomSize::ALL;
+            let gap = 6.0;
+            ui.spacing_mut().item_spacing.x = gap;
+            let each = (ui.available_width() - pad - gap * (rooms.len() - 1) as f32) / rooms.len() as f32;
+            for room in rooms {
+                if widgets::chip_at_least(ui, room.label(), room == app.reverb_room, each).clicked() {
+                    app.reverb_room = room;
                 }
-            });
-            ui.add_space(4.0);
-            widgets::menu_divider(ui);
-            ui.add_enabled_ui(app.current().is_some(), |ui| {
-                let mut on = own;
-                if p::switch_row(ui, icon::MUSIC, &mut on, crate::tr!("player-remember-song"), None).changed() {
-                    app.set_song_remembered(on);
-                }
-            });
-            // Always there, so the card keeps its size while the sliders move.
-            let normal = !app.tempo_changed();
-            ui.add_enabled_ui(!normal, |ui| {
-                if normal {
-                    ui.multiply_opacity(0.4);
-                }
-                if widgets::menu_action(ui, Some(icon::HISTORY), crate::tr!("ui-back-normal")) {
-                    (app.speed, app.transpose, app.reverb) = (1.0, 0, 0);
-                }
-            });
+            }
+        });
+        ui.add_space(4.0);
+        widgets::menu_divider(ui);
+        ui.add_enabled_ui(app.current().is_some(), |ui| {
+            let mut on = own;
+            if p::switch_row(ui, icon::MUSIC, &mut on, crate::tr!("player-remember-song"), None).changed() {
+                app.set_song_remembered(on);
+            }
+        });
+        // Always there, so the card keeps its size while the sliders move.
+        let normal = !app.tempo_changed();
+        ui.add_enabled_ui(!normal, |ui| {
+            if normal {
+                ui.multiply_opacity(0.4);
+            }
+            if widgets::menu_action(ui, Some(icon::HISTORY), crate::tr!("ui-back-normal")) {
+                (app.speed, app.transpose, app.reverb) = (1.0, 0, 0);
+            }
         });
         ui.add_space(4.0);
     });
@@ -2907,33 +2834,9 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
     if fold < 3 && right_btn(ui, icon::MIC_VOCAL, crate::tr!("settings-lyrics"), lyrics_on).clicked() {
         app.toggle_lyrics();
     }
-    // Where the music plays: network speakers' kind, its name saying which, lit only while
-    // the music goes (or is on its way) to them. Not found yet, or let go of while nothing
-    // plays, they're only what's picked.
+    // Where the music plays.
     if fold < 1 {
-        let kind = app.destination.kind();
-        let mut lit = false;
-        let name = match kind {
-            None => crate::tr!("settings-output-device").to_owned(),
-            Some(_) => {
-                use crate::audio::RemoteState;
-                let to = super::pages::destination_label(app);
-                let to = to.as_str();
-                match app.audio.remote_state() {
-                    RemoteState::Connecting => {
-                        lit = true;
-                        crate::tr!("settings-connecting-to", name = to).to_owned()
-                    }
-                    RemoteState::Playing => {
-                        lit = true;
-                        crate::tr!("settings-playing-on", name = to).to_owned()
-                    }
-                    RemoteState::Failed(_) => crate::tr!("settings-couldnt-play-on", name = to).to_owned(),
-                    RemoteState::Idle => crate::tr!("settings-play-on-picked", name = to).to_owned(),
-                }
-            }
-        };
-        let out = right_btn(ui, kind.map_or(icon::MONITOR_SPEAKER, crate::destination::Kind::icon), &name, lit);
+        let out = right_btn(ui, icon::MONITOR_SPEAKER, crate::tr!("settings-output-device"), false);
         let opened = out.clicked();
         let popup = widgets::menu_popup(&out).align(egui::RectAlign::TOP_END).align_alternatives(&[egui::RectAlign::BOTTOM_END]);
         super::pages::play_on_menu(app, opened, popup, 320.0);
@@ -2994,11 +2897,8 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
 /// The playing song's menu in the player bar, with Now playing's sleep timer row too.
 fn bar_song_menu(app: &mut App, ui: &mut Ui, t: &crate::model::Track, liked: bool, remove: Option<&widgets::PlaylistRemove>) {
     widgets::song_menu(ui, t, None, liked, remove, None, &mut app.actions);
-    // Not in a jam: pausing would pause everyone in it.
-    if !app.jam.active() {
-        widgets::menu_divider(ui);
-        super::nowplaying::sleep_row(app, ui);
-    }
+    widgets::menu_divider(ui);
+    super::nowplaying::sleep_row(app, ui);
 }
 
 /// Where Mute keeps the volume to go back to (the player bar's and the mini player's).
@@ -3326,9 +3226,6 @@ pub fn queue_list(app: &mut App, ui: &mut Ui, salt: &str) {
     // Above the list, so they stay in sight however far up it's scrolled.
     playing_from(app, ui);
     autoplay_toggle(ui, &mut app.autoplay, q.side_pad, crate::tr!("ui-auto-similar"));
-    if app.jam.is_host() {
-        super::jam::order_row(app, ui, q.side_pad);
-    }
     ui.add_space(6.0);
     let at = (app.queue.index, app.queue.current().map(|t| t.id.clone()));
     // The space under the current song, and the pick bar's.
@@ -3348,9 +3245,9 @@ pub fn queue_list(app: &mut App, ui: &mut Ui, salt: &str) {
         let queue = &queue_state.entries;
         let dur_w = widgets::list_dur_w(queue.iter().map(|e| &e.track));
         // Songs can be dragged into another order, those played too, as in YouTube Music's
-        // queue, and songs dragged in from other lists land where they're let go; in a jam,
-        // by the host. Not while picking: the picks go by place, so nothing moves.
-        let (list, movable) = (egui::Id::unique(("queue", salt)), !app.jam.guest());
+        // queue, and songs dragged in from other lists land where they're let go.
+        // Not while picking: the picks go by place, so nothing moves.
+        let list = egui::Id::unique(("queue", salt));
         let gap = if has_current { q.current_gap } else { 0.0 };
         // The songs below the current one are `gap` lower.
         let top = ui.cursor().top();
@@ -3358,22 +3255,19 @@ pub fn queue_list(app: &mut App, ui: &mut Ui, salt: &str) {
             let entry = &queue[i];
             let t = &entry.track;
             let current = i == start && has_current;
-            if movable && !picking && !current {
-                row_drag::grip_entry(ui, drag, list, i, entry);
+            if !picking && !current {
+                row_drag::grip(ui, drag, list, i, t);
             }
             let queue_remove = (!current && drag.is_none() && !picking).then_some(i);
-            // A jam's songs say who added them, and Smart shuffle's say so.
-            let added = match entry.jam.as_ref().and_then(|j| j.by.as_deref()) {
-                Some(name) => Some(crate::tr!("player-added-by", name = name)),
-                None => queue_state.is_mixed(&t.id).then(|| crate::tr!("settings-smart-shuffle").to_owned()),
-            };
+            // Smart shuffle's songs say so.
+            let added = queue_state.is_mixed(&t.id).then(|| crate::tr!("settings-smart-shuffle").to_owned());
             let remove = own_row(entry).map(widgets::PlaylistRemove::Queued);
             let o = widgets::RowOpts { current, added, remove, queue_remove, dur_w, selected: picking.then(|| queue_state.sel.rows.contains(&i)), hidden: queue_state.skips(&app.hiding, t), ..rows.opts(liked, t, None, false) };
             let resp = widgets::track_row(ui, t, &o, acts);
             // Ctrl-click picks one, Shift-click a run of them, a plain one while picking
             // toggles, and with Double-click to play picks it alone: the playing row picks
             // like the rest.
-            let click = widgets::row_click(ui, &resp, false, picking, queue_state.sel.mode);
+            let click = widgets::row_click(ui, &resp, picking, queue_state.sel.mode);
             if let Some(pick) = click.pick {
                 *picked_click = Some((i, pick));
             }
@@ -3384,9 +3278,9 @@ pub fn queue_list(app: &mut App, ui: &mut Ui, salt: &str) {
         });
         let rows = row_drag::Rows { top, first: 0, lowest: 0, end: queue.len(), accent, spaced: (gap > 0.0).then_some((start, gap)) };
         if let Some(d) = row_drag::feedback(ui, drag, list, rows) {
-            acts.push(Action::QueueMove { from: d.from, gap: d.gap, id: d.id, entry: d.entry });
+            acts.push(Action::QueueMove { from: d.from, gap: d.gap, id: d.id });
         }
-        if movable && let Some((gap, track)) = row_drag::receive(ui, drag, list, rows) {
+        if let Some((gap, track)) = row_drag::receive(ui, drag, list, rows) {
             acts.push(Action::QueueInsert { gap, track });
         }
         // Room under the last song for the pick bar, so it scrolls clear of the bar.

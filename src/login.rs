@@ -1,4 +1,4 @@
-//! "Sign in with Google" and "Sign in to Spotify" windows.
+//! The "Sign in with Google" window.
 //!
 //! Opens the service's normal sign-in page in the system webview (WebView2 on Windows,
 //! WKWebView on macOS, WebKitGTK on Linux), waits until the flow lands on the app's
@@ -16,56 +16,14 @@ use tao::platform::run_return::EventLoopExtRunReturn;
 use tao::window::WindowBuilder;
 use wry::{PageLoadEvent, WebContext, WebViewBuilder};
 
-/// Which sign-in.
-#[derive(Clone, Copy)]
-pub enum Site {
-    /// youtube.com, for YouTube Music.
-    Google,
-    /// open.spotify.com, for the Spotify transfer.
-    Spotify,
-}
-
-impl Site {
-    fn flag(self) -> &'static str {
-        match self {
-            Site::Google => FLAG,
-            Site::Spotify => SPOTIFY_FLAG,
-        }
-    }
-
-    fn title(self) -> &'static str {
-        match self {
-            Site::Google => crate::tr!("login-youtube"),
-            Site::Spotify => crate::tr!("transfer-sign-in-spotify"),
-        }
-    }
-
-    fn start(self) -> &'static str {
-        match self {
-            Site::Google => "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F",
-            Site::Spotify => "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F",
-        }
-    }
-
-    /// Where the flow lands once signed in.
-    fn home(self) -> &'static str {
-        match self {
-            Site::Google => "https://music.youtube.com/",
-            Site::Spotify => "https://open.spotify.com/",
-        }
-    }
-
-    /// The cookie that only a signed-in session has.
-    fn session_cookie(self) -> &'static str {
-        match self {
-            Site::Google => "SAPISID",
-            Site::Spotify => "sp_dc",
-        }
-    }
-}
+const START: &str = "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F";
+/// Where the flow lands once signed in.
+const HOME: &str = "https://music.youtube.com/";
+/// The cookie that only a signed-in session has.
+const SESSION_COOKIE: &str = "SAPISID";
 
 pub enum Outcome {
-    /// Google: the `Cookie` header value for youtube.com. Spotify: the `sp_dc` cookie's value.
+    /// The `Cookie` header value for youtube.com.
     Cookie(String),
     Cancelled,
     Failed(String),
@@ -77,10 +35,9 @@ const SAFARI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWe
 
 /// Command-line flags that make the binary run only a sign-in window.
 pub const FLAG: &str = "--login";
-pub const SPOTIFY_FLAG: &str = "--login-spotify";
 
 /// Show the sign-in window in a child process; `done` is called exactly once.
-pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
+pub fn spawn(profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
     std::thread::Builder::new()
         .name("login".into())
         .spawn(move || {
@@ -88,7 +45,7 @@ pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send
                 let mut cmd = std::process::Command::new(exe);
                 crate::proxy::pass_to(&mut cmd);
                 webkit_env(&mut cmd);
-                cmd.arg(site.flag())
+                cmd.arg(FLAG)
                     .arg(&profile_dir)
                     .arg(crate::i18n::current())
                     .stdin(std::process::Stdio::null())
@@ -216,8 +173,8 @@ pub fn webkit_env(cmd: &mut std::process::Command) {
 }
 
 /// Entry point of the child process: run the window and report on stdout.
-pub fn child_main(site: Site, profile_dir: PathBuf) {
-    match run(site, profile_dir) {
+pub fn child_main(profile_dir: PathBuf) {
+    match run(profile_dir) {
         Ok(Outcome::Cookie(c)) => println!("cookie {c}"),
         Ok(Outcome::Cancelled) => println!("cancelled"),
         Ok(Outcome::Failed(e)) => println!("failed {e}"),
@@ -323,11 +280,11 @@ fn edit_menu() -> Option<tray_icon::menu::Menu> {
     Some(menu)
 }
 
-fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
+fn run(profile_dir: PathBuf) -> anyhow::Result<Outcome> {
     let mut event_loop = EventLoopBuilder::<()>::with_user_event().build();
 
     let window = WindowBuilder::new()
-        .with_title(site.title())
+        .with_title(crate::tr!("login-youtube"))
         .with_inner_size(tao::dpi::LogicalSize::new(480.0, 720.0))
         .build(&event_loop)?;
     // macOS hands ⌘V, ⌘C, ⌘X, ⌘A and ⌘Z to a web view only through the app's Edit
@@ -353,10 +310,10 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
     // copy the app takes stops working after some hours. Without them Google signs in
     // the way it does Firefox and Safari, and the copy lasts.
     let webview = build_in(
-        crate::proxy::webview(builder, matches!(site, Site::Google))
-            .with_url(site.start())
+        crate::proxy::webview(builder, true)
+            .with_url(START)
             .with_on_page_load_handler(move |ev, url| {
-                if matches!(ev, PageLoadEvent::Finished) && url.starts_with(site.home()) {
+                if matches!(ev, PageLoadEvent::Finished) && url.starts_with(HOME) {
                     let _ = proxy.send_event(());
                 }
             }),
@@ -367,15 +324,12 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
     event_loop.run_return(|event, _, flow| {
         *flow = ControlFlow::Wait;
         match event {
-            Event::UserEvent(()) => match cookies_for(&webview, site.home()) {
+            Event::UserEvent(()) => match cookies_for(&webview, HOME) {
                 Ok(cookies) => {
                     // Landing there while signed out also fires this; only a signed-in
-                    // session has the session cookie (SAPISID, sp_dc).
-                    if let Some(c) = cookies.iter().find(|c| c.name() == site.session_cookie()) {
-                        outcome = Outcome::Cookie(match site {
-                            Site::Spotify => c.value().to_owned(),
-                            Site::Google => cookies.iter().map(|c| format!("{}={}", c.name(), c.value())).collect::<Vec<_>>().join("; "),
-                        });
+                    // session has the session cookie.
+                    if cookies.iter().any(|c| c.name() == SESSION_COOKIE) {
+                        outcome = Outcome::Cookie(cookies.iter().map(|c| format!("{}={}", c.name(), c.value())).collect::<Vec<_>>().join("; "));
                         *flow = ControlFlow::Exit;
                     }
                 }

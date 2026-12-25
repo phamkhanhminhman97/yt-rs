@@ -17,7 +17,7 @@ const DIRS: &[&str] = &[
     "lyrics_cache",
     // The browser profile the lyrics check runs in (its token, `lyrics_jwt`, stays).
     "webview-lyrics",
-    // Downloaded updates: an installer, an unpacked build, the last install's log.
+    // Updates downloaded by versions that updated themselves.
     "updates",
     // Error reports from versions up to 0.2.11.
     "rustypipe_reports",
@@ -25,20 +25,17 @@ const DIRS: &[&str] = &[
     crate::audio_cache::DIR,
 ];
 
-/// The folder of downloaded updates, left alone while one downloads or waits to install.
-const UPDATES: &str = "updates";
-
 /// Bytes the cache takes up.
 pub fn size(data_dir: &Path) -> u64 {
     DIRS.iter().map(|d| dir_size(&data_dir.join(d))).sum()
 }
 
-/// Delete the cache, keeping downloaded updates when `keep_updates`. Files in use (the
+/// Delete the cache. Files in use (the
 /// lyrics check's window, if it's open) are skipped. Returns the bytes freed.
-pub fn clear(data_dir: &Path, keep_updates: bool) -> u64 {
+pub fn clear(data_dir: &Path) -> u64 {
     // Songs finishing now aren't written back after it.
     crate::audio_cache::bump_epoch(data_dir);
-    DIRS.iter().filter(|d| !(keep_updates && **d == UPDATES)).map(|d| clear_dir(&data_dir.join(d))).sum()
+    DIRS.iter().map(|d| clear_dir(&data_dir.join(d))).sum()
 }
 
 pub fn dir_size(dir: &Path) -> u64 {
@@ -198,7 +195,7 @@ impl Storage {
         self.inner.lock().unwrap().clearing
     }
 
-    pub fn clear(&mut self, ctx: &egui::Context, data_dir: &Path, keep_updates: bool) {
+    pub fn clear(&mut self, ctx: &egui::Context, data_dir: &Path) {
         let mut g = self.inner.lock().unwrap();
         if g.clearing {
             return;
@@ -207,7 +204,7 @@ impl Storage {
         drop(g);
         let (inner, dir, ctx) = (self.inner.clone(), data_dir.to_owned(), ctx.clone());
         std::thread::spawn(move || {
-            let freed = clear(&dir, keep_updates);
+            let freed = clear(&dir);
             let (left, audio) = (size(&dir), dir_size(&crate::audio_cache::dir(&dir)));
             log::info!("storage: cleared the cache, {freed} bytes freed, {left} left");
             let mut g = inner.lock().unwrap();
@@ -259,11 +256,9 @@ mod tests {
             std::fs::write(&p, vec![0u8; len]).unwrap();
         }
         assert_eq!(size(&dir), 1190);
-        assert_eq!(clear(&dir, true), 190);
-        assert!(dir.join("updates/ytm-rs-setup.exe").exists());
+        assert_eq!(clear(&dir), 1190);
         assert!(dir.join("thumbs").is_dir() && !dir.join("thumbs/a").exists());
         assert!(!dir.join("webview-lyrics/EBWebView").exists());
-        assert_eq!(clear(&dir, false), 1000);
         assert_eq!(size(&dir), 0);
         for kept in ["lyrics/song.lrc", "webview/Cookies", "app.ron", "lyrics_jwt"] {
             assert!(dir.join(kept).exists(), "{kept}");
