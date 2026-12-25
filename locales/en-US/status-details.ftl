@@ -40,14 +40,6 @@ status-like-success = Likes added: { $count }
 status-like-refused = YouTube Music didn't accept the change. Try again in a while.
 status-refused-count = YouTube Music refused: { $count }
 status-removed-liked = Removed from liked songs
-status-download-batch = Downloading tracks: { $count }
-status-download-collection = Downloading from “{ $title }”: { $count }
-status-download-stopped = Stopped downloading{ $name }: { $songs } saved
-status-download-already = Downloaded already
-status-download-name-already = “{ $title }” is downloaded already
-status-download-done = Downloaded{ $name }: { $songs }
-status-download-already-count = { $count } already there
-status-download-fail-count = { $count } couldn't be downloaded ({ $details })
 status-play-premium = “{ $title }” needs YouTube Music Premium
 status-play-sign-in = Sign in to play “{ $title }”
 status-age-restricted = it's age-restricted
@@ -73,13 +65,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } monthly listener
    *[other] { $shown } monthly listeners
 }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = Kept downloaded: songs added to this playlist are downloaded too
-status-not-kept-downloaded = No longer kept downloaded. Songs downloaded already stay
-status-kept-cleaned-up = { $count ->
-    [one] Deleted 1 song that left a kept playlist
-   *[other] Deleted { $count } songs that left kept playlists
-}
 status-resumed-at = Picking up where you left off, at { $time }
 status-settings-exported = Settings exported
 status-settings-export-failed = Couldn't export the settings: { $error }
@@ -89,10 +74,3 @@ status-settings-from-newer-app = Those settings are from a newer version of the 
 status-settings-file-empty = That settings file has no settings in it. Nothing was changed.
 status-settings-file-unreadable = Couldn't read that file. Nothing was changed.
 status-settings-bad-value = That settings file has a value the app can't use for “{ $setting }”. Nothing was changed.
-# The downloads moved from the folder by the app's old name to the one by its new name, Aeri.
-status-downloads-moved = Your music is now in the Aeri folder
-status-downloads-moved-but = { $count ->
-    [one] 1 file couldn't be moved and is still in the old folder
-   *[other] { $count } files couldn't be moved and are still in the old folder
-}
-status-downloads-not-moved = Your music couldn't be moved. It's still in the old folder.

@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music 没有此内容的制作信息。只有歌曲�
 dialog-credits-failed = 无法加载制作信息。
 dialog-delete-playlist-body = “{ $title }”将从您的 YouTube Music 库中删除。这无法撤消。
 dialog-delete-upload-body = “{ $title }”已从您上传的 YouTube Music 中删除。这无法撤消。
-dialog-download-count = 下载({ $count })
 dialog-edit-playlist = 编辑播放列表
 dialog-picture = 图片
 dialog-change-picture = 更换图片
 dialog-remove-picture = 移除
-dialog-download-body = 尚待下载的曲目：{ $count }。下载在后台运行并从当前曲目开始。
-dialog-download-collection-body = 剩余曲目可从“{ $title }”下载：{ $count }。下载在后台运行并从当前曲目开始。
 dialog-add-duplicates-title = 已在播放列表中
 dialog-add-duplicates-some = 其中一些歌曲已在 “{ $title }” 中。仍然添加吗？
 dialog-add-duplicates-body =
@@ -64,40 +61,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = 仍然添加
 dialog-skip-duplicates = 跳过重复
-dialog-lyrics-title = 搜索歌词
-dialog-lyrics-field-title = 标题
-dialog-lyrics-hint-title = 歌曲标题
-dialog-lyrics-field-artist = 艺术家
-dialog-lyrics-hint-artist = 艺术家名称
-dialog-lyrics-field-album = 专辑
-dialog-lyrics-hint-album = 可选
-dialog-lyrics-field-duration = 时长
-dialog-lyrics-hint-duration = 例如 3:45
-dialog-lyrics-search = 搜索
-dialog-lyrics-import = 导入文件…
-dialog-lyrics-searching = 正在搜索…
-dialog-lyrics-no-results = 没有找到歌词。试试改标题或艺术家，或导入一个文件。
-dialog-lyrics-import-empty = 该文件里没有可用的歌词。
-dialog-lyrics-import-failed = 无法读取文件：{ $error }
-dialog-lyrics-import-too-large = 该文件作为歌词太大（超过 { $limit } MB）。
-dialog-lyrics-import-not-utf8 = 该文件不是 UTF-8 或 UTF-16 文本，无法当作歌词读取。
-dialog-lyrics-search-failed = 无法连接歌词服务。请检查网络后再试。
-dialog-lyrics-file-filter = 歌词
-lyrics-source-local-file = 本地文件
-dialog-lyrics-lines =
-    { $count ->
-        [one] { $count } 行
-       *[other] { $count } 行
-    }
 dialog-export-playlist = 导出播放列表
 dialog-export-csv = 另存为 CSV…
 dialog-export-json = 另存为 JSON…
 dialog-export-extension = 此格式请使用 .{ $extension } 扩展名。
-
-dialog-move-downloads-title = ytm-rs 现已更名为 Aeri
-dialog-move-downloads-body = 你下载的音乐在旧文件夹中。要移到新文件夹吗？
-dialog-move-downloads-from = 旧文件夹
-dialog-move-downloads-to = 新文件夹
-dialog-move-downloads = 移到 Aeri
-dialog-move-downloads-keep = 保留旧文件夹
-dialog-move-downloads-moving = 正在移动你的音乐…

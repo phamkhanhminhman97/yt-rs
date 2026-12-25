@@ -2,7 +2,7 @@
 //! in a file of their own, e.g. to take to another computer. Only the preferences listed
 //! here go in or come back: never the sign-in, account, cookies, tokens or anything
 //! else from the vault, and not what belongs to this computer (the window's place, the
-//! audio device, the downloads folder, opening at sign-in).
+//! audio device, opening at sign-in).
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -21,44 +21,37 @@ pub const MAX_BYTES: u64 = 1 << 20;
 pub const KEYS: &[&str] = &[
     // Playback
     "autoplay", "double_click_to_play", "smart_shuffle", "shuffle_unplayed_albums", "normalize", "log_volume", "volume_step", "pause_fade", "skip_silence",
-    "pick_up_queue", "resume_on_open", "keep_screen_on", "high_quality", "backup_stream", "music_premium", "play_songs", "show_video", "video_quality",
+    "pick_up_queue", "resume_on_open", "keep_screen_on", "high_quality", "music_premium", "play_songs", "show_video", "video_quality",
     "video_fill", "ambient_light", "animated_covers", "sponsorblock", "gapless", "crossfade", "crossfade_secs", "crossfade_style",
-    "crossfade_skips", "eq", "eq_gains", "eq_no_clip", "crossfeed", "mono", "balance", "tempo", "podcast_speed", "keep_pitch", "reverb_room",
+    "crossfade_skips", "crossfeed", "mono", "balance", "tempo", "podcast_speed", "keep_pitch",
     // Content
     "hide_search_videos", "home_videos", "home_video_widescreen", "hide_explicit", "playlist_suggestions", "podcasts", "comments", "restricted_mode", "content_language", "content_country",
     "hidden_home_sections", "hidden_tracks", "hidden_song_titles", "hidden_artists", "start_page", "youtube_links",
     // Likes and dislikes
     "ratings_player_button", "ratings_list_icons", "ratings_dim_disliked", "ratings_skip_disliked", "ratings_confirm_unlike",
     "ratings_unlike_notices", "ratings_dislike_notices", "ratings_unlike_hold_ms",
-    // Downloads
-    "download_liked", "keep_downloaded_playlists", "kept_cleanup", "download_folder_per_list", "download_folder_per_artist", "download_lyrics", "download_format", "download_opus_only",
     // Storage
     "audio_cache", "audio_cache_gb",
     // Look
     "language", "appearance", "custom_accent", "theme", "font", "accent_controls", "anim_bg", "bg_speed", "bg_brightness",
     "anim_speed", "flat_bg", "flat_color", "glass_on", "classic_titlebar", "reactive_bg", "visualizer", "dim_bright",
     "smooth_scroll", "rubber_band", "seek_knob_always", "quality_badge", "centered_search_bar", "artist_column", "hide_covers", "time_left", "sidebar_collapsed", "np_art",
-    // Lyrics
-    "show_roman", "roman_only", "show_trans", "quick_lyric_scroll", "lyrics_full_rate", "lyric_providers", "lyric_lang", "lyric_fallback_lang", "lyric_skip_languages", "lyric_offset",
-    "lyric_trim_word", "lyric_trim_line", "lyric_scale", "lyric_weight", "lyric_deco_scale", "lyric_look", "lyric_font",
     // Window, mini player, tray
     "close_to_tray", "tray_click_plays", "song_notifications", "media_controls", "auto_mini_on_focus_loss", "mini_pinned",
-    "mini_all_spaces", "mini_lyrics", "mini_translation", "mini_next_line", "mini_lyrics_autohide", "mini_swipe_to_corner", "mini_cover_bg", "mini_pill_extended", "mini_pill_snap", "mini_cover_blur",
+    "mini_all_spaces", "mini_swipe_to_corner", "mini_cover_bg", "mini_pill_snap", "mini_cover_blur",
     "mini_cover_opacity", "mini_pill_opacity",
 ];
 
 /// The preferences saved as a number. The rest are saved as 1 or 0, apart from
 /// `TEXT` and the few that `fits` names.
 const NUMBERS: &[&str] = &[
-    "volume_step", "video_quality", "crossfade_secs", "balance", "bg_speed", "bg_brightness", "lyric_offset", "lyric_trim_word",
-    "lyric_trim_line", "lyric_scale", "lyric_deco_scale", "mini_cover_blur", "mini_cover_opacity", "mini_pill_opacity",
+    "volume_step", "video_quality", "crossfade_secs", "balance", "bg_speed", "bg_brightness", "mini_cover_blur", "mini_cover_opacity", "mini_pill_opacity",
     "ratings_unlike_hold_ms", "audio_cache_gb",
 ];
 /// The preferences saved as a word or a short line of text.
 const TEXT: &[&str] = &[
-    "normalize", "crossfade_style", "crossfeed", "reverb_room", "content_language", "content_country", "start_page", "download_lyrics",
-    "download_format", "language", "appearance", "custom_accent", "theme", "font", "lyric_providers", "lyric_lang", "lyric_fallback_lang", "lyric_skip_languages", "lyric_weight",
-    "lyric_look", "lyric_font",
+    "normalize", "crossfade_style", "crossfeed", "content_language", "content_country", "start_page", "language", "appearance", "custom_accent",
+    "theme", "font",
 ];
 /// No text preference comes close to this long.
 const MAX_TEXT: usize = 1000;
@@ -67,7 +60,6 @@ const MAX_TEXT: usize = 1000;
 fn fits(k: &str, v: &str) -> bool {
     let number = |v: &str| v.parse::<f64>().is_ok_and(f64::is_finite);
     match k {
-        "eq_gains" => v.split(',').all(number),
         "hidden_home_sections" | "hidden_tracks" | "hidden_song_titles" | "hidden_artists" => serde_json::from_str::<serde_json::Value>(v).is_ok(),
         "flat_color" => crate::preset::hex(v).is_some(),
         "anim_speed" => v == "off" || number(v),
@@ -224,17 +216,11 @@ mod tests {
     fn a_file_holds_preferences_and_never_the_account_or_this_computers() {
         let saved: BTreeMap<&str, &str> = BTreeMap::from([
             ("theme", "midnight"),
-            ("lyric_skip_languages", "de,ro"),
-            ("eq_gains", "1,2,3"),
-            ("lyric_pins", "{\"song\":\"pinned\"}"),
-            ("lyric_song_offsets", "{\"song\":0.5}"),
+            ("balance", "-20"),
             ("mini_x11", "1"),
             ("account_cache", "{\"name\":\"Me\"}"),
             ("session", "secret"),
             ("window", "(maximized:true)"),
-            ("download_dir", "D:\\Music"),
-            ("download_default", "Aeri"),
-            ("download_move_asked", "1"),
             ("output_device", "speakers"),
             ("autostart", "tray"),
             ("pinned_a", "wasapi:desk-card"),
@@ -243,20 +229,20 @@ mod tests {
             ("pinned_b_name", "USB Headset"),
         ]);
         let text = export(|k| saved.get(k).map(|v| (*v).to_owned()));
-        for kept_out in ["account_cache", "session", "window", "download_dir", "download_default", "download_move_asked", "output_device", "autostart", "secret", "Me", "lyric_pins", "pinned", "lyric_song_offsets", "mini_x11", "desk-card", "Desk Speakers", "usb-headset", "USB Headset"] {
+        for kept_out in ["account_cache", "session", "window", "output_device", "autostart", "secret", "Me", "pinned", "mini_x11", "desk-card", "Desk Speakers", "usb-headset", "USB Headset"] {
             assert!(!text.contains(kept_out), "{kept_out} is in the file");
         }
         let back = parse(&text).unwrap();
-        assert_eq!(back, BTreeMap::from([("eq_gains".to_owned(), "1,2,3".to_owned()), ("theme".to_owned(), "midnight".to_owned()), ("lyric_skip_languages".to_owned(), "de,ro".to_owned())]));
+        assert_eq!(back, BTreeMap::from([("balance".to_owned(), "-20".to_owned()), ("theme".to_owned(), "midnight".to_owned())]));
     }
 
     #[test]
     fn no_key_outside_the_preferences_is_ever_imported() {
-        let text = r#"{"app":"ytm-rs settings","version":1,"settings":{"theme":"midnight","account_cache":"x","session":"y","volume":"1.0","lastfm_session":"z"}}"#;
+        let text = r#"{"app":"ytm-rs settings","version":1,"settings":{"theme":"midnight","account_cache":"x","session":"y","volume":"1.0","lyric_look":"z"}}"#;
         assert_eq!(parse(text).unwrap(), BTreeMap::from([("theme".to_owned(), "midnight".to_owned())]));
         let never = [
-            "account_cache", "session", "window", "egui", "download_dir", "download_default", "download_move_asked", "output_device", "output_device_name", "autostart",
-            "kept_downloaded", "pinned_playlists", "last_add_playlist", "volume", "resume_points", "lyric_pins", "lyric_song_offsets",
+            "account_cache", "session", "window", "egui", "output_device", "output_device_name", "autostart",
+            "pinned_playlists", "last_add_playlist", "volume", "resume_points",
             "mini_x11", "pinned_a", "pinned_a_name", "pinned_b", "pinned_b_name",
         ];
         for k in KEYS {
@@ -295,7 +281,6 @@ mod tests {
             ("autoplay", "yes"),
             ("crossfade_secs", "NaN"),
             ("balance", "lots"),
-            ("eq_gains", "1,x,3"),
             ("hidden_tracks", "{not json"),
             ("flat_color", "red"),
             ("anim_speed", "fast"),
@@ -303,12 +288,11 @@ mod tests {
         ] {
             assert_eq!(with(k, v), Err(Bad::Value(k.to_owned())), "{k}");
         }
-        assert_eq!(with("lyric_providers", &"x".repeat(MAX_TEXT + 1)), Err(Bad::Value("lyric_providers".to_owned())));
+        assert_eq!(with("font", &"x".repeat(MAX_TEXT + 1)), Err(Bad::Value("font".to_owned())));
         let fine = [
             ("autoplay", "0"),
             ("crossfade_secs", "5"),
             ("bg_speed", "1.25"),
-            ("eq_gains", "0,-3.5,2"),
             ("hidden_tracks", "{}"),
             ("flat_color", "#1a2b3c"),
             ("anim_speed", "off"),
@@ -323,7 +307,7 @@ mod tests {
 
     #[test]
     fn every_preference_is_one_the_app_saves() {
-        let sources = [include_str!("mod.rs"), include_str!("ratings.rs"), include_str!("mini.rs"), include_str!("lyric_prefs.rs")].concat();
+        let sources = [include_str!("mod.rs"), include_str!("ratings.rs"), include_str!("mini.rs")].concat();
         for k in KEYS {
             assert!(sources.contains(&format!("\"{k}\"")), "{k} isn't one of the app's settings");
         }
@@ -333,7 +317,7 @@ mod tests {
         for k in NUMBERS.iter().chain(TEXT) {
             assert!(KEYS.contains(k), "{k}");
         }
-        let special = ["eq_gains", "hidden_home_sections", "hidden_tracks", "hidden_song_titles", "hidden_artists", "flat_color", "anim_speed"];
+        let special = ["hidden_home_sections", "hidden_tracks", "hidden_song_titles", "hidden_artists", "flat_color", "anim_speed"];
         for k in KEYS.iter().filter(|k| !NUMBERS.contains(k) && !TEXT.contains(k) && !special.contains(k)) {
             let flag = [format!("\"{k}\", b("), format!("\"{k}\", if self."), format!("(\"{k}\", self.")];
             assert!(flag.iter().any(|f| sources.contains(f.as_str())), "{k} isn't saved as 1 or 0");

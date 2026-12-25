@@ -38,14 +38,6 @@ status-like-success = « J’aime » ajoutés : { $count }
 status-like-refused = YouTube Music n’a pas accepté la modification. Réessayez dans un instant.
 status-refused-count = Refusés par YouTube Music : { $count }
 status-removed-liked = Retiré des titres aimés
-status-download-batch = Téléchargement de titres : { $count }
-status-download-collection = Téléchargements depuis « { $title } » : { $count }
-status-download-stopped = Téléchargement{ $name } arrêté : { $songs } enregistrés
-status-download-already = Déjà téléchargé
-status-download-name-already = « { $title } » est déjà téléchargé
-status-download-done = Téléchargé{ $name } : { $songs }
-status-download-already-count = { $count } déjà présents
-status-download-fail-count = { $count } n’ont pas pu être téléchargés ({ $details })
 status-play-premium = « { $title } » nécessite YouTube Music Premium
 status-play-sign-in = Connectez-vous pour lire « { $title } »
 status-age-restricted = soumis à une limite d’âge
@@ -71,13 +63,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } auditeur mensuel
    *[other] { $shown } auditeurs mensuels
     }
-status-download-quoted-title = « { $title } »
-status-kept-downloaded = Conservée téléchargée : les titres ajoutés à cette playlist sont aussi téléchargés
-status-not-kept-downloaded = N’est plus conservée téléchargée. Les titres déjà téléchargés restent
-status-kept-cleaned-up = { $count ->
-    [one] 1 titre supprimé, il a quitté une playlist conservée
-   *[other] { $count } titres supprimés, ils ont quitté des playlists conservées
-    }
 status-resumed-at = Reprise là où vous vous étiez arrêté, à { $time }
 status-settings-exported = Paramètres exportés
 status-settings-export-failed = Impossible d’exporter les paramètres : { $error }
@@ -87,10 +72,3 @@ status-settings-from-newer-app = Ces paramètres viennent d’une version plus r
 status-settings-file-empty = Ce fichier de paramètres ne contient aucun paramètre. Rien n’a été modifié.
 status-settings-file-unreadable = Impossible de lire ce fichier. Rien n’a été modifié.
 status-settings-bad-value = Ce fichier de paramètres a une valeur que l’application ne peut pas utiliser pour « { $setting } ». Rien n’a été modifié.
-
-status-downloads-moved = Votre musique est maintenant dans le dossier Aeri
-status-downloads-moved-but = { $count ->
-    [one] { $count } fichier n’a pas pu être déplacé et reste dans l’ancien dossier
-   *[other] { $count } fichiers n’ont pas pu être déplacés et restent dans l’ancien dossier
-}
-status-downloads-not-moved = Votre musique n’a pas pu être déplacée. Elle est toujours dans l’ancien dossier.

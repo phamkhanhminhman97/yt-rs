@@ -46,13 +46,10 @@ dialog-no-credits = У YouTube Music немає відомостей про ав
 dialog-credits-failed = Не вдалося завантажити відомості про авторів.
 dialog-delete-playlist-body = Список «{ $title }» буде видалено з вашої бібліотеки YouTube Music. Цю дію неможливо скасувати.
 dialog-delete-upload-body = Трек «{ $title }» буде видалено з ваших завантажень на YouTube Music. Цю дію неможливо скасувати.
-dialog-download-count = Завантажити ({ $count })
 dialog-edit-playlist = Змінити список відтворення
 dialog-picture = Зображення
 dialog-change-picture = Змінити зображення
 dialog-remove-picture = Видалити
-dialog-download-body = Лишилося завантажити: { $count }. Завантаження відбувається у фоновому режимі, починаючи з поточного треку.
-dialog-download-collection-body = Лишилося завантажити з «{ $title }»: { $count }. Завантаження відбувається у фоновому режимі, починаючи з поточного треку.
 dialog-add-duplicates-title = Уже в списку відтворення
 dialog-add-duplicates-some = Частина цих треків уже є в «{ $title }». Додати все одно?
 dialog-add-duplicates-body =
@@ -73,41 +70,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = Додати все одно
 dialog-skip-duplicates = Пропустити дублікати
-dialog-lyrics-title = Пошук тексту
-dialog-lyrics-field-title = Назва
-dialog-lyrics-hint-title = Назва треку
-dialog-lyrics-field-artist = Виконавець
-dialog-lyrics-hint-artist = Ім’я виконавця
-dialog-lyrics-field-album = Альбом
-dialog-lyrics-hint-album = Необов’язково
-dialog-lyrics-field-duration = Тривалість
-dialog-lyrics-hint-duration = напр. 3:45
-dialog-lyrics-search = Пошук
-dialog-lyrics-import = Імпортувати файл…
-dialog-lyrics-searching = Пошук…
-dialog-lyrics-no-results = Текст не знайдено. Спробуйте змінити назву чи виконавця або імпортуйте файл.
-dialog-lyrics-import-empty = У цьому файлі немає придатного тексту.
-dialog-lyrics-import-failed = Не вдалося прочитати файл: { $error }
-dialog-lyrics-import-too-large = Цей файл завеликий для тексту (понад { $limit } МБ).
-dialog-lyrics-import-not-utf8 = Цей файл не в кодуванні UTF-8 або UTF-16, тож його не можна прочитати як текст.
-dialog-lyrics-search-failed = Не вдалося зв’язатися зі службами текстів. Перевірте з’єднання і спробуйте ще раз.
-dialog-lyrics-file-filter = Текст
-lyrics-source-local-file = Локальний файл
-dialog-lyrics-lines = { $count ->
-    [one] { $count } рядок
-    [few] { $count } рядки
-    [many] { $count } рядків
-   *[other] { $count } рядка
-    }
 dialog-export-playlist = Експорт списку відтворення
 dialog-export-csv = Зберегти як CSV…
 dialog-export-json = Зберегти як JSON…
 dialog-export-extension = Використовуйте розширення .{ $extension } для цього формату.
-
-dialog-move-downloads-title = ytm-rs тепер називається Aeri
-dialog-move-downloads-body = Завантажена музика лежить у старій папці. Перемістити її до нової?
-dialog-move-downloads-from = Стара папка
-dialog-move-downloads-to = Нова папка
-dialog-move-downloads = Перемістити до Aeri
-dialog-move-downloads-keep = Залишити стару папку
-dialog-move-downloads-moving = Музика переміщується…

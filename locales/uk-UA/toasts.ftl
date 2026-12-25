@@ -7,6 +7,3 @@ likes-removed = { $count ->
     [many] Знято { $count } вподобайок
    *[other] Знято { $count } вподобайки
 }
-
-toast-lyrics-saved = Текст збережено
-toast-lyrics-reset-failed = Не вдалося скинути текст

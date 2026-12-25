@@ -38,14 +38,6 @@ status-like-success = לייקים שנוספו: { $count }
 status-like-refused = YouTube Music לא אישר את השינוי. אפשר לנסות שוב בעוד זמן מה.
 status-refused-count = YouTube Music סירב: { $count }
 status-removed-liked = הוסר מהשירים שאהבתי
-status-download-batch = רצועות בהורדה: { $count }
-status-download-collection = מוריד מתוך “{ $title }”: { $count }
-status-download-stopped = ההורדה{ $name } נעצרה: { $songs } נשמרו
-status-download-already = כבר הורד
-status-download-name-already = “{ $title }” כבר הורד
-status-download-done = ההורדה{ $name } הסתיימה: { $songs }
-status-download-already-count = { $count } כבר קיימים
-status-download-fail-count = לא ניתן להוריד { $count } ({ $details })
 status-play-premium = “{ $title }” דורש YouTube Music Premium
 status-play-sign-in = יש להתחבר כדי להפעיל את “{ $title }”
 status-age-restricted = מוגבל לפי גיל
@@ -76,14 +68,6 @@ status-monthly-audience = { $count ->
     [two] שני מאזינים חודשיים
    *[other] { $shown } מאזינים חודשיים
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = נשמר כהורדה: שירים שנוספים לפלייליסט הזה יורדו גם הם
-status-not-kept-downloaded = כבר לא נשמר כהורדה. שירים שכבר הורדו יישארו
-status-kept-cleaned-up = { $count ->
-    [one] נמחק שיר אחד שיצא מפלייליסט שנשמר
-    [two] נמחקו שני שירים שיצאו מפלייליסטים שנשמרו
-   *[other] נמחקו { $count } שירים שיצאו מפלייליסטים שנשמרו
-    }
 status-resumed-at = ממשיכים מהמקום שבו הפסקת, ב-{ $time }
 status-settings-exported = ההגדרות יוצאו
 status-settings-export-failed = לא ניתן לייצא את ההגדרות: { $error }
@@ -93,11 +77,3 @@ status-settings-from-newer-app = ההגדרות האלה מגרסה חדשה י�
 status-settings-file-empty = בקובץ ההגדרות הזה אין הגדרות. שום דבר לא השתנה.
 status-settings-file-unreadable = לא ניתן לקרוא את הקובץ הזה. שום דבר לא השתנה.
 status-settings-bad-value = בקובץ ההגדרות הזה יש ערך שהאפליקציה לא יכולה להשתמש בו עבור “{ $setting }”. שום דבר לא השתנה.
-
-status-downloads-moved = המוזיקה שלך נמצאת עכשיו בתיקייה Aeri
-status-downloads-moved-but = { $count ->
-    [one] לא היה אפשר להעביר קובץ אחד, והוא עדיין בתיקייה הישנה
-    [two] לא היה אפשר להעביר שני קבצים, והם עדיין בתיקייה הישנה
-   *[other] לא היה אפשר להעביר { $count } קבצים, והם עדיין בתיקייה הישנה
-}
-status-downloads-not-moved = לא היה אפשר להעביר את המוזיקה. היא עדיין בתיקייה הישנה.

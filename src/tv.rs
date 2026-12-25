@@ -1,6 +1,6 @@
-//! Signed-in `/player` call as YouTube's TV app, for accounts without Premium: YouTube
-//! answers it where it asks the visionOS client to sign in, its stream URLs need no PO
-//! token, and it takes a fraction of a second where yt-dlp takes several.
+//! Signed-in `/player` call as YouTube's TV app, for what the visionOS client is asked to
+//! sign in for (age-restricted videos, mostly): YouTube answers it, and its stream URLs need
+//! no PO token.
 //!
 //! The URLs carry the challenges [`crate::jsc`] solves, with the TV clients' own player
 //! script. Without Premium they come with the ads the TV app would play first, and
@@ -12,7 +12,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 
-use crate::innertube::{Refused, Stream, Want};
+use crate::innertube::{Refused, Stream, VideoStream, Want};
 use crate::jsc::{Player, Solver};
 use crate::locale::ENGLISH;
 use crate::webmusic::{self, Session};
@@ -47,6 +47,23 @@ pub struct Found {
 
 /// The audio of `video_id` for `want`. `player`: the TV script's (`Script::Tv`).
 pub async fn audio_stream(http: &reqwest::Client, session: &Session, visitor: &str, solver: &Solver, player: &Player, video_id: &str, want: Want) -> anyhow::Result<Found> {
+    Ok(stream(http, session, visitor, solver, player, video_id, |resp| playable(resp, want)).await?.0)
+}
+
+/// The picture of `video_id`, at most `max_height` tall (yt-rs), and when it may be fetched
+/// (Unix time, s), after the ads before it.
+pub async fn video_stream(http: &reqwest::Client, session: &Session, visitor: &str, solver: &Solver, player: &Player, video_id: &str, max_height: u32) -> anyhow::Result<(VideoStream, Option<f64>)> {
+    let picture = |resp: &Value| {
+        let formats = open_formats(resp)?;
+        crate::innertube::pick_video(&formats, max_height.into()).cloned().ok_or_else(|| anyhow::anyhow!("no H.264 video with a URL in the answer"))
+    };
+    let (found, format) = stream(http, session, visitor, solver, player, video_id, picture).await?;
+    let file = crate::innertube::video_file(&format, found.stream.url, found.user_agent).ok_or_else(|| anyhow::anyhow!("the answer doesn't say where the video's index is"))?;
+    Ok((file, found.available_at))
+}
+
+/// The format `pick` takes from the first TV's answer that has one, at a URL that opens.
+async fn stream(http: &reqwest::Client, session: &Session, visitor: &str, solver: &Solver, player: &Player, video_id: &str, pick: impl Fn(&Value) -> anyhow::Result<Value>) -> anyhow::Result<(Found, Value)> {
     let mut last = None;
     for tv in &TVS {
         let t = Instant::now();
@@ -54,7 +71,7 @@ pub async fn audio_stream(http: &reqwest::Client, session: &Session, visitor: &s
         let asked = t.elapsed();
         let ads = ads(&resp);
         let available_at = (ads > 0.0).then(|| SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs_f64().ceil() + ads);
-        let format = match playable(&resp, want) {
+        let format = match pick(&resp) {
             Ok(f) => f,
             Err(e) => {
                 log::info!("TV ({}): {video_id}: {e:#} (asked in {} ms)", tv.name, asked.as_millis());
@@ -65,7 +82,7 @@ pub async fn audio_stream(http: &reqwest::Client, session: &Session, visitor: &s
         let t = Instant::now();
         let stream = webmusic::solved(solver, player, &resp, &format).await?;
         log::info!("TV ({}): {video_id} itag {} ({} kbps), asked in {} ms, solved in {} ms, {ads:.1} s of ads first", tv.name, stream.itag, stream.bitrate.unwrap_or(0) / 1000, asked.as_millis(), t.elapsed().as_millis());
-        return Ok(Found { stream, user_agent: tv.user_agent, available_at });
+        return Ok((Found { stream, user_agent: tv.user_agent, available_at }, format));
     }
     Err(last.unwrap_or_else(|| anyhow::anyhow!("no TV to ask")))
 }
@@ -101,8 +118,8 @@ fn body(tv: &Tv, visitor: &str, video_id: &str, sts: u32) -> Value {
     })
 }
 
-/// The format to play from an answer, if there's one with a URL and without DRM.
-fn playable(resp: &Value, want: Want) -> anyhow::Result<Value> {
+/// The answer's formats, or what it says instead of having any.
+fn formats(resp: &Value) -> anyhow::Result<&[Value]> {
     let status = &resp["playabilityStatus"];
     if status["status"] != "OK" {
         return Err(Refused {
@@ -112,13 +129,22 @@ fn playable(resp: &Value, want: Want) -> anyhow::Result<Value> {
         }
         .into());
     }
-    let sd = &resp["streamingData"];
-    let formats = sd["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default();
+    Ok(resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default())
+}
+
+/// The ones with a URL and without DRM.
+fn open_formats(resp: &Value) -> anyhow::Result<Vec<Value>> {
+    Ok(formats(resp)?.iter().filter(|f| f["drmFamilies"].is_null() && (f["url"].is_string() || f["signatureCipher"].is_string())).cloned().collect())
+}
+
+/// The audio to play from an answer, if there's one with a URL and without DRM.
+fn playable(resp: &Value, want: Want) -> anyhow::Result<Value> {
+    let formats = formats(resp)?;
     anyhow::ensure!(webmusic::pick_format(formats, want).is_some(), "no audio in the answer");
     let open: Vec<Value> = formats.iter().filter(|f| f["drmFamilies"].is_null()).cloned().collect();
     anyhow::ensure!(webmusic::pick_format(&open, want).is_some(), "only audio with DRM");
-    let with_url: Vec<Value> = open.into_iter().filter(|f| f["url"].is_string() || f["signatureCipher"].is_string()).collect();
-    webmusic::pick_format(&with_url, want).cloned().ok_or_else(|| anyhow::anyhow!("audio without URLs{}", if sd["serverAbrStreamingUrl"].is_string() { " (SABR only)" } else { "" }))
+    let sabr = if resp["streamingData"]["serverAbrStreamingUrl"].is_string() { " (SABR only)" } else { "" };
+    webmusic::pick_format(&open_formats(resp)?, want).cloned().ok_or_else(|| anyhow::anyhow!("audio without URLs{sabr}"))
 }
 
 /// How long the ads before the song run (s), until they can be skipped where they can.
@@ -218,7 +244,7 @@ pub fn turned_away(e: &anyhow::Error) -> bool {
 const REFUSALS: u32 = 3;
 
 /// How long it's left out then: failing for this account or network altogether, every
-/// song would wait for it, ads and all, before yt-dlp.
+/// song would wait for it, ads and all.
 const REST: Duration = Duration::from_secs(10 * 60);
 
 /// How the TV player has done lately, for every song together.
@@ -280,6 +306,30 @@ mod tests {
         assert!(why(&ok(json!([]))).contains("no audio"));
         let refused = json!({"playabilityStatus": {"status": "UNPLAYABLE", "reason": "The page needs to be reloaded."}});
         assert!(playable(&refused, Want::Play).unwrap_err().is::<Refused>());
+    }
+
+    #[test]
+    fn a_picture_is_the_tallest_h264_with_a_url() {
+        let video = |itag: u32, height: u32, more: Value| {
+            let mut f = json!({"itag": itag, "mimeType": "video/mp4; codecs=\"avc1.640028\"", "width": height * 16 / 9, "height": height, "contentLength": "9000", "initRange": {"start": "0", "end": "700"}, "indexRange": {"start": "701", "end": "900"}});
+            f.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            f
+        };
+        let resp = json!({"playabilityStatus": {"status": "OK"}, "streamingData": {"adaptiveFormats": [
+            video(137, 1080, json!({"signatureCipher": "s=1"})),
+            video(136, 720, json!({"url": "https://a/136"})),
+            video(299, 1080, json!({"url": "https://a/299", "drmFamilies": ["WIDEVINE"]})),
+            video(135, 480, json!({})),
+        ]}});
+        let open = open_formats(&resp).unwrap();
+        let pick = |most| crate::innertube::pick_video(&open, most).cloned();
+        assert_eq!(pick(1080).unwrap()["itag"], 137);
+        assert_eq!(pick(720).unwrap()["itag"], 136);
+        assert!(pick(480).is_none());
+        // Its URL is the solved one, not the answer's.
+        let file = crate::innertube::video_file(&pick(1080).unwrap(), "https://solved/".into(), "TV").unwrap();
+        assert_eq!((file.url.as_str(), file.height, file.size, file.init_end, file.index, file.user_agent.as_str()), ("https://solved/", 1080, Some(9000), 700, (701, 900), "TV"));
+        assert!(open_formats(&json!({"playabilityStatus": {"status": "UNPLAYABLE"}})).unwrap_err().is::<Refused>());
     }
 
     #[test]

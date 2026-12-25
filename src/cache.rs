@@ -1,6 +1,6 @@
 //! What Settings › Storage clears: what the app fetched and keeps only to be quicker, all
-//! of which it fetches again when needed. Sign-in, settings, downloads (and their lyrics),
-//! the helpers playback runs on, and logs stay. Also how the caches in it write and trim.
+//! of which it fetches again when needed. Sign-in, settings, the helpers playback runs on,
+//! and logs stay. Also how the caches in it write and trim.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -11,12 +11,12 @@ use std::time::{Duration, SystemTime};
 const DIRS: &[&str] = &[
     // Covers and thumbnails, kept so the next launch shows them at once.
     "thumbs",
-    // Romanized and translated lyrics.
+    // From versions that showed lyrics (yt-rs).
     "translations",
-    // Lyrics fetched for songs, kept so a replay or restart doesn't ask again.
     "lyrics_cache",
-    // The browser profile the lyrics check runs in (its token, `lyrics_jwt`, stays).
     "webview-lyrics",
+    // The Node.js that yt-dlp ran on, from versions that used it (yt-rs).
+    "node",
     // Updates downloaded by versions that updated themselves.
     "updates",
     // Error reports from versions up to 0.2.11.
@@ -25,17 +25,27 @@ const DIRS: &[&str] = &[
     crate::audio_cache::DIR,
 ];
 
+/// Files of versions that used yt-dlp, which nothing runs any more (yt-rs).
+const FILES: &[&str] = &["yt-dlp", "qjs"];
+
 /// Bytes the cache takes up.
 pub fn size(data_dir: &Path) -> u64 {
-    DIRS.iter().map(|d| dir_size(&data_dir.join(d))).sum()
+    let files: u64 = FILES.iter().filter_map(|f| std::fs::metadata(data_dir.join(f)).ok()).map(|m| m.len()).sum();
+    files + DIRS.iter().map(|d| dir_size(&data_dir.join(d))).sum::<u64>()
 }
 
-/// Delete the cache. Files in use (the
-/// lyrics check's window, if it's open) are skipped. Returns the bytes freed.
+/// Delete the cache. Files in use are skipped. Returns the bytes freed.
 pub fn clear(data_dir: &Path) -> u64 {
     // Songs finishing now aren't written back after it.
     crate::audio_cache::bump_epoch(data_dir);
-    DIRS.iter().map(|d| clear_dir(&data_dir.join(d))).sum()
+    let files: u64 = FILES
+        .iter()
+        .filter_map(|f| {
+            let (path, meta) = (data_dir.join(f), std::fs::metadata(data_dir.join(f)).ok()?);
+            std::fs::remove_file(path).ok().map(|()| meta.len())
+        })
+        .sum();
+    files + DIRS.iter().map(|d| clear_dir(&data_dir.join(d))).sum::<u64>()
 }
 
 pub fn dir_size(dir: &Path) -> u64 {

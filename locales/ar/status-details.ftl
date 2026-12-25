@@ -44,14 +44,6 @@ status-like-success = الإعجابات المضافة: { $count }
 status-like-refused = لم يقبل YouTube Music هذا التغيير. حاول مرة أخرى بعد قليل.
 status-refused-count = رفض YouTube Music: { $count }
 status-removed-liked = تمت الإزالة من الأغاني التي أعجبتك
-status-download-batch = جارٍ تنزيل المقاطع الصوتية: { $count }
-status-download-collection = جارٍ التنزيل من «{ $title }»: { $count }
-status-download-stopped = تم إيقاف تنزيل{ $name }: تم حفظ { $songs }
-status-download-already = تم التنزيل مسبقاً
-status-download-name-already = «{ $title }» منزّل مسبقاً
-status-download-done = تم تنزيل{ $name }: { $songs }
-status-download-already-count = { $count } موجودة مسبقاً
-status-download-fail-count = تعذّر تنزيل { $count } ({ $details })
 status-play-premium = يتطلب «{ $title }» اشتراك YouTube Music Premium
 status-play-sign-in = سجّل الدخول لتشغيل «{ $title }»
 status-age-restricted = المحتوى مقيّد بفئة عمرية
@@ -97,17 +89,6 @@ status-monthly-audience = { $count ->
     [many] { $shown } مستمعاً شهرياً
    *[other] { $shown } مستمع شهري
     }
-status-download-quoted-title = «{ $title }»
-status-kept-downloaded = يبقى منزَّلاً: الأغاني التي تُضاف إلى قائمة التشغيل هذه تُنزَّل أيضاً
-status-not-kept-downloaded = لم يعد يبقى منزَّلاً. الأغاني المنزَّلة من قبل تبقى
-status-kept-cleaned-up = { $count ->
-    [zero] لم تُحذف أي أغنية غادرت قائمة تشغيل محفوظة
-    [one] حُذفت أغنية واحدة غادرت قائمة تشغيل محفوظة
-    [two] حُذفت أغنيتان غادرتا قوائم تشغيل محفوظة
-    [few] حُذفت { $count } أغانٍ غادرت قوائم تشغيل محفوظة
-    [many] حُذفت { $count } أغنية غادرت قوائم تشغيل محفوظة
-   *[other] حُذفت { $count } أغنية غادرت قوائم تشغيل محفوظة
-    }
 status-resumed-at = المتابعة من حيث توقفت، عند { $time }
 status-settings-exported = تم تصدير الإعدادات
 status-settings-export-failed = تعذّر تصدير الإعدادات: { $error }
@@ -117,14 +98,3 @@ status-settings-from-newer-app = تلك الإعدادات من إصدار أح�
 status-settings-file-empty = لا يحتوي ملف الإعدادات ذلك على إعدادات. لم يتغيّر شيء.
 status-settings-file-unreadable = تعذّرت قراءة ذلك الملف. لم يتغيّر شيء.
 status-settings-bad-value = يحتوي ملف الإعدادات ذلك على قيمة لا يستطيع التطبيق استخدامها لـ «{ $setting }». لم يتغيّر شيء.
-
-status-downloads-moved = أصبحت الموسيقى الآن في مجلد Aeri
-status-downloads-moved-but = { $count ->
-    [zero] لم يتبقَّ أي ملف في المجلد القديم
-    [one] تعذّر نقل ملف واحد، وما زال في المجلد القديم
-    [two] تعذّر نقل ملفين، وما زالا في المجلد القديم
-    [few] تعذّر نقل { $count } ملفات، وما زالت في المجلد القديم
-    [many] تعذّر نقل { $count } ملفًا، وما زالت في المجلد القديم
-   *[other] تعذّر نقل { $count } ملف، وما زالت في المجلد القديم
-}
-status-downloads-not-moved = تعذّر نقل الموسيقى. ما زالت في المجلد القديم.

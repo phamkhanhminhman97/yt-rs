@@ -21,7 +21,7 @@ impl Format {
             Self::Csv => ("CSV", "csv"),
             Self::Json => ("JSON", "json"),
         };
-        let name = crate::downloads::safe_name(title, 100);
+        let name = safe_name(title, 100);
         let name = if name.is_empty() { crate::tr!("transfer-playlist") } else { &name };
         let path = crate::ui::picking(|| rfd::FileDialog::new()
             .set_title(crate::tr!("dialog-export-playlist"))
@@ -56,6 +56,32 @@ impl Format {
             let _ = std::fs::remove_file(&temp);
         }
         result
+    }
+}
+
+/// `name` safe as a Windows file or folder name, of at most `max` characters (and 200
+/// bytes, for Linux's 255 with room for " (2).webm.part"): none that Windows refuses, no dot or space at the end, and not a name it keeps for devices
+/// (`CON`, `NUL`, `COM1`, …). Empty when nothing's left.
+fn safe_name(name: &str, max: usize) -> String {
+    let clean: String = name.chars().map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '_' } else { c }).collect();
+    let mut bytes = 0;
+    let clean: String = clean.trim().chars().take(max).take_while(|c| {
+        bytes += c.len_utf8();
+        bytes <= 200
+    }).collect();
+    let clean = clean.trim_end_matches(['.', ' ']);
+    // Windows goes by the part before the first dot ("nul.m4a" is NUL too).
+    let base = clean.split('.').next().unwrap_or_default();
+    let device = base.trim_end().to_ascii_uppercase();
+    let numbered = |p: &str| {
+        device.strip_prefix(p).is_some_and(|n| {
+            let mut c = n.chars();
+            matches!((c.next(), c.next()), (Some('1'..='9' | '¹' | '²' | '³'), None))
+        })
+    };
+    match matches!(device.as_str(), "CON" | "PRN" | "AUX" | "NUL") || numbered("COM") || numbered("LPT") {
+        true => format!("{base}_{}", &clean[base.len()..]),
+        false => clean.to_owned(),
     }
 }
 
@@ -159,6 +185,24 @@ fn formula_like(cell: &str) -> bool {
 mod tests {
     use super::*;
     use crate::model::Link;
+
+    #[test]
+    fn folder_names_are_safe_on_windows() {
+        assert_eq!(safe_name("Drama: Act I?", 100), "Drama_ Act I_");
+        assert_eq!(safe_name("  Mix.  ", 100), "Mix");
+        assert_eq!(safe_name("nul", 100), "nul_");
+        assert_eq!(safe_name("con. air", 100), "con_. air");
+        assert_eq!(safe_name("COM3", 100), "COM3_");
+        assert_eq!(safe_name("COM0", 100), "COM0");
+        assert_eq!(safe_name("com¹", 100), "com¹_");
+        // Long names in a script of wide letters stay within 200 bytes.
+        assert_eq!(safe_name(&"漢".repeat(90), 100).len(), 198);
+        assert_eq!(safe_name("Console", 100), "Console");
+        // Cut short, it doesn't end in a space or a dot either.
+        assert_eq!(safe_name("ab. cd", 4), "ab");
+        assert_eq!(safe_name("???", 100), "___");
+        assert_eq!(safe_name(" . ", 100), "");
+    }
 
     #[test]
     fn csv_preserves_unicode_quotes_commas_and_line_breaks() {

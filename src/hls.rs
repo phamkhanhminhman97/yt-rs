@@ -1,5 +1,5 @@
 //! HLS audio comes as Apple's packed audio (an ID3 timestamp followed by ADTS
-//! frames) or as AAC multiplexed into Safari's MPEG-TS video segments.
+//! frames).
 //!
 //! The visionOS player's progressive URLs are refused past 1 MiB where YouTube asks
 //! that client for a PO token (an experiment some networks get, Oct 2026); its HLS
@@ -8,7 +8,7 @@
 
 mod transport;
 
-pub(crate) use transport::{AccessUnit, unpack_audio, unpack_video};
+pub(crate) use transport::{AccessUnit, unpack_video};
 
 use std::num::NonZero;
 use std::ops::Range;
@@ -25,7 +25,6 @@ use crate::stream::StreamReader;
 
 pub(crate) struct MediaPlaylist {
     pub segments: Vec<(f64, String)>,
-    pub duration: f64,
 }
 
 pub(crate) fn media_playlist(base: &reqwest::Url, text: &str) -> anyhow::Result<MediaPlaylist> {
@@ -48,22 +47,7 @@ pub(crate) fn media_playlist(base: &reqwest::Url, text: &str) -> anyhow::Result<
     }
     anyhow::ensure!(pending.is_none(), "HLS duration has no segment");
     anyhow::ensure!(duration.is_finite() && duration > 0.0, "empty HLS playlist");
-    Ok(MediaPlaylist { segments, duration })
-}
-
-pub(crate) async fn safari_playlist(http: &reqwest::Client, url: &str, ua: &str) -> anyhow::Result<(Vec<(f64, String)>, u64)> {
-    let response = http.get(url).header("User-Agent", ua).timeout(Duration::from_secs(8))
-        .send().await.and_then(reqwest::Response::error_for_status).map_err(reqwest::Error::without_url)?;
-    let base = response.url().clone();
-    let text = response.text().await.map_err(reqwest::Error::without_url)?;
-    anyhow::ensure!(text.lines().any(|line| line.trim() == "#EXT-X-ENDLIST"), "Safari returned an unfinished HLS playlist");
-    anyhow::ensure!(!text.lines().map(str::trim).any(|line| {
-        line.starts_with("#EXT-X-MAP:") || line.starts_with("#EXT-X-BYTERANGE:")
-            || line.strip_prefix("#EXT-X-KEY:").is_some_and(|key| key != "METHOD=NONE")
-    }), "unsupported Safari HLS playlist");
-    let playlist = media_playlist(&base, &text)?;
-    let duration_ms = (playlist.duration * 1000.0).round() as u64;
-    Ok((playlist.segments, duration_ms))
+    Ok(MediaPlaylist { segments })
 }
 
 /// AAC's sample rates, by ADTS index.
@@ -347,7 +331,6 @@ mod tests {
         let media = "#EXTM3U\n#EXT-X-TARGETDURATION:7\n#EXTINF:7.0,\nhttps://s/0\n#EXTINF:7.0,\n1\n#EXTINF:5.04,\n/2\n#EXT-X-ENDLIST\n";
         let playlist = media_playlist(&base, media).unwrap();
         assert_eq!(playlist.segments, vec![(0.0, "https://s/0".to_owned()), (7.0, "https://s/1".to_owned()), (14.0, "https://s/2".to_owned())]);
-        assert_eq!(playlist.duration, 19.04);
     }
 
     #[test]
@@ -358,45 +341,6 @@ mod tests {
             "#EXTM3U\n#EXTINF:7,\na.ts\n#EXTINF:2,\n#EXT-X-ENDLIST",
         ] {
             assert!(media_playlist(&base, playlist).is_err());
-        }
-    }
-
-    /// With a signed-in profile, exercise the Safari stream used when a bot check
-    /// blocks the main player. Both tracks must play past 1:00 and reach the end.
-    /// `YTM_DATA_DIR=<profile> cargo test -- --ignored safari_hls_stream_live --nocapture`
-    #[tokio::test]
-    #[ignore]
-    async fn safari_hls_stream_live() {
-        use crate::{proxy, stream, webmusic, ytdlp};
-        use rodio::Source;
-
-        let dir = std::path::PathBuf::from(std::env::var_os("YTM_DATA_DIR").expect("a signed-in test profile"));
-        proxy::init(&dir);
-        let session = webmusic::Session::load(&dir).expect("a saved YouTube session");
-        let http = proxy::http();
-        for video_id in ["at-CzwFMJ7Y", "piSqk_okurY"] {
-            let meta = ytdlp::resolve(&http, &dir, &session.cookie, video_id, ytdlp::Format::SafariHls, &|| false).await.unwrap();
-            let (segments, duration_ms) = safari_playlist(&http, &meta.url, &meta.user_agent).await.unwrap();
-            let (starts, urls) = segments.into_iter().unzip();
-            let shared = stream::Shared::segmented(starts, duration_ms, None, false);
-            stream::download(http.clone(), stream::Media::TransportStream(urls), meta.user_agent, shared.clone(), None).await;
-            assert!(shared.error().is_none(), "{video_id}: {:?}", shared.error());
-            assert!(shared.is_complete(), "{video_id}: incomplete audio");
-
-            let mut source = stream::decoder(shared.clone(), true).unwrap();
-            let samples_per_second = f64::from(source.channels().get()) * f64::from(source.sample_rate().get());
-            let (count, energy) = source.by_ref().fold((0, 0.0), |(count, energy), sample| (count + 1, energy + f64::from(sample).powi(2)));
-            let decoded_secs = f64::from(count) / samples_per_second;
-            println!("{video_id}: {decoded_secs:.3} s decoded of {duration_ms} ms");
-            assert!((decoded_secs - duration_ms as f64 / 1000.0).abs() < 0.25);
-            assert!(energy / f64::from(count) > 0.0001);
-            drop(source);
-
-            let mut source = stream::decoder(shared, true).unwrap();
-            source.try_seek(Duration::from_secs(80)).unwrap();
-            let remaining = source.count() as f64 / samples_per_second;
-            println!("{video_id}: {remaining:.3} s decoded after seeking to 80 s");
-            assert!((remaining - (decoded_secs - 80.0)).abs() < 0.25);
         }
     }
 

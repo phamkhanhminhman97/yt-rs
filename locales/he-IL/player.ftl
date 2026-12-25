@@ -23,35 +23,6 @@ player-related = קשור
 player-loading-related = טוען תוכן קשור…
 player-no-related = אין תוכן קשור לשיר הזה
 player-related-load-failed = לא ניתן לטעון מוזיקה קשורה
-player-no-lyrics = אין מילים לשיר הזה
-player-video-lyrics = המילים מסונכרנות לשיר: יש לעבור ל"שיר"
-player-loading-lyrics = טוען מילים…
-player-resume-autoscroll = המשך גלילה אוטומטית
-player-lyrics-unsynced = המילים האלה אינן מסונכרנות
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = העתקת שורה
-player-copy-lyrics = העתקת מילים
-player-lyric-line-copied = השורה הועתקה
-player-lyrics-copied = המילים הועתקו
-player-sync-syllable = מסונכרן לפי הברה
-player-sync-word = מסונכרן לפי מילה
-player-sync-line = מסונכרן לפי שורה
-player-sync-none = לא מסונכרן
-player-lyrics-source = מקור המילים
-player-only-lyrics-source = מקור המילים · נמצא רק אחד
-player-lyrics-source-name = מקור המילים: { $name }
-player-lyrics-original-retimed = סנכרון לפי המקור
-player-lyrics-from-unison = מילים מ-Unison
-player-lyrics-submitted-by = נשלח על ידי { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = נכתב על ידי { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = נכתב על ידי { $names } ו-{ $last }
-player-timing = סנכרון
-player-lyrics-later = מילים מאוחר יותר (+0.1 s)
-player-lyrics-earlier = מילים מוקדם יותר (−0.1 s)
-player-timing-reset = סנכרון המילים של השיר הזה. לחיצה כפולה לאיפוס.
-player-translation-language = תרגום · { $language }
 player-nothing-playing = שום דבר לא מתנגן
 player-full-window = חלון מלא
 player-more = יותר
@@ -64,7 +35,6 @@ player-pitch-semitones =
         [two] שני חצאי טון ({ $pitch })
        *[other] { $pitch } חצאי טון
     }
-player-reverb-amount = הדהוד { $percent }%
 player-playing-playlist = מתנגן מפלייליסט
 player-playing-album = מתנגן מאלבום
 player-playing-artist = מתנגן מאומן
@@ -88,5 +58,3 @@ player-sleep-timer = טיימר שינה
 player-sleep-off = כבוי
 player-sleep-minutes = { $minutes } דק׳
 player-sleep-song-end = סוף השיר
-player-search-lyrics = חיפוש מילים…
-player-reset-lyrics = חזרה למילים האוטומטיות

@@ -26,7 +26,6 @@ mod deeplink;
 mod destination;
 #[cfg(target_os = "macos")]
 mod dock_icon;
-mod downloads;
 mod hotkeys;
 mod images;
 mod innertube;
@@ -37,15 +36,10 @@ mod hook;
 mod login;
 mod link;
 mod locale;
-mod lyrics;
-mod lyrics_cache;
 #[cfg(target_os = "macos")]
 mod macos;
-mod m4a;
-mod mp3;
 mod media;
 mod model;
-mod node;
 mod notify;
 mod occluded;
 mod open;
@@ -57,16 +51,14 @@ mod sponsorblock;
 mod stream;
 mod theme;
 mod themes_site;
-mod translate;
 mod tray;
 mod trim;
 mod tube;
-mod turnstile;
 mod tv;
 mod ui;
 mod video;
+mod wait;
 mod webmusic;
-mod ytdlp;
 mod ytm;
 mod vault;
 mod ytmapi;
@@ -99,23 +91,17 @@ fn main() -> eframe::Result {
     }
     // A relaunch: let the copy that started this one finish exiting.
     install::wait_for_predecessor();
-    // Child-process modes for the webview windows (see login.rs / turnstile.rs).
+    // Child-process modes for the webview windows (see login.rs).
     let mut args = std::env::args_os().skip(1);
-    if let (Some(flag), Some(dir)) = (args.next(), args.next()) {
-        if flag == login::FLAG || flag == turnstile::FLAG {
-            // The parent hands its proxy setting down through the environment.
-            proxy::init(std::path::Path::new(""));
-            let language = args.next().and_then(|arg| arg.into_string().ok());
-            i18n::init(language.as_deref());
-        }
-        if flag == login::FLAG {
-            login::child_main(dir.into());
-            return Ok(());
-        }
-        if flag == turnstile::FLAG {
-            turnstile::child_main(dir.into());
-            return Ok(());
-        }
+    if let (Some(flag), Some(dir)) = (args.next(), args.next())
+        && flag == login::FLAG
+    {
+        // The parent hands its proxy setting down through the environment.
+        proxy::init(std::path::Path::new(""));
+        let language = args.next().and_then(|arg| arg.into_string().ok());
+        i18n::init(language.as_deref());
+        login::child_main(dir.into());
+        return Ok(());
     }
     // A link (a video, song, album, artist or playlist on YouTube or YouTube Music):
     // hand it to the running instance if there is one, else open it once this one is up.

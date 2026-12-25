@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = प्लेबैक
-settings-lyrics = गाने के बोल
 settings-appearance = दिखावट
 settings-account = खाता
 settings-general = सामान्य
@@ -26,7 +18,6 @@ settings-section-text = टेक्स्ट और आकार
 settings-section-layout = लेआउट
 settings-section-motion = गति
 settings-section-between-songs = गानों के बीच
-settings-section-translation = अनुवाद और लैटिन लिपि
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = खोज परिणाम
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = आपकी अपनी प्लेल�
 settings-show-podcasts = पॉडकास्ट दिखाएं
 settings-show-podcasts-desc = पॉडकास्ट शो और एपिसोड: होम पर एक पॉडकास्ट फ़िल्टर, खोज परिणामों में, और जिन्हें आपने अपनी लाइब्रेरी में सहेजा है।
 settings-show-comments = टिप्पणियाँ दिखाएँ
-settings-show-comments-desc = अप नेक्स्ट और लिरिक्स के बगल में एक टिप्पणियाँ टैब अभी चल रहा है: लोग गाने के बारे में क्या कहते हैं, शीर्ष या नवीनतम, उत्तरों के साथ। साइन इन हैं, आप टिप्पणी कर सकते हैं, उत्तर दे सकते हैं और पसंद भी कर सकते हैं।
 settings-use-youtubes-restricted-mode = YouTube के प्रतिबंधित मोड का उपयोग करें
 settings-use-youtubes-restricted-mode-desc = सख्त: YouTube केवल स्पष्ट गाने ही नहीं, बल्कि जो कुछ भी परिपक्व लगता है उसे भी छोड़ देता है। अब से लोड किए गए पृष्ठों पर लागू होता है।
 
@@ -163,52 +153,22 @@ settings-balance = संतुलन
 settings-balance-desc = ध्वनि को बाएँ या दाएँ कान की ओर ले जाएँ। यह समग्र रूप से उतना ही तेज़ रहता है: जिस ओर यह बढ़ता है, दूसरा शांत हो जाता है, उतना ही तेज़ होता जाता है।
 settings-centre = केंद्र
 
-## Equalizer
-
-settings-equalizer = तुल्यकारक
-settings-equalizer-desc = ध्वनि को गहरे बास से तिगुना तक आकार दें।
-settings-preset = प्रीसेट
 settings-custom = कस्टम
-settings-equalizer-preset = इक्वलाइज़र प्रीसेट
-# The equalizer's presets.
-settings-eq-flat = समतल
-settings-eq-bass-boost = बास बूस्ट
-settings-eq-treble-boost = ट्रेबल बूस्ट
-settings-eq-vocal = वोकल
-settings-eq-rock = रॉक
-settings-eq-pop = पॉप
-settings-eq-electronic = इलेक्ट्रॉनिक
-settings-eq-acoustic = अकॉस्टिक
-settings-eq-classical = शास्त्रीय
-settings-eq-late-night = देर रात
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = इक्वलाइज़र बैंड बास मध्य तिगुना आवृत्ति
-settings-prevent-clipping = क्लिपिंग रोकें
-settings-prevent-clipping-desc = जितना बैंड बज रहा हो उतना सब कुछ धीमा कर दें, ताकि तेज़ गाने बजने की संभावना कम हो।
-settings-0-db = 0 डीबी
 
 ## Speed and effects
 
 settings-playback-speed = गति और प्रभाव
-settings-playback-speed-desc = गानों को तेज़ या धीमा, किसी अन्य स्वर में या रिवर्ब के साथ चलाएँ, प्लेयर बार के बटन से भी। बोल समय के साथ सिंक रहते हैं। Aeri हर बार शुरू होने पर सामान्य हो जाता है।
 settings-speed = गति
 settings-keep-pitch = पिच बनाए रखें
 settings-keep-pitch-desc = तेज़ या धीमा, बिना ऊँचा या नीचा सुनाई दिए। बंद होने पर पिच गति के साथ बदलती है, रिकॉर्ड की तरह।
 settings-transpose = ट्रांसपोज़
 settings-transpose-desc = उसी गति पर सेमीटोन से ऊपर या नीचे। 12 एक ऑक्टेव है।
-settings-reverb = रिवर्ब
-settings-reverb-desc = गाने ऐसे लगते हैं जैसे कमरे या हॉल में बज रहे हों। केवल आप सुनते हैं: डाउनलोड में यह नहीं जुड़ता।
-settings-reverb-room-size = कमरे का आकार
-settings-reverb-room = कमरा
-settings-reverb-hall = हॉल
-settings-reverb-big-hall = बड़ा हॉल
 ## Music videos
 
 settings-music-videos = संगीत वीडियो
 settings-songs-not-videos = गाने चलाएं, संगीत वीडियो नहीं
 settings-songs-not-videos-desc = एक आधिकारिक संगीत वीडियो उसके गीत, एल्बम रिकॉर्डिंग के रूप में चलता है, जब YouTube Music में एक होता है: कोई परिचय, स्किट या केवल वीडियो संपादन नहीं। सूचियाँ अभी भी दिखाती हैं कि उनके पास क्या है।
 settings-show-music-videos = संगीत वीडियो दिखाएं
-settings-show-music-videos-desc = संगीत वीडियो गतिशील वीडियो के रूप में चलते हैं, उनकी अपनी ध्वनि होती है और कोई गीत नहीं होता। गाने अपनी जगह पर बजने के दौरान बंद हो जाते हैं, अब बज रहा है में गाने में कोई गाना और वीडियो स्विच नहीं है; संगीत वीडियो उनके पास रहते हैं।
 settings-video-quality = वीडियो गुणवत्ता
 settings-video-quality-desc = संगीत वीडियो इसे तेज गति से चलाते हैं, या वीडियो आते ही इसके करीब आते हैं। 1080p को 720p से लगभग तीन गुना अधिक काम करना पड़ता है, जिसे एक धीमा कंप्यूटर पूरा नहीं कर सकता।
 settings-ambient-light = परिवेशीय प्रकाश
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = होम पर चौड़े थंबन�
 settings-widescreen-home-videos-desc = होम पर संगीत वीडियो 16:9 चौड़े रूप में दिखाएँ, उन्हें वर्ग में काटने के बजाय।
 settings-skip-non-music-parts = गैर-संगीत भागों को छोड़ें
 settings-skip-non-music-parts-desc = SponsorBlock समुदाय द्वारा चिह्नित, संगीत वीडियो में बातचीत, प्रहसन और प्रायोजक ब्रेक पर ध्यान दें। एल्बम गानों में कोई नहीं है.
-
-## Lyrics
-
-settings-romanization = लैटिन लिपि में लिखावट
-settings-romanization-desc = जापानी, कोरियाई, चीनी, सिरिलिक और लैटिन अक्षरों में अन्य लिपियाँ। स्रोत के पास होने पर गीत के बोल के साथ समयबद्ध करें।
-settings-roman-only = केवल लैटिन लिपि में बोल
-settings-roman-only-desc = हर पंक्ति की जगह लैटिन लिखावट दिखाएँ। जहाँ लैटिन लिखावट न हो, मूल रखें।
-settings-translation = अनुवाद
-settings-translation-desc = बोल के साथ मिला अनुवाद उपलब्ध होने पर वही दिखता है। बाकी मामलों में Unison से अनुवाद होता है, और ज़रूरत पड़ने पर Google से।
-settings-translate-into = अनुवाद की भाषा
-settings-skip-translation = इन भाषाओं का अनुवाद न करें
-settings-skip-translation-desc = जब स्रोत इनमें से कोई भाषा बताए, मूल बोल रखें। लैटिन लिखावट फिर भी काम करती है।
-settings-lyrics-look = बोल का अंदाज़
-settings-lyrics-look-desc = किसी और थीम के बोल, जैसे Spicy के, जबकि बाकी ऐप आपका ही रहता है।
-settings-text-size = पाठ का आकार
-settings-text-size-desc = गीत को बड़ा या छोटा करें। थीम के अपने आकार के शीर्ष पर कार्य करता है.
-settings-larger = बड़ा
-settings-smaller = छोटा
-settings-line-weight = अक्षर की मोटाई
-settings-line-weight-desc = बोल कितने मोटे दिखें, थीम की अपनी मोटाई की जगह।
-settings-theme-default = थीम का डिफ़ॉल्ट
-settings-lyrics-font = बोल का फ़ॉन्ट
-settings-lyrics-font-desc = केवल बोल की पंक्तियों के लिए। लैटिन लिखावट और अनुवाद ऐप का फ़ॉन्ट रखते हैं।
-settings-lyrics-font-app = ऐप का फ़ॉन्ट
-settings-weight-light = हल्का
-settings-weight-regular = सामान्य
-settings-weight-medium = मध्यम
-settings-weight-semibold = अर्ध मोटा
-settings-weight-bold = मोटा
-settings-weight-extra-bold = बहुत मोटा
-settings-translation-size = अनुवाद का आकार
-settings-translation-size-desc = अनुवाद और रोमन पंक्तियाँ बोल के पास बड़ी या छोटी करता है। 100% थीम का अपना आकार है।
-settings-quick-line-changes = पंक्तियों के बीच तेज़ बदलाव
-settings-quick-line-changes-desc = अगली पंक्ति Better Lyrics तरीके से तेजी से अपनी जगह पर आ जाती है। बंद, प्रत्येक थीम अपनी पंक्तियों को अपनी गति से आगे बढ़ाती है।
-settings-lyrics-full-frame-rate = स्क्रीन की ताज़ा दर पर गीत
-settings-lyrics-full-frame-rate-desc = सिंक किए गए गीत उतनी ही तेजी से एनिमेट होते हैं जितनी आपकी स्क्रीन रीफ्रेश होती है, जैसे कि 144 हर्ट्ज मॉनिटर पर 60 के बजाय 144 एफपीएस। अधिक सीपीयू और ग्राफिक्स काम के लिए तेज स्क्रीन पर स्मूथ।
-
-## Lyrics timing
-
-settings-lyrics-timing = बोल का समय
-settings-timing-offset = समय ऑफसेट
-settings-timing-offset-desc = सभी गीतों को बाद में (+) या पहले (-) में शिफ्ट करें।
-settings-word-synced-trim = शब्द-सिंकित ट्रिम
-settings-word-synced-trim-desc = शब्दांश और शब्द-समन्वयित गीतों के लिए अतिरिक्त बदलाव।
-settings-line-synced-trim = लाइन-सिंक ट्रिम
-settings-line-synced-trim-desc = लाइन-सिंक किए गए गीतों के लिए अतिरिक्त बदलाव।
-settings-later = बाद में
-settings-earlier = पहले
-
-## Lyrics sources
-
-settings-netease-source-desc = शीर्षक, कलाकार और अवधि के आधार पर NetEase Cloud Music पर गाना खोजता है। चीनी गानों के लिए बेहतरीन, और अक्सर चीनी अनुवाद व रोमनाइज़ेशन भी मिलता है।
-settings-lyrics-sources = बोल के स्रोत
-settings-lyrics-sources-note = स्रोत इसी क्रम में आज़माए जाते हैं। किसी को छोड़ने के लिए उसे बंद करें; अभी खेल रहा हूँ के ⋯ मेनू से एक गीत के लिए अलग स्रोत चुना जा सकता है।
-settings-lower = निचला
-settings-higher = उच्चतर
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = अभी चल रहा है और �
 settings-brighter = अधिक चमकीला
 settings-darker = अधिक गहरा
 settings-animation-speed = एनीमेशन गति
-settings-animation-speed-desc = पेज, मेनू और पैनल कितनी तेज़ी से चलते और दिखते हैं। बोल गाने के साथ समय पर रहते हैं। 100% थीम की अपनी गति है।
+settings-animation-speed-desc = पेज, मेनू और पैनल कितनी तेज़ी से चलते और दिखते हैं। 100% थीम की अपनी गति है।
 settings-smooth-scrolling = स्मूथ स्क्रॉलिंग
 settings-smooth-scrolling-desc = माउस व्हील के स्टेप सहजता से स्क्रॉल होते हैं। बंद करने पर प्रत्येक स्टेप तुरंत स्क्रॉल होता है। टचपैड दोनों स्थितियों में एक जैसा स्क्रॉल करता है।
 settings-rubber-band-scrolling = रबर बैंड स्क्रॉलिंग
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = जिन विषयों की पृ�
 settings-visualizer = विज़ुअलाइज़र
 settings-visualizer-desc = अभी चल रहा है के नीचे की पट्टियाँ संगीत के साथ हिलती हैं, एक्सेंट रंग में।
 settings-dim-bright-covers = मंद चमकीले आवरण
-settings-dim-bright-covers-desc = जब एल्बम कला उज्ज्वल होती है तो पृष्ठभूमि को गहरा कर देता है, ताकि उसके ऊपर के गीत और शीर्षक पढ़ने में आसान रहें। अँधेरे आवरणों को वैसे ही छोड़ दिया जाता है।
 settings-font = फ़ॉन्ट
-settings-font-desc = संपूर्ण ऐप और गीत के लिए। इस पीसी पर स्थापित कोई भी फ़ॉन्ट काम करता है, उदा. एक आपकी भाषा के लिए बनाया गया है।
 settings-themes = थीम्स
 settings-zoom = ज़ूम करें
 settings-zoom-desc = हर चीज़ को बड़ा या छोटा बनाता है। Ctrl + प्लस और Ctrl + माइनस भी ऐसा ही करते हैं, और Ctrl + 0 100% पर वापस चला जाता है।
@@ -349,16 +251,9 @@ settings-mini-player = मिनी प्लेयर
 settings-auto-mini-player = फ़ोकस हटने पर मिनी प्लेयर पर जाएँ
 settings-auto-mini-player-desc = जब आप किसी और ऐप पर जाते हैं, विंडो मिनी प्लेयर बन जाती है। Aeri पर लौटने से पूरी विंडो लौटती है; मिनी प्लेयर पर क्लिक उसे वैसा ही रखता है।
 settings-pill-mini-player = पिल मिनी प्लेयर
-settings-mini-autohide = नियंत्रण अपने आप छिपाएँ
 settings-mini-swipe = कोने तक स्वाइप करें
 settings-mini-swipe-desc = मिनी प्लेयर पर दो उँगलियों का टचपैड स्वाइप वॉल्यूम बदलने के बजाय उसे स्क्रीन के कोने पर भेजता है।
-settings-mini-autohide-desc = बोल वाले मोड में ऊपर की पट्टी और प्लेयर के नियंत्रण हट जाते हैं, सिर्फ़ बोल रहते हैं। मिनी प्लेयर पर इंगित करने से वे लौट आते हैं।
-settings-mini-translation = बोल के अनुवाद दिखाएँ
-settings-mini-translation-desc = जब बोल में अनुवाद चालू हो, कार्ड पर हर पंक्ति के नीचे अनुवाद दिखाएँ या पिल पर उसकी जगह।
-settings-mini-pill-extended = बोल वाले मोड में पिल को फैला कर रखें
-settings-mini-pill-extended-desc = जब बोल दिख रहे हों, मिनी प्लेयर अपनी होवर चौड़ाई पर रहता है, ताकि पंक्ति को जगह मिले। उस पर इंगित करने से नियंत्रण फिर दिखते हैं।
 settings-mini-cover-bg = कवर कला की पृष्ठभूमि
-settings-mini-cover-bg-desc = गाने का कवर मिनी प्लेयर के कार्ड को भरता है, बोल और नियंत्रण के पीछे हल्का।
 settings-mini-cover-blur = कवर धुंधलापन सूचकांक
 settings-mini-cover-opacity = कवर अपारदर्शिता
 settings-mini-pill-opacity = पिल की अपारदर्शिता
@@ -417,7 +312,6 @@ settings-hidden-home-show = दिखाएँ
 
 settings-window = खिड़की
 settings-open-on = शुरुआती पेज
-settings-open-on-desc = वह पेज जिस पर ऐप शुरू होता है। डाउनलोड को छोड़कर, लाइब्रेरी के स्वयं के टैब में आपको साइन इन करना होगा; साइन आउट करने पर, ऐप होम पर खुलता है।
 settings-home = होम
 settings-close-to-tray-desc-linux = ट्रे में एक आइकन रखता है। × क्लिक करने से विंडो छिप जाती है और संगीत बजता रहता है। विंडो दिखाने या छिपाने के लिए आइकन पर क्लिक करें, या दिखाने, छिपाने या छोड़ने के लिए मेनू इस्तेमाल करें। GNOME जैसे कुछ डेस्कटॉप पर क्लिक मेनू खोलता है। सिस्टम के मीडिया नियंत्रण में गाने पर क्लिक करने से विंडो भी वापस आती है, और Ctrl+Q बंद करता है।
 settings-close-to-tray-desc = ट्रे में एक आइकन रखता है। × क्लिक करने से विंडो छिप जाती है और संगीत बजता रहता है। विंडो दिखाने या छिपाने के लिए आइकन पर क्लिक करें, या छिपाने, दिखाने या छोड़ने के लिए राइट-क्लिक करें।
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = ऐप अगली शुरुआत से �
 settings-disable-rtss = RTSS ओवरले बंद करें
 settings-disable-rtss-desc = RivaTuner Statistics Server से इस विंडो के ऊपर अपना FPS और हार्डवेयर ओवरले न दिखाने के लिए कहें।
 settings-settings-file = सेटिंग्स फ़ाइल
-settings-settings-file-desc = अपनी पसंद एक फ़ाइल में सहेजें, या किसी फ़ाइल से लाएँ, जैसे किसी और कंप्यूटर पर। आपका साइन-इन और खाता उसमें नहीं होते, न ही इस कंप्यूटर की विंडो, ऑडियो डिवाइस और डाउनलोड फ़ोल्डर। आयात करने पर ऐप फिर शुरू होता है।
 settings-export-settings = निर्यात…
 settings-import-settings = आयात…
 settings-export-settings-title = सेटिंग्स निर्यात करें
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = RTSS ओवरले सेटिंग अगल�
 
 ## Downloads
 
-settings-downloads = डाउनलोड
-settings-downloads-note = उनके मेनू से गाने, या उनके पेज से संपूर्ण एल्बम और प्लेलिस्ट डाउनलोड करें। वे आपके खाते को मिलने वाली सर्वोत्तम गुणवत्ता में सहेजे जाते हैं, उनके कवर आर्ट के साथ टैग किए जाते हैं, और फ़ाइल से ऑफ़लाइन भी चलाए जाते हैं।
-settings-download-folder = फ़ोल्डर डाउनलोड करें
 settings-change = परिवर्तन
 settings-open = खुला
-settings-download-liked = पसंद किए गाने डाउनलोड करें
-settings-download-liked-desc = जो गाने आपको पसंद हैं वे तुरंत डाउनलोड होते हैं। इसे चालू करने पर, और हर बार ऐप खुलने पर, जो पसंद अभी डाउनलोड नहीं हुए वे भी। केवल साइन इन होने पर; लगभग 4 MB प्रति गाना।
-settings-keep-downloaded-playlists = डाउनलोड की गई प्लेलिस्ट सिंक रखें
-settings-keep-downloaded-playlists-desc = प्लेलिस्ट डाउनलोड करने पर डाउनलोड रखा रखें भी चालू होता है, ताकि बाद में जोड़े गए गाने भी डाउनलोड हों। केवल साइन इन होने पर।
-settings-kept-cleanup = रखी प्लेलिस्ट से निकले गाने मिटाएँ
-settings-kept-cleanup-desc = जब कोई गाना डाउनलोड रखी प्लेलिस्ट से निकलता है, या पसंद किए गाने डाउनलोड करें चालू होने पर उसकी पसंद हटती है, तो उसकी फ़ाइल मिटाता है। जो गाने आपने खुद डाउनलोड किए या जो किसी और रखी प्लेलिस्ट में हैं, वे रहते हैं, और वे गाने भी जो यह चालू होने से पहले डाउनलोड हुए।
-settings-folder-per-list = हर एल्बम और प्लेलिस्ट को अलग फ़ोल्डर में रखें
-settings-folder-per-list-desc = किसी एल्बम या प्लेलिस्ट को उसके पेज या मेन्यू से डाउनलोड करने पर गाने उसी नाम के फ़ोल्डर में सहेजे जाते हैं। पहले से डाउनलोड किए गए गाने अपनी जगह पर रहते हैं।
-settings-folder-per-artist = एल्बम उनके कलाकार के फ़ोल्डर में रखें
-settings-folder-per-artist-desc = ऊपर वाली सेटिंग चालू होने पर, एल्बम का फ़ोल्डर उसके कलाकार के नाम वाले फ़ोल्डर के अंदर जाता है। जिन एल्बम में हर गाने पर एक ही कलाकार नहीं है, और प्लेलिस्ट, डाउनलोड फ़ोल्डर में रहती हैं। पहले से डाउनलोड एल्बम अपनी जगह पर रहते हैं।
-settings-file-lyrics = फ़ाइल में बोल
-settings-file-lyrics-desc = डाउनलोड किए गानों में वही बोल होते हैं जो आप देखते हैं, दूसरे प्लेयर के लिए। समय वाले बोल LRC के रूप में सहेजे जाते हैं।
-settings-file-lyrics-synced = समय के साथ
-settings-file-lyrics-plain = केवल शब्द
-settings-file-lyrics-off = कोई नहीं
-settings-file-format = फ़ाइल फ़ॉर्मैट
-settings-file-format-desc = अब से डाउनलोड होने वाले गानों के लिए। AAC लगभग हर जगह चलता है। Opus उतने ही साइज़ में थोड़ा बेहतर सुनाई देता है, पर कुछ प्लेयर और डिवाइस इसे नहीं चलाते।
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (बदला गया)
-settings-file-format-mp3-desc = अब से डाउनलोड होने वाले गानों के लिए। MP3 हर प्लेयर और डिवाइस पर चलता है, लेकिन यह YouTube की स्ट्रीम से बदला जाता है, इसलिए AAC या Opus से थोड़ा कम अच्छा लगता है और फ़ाइलें बड़ी होती हैं।
-settings-no-opus = जब गाने का Opus न हो
-settings-no-opus-desc = कुछ गाने सिर्फ़ AAC में मिलते हैं।
-settings-no-opus-aac = AAC में सेव करें
-settings-no-opus-skip = छोड़ दें
 
 ## Network
 
 settings-network = नेटवर्क
-settings-backup-stream = गाने रुकने पर वैकल्पिक स्ट्रीम
-settings-backup-stream-desc = साइन इन करने पर, अगर YouTube यह जाँचने के लिए गाना रोक दे कि आप बॉट तो नहीं हैं (VPN पर ऐसा हो सकता है), तो वीडियो वाली स्ट्रीम से गाना चलाएँ। इसमें अधिक डेटा लगता है।
-settings-backup-stream-prompt-title = गाना रुक गया
-settings-backup-stream-prompt-body = YouTube ने यह जाँचने के लिए गाना रोक दिया कि आप बॉट तो नहीं हैं। VPN इस्तेमाल करने पर ऐसा हो सकता है। वैकल्पिक स्ट्रीम से गाना चल सकता है। इसमें वीडियो भी शामिल है, इसलिए अधिक डेटा लगता है।
-settings-backup-stream-prompt-enable = चालू करके फिर कोशिश करें
-settings-backup-stream-prompt-settings = सेटिंग
-settings-backup-stream-prompt-dismiss = अभी नहीं
 settings-proxy = प्रॉक्सी
 settings-proxy-use-system = Windows की सेटिंग इस्तेमाल करें
 settings-proxy-use-system-system = सिस्टम की सेटिंग इस्तेमाल करें
 settings-proxy-off = कोई प्रॉक्सी नहीं
-settings-proxy-desc = Aeri द्वारा प्राप्त सभी चीजें प्रॉक्सी के माध्यम से भेजें: गाने, गीत और साइन-इन।
 settings-proxy-windows-uses = Windows को { $proxy } का उपयोग करने के लिए सेट किया गया है।
 settings-proxy-windows-none = Windows प्रॉक्सी का उपयोग करने के लिए सेट नहीं है, इसलिए Aeri सीधे कनेक्ट होता है।
 settings-proxy-environment-sets = पर्यावरण { $proxy } सेट करता है।
@@ -547,7 +404,7 @@ settings-measuring = मापना...
 settings-cache = कैश
 settings-clear-cache = कैश साफ़ करें
 settings-audio-cache = चलाए गए गाने डिस्क पर रखें
-settings-audio-cache-desc = जो गाने आप चलाते हैं वे कैश में रखे जाते हैं, इसलिए उन्हें फिर चलाने पर दोबारा डाउनलोड नहीं होते। डाउनलोड फिर भी पहले आते हैं। बंद होने पर रखे गाने तब तक रहते हैं जब तक आप कैश साफ़ न करें।
+settings-audio-cache-desc = जो गाने आप चलाते हैं वे कैश में रखे जाते हैं, इसलिए उन्हें फिर चलाने पर दोबारा डाउनलोड नहीं होते। बंद होने पर रखे गाने तब तक रहते हैं जब तक आप कैश साफ़ न करें।
 settings-audio-cache-limit = चलाए गए गानों के लिए जगह
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $limit } में से { $used } इस्तेमाल
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = ऐप के अन्य कीबोर�
 settings-search = खोजें
 settings-shortcut-find-in-list = गीत सूची में खोजें
 settings-shift = शिफ्ट
-settings-lyrics-and-now-playing = गीत और अब चल रहा है
 settings-shortcut-queue = कतार दिखाएँ / छिपाएँ
-settings-shortcut-full-screen = अभी पूर्ण स्क्रीन चल रही है: गीत, या एक वीडियो
 settings-shortcut-video-fill = एक पूर्ण स्क्रीन वीडियो: स्क्रीन भरें, या इसे फिट करें
 settings-mini-player-on-off = मिनी प्लेयर चालू/बंद
 settings-back-forward = पीछे/आगे
@@ -588,10 +443,6 @@ settings-shortcut-undo = पिछला संदेश जो पूर्व�
 settings-shortcut-quit = बंद करें, बंद करने पर सिस्टम ट्रे में रखें चालू होने पर भी
 settings-esc = एस्क
 
-## Updates
-
-settings-download = डाउनलोड करें
-
 ## About
 
 settings-about-tagline = एक तेज़, देशी YouTube Music क्लाइंट।
@@ -600,7 +451,6 @@ settings-copy-version-tip = संस्करण कॉपी करने क�
 settings-version-copied = संस्करण कॉपी हो गया
 settings-log-files = लॉग फ़ाइलें
 settings-log-files-desc = बग रिपोर्ट के साथ संलग्न करने के लिए इस सत्र की aeri.log और पिछले सत्र की aeri.prev.log फ़ाइल।
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou और Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics थीम स्टोर से अनुकूलित; प्रत्येक कार्ड अपने रचनाकारों को श्रेय देता है
 settings-background = पृष्ठभूमि
 settings-about-background-credit = Kawarp का एक बंदरगाह, एमआईटी © Better Lyrics

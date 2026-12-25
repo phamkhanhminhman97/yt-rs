@@ -106,10 +106,6 @@ impl Session {
         Self { cookie, session_index, page_id, cache_id: uuid::Uuid::new_v4().to_string(), visitor_data: None, user: None, replaced: Default::default(), login: new_login() }
     }
 
-    pub fn cache_id(&self) -> &str {
-        &self.cache_id
-    }
-
     /// Assign a persistent namespace to sessions saved before offline playlists.
     fn add_cache_id(&mut self) -> bool {
         if self.cache_id.is_empty() {

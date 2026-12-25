@@ -50,8 +50,6 @@ pub(super) struct Autoscroll {
     restore: bool,
     /// The same, a frame late: the paste's frame keeps egui's pointer where it clicked.
     restore_next: bool,
-    /// A wheel went through to egui this frame, so the scroll isn't only the nudge.
-    wheeled: bool,
     /// The pointer left the window meanwhile.
     gone: bool,
     speed: f32,
@@ -117,7 +115,6 @@ impl Autoscroll {
         self.sent = 0.0;
         let mut out = Vec::with_capacity(events.len());
         let mut took_middle = false;
-        self.wheeled = false;
         self.restore |= std::mem::take(&mut self.restore_next);
         if self.active() && !std::mem::take(&mut self.checked) {
             self.end();
@@ -219,10 +216,6 @@ impl Autoscroll {
                     self.lost = self.swallow;
                     out.push(e);
                 }
-                Event::MouseWheel { .. } => {
-                    self.wheeled = true;
-                    out.push(e);
-                }
                 Event::PointerGone => {
                     self.gone = true;
                     out.push(e);
@@ -292,16 +285,11 @@ impl Autoscroll {
         out.push(if self.gone { Event::PointerGone } else { Event::PointerMoved(self.pointer) });
     }
 
-    /// Tells the frame whether its scroll is only the nudge, for [`probing`], and whether
-    /// it's all this one's, for [`wheel_y`].
+    /// Tells the frame whether its scroll is all this one's, for [`wheel_y`].
     pub(super) fn tell(&self, ctx: &egui::Context) {
         // A wheel turned meanwhile never reaches egui, so all of it is this one's.
         let ours = self.active();
-        let probing = matches!(self.state, State::Probe { .. }) && !self.wheeled;
-        ctx.data_mut(|d| {
-            d.insert_temp(egui::Id::unique("autoscroll-probing"), probing);
-            d.insert_temp(egui::Id::unique("autoscroll-ours"), ours);
-        });
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("autoscroll-ours"), ours));
     }
 
     /// After the frame: whether anything took the nudge, and the marker.
@@ -362,12 +350,6 @@ impl Autoscroll {
             State::Probe { at, .. } | State::On { at, .. } => Some(at),
         }
     }
-}
-
-/// Whether this frame's scroll is only the nudge asking whether anything scrolls: a list
-/// that stops following along once it's scrolled (the lyrics) goes on following.
-pub(super) fn probing(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp(egui::Id::unique("autoscroll-probing"))).unwrap_or(false)
 }
 
 /// The wheel's scroll, for a control that turns it into something else (the volume): none
@@ -679,21 +661,6 @@ mod tests {
     }
 
     #[test]
-    fn a_wheel_with_the_press_is_more_than_the_nudge() {
-        let (mut a, ctx) = (Autoscroll::default(), egui::Context::default());
-        let wheel = Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, 40.0), phase: TouchPhase::Move, modifiers: Modifiers::NONE, source: MouseWheelSource::Wheel };
-        let mut ev = vec![wheel, press(PointerButton::Middle, true, AT)];
-        a.filter(&mut ev, None, 1.0 / 60.0);
-        a.tell(&ctx);
-        assert!(!probing(&ctx));
-        let mut ev = Vec::new();
-        a.checked = true;
-        a.filter(&mut ev, None, 1.0 / 60.0);
-        a.tell(&ctx);
-        assert!(probing(&ctx));
-    }
-
-    #[test]
     fn another_page_ends_it() {
         let mut a = Autoscroll { state: State::On { at: AT, held: true, moved: false }, ..Autoscroll::default() };
         a.cancel();
@@ -716,7 +683,7 @@ mod tests {
         a.checked = true;
         a.filter(&mut Vec::new(), None, 1.0 / 60.0);
         a.tell(&ctx);
-        assert!(ours(&ctx) && !probing(&ctx));
+        assert!(ours(&ctx));
         a.state = State::Off;
         a.filter(&mut Vec::new(), None, 1.0 / 60.0);
         a.tell(&ctx);

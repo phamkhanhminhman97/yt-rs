@@ -36,14 +36,6 @@ status-like-success = Gostos adicionados: { $count }
 status-like-refused = O YouTube Music não aceitou a alteração. Tente novamente mais tarde.
 status-refused-count = Recusadas pelo YouTube Music: { $count }
 status-removed-liked = Removido das faixas de que gosta
-status-download-batch = A transferir faixas: { $count }
-status-download-collection = A transferir de «{ $title }»: { $count }
-status-download-stopped = Transferência interrompida{ $name }. Guardadas: { $songs }
-status-download-already = Já foi transferido
-status-download-name-already = «{ $title }» já foi transferido
-status-download-done = Transferido{ $name }: { $songs }
-status-download-already-count = { $count } já estavam lá
-status-download-fail-count = Não foi possível transferir { $count } ({ $details })
 status-play-premium = «{ $title }» requer YouTube Music Premium
 status-play-sign-in = Entre para tocar «{ $title }»
 status-age-restricted = tem restrição de idade
@@ -69,13 +61,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } ouvinte mensal
    *[other] { $shown } ouvintes mensais
     }
-status-download-quoted-title = «{ $title }»
-status-kept-downloaded = Mantida transferida: as músicas adicionadas a esta lista também são transferidas
-status-not-kept-downloaded = Já não está mantida transferida. As músicas já transferidas ficam
-status-kept-cleaned-up = { $count ->
-    [one] Eliminada 1 música que saiu de uma lista mantida
-   *[other] Eliminadas { $count } músicas que saíram de listas mantidas
-    }
 status-resumed-at = A continuar de onde paraste, em { $time }
 status-settings-exported = Definições exportadas
 status-settings-export-failed = Não foi possível exportar as definições: { $error }
@@ -85,10 +70,3 @@ status-settings-from-newer-app = Essas definições são de uma versão mais rec
 status-settings-file-empty = Esse ficheiro de definições não tem nenhuma definição. Nada foi alterado.
 status-settings-file-unreadable = Não foi possível ler esse ficheiro. Nada foi alterado.
 status-settings-bad-value = Esse ficheiro de definições tem um valor que a aplicação não pode usar em «{ $setting }». Nada foi alterado.
-
-status-downloads-moved = As tuas músicas estão agora na pasta Aeri
-status-downloads-moved-but = { $count ->
-    [one] Não foi possível mover 1 ficheiro, que continua na pasta antiga
-   *[other] Não foi possível mover { $count } ficheiros, que continuam na pasta antiga
-}
-status-downloads-not-moved = Não foi possível mover as tuas músicas. Continuam na pasta antiga.

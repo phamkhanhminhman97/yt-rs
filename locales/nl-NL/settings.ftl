@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Afspelen
-settings-lyrics = Songteksten
 settings-appearance = Weergave
 settings-account = Account
 settings-general = Algemeen
@@ -26,7 +18,6 @@ settings-section-text = Tekst en grootte
 settings-section-layout = Indeling
 settings-section-motion = Beweging
 settings-section-between-songs = Tussen nummers
-settings-section-translation = Vertaling en romanisering
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Zoekresultaten
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = Onder je eigen afspeellijsten staan nummers
 settings-show-podcasts = Podcasts tonen
 settings-show-podcasts-desc = Toont programma’s en afleveringen in zoekresultaten, voegt een podcastfilter toe aan Home en toont opgeslagen podcasts in de bibliotheek.
 settings-show-comments = Reacties tonen
-settings-show-comments-desc = Voegt bij Speelt nu het tabblad Reacties toe, naast Hierna en Songteksten. Lees de beste of nieuwste reacties en antwoorden. Log in om te reageren, te antwoorden en te liken.
 settings-use-youtubes-restricted-mode = Beperkte modus van YouTube gebruiken
 settings-use-youtubes-restricted-mode-desc = YouTube verbergt ook andere inhoud die het ongeschikt vindt voor minderjarigen. Geldt voor pagina’s die je vanaf nu laadt.
 
@@ -163,52 +153,22 @@ settings-balance = Balans
 settings-balance-desc = Verschuift het geluid naar links of rechts met hetzelfde totale volume. De ene kant wordt luider terwijl de andere zachter wordt.
 settings-centre = Midden
 
-## Equalizer
-
-settings-equalizer = Equalizer
-settings-equalizer-desc = Regelt het geluid van diepe bas tot hoge tonen.
-settings-preset = Voorinstelling
 settings-custom = Aangepast
-settings-equalizer-preset = Equalizervoorinstelling
-# The equalizer's presets.
-settings-eq-flat = Vlak
-settings-eq-bass-boost = Basversterking
-settings-eq-treble-boost = Hoge tonen
-settings-eq-vocal = Vocaal
-settings-eq-rock = Rock
-settings-eq-pop = Pop
-settings-eq-electronic = Elektronisch
-settings-eq-acoustic = Akoestisch
-settings-eq-classical = Klassiek
-settings-eq-late-night = Late avond
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = equalizer banden bas middentonen hoge tonen frequentie
-settings-prevent-clipping = Oversturing voorkomen
-settings-prevent-clipping-desc = Verlaagt het totale volume met de versterking van de banden, zodat luide nummers minder vervormen.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = Snelheid en effecten
-settings-playback-speed-desc = Speel nummers sneller of langzamer af, in een andere toonsoort of met galm, ook via een knop in de spelersbalk. Songteksten blijven synchroon. Telkens wanneer Aeri start weer normaal.
 settings-speed = Snelheid
 settings-keep-pitch = Toonhoogte behouden
 settings-keep-pitch-desc = Sneller of langzamer zonder hoger of lager te klinken. Uit volgt de toonhoogte de snelheid, zoals bij een plaat.
 settings-transpose = Transponeren
 settings-transpose-desc = Hoger of lager in halve tonen, op dezelfde snelheid. 12 is een octaaf.
-settings-reverb = Galm
-settings-reverb-desc = Nummers klinken alsof ze in een kamer of zaal worden gespeeld. Alleen jij hoort het: downloads krijgen het niet.
-settings-reverb-room-size = Kamergrootte
-settings-reverb-room = Kamer
-settings-reverb-hall = Zaal
-settings-reverb-big-hall = Grote zaal
 ## Music videos
 
 settings-music-videos = Muziekvideo’s
 settings-songs-not-videos = Nummers boven muziekvideo’s verkiezen
 settings-songs-not-videos-desc = Als YouTube Music de albumopname heeft, speelt die in plaats van de officiële video, zonder intro’s, sketches of videomontage. De lijsten houden hun eigen inhoud.
 settings-show-music-videos = Muziekvideo’s tonen
-settings-show-music-videos-desc = Muziekvideo’s spelen als bewegend beeld met hun eigen geluid en zonder songtekst. Staat dit uit en geef je nummers voorrang, dan hebben alleen muziekvideo’s in Speelt nu nog een schakelaar Nummer / Video.
 settings-video-quality = Videokwaliteit
 settings-video-quality-desc = Video’s gebruiken deze resolutie of de hoogste daaronder die beschikbaar is. 1080p vraagt ongeveer drie keer zoveel rekenwerk als 720p. Een langzamere computer kan dat mogelijk niet bijhouden.
 settings-ambient-light = Sfeerverlichting
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = Breedbeeldminiaturen op Home
 settings-widescreen-home-videos-desc = Muziekvideo’s op Home in 16:9-breedbeeld tonen in plaats van ze tot vierkanten bij te snijden.
 settings-skip-non-music-parts = Delen zonder muziek overslaan
 settings-skip-non-music-parts-desc = Slaat gesprekken, sketches en sponsorstukken over die de SponsorBlock-community in muziekvideo’s markeert. Albumversies bevatten die delen niet.
-
-## Lyrics
-
-settings-romanization = Romanisering
-settings-romanization-desc = Zet Japans, Koreaans, Chinees, Cyrillisch en andere schriften om in Latijnse letters. Loopt gelijk met de tekst als de bron timing biedt.
-settings-roman-only = Alleen geromaniseerde songteksten
-settings-roman-only-desc = Toont de romanisering in plaats van elke regel. Houd het origineel waar geen romanisering beschikbaar is.
-settings-translation = Vertaling
-settings-translation-desc = Een vertaling van de bron krijgt voorrang. Anders vertaalt Unison, met Google als terugvaloptie.
-settings-translate-into = Vertalen naar
-settings-skip-translation = Deze talen niet vertalen
-settings-skip-translation-desc = Houd de originele songtekst als de bron een van deze talen herkent. Romanisering blijft werken.
-settings-lyrics-look = Stijl van de songtekst
-settings-lyrics-look-desc = De songtekst van een ander thema, zoals die van Spicy, terwijl de rest van de app de jouwe houdt.
-settings-text-size = Tekstgrootte
-settings-text-size-desc = Maakt de songtekst groter of kleiner ten opzichte van het thema.
-settings-larger = Groter
-settings-smaller = Kleiner
-settings-line-weight = Lettergewicht
-settings-line-weight-desc = Hoe vet de songtekst is, in plaats van die van het thema.
-settings-theme-default = Standaard van het thema
-settings-lyrics-font = Lettertype van songteksten
-settings-lyrics-font-desc = Alleen voor de songtekstregels. Romanisering en vertaling houden het lettertype van de app.
-settings-lyrics-font-app = Lettertype van de app
-settings-weight-light = Licht
-settings-weight-regular = Normaal
-settings-weight-medium = Gemiddeld
-settings-weight-semibold = Halfvet
-settings-weight-bold = Vet
-settings-weight-extra-bold = Extra vet
-settings-translation-size = Grootte van de vertaling
-settings-translation-size-desc = Maakt vertaalde en geromaniseerde regels groter of kleiner naast de songtekst. 100% is die van het thema.
-settings-quick-line-changes = Snel naar de volgende regel
-settings-quick-line-changes-desc = De volgende regel springt snel op zijn plaats, zoals bij Better Lyrics. Uitgeschakeld bepaalt het thema het tempo.
-settings-lyrics-full-frame-rate = Songteksten op de vernieuwingsfrequentie van het scherm
-settings-lyrics-full-frame-rate-desc = Animeert gesynchroniseerde songteksten op de vernieuwingsfrequentie van je scherm, bijvoorbeeld 144 fps op 144 Hz in plaats van 60 fps. Dat oogt vloeiender, maar vraagt meer van CPU en GPU.
-
-## Lyrics timing
-
-settings-lyrics-timing = Timing van songteksten
-settings-timing-offset = Tijdverschuiving
-settings-timing-offset-desc = Toont alle songteksten later (+) of eerder (−).
-settings-word-synced-trim = Correctie per woord
-settings-word-synced-trim-desc = Extra verschuiving voor teksten die per lettergreep of woord synchroniseren.
-settings-line-synced-trim = Correctie per regel
-settings-line-synced-trim-desc = Extra verschuiving voor teksten die per regel synchroniseren.
-settings-later = Later
-settings-earlier = Eerder
-
-## Lyrics sources
-
-settings-netease-source-desc = Zoekt het nummer op NetEase Cloud Music op titel, artiest en duur. Sterk voor Chinese nummers, vaak met Chinese vertaling en romanisatie.
-settings-lyrics-sources = Bronnen voor songteksten
-settings-lyrics-sources-note = Bronnen worden in deze volgorde geprobeerd. Schakel er een uit om die over te slaan. In het ⋯-menu van Speelt nu kun je per nummer een andere bron kiezen.
-settings-lower = Omlaag
-settings-higher = Omhoog
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = Maakt de hoes achter Speelt nu en de pagin
 settings-brighter = Lichter
 settings-darker = Donkerder
 settings-animation-speed = Animatiesnelheid
-settings-animation-speed-desc = Hoe snel pagina’s, menu’s en panelen bewegen en invagen. Songteksten blijven in de maat van het nummer. 100% is de standaard van het thema.
+settings-animation-speed-desc = Hoe snel pagina’s, menu’s en panelen bewegen en invagen. 100% is de standaard van het thema.
 settings-smooth-scrolling = Vloeiend scrollen
 settings-smooth-scrolling-desc = De klikjes van het muiswiel glijden vloeiend. Uitgeschakeld scrollt elk klikje direct. Touchpads scrollen in beide gevallen hetzelfde.
 settings-rubber-band-scrolling = Elastisch scrollen
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = In thema’s met bewegende achtergronden ze
 settings-visualizer = Visualizer
 settings-visualizer-desc = Balken onderaan Speelt nu bewegen met de muziek, in de accentkleur.
 settings-dim-bright-covers = Heldere hoezen dimmen
-settings-dim-bright-covers-desc = Maakt de achtergrond van lichte hoezen donkerder, zodat songteksten en titels leesbaar blijven. Donkere hoezen houden hun helderheid.
 settings-font = Lettertype
-settings-font-desc = Lettertype voor de hele app en de songteksten. Je kunt elk geïnstalleerd lettertype gebruiken, bijvoorbeeld een voor jouw taal.
 settings-themes = Thema’s
 settings-zoom = Zoom
 settings-zoom-desc = Maakt alles groter of kleiner. Ctrl + plus en Ctrl + min doen hetzelfde. Met Ctrl + 0 ga je terug naar 100%.
@@ -349,16 +251,9 @@ settings-mini-player = Minispeler
 settings-auto-mini-player = Overschakelen naar minispeler bij focusverlies
 settings-auto-mini-player-desc = Als je naar een andere app gaat, wordt het venster de minispeler. Terugkomen bij Aeri brengt het volledige venster terug; klikken op de minispeler houdt die.
 settings-pill-mini-player = Pilvormige minispeler
-settings-mini-autohide = Bediening automatisch verbergen
 settings-mini-swipe = Naar een hoek vegen
 settings-mini-swipe-desc = Een veeg met twee vingers op de touchpad over de minispeler stuurt die naar een schermhoek, in plaats van het volume te wijzigen.
-settings-mini-autohide-desc = In de songtekstmodus schuiven de bovenbalk en de bediening weg, en blijven alleen de songteksten. Ze komen terug als je naar de minispeler wijst.
-settings-mini-translation = Vertalingen van songteksten tonen
-settings-mini-translation-desc = Als vertaling aan staat bij Songteksten, de vertaling onder elke regel op de kaart tonen of op de plek ervan op de pil.
-settings-mini-pill-extended = De pil uitgeklapt houden in de songtekstmodus
-settings-mini-pill-extended-desc = De minispeler blijft op de breedte van het aanwijzen zolang de songtekst te zien is, zodat de regel meer ruimte heeft. Aanwijzen toont nog steeds de bediening.
 settings-mini-cover-bg = Achtergrond met de hoes
-settings-mini-cover-bg-desc = De hoes van het nummer vult de kaart van de minispeler, gedimd achter songtekst en bediening.
 settings-mini-cover-blur = Vervagingsindex van de hoes
 settings-mini-cover-opacity = Dekking van de hoes
 settings-mini-pill-opacity = Dekking van de pil
@@ -417,7 +312,6 @@ settings-hidden-home-show = Tonen
 
 settings-window = Venster
 settings-open-on = Pagina bij opstarten
-settings-open-on-desc = Kiest welke pagina bij het starten opent. Voor tabbladen in Bibliotheek moet je inloggen, behalve Downloads. Uitgelogd opent Home.
 settings-home = Home
 settings-close-to-tray-desc-linux = Houdt een pictogram in het systeemvak. Met × verberg je het venster en speelt de muziek door. Klik op het pictogram om het venster te tonen of te verbergen, of gebruik het menu om te tonen, te verbergen of af te sluiten. Op sommige bureaubladen, zoals GNOME, opent een klik het menu. Klik op het nummer in de mediabediening om het venster terug te halen. Ctrl+Q sluit de app.
 settings-close-to-tray-desc = Houdt een pictogram in het systeemvak. Met × verberg je het venster en speelt de muziek door. Klik op het pictogram om het venster te tonen of te verbergen, of klik met rechts om te verbergen, te tonen of af te sluiten.
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = De app gebruikt de nieuwe renderer bij de volge
 settings-disable-rtss = RTSS-overlay uitschakelen
 settings-disable-rtss-desc = Vraag RivaTuner Statistics Server om zijn FPS- en hardware-overlay niet boven dit venster te tonen.
 settings-settings-file = Instellingenbestand
-settings-settings-file-desc = Sla je voorkeuren op in een bestand, of haal ze daaruit, bijvoorbeeld op een andere computer. Je aanmelding en account staan er niet in, en ook niet het venster, het audioapparaat en de downloadmap van deze computer. Importeren herstart de app.
 settings-export-settings = Exporteren…
 settings-import-settings = Importeren…
 settings-export-settings-title = Instellingen exporteren
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = De instelling voor de RTSS-overlay wordt actief van
 
 ## Downloads
 
-settings-downloads = Downloads
-settings-downloads-note = Download nummers via hun menu of hele albums en afspeellijsten via hun pagina. Ze worden met hoes opgeslagen in de beste kwaliteit voor je account en spelen ook offline af.
-settings-download-folder = Downloadmap
 settings-change = Wijzigen
 settings-open = Openen
-settings-download-liked = Gelikete nummers downloaden
-settings-download-liked-desc = Nummers die je leuk vindt worden meteen gedownload. Bij het aanzetten, en telkens als de app start, ook de gelikete nummers die er nog niet zijn. Alleen ingelogd; ongeveer 4 MB per nummer.
-settings-keep-downloaded-playlists = Gedownloade afspeellijsten gesynchroniseerd houden
-settings-keep-downloaded-playlists-desc = Een afspeellijst downloaden zet ook Gedownload houden aan, zodat nummers die er later bij komen ook worden gedownload. Alleen ingelogd.
-settings-kept-cleanup = Nummers verwijderen die bewaarde afspeellijsten verlaten
-settings-kept-cleanup-desc = Verwijdert het bestand van een nummer als het een afspeellijst verlaat die gedownload wordt gehouden, of als de like wordt ingetrokken terwijl Gelikete nummers downloaden aan staat. Nummers die je zelf hebt gedownload of die een andere bewaarde afspeellijst heeft, blijven, net als nummers die zijn gedownload voordat dit aan stond.
-settings-folder-per-list = Elk album en elke afspeellijst in een eigen map opslaan
-settings-folder-per-list-desc = Als je een album of afspeellijst via de pagina of het menu downloadt, worden de nummers in een map met die naam opgeslagen. Eerder gedownloade nummers blijven op hun plek.
-settings-folder-per-artist = Albums in een map voor hun artiest zetten
-settings-folder-per-artist-desc = Met de instelling hierboven aan komt de map van een album in een map met de naam van de artiest. Albums zonder dezelfde artiest op elk nummer, en afspeellijsten, blijven in de downloadmap. Albums die al gedownload zijn, blijven waar ze staan.
-settings-file-lyrics = Songtekst in het bestand
-settings-file-lyrics-desc = Gedownloade nummers bevatten de songtekst die je ziet, voor andere spelers. Gesynchroniseerde tekst wordt als LRC opgeslagen.
-settings-file-lyrics-synced = Gesynchroniseerd
-settings-file-lyrics-plain = Alleen tekst
-settings-file-lyrics-off = Geen
-settings-file-format = Bestandsformaat
-settings-file-format-desc = Voor nummers die je vanaf nu downloadt. AAC speelt bijna overal af. Opus klinkt bij dezelfde grootte iets beter, maar sommige spelers en apparaten spelen het niet af.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (geconverteerd)
-settings-file-format-mp3-desc = Voor nummers die je vanaf nu downloadt. MP3 speelt op elke speler en elk apparaat, maar wordt geconverteerd uit de stream van YouTube, dus klinkt het iets slechter dan AAC of Opus en zijn de bestanden groter.
-settings-no-opus = Als een nummer geen Opus heeft
-settings-no-opus-desc = Een paar nummers zijn er alleen als AAC.
-settings-no-opus-aac = Opslaan als AAC
-settings-no-opus-skip = Overslaan
 
 ## Network
 
 settings-network = Netwerk
-settings-backup-stream = Reservestream als de muziek stopt
-settings-backup-stream-desc = Als je bent ingelogd en YouTube een nummer stopt voor een botcontrole (dit kan met een VPN gebeuren), wordt een stream met video gebruikt. Verbruikt meer data.
-settings-backup-stream-prompt-title = Afspelen gestopt
-settings-backup-stream-prompt-body = YouTube heeft dit nummer gestopt voor een botcontrole. Dit kan met een VPN gebeuren. Je kunt het met een reservestream afspelen. Die bevat ook video en verbruikt meer data.
-settings-backup-stream-prompt-enable = Inschakelen en opnieuw proberen
-settings-backup-stream-prompt-settings = Instellingen
-settings-backup-stream-prompt-dismiss = Nu niet
 settings-proxy = Proxy
 settings-proxy-use-system = Windows-instellingen gebruiken
 settings-proxy-use-system-system = Systeeminstellingen gebruiken
 settings-proxy-off = Geen proxy
-settings-proxy-desc = Stuurt al het verkeer van Aeri via een proxy, inclusief nummers, songteksten en inloggen.
 settings-proxy-windows-uses = Windows is ingesteld om { $proxy } te gebruiken.
 settings-proxy-windows-none = Windows heeft geen proxy ingesteld. Aeri maakt rechtstreeks verbinding.
 settings-proxy-environment-sets = De omgeving stelt { $proxy } in.
@@ -547,7 +404,7 @@ settings-measuring = Berekenen…
 settings-cache = Cache
 settings-clear-cache = Cache wissen
 settings-audio-cache = Afgespeelde nummers op schijf bewaren
-settings-audio-cache-desc = Nummers die je afspeelt blijven in de cache, zodat opnieuw afspelen ze niet opnieuw downloadt. Downloads gaan nog steeds voor. Uit blijven de bewaarde nummers tot je de cache wist.
+settings-audio-cache-desc = Nummers die je afspeelt blijven in de cache, zodat opnieuw afspelen ze niet opnieuw downloadt. Uit blijven de bewaarde nummers tot je de cache wist.
 settings-audio-cache-limit = Ruimte voor afgespeelde nummers
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } van { $limit } gebruikt
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = Andere sneltoetsen in de app
 settings-search = Zoeken
 settings-shortcut-find-in-list = Zoeken in een nummerlijst
 settings-shift = Shift
-settings-lyrics-and-now-playing = Songteksten en Speelt nu
 settings-shortcut-queue = Wachtrij tonen / verbergen
-settings-shortcut-full-screen = Songtekst of video op volledig scherm
 settings-shortcut-video-fill = Volledig scherm vullen of video passend maken
 settings-mini-player-on-off = Minispeler aan / uit
 settings-back-forward = Terug / vooruit
@@ -588,10 +443,6 @@ settings-shortcut-undo = Ongedaan maken wat het laatste bericht aanbiedt
 settings-shortcut-quit = Afsluiten, ook met Sluiten naar systeemvak aan
 settings-esc = Esc
 
-## Updates
-
-settings-download = Downloaden
-
 ## About
 
 settings-about-tagline = Een snelle, native client voor YouTube Music.
@@ -600,7 +451,6 @@ settings-copy-version-tip = Dubbelklik om de versie te kopiëren
 settings-version-copied = Versie gekopieerd
 settings-log-files = Logbestanden
 settings-log-files-desc = aeri.log van deze sessie en aeri.prev.log van de vorige sessie, om bij een bugrapport te voegen.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou en Better Lyrics TTML
 settings-about-themes-credit = Aangepast uit de Better Lyrics-themawinkel. Op elke kaart staan de makers.
 settings-background = Achtergrond
 settings-about-background-credit = Een port van Kawarp, MIT © Better Lyrics

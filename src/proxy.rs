@@ -1,6 +1,5 @@
 //! Settings › Network › Proxy. Everything ytm-rs fetches goes through one setting:
-//! the API and song streams, lyrics, translation, yt-dlp and the
-//! sign-in windows.
+//! the API, song and video streams, and the sign-in windows.
 //!
 //! - System: whatever Windows is set to (Settings › Network › Proxy), else the
 //!   `HTTPS_PROXY`/`ALL_PROXY`/`HTTP_PROXY` environment variables, else direct. On
@@ -779,42 +778,6 @@ pub fn webview(b: wry::WebViewBuilder<'_>, unbound: bool) -> wry::WebViewBuilder
     b
 }
 
-/// For yt-dlp: `--proxy <url>`, or `--proxy ""` (direct) when the proxy is off. One with
-/// a password goes by `ytdlp_env` instead: other programs can read a command line.
-pub fn ytdlp_args() -> Vec<String> {
-    ytdlp_args_for(active(), active().resolve(), WAYS.over_ipv6())
-}
-
-/// `v6`: over IPv6 alone, as the app is: it downloads from the URL yt-dlp gets.
-fn ytdlp_args_for(s: &Setting, via: Option<url::Url>, v6: bool) -> Vec<String> {
-    let v6 = v6 && via.is_none();
-    let mut args = match (s, via) {
-        (_, Some(p)) if !has_login(&p) => vec!["--proxy".into(), p.to_string()],
-        (Setting::Off, None) => vec!["--proxy".into(), String::new()],
-        _ => vec![],
-    };
-    if v6 {
-        args.push("--force-ipv6".into());
-    }
-    args
-}
-
-/// A proxy with a login, in the environment yt-dlp reads when it isn't given `--proxy`.
-pub fn ytdlp_env(cmd: &mut std::process::Command) {
-    let Some(p) = active().resolve().filter(has_login) else { return };
-    let url = p.to_string();
-    // Lowercase wins on Unix; on Windows these are the same variables.
-    for name in ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"] {
-        cmd.env(name, &url);
-    }
-    // Like `--proxy`, for everything.
-    cmd.env_remove("NO_PROXY").env_remove("no_proxy");
-}
-
-fn has_login(p: &url::Url) -> bool {
-    !p.username().is_empty() || p.password().is_some()
-}
-
 /// A TCP connection to `host:port`, through the active proxy when there is one.
 /// Used by the sign-in window's relay, whose traffic reqwest doesn't carry.
 pub async fn connect(host: &str, port: u16) -> anyhow::Result<TcpStream> {
@@ -1137,18 +1100,6 @@ mod tests {
         let ipv6 = OneFamily::new(ways, true, true);
         ways.ipv6_stopped(&ipv6);
         assert_eq!(ipv6.pick("www.youtube.com", vec![v6, v4]).await, [v6, v4]);
-    }
-
-    /// yt-dlp makes its own connections: its URLs have to be made for the address the app
-    /// then downloads from.
-    #[test]
-    fn ytdlp_goes_over_ipv6_with_the_app() {
-        assert_eq!(ytdlp_args_for(&Setting::System, None, true), ["--force-ipv6"]);
-        assert_eq!(ytdlp_args_for(&Setting::Off, None, true), ["--proxy", "", "--force-ipv6"]);
-        assert!(ytdlp_args_for(&Setting::System, None, false).is_empty());
-        // Through a proxy, that's what picks the address.
-        let p = parse("http://127.0.0.1:8080").unwrap();
-        assert_eq!(ytdlp_args_for(&Setting::System, Some(p), true), ["--proxy", "http://127.0.0.1:8080/"]);
     }
 
     #[test]

@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Reprodução
-settings-lyrics = Letras
 settings-appearance = Aparência
 settings-account = Conta
 settings-general = Geral
@@ -26,7 +18,6 @@ settings-section-text = Texto e tamanho
 settings-section-layout = Disposição
 settings-section-motion = Movimento
 settings-section-between-songs = Entre músicas
-settings-section-translation = Tradução e romanização
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Resultados da pesquisa
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = Debaixo das suas listas de reprodução, m�
 settings-show-podcasts = Mostrar podcasts
 settings-show-podcasts-desc = Programas e episódios de podcast: um filtro Podcasts no Início, nos resultados da pesquisa e os que guardou na biblioteca.
 settings-show-comments = Mostrar comentários
-settings-show-comments-desc = Uma aba Comentários em a reproduzir, ao lado de A seguir e Letras: o que as pessoas dizem sobre a música, Principais ou Mais recentes, com respostas. Conectado, também pode comentar, responder e gostar.
 settings-use-youtubes-restricted-mode = Usar o Modo restrito do YouTube
 settings-use-youtubes-restricted-mode-desc = Mais rigoroso: o YouTube também deixa de fora o que achar inadequado, não só músicas explícitas. Vale para páginas carregadas daqui em diante.
 
@@ -163,52 +153,22 @@ settings-balance = Balanço
 settings-balance-desc = Move o som para o ouvido esquerdo ou direito. O volume geral se mantém: o lado para onde vai fica mais alto enquanto o outro fica mais baixo.
 settings-centre = Centro
 
-## Equalizer
-
-settings-equalizer = Equalizador
-settings-equalizer-desc = Molda o som do grave profundo ao agudo.
-settings-preset = Predefinição
 settings-custom = Personalizado
-settings-equalizer-preset = Predefinição do equalizador
-# The equalizer's presets.
-settings-eq-flat = Plano
-settings-eq-bass-boost = Reforço de graves
-settings-eq-treble-boost = Reforço de agudos
-settings-eq-vocal = Voz
-settings-eq-rock = Rock
-settings-eq-pop = Pop
-settings-eq-electronic = Eletrónica
-settings-eq-acoustic = Acústico
-settings-eq-classical = Clássica
-settings-eq-late-night = Noite
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = Equalizador bandas graves médios agudos frequência
-settings-prevent-clipping = Evitar clipping
-settings-prevent-clipping-desc = Baixa tudo na medida do boost das bandas, para músicas altas terem menos chance de estalar.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = Velocidade e efeitos
-settings-playback-speed-desc = Reproduza músicas mais depressa ou mais devagar, noutro tom ou com reverb, também a partir de um botão na barra do leitor. A letra mantém-se sincronizada. Volta ao normal sempre que o Aeri inicia.
 settings-speed = Velocidade
 settings-keep-pitch = Manter o tom
 settings-keep-pitch-desc = Mais rápido ou mais lento sem soar mais agudo ou mais grave. Desligado, o tom muda com a velocidade, como um disco.
 settings-transpose = Transpor
 settings-transpose-desc = Mais agudo ou mais grave por meios-tons, à mesma velocidade. 12 corresponde a uma oitava.
-settings-reverb = Reverb
-settings-reverb-desc = As músicas soam como se fossem tocadas numa divisão ou numa sala. Só você as ouve: as transferências não as incluem.
-settings-reverb-room-size = Tamanho do ambiente
-settings-reverb-room = Divisão
-settings-reverb-hall = Sala
-settings-reverb-big-hall = Sala grande
 ## Music videos
 
 settings-music-videos = Videoclipes
 settings-songs-not-videos = Tocar músicas, não videoclipes
 settings-songs-not-videos-desc = Um videoclipe oficial toca como a música, a gravação do álbum, quando o YouTube Music tem uma: sem intros, esquetes ou edições só do vídeo. As listas ainda mostram o que têm.
 settings-show-music-videos = Mostrar videoclipes
-settings-show-music-videos-desc = Os videoclipes tocam como vídeo em movimento, com o próprio som e sem letras. Desligado enquanto as músicas tocam no lugar, as músicas não têm chave Música e Vídeo em A reproduzir; os videoclipes mantêm a tua.
 settings-video-quality = Qualidade do vídeo
 settings-video-quality-desc = Os videoclipes tocam nesta nitidez, ou o mais perto abaixo que o vídeo tiver. 1080p exige cerca de três vezes o trabalho de 720p, o que um PC mais lento pode não acompanhar.
 settings-ambient-light = Luz ambiente
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = Miniaturas em ecrã panorâmico no Início
 settings-widescreen-home-videos-desc = Mostra videoclipes no Início em 16:9, em vez de os recortar em quadrados.
 settings-skip-non-music-parts = Pular partes sem música
 settings-skip-non-music-parts-desc = Salta falas, esquetes e intervalos de patrocínio em videoclipes, conforme marcados pela comunidade SponsorBlock. Músicas de álbum não têm.
-
-## Lyrics
-
-settings-romanization = Romanização
-settings-romanization-desc = Japonês, coreano, chinês, cirílico e outros alfabetos em letras latinas. Sincronizado com a letra quando a fonte tem.
-settings-roman-only = Apenas letras romanizadas
-settings-roman-only-desc = Mostra a romanização no lugar de cada linha. Mantém o original onde não houver romanização.
-settings-translation = Tradução
-settings-translation-desc = Traduzido pelo Unison, ou pelo Google quando não consegue. Letras que já trazem tradução usam a própria.
-settings-translate-into = Traduzir para
-settings-skip-translation = Não traduzir estes idiomas
-settings-skip-translation-desc = Mantém a letra original quando a fonte identifica um destes idiomas. A romanização continua a funcionar.
-settings-lyrics-look = Estilo das letras
-settings-lyrics-look-desc = As letras de outro tema, como as do Spicy, enquanto o resto da aplicação mantém as tuas.
-settings-text-size = Tamanho do texto
-settings-text-size-desc = Deixa as letras maiores ou menores. Soma ao tamanho do próprio tema.
-settings-larger = Maior
-settings-smaller = Menor
-settings-line-weight = Espessura da letra
-settings-line-weight-desc = O quão negrita fica a letra, no lugar da do tema.
-settings-theme-default = Padrão do tema
-settings-lyrics-font = Tipo de letra das letras
-settings-lyrics-font-desc = Apenas para as linhas da letra. A romanização e a tradução mantêm o tipo de letra da aplicação.
-settings-lyrics-font-app = Tipo de letra da aplicação
-settings-weight-light = Leve
-settings-weight-regular = Normal
-settings-weight-medium = Média
-settings-weight-semibold = Seminegrito
-settings-weight-bold = Negrito
-settings-weight-extra-bold = Extra negrito
-settings-translation-size = Tamanho da tradução
-settings-translation-size-desc = Deixa as linhas traduzidas e romanizadas maiores ou menores ao lado da letra. 100% é o do tema.
-settings-quick-line-changes = Trocas rápidas de linha
-settings-quick-line-changes-desc = A seguinte linha entra rápido, no estilo Better Lyrics. Desligado, cada tema move as linhas no próprio ritmo.
-settings-lyrics-full-frame-rate = Letras na taxa de atualização do ecrã
-settings-lyrics-full-frame-rate-desc = Letras sincronizadas animam na taxa do ecrã, como 144 fps num monitor de 144 Hz, em vez de 60. Mais suave em ecrãs rápidos, com mais uso de CPU e gráficos.
-
-## Lyrics timing
-
-settings-lyrics-timing = Tempo das letras
-settings-timing-offset = Deslocamento de tempo
-settings-timing-offset-desc = Atrasa todas as letras (+) ou adianta (−).
-settings-word-synced-trim = Ajuste por palavra
-settings-word-synced-trim-desc = Deslocamento extra para letras sincronizadas por sílaba e por palavra.
-settings-line-synced-trim = Ajuste por linha
-settings-line-synced-trim-desc = Deslocamento extra para letras sincronizadas por linha.
-settings-later = Mais tarde
-settings-earlier = Mais cedo
-
-## Lyrics sources
-
-settings-netease-source-desc = Encontra a música no NetEase Cloud Music por título, artista e duração. Forte em músicas chinesas e costuma ter tradução para chinês e romanização.
-settings-lyrics-sources = Fontes de letras
-settings-lyrics-sources-note = Tentadas nesta ordem. Desative uma para a ignorar; o menu ⋯ de A reproduzir permite escolher outra para uma única música.
-settings-lower = Mais baixo
-settings-higher = Mais alto
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = Deixa a capa atrás de A reproduzir e das 
 settings-brighter = Mais claro
 settings-darker = Mais escuro
 settings-animation-speed = Velocidade das animações
-settings-animation-speed-desc = A rapidez com que páginas, menus e painéis se movem e aparecem. A letra acompanha o ritmo da música. 100% é a velocidade do tema.
+settings-animation-speed-desc = A rapidez com que páginas, menus e painéis se movem e aparecem. 100% é a velocidade do tema.
 settings-smooth-scrolling = Deslocação suave
 settings-smooth-scrolling-desc = Os passos da roda do rato deslizam suavemente. Desativada, cada passo desloca de imediato. Os painéis táteis deslocam da mesma forma em ambos os casos.
 settings-rubber-band-scrolling = Deslocamento elástico
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = O fundo incha com a batida, em temas cujo f
 settings-visualizer = Visualizador
 settings-visualizer-desc = Barras na base de A reproduzir se movem com a música, na cor de destaque.
 settings-dim-bright-covers = Atenuar capas claras
-settings-dim-bright-covers-desc = Escurece o fundo quando a capa é clara, para as letras e títulos sobre ela continuarem legíveis. Capas escuras ficam como estão.
 settings-font = Fonte
-settings-font-desc = Para a aplicação inteiro e as letras. Qualquer fonte instalada neste PC serve. Por exemplo: uma feita para o teu idioma.
 settings-themes = Temas
 settings-zoom = Zoom
 settings-zoom-desc = Deixa tudo maior ou menor. Ctrl + mais e Ctrl + menos fazem o mesmo, e Ctrl + 0 volta a 100%.
@@ -349,16 +251,9 @@ settings-mini-player = Mini leitor
 settings-auto-mini-player = Mudar para o mini leitor quando perder o foco
 settings-auto-mini-player-desc = Quando muda para outra aplicação, a janela passa a ser o mini leitor. Voltar ao Aeri traz a janela completa; clicar no mini leitor mantém-no.
 settings-pill-mini-player = Mini leitor em pílula
-settings-mini-autohide = Ocultar os controlos automaticamente
 settings-mini-swipe = Deslizar para um canto
 settings-mini-swipe-desc = Um deslize de dois dedos no touchpad sobre o mini leitor envia-o para um canto do ecrã, em vez de alterar o volume.
-settings-mini-autohide-desc = No modo de letras, a barra de cima e os controlos do leitor desaparecem, e ficam só as letras. Voltam quando apontas para o mini leitor.
-settings-mini-translation = Mostrar tradução das letras
-settings-mini-translation-desc = Quando a tradução estiver ligada em Letras, mostra a tradução debaixo de cada linha no cartão ou no lugar dela na pílula.
-settings-mini-pill-extended = Manter a pílula aberta no modo de letras
-settings-mini-pill-extended-desc = O mini leitor fica na largura de quando está em foco enquanto as letras aparecem, dando mais espaço à linha. Apontar para ele ainda mostra os controlos.
 settings-mini-cover-bg = Fundo com a capa
-settings-mini-cover-bg-desc = A capa da música preenche o cartão do mini leitor, escurecida atrás das letras e dos controlos.
 settings-mini-cover-blur = Índice de desfoque da capa
 settings-mini-cover-opacity = Opacidade da capa
 settings-mini-pill-opacity = Opacidade da pílula
@@ -417,7 +312,6 @@ settings-hidden-home-show = Mostrar
 
 settings-window = Janela
 settings-open-on = Abrir em
-settings-open-on-desc = A página em que a aplicação inicia. As abas da Biblioteca exigem início de sessão, exceto Transferências; sem sessão, a aplicação abre no Início.
 settings-home = Início
 settings-close-to-tray-desc-linux = Mantém um ícone no tabuleiro. Clicar em × esconde a janela lá e a música continua. Clique no ícone para mostrar ou esconder a janela, ou use o menu para mostrar, esconder ou sair. Em alguns ambientes, como o GNOME, um clique abre o menu. Clicar na música nos controlos de multimédia do sistema também traz a janela de volta, e Ctrl+Q sai.
 settings-close-to-tray-desc = Mantém um ícone no tabuleiro. Clicar em × esconde a janela lá e a música continua. Clique no ícone para mostrar ou esconder a janela, ou clique com o botão direito para esconder, mostrar ou sair.
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = A aplicação desenha com o novo renderizador n
 settings-disable-rtss = Desativar sobreposição do RTSS
 settings-disable-rtss-desc = Pede ao RivaTuner Statistics Server para não mostrar a sobreposição de FPS e hardware sobre esta janela.
 settings-settings-file = Ficheiro de definições
-settings-settings-file-desc = Guarde as suas preferências num ficheiro, ou traga-as de um, por exemplo noutro computador. O início de sessão e a conta não entram, nem a janela, o dispositivo de áudio e a pasta de transferências deste computador. Importar reinicia a aplicação.
 settings-export-settings = Exportar…
 settings-import-settings = Importar…
 settings-export-settings-title = Exportar definições
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = A definição da sobreposição do RTSS entra em vi
 
 ## Downloads
 
-settings-downloads = Transferências
-settings-downloads-note = Transfira músicas pelo menu delas, ou álbuns e listas de reprodução inteiros pela página. São guardados na melhor qualidade da tua conta, com a capa nas tags, e tocam do ficheiro, mesmo offline.
-settings-download-folder = Pasta de transferências
 settings-change = Alterar
 settings-open = Abrir
-settings-download-liked = Transferir músicas de que gosta
-settings-download-liked-desc = As músicas que gosta são transferidas na hora. Ao ligar isto, e sempre que a aplicação abre, os gostos que ainda não foram transferidos também. Só com sessão iniciada; cerca de 4 MB por música.
-settings-keep-downloaded-playlists = Manter listas de reprodução transferidas sincronizadas
-settings-keep-downloaded-playlists-desc = Transferir uma lista de reprodução também ativa Manter transferida, pelo que as músicas adicionadas depois também são transferidas. Apenas com sessão iniciada.
-settings-kept-cleanup = Eliminar músicas que saem de listas mantidas
-settings-kept-cleanup-desc = Elimina o ficheiro de uma música quando sai de uma lista mantida transferida, ou deixa de ter gosto com Transferir músicas de que gosta ligado. Músicas que transferiu por conta própria ou que outra lista mantida ainda tem ficam, tal como as transferidas antes disto estar ligado.
-settings-folder-per-list = Guardar cada álbum e lista de reprodução na sua própria pasta
-settings-folder-per-list-desc = Ao transferir um álbum ou lista de reprodução pela página ou pelo menu, as músicas são guardadas numa pasta com o nome dele. As músicas já transferidas continuam no mesmo lugar.
-settings-folder-per-artist = Colocar álbuns numa pasta do artista
-settings-folder-per-artist-desc = Com a definição acima ligada, a pasta de um álbum fica dentro de uma com o nome do artista. Álbuns sem um único artista em todas as músicas, e listas de reprodução, ficam na pasta de transferências. Álbuns já transferidos ficam onde estão.
-settings-file-lyrics = Letra no ficheiro
-settings-file-lyrics-desc = As músicas transferidas levam a letra que vê nelas, para outros leitores. A letra sincronizada é guardada como LRC.
-settings-file-lyrics-synced = Sincronizada
-settings-file-lyrics-plain = Só o texto
-settings-file-lyrics-off = Nenhuma
-settings-file-format = Formato do ficheiro
-settings-file-format-desc = Para as músicas transferidas a partir de agora. O AAC reproduz-se em quase todo o lado. O Opus soa um pouco melhor com o mesmo tamanho, mas alguns leitores e dispositivos não o reproduzem.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (convertido)
-settings-file-format-mp3-desc = Para músicas transferidas a partir de agora. O MP3 toca em qualquer leitor e dispositivo, mas é convertido do fluxo do YouTube, pelo que soa um pouco pior do que AAC ou Opus e os ficheiros são maiores.
-settings-no-opus = Quando uma música não tem Opus
-settings-no-opus-desc = Algumas músicas só existem em AAC.
-settings-no-opus-aac = Guardar em AAC
-settings-no-opus-skip = Ignorar
 
 ## Network
 
 settings-network = Rede
-settings-backup-stream = Fluxo alternativo quando a música para
-settings-backup-stream-desc = Com sessão iniciada e o YouTube interromper uma música para verificar se é um robô (pode acontecer com VPN), usa um fluxo que inclui o vídeo. Consome mais dados.
-settings-backup-stream-prompt-title = Reprodução interrompida
-settings-backup-stream-prompt-body = O YouTube interrompeu esta música para verificar se é um robô. Isso pode acontecer com VPN. Um fluxo alternativo permite continuar a ouvir. Ele inclui o vídeo e consome mais dados.
-settings-backup-stream-prompt-enable = Ativar e tentar novamente
-settings-backup-stream-prompt-settings = Definições
-settings-backup-stream-prompt-dismiss = Agora não
 settings-proxy = Proxy
 settings-proxy-use-system = Usar as definições do Windows
 settings-proxy-use-system-system = Usar as definições do sistema
 settings-proxy-off = Sem proxy
-settings-proxy-desc = Envia tudo que o Aeri pesquisa por um proxy: músicas, letras e início de sessão.
 settings-proxy-windows-uses = O Windows está configurado para usar { $proxy }.
 settings-proxy-windows-none = O Windows não está configurado para usar proxy, então o Aeri liga diretamente.
 settings-proxy-environment-sets = O ambiente define { $proxy }.
@@ -547,7 +404,7 @@ settings-measuring = A medir…
 settings-cache = Cache
 settings-clear-cache = Limpar cache
 settings-audio-cache = Manter no disco as músicas reproduzidas
-settings-audio-cache-desc = As músicas que reproduz ficam na cache, pelo que reproduzir de novo não as transfere outra vez. As transferências continuam primeiro. Desligado, as músicas guardadas ficam até limpar a cache.
+settings-audio-cache-desc = As músicas que reproduz ficam na cache, pelo que reproduzir de novo não as transfere outra vez. Desligado, as músicas guardadas ficam até limpar a cache.
 settings-audio-cache-limit = Espaço para músicas reproduzidas
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } de { $limit } usados
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = Outros atalhos de teclado na aplicação
 settings-search = Pesquisar
 settings-shortcut-find-in-list = Pesquisar numa lista de músicas
 settings-shift = Shift
-settings-lyrics-and-now-playing = Letras e a reproduzir
 settings-shortcut-queue = Mostrar / ocultar a fila
-settings-shortcut-full-screen = Ecrã inteiro em a reproduzir: as letras ou um vídeo
 settings-shortcut-video-fill = Um vídeo em ecrã inteiro: preencher o ecrã ou caber nela
 settings-mini-player-on-off = Mini leitor ligado / desligado
 settings-back-forward = Voltar / avançar
@@ -588,10 +443,6 @@ settings-shortcut-undo = Anular o que a última mensagem oferece anular
 settings-shortcut-quit = Sair, mesmo com Fechar para o tabuleiro ligado
 settings-esc = Esc
 
-## Updates
-
-settings-download = Transferir
-
 ## About
 
 settings-about-tagline = Um cliente nativo e rápido do YouTube Music.
@@ -600,7 +451,6 @@ settings-copy-version-tip = Faça duplo clique para copiar a versão
 settings-version-copied = Versão copiada
 settings-log-files = Ficheiros de registo
 settings-log-files-desc = O aeri.log desta execução e o aeri.prev.log da execução anterior, para anexar a um relatório de erro.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou e Better Lyrics TTML
 settings-about-themes-credit = Adaptado da loja de temas Better Lyrics; cada cartão credita seus criadores
 settings-background = Fundo
 settings-about-background-credit = Um port de Kawarp, MIT © Better Lyrics

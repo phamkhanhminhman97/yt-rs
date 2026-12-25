@@ -5,6 +5,3 @@ likes-removed = { $count ->
     [one] Rimosso { $count } «Mi piace»
    *[other] Rimossi { $count } «Mi piace»
 }
-
-toast-lyrics-saved = Testi salvati
-toast-lyrics-reset-failed = Impossibile ripristinare i testi

@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music nie ma kredytów dla tego utworu. Mają je tyl
 dialog-credits-failed = Nie udało się wczytać kredytów.
 dialog-delete-playlist-body = Playlista „{ $title }” zostanie usunięta z biblioteki YouTube Music. Tej operacji nie można cofnąć.
 dialog-delete-upload-body = Utwór „{ $title }” zostanie usunięty z przesłanych w YouTube Music. Tej operacji nie można cofnąć.
-dialog-download-count = Pobierz ({ $count })
 dialog-edit-playlist = Edytuj playlistę
 dialog-picture = Obraz
 dialog-change-picture = Zmień obraz
 dialog-remove-picture = Usuń
-dialog-download-body = Utwory do pobrania: { $count }. Pobieranie działa w tle, od bieżącego utworu.
-dialog-download-collection-body = Utwory do pobrania z „{ $title }”: { $count }. Pobieranie działa w tle, od bieżącego utworu.
 dialog-add-duplicates-title = Już na playliście
 dialog-add-duplicates-some = Część tych utworów jest już w „{ $title }”. Dodać mimo to?
 dialog-add-duplicates-body =
@@ -73,41 +70,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = Dodaj mimo to
 dialog-skip-duplicates = Pomiń duplikaty
-dialog-lyrics-title = Szukaj tekstu
-dialog-lyrics-field-title = Tytuł
-dialog-lyrics-hint-title = Tytuł utworu
-dialog-lyrics-field-artist = Wykonawca
-dialog-lyrics-hint-artist = Nazwa wykonawcy
-dialog-lyrics-field-album = Album
-dialog-lyrics-hint-album = Opcjonalnie
-dialog-lyrics-field-duration = Czas trwania
-dialog-lyrics-hint-duration = np. 3:45
-dialog-lyrics-search = Szukaj
-dialog-lyrics-import = Importuj plik…
-dialog-lyrics-searching = Szukanie…
-dialog-lyrics-no-results = Nie znaleziono tekstu. Spróbuj poprawić tytuł lub wykonawcę albo zaimportuj plik.
-dialog-lyrics-import-empty = Ten plik nie zawiera użytecznego tekstu.
-dialog-lyrics-import-failed = Nie udało się odczytać pliku: { $error }
-dialog-lyrics-import-too-large = Ten plik jest za duży na tekst utworu (ponad { $limit } MB).
-dialog-lyrics-import-not-utf8 = Ten plik nie jest tekstem UTF-8 ani UTF-16, więc nie da się go odczytać jako tekstu utworu.
-dialog-lyrics-search-failed = Nie udało się połączyć z serwisami tekstów. Sprawdź połączenie i spróbuj ponownie.
-dialog-lyrics-file-filter = Teksty
-lyrics-source-local-file = Plik lokalny
-dialog-lyrics-lines = { $count ->
-    [one] { $count } wiersz
-    [few] { $count } wiersze
-    [many] { $count } wierszy
-   *[other] { $count } wiersza
-    }
 dialog-export-playlist = Eksportuj playlistę
 dialog-export-csv = Zapisz jako CSV…
 dialog-export-json = Zapisz jako JSON…
 dialog-export-extension = Użyj rozszerzenia .{ $extension } dla tego formatu.
-
-dialog-move-downloads-title = ytm-rs to teraz Aeri
-dialog-move-downloads-body = Pobrana muzyka jest w starym folderze. Przenieść ją do nowego?
-dialog-move-downloads-from = Stary folder
-dialog-move-downloads-to = Nowy folder
-dialog-move-downloads = Przenieś do Aeri
-dialog-move-downloads-keep = Zachowaj stary folder
-dialog-move-downloads-moving = Przenoszenie muzyki…

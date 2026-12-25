@@ -7,7 +7,7 @@ use crate::model::{Target, Thumb, Track};
 use crate::theme::{self, icon};
 
 use super::pages::SettingsTab;
-use super::{Action, App, LibTab, Page, Repeat, START_PAGES, start_page, widgets};
+use super::{Action, App, Page, Repeat, START_PAGES, start_page, widgets};
 
 /// How many commands run lately rank higher.
 const RECENT: usize = 8;
@@ -58,7 +58,6 @@ enum Act {
     Shuffle,
     Repeat,
     Like,
-    Lyrics,
     Queue,
     Mini,
     FullScreen,
@@ -71,8 +70,6 @@ enum Act {
     Album,
     CopyLink,
     SongInfo,
-    /// Or delete the download.
-    Download,
     Radio,
 }
 
@@ -81,45 +78,20 @@ impl Act {
     fn changes_things(self) -> bool {
         !matches!(
             self,
-            Self::Lyrics | Self::Queue | Self::Mini | Self::FullScreen | Self::NewPlaylist | Self::AddToPlaylist | Self::Artist | Self::Album | Self::CopyLink | Self::SongInfo
+            Self::Queue | Self::Mini | Self::FullScreen | Self::NewPlaylist | Self::AddToPlaylist | Self::Artist | Self::Album | Self::CopyLink | Self::SongInfo
         )
-    }
-}
-
-/// The playing song's file, as its menu tells them apart.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum SongFile {
-    None,
-    /// Kept under its own id: it can be deleted.
-    Own,
-    /// A music video's song version's: shown in its folder, but not deleted from here.
-    Other,
-}
-
-impl SongFile {
-    fn of(t: &Track) -> Self {
-        match crate::downloads::path(&t.id) {
-            Some(_) => Self::Own,
-            None if crate::downloads::file_for(t).is_some() => Self::Other,
-            None => Self::None,
-        }
     }
 }
 
 /// What the song menu offers for `t` that the palette has too, in the menu's order: the
 /// ratings and playlists signed in only, and the rest as the song has what they need.
-fn song_acts(t: &Track, logged_in: bool, disliked: bool, file: SongFile) -> Vec<(Act, &'static str, char)> {
+fn song_acts(t: &Track, logged_in: bool, disliked: bool) -> Vec<(Act, &'static str, char)> {
     let mut out = Vec::new();
     if logged_in {
         out.push((Act::Dislike, if disliked { crate::tr!("ui-remove-dislike") } else { crate::tr!("ui-dislike-song") }, icon::THUMBS_DOWN));
         out.push((Act::AddToPlaylist, crate::tr!("ui-add-playlist"), icon::LIST_PLUS));
     }
     out.push((Act::CopyLink, crate::tr!("ui-copy-link"), icon::LINK));
-    match file {
-        SongFile::None => out.push((Act::Download, crate::tr!("settings-download"), icon::DOWNLOAD)),
-        SongFile::Own => out.push((Act::Download, crate::tr!("widget-delete-download"), icon::TRASH_2)),
-        SongFile::Other => {}
-    }
     out.push((Act::Radio, crate::tr!("player-start-radio"), icon::RADIO));
     if widgets::go_to_album(t, None).is_some() {
         out.push((Act::Album, crate::tr!("player-go-to-album"), icon::DISC_3));
@@ -135,18 +107,13 @@ fn song_acts(t: &Track, logged_in: bool, disliked: bool, file: SongFile) -> Vec<
 
 /// What `act` does for `t`, as the song is when it runs: the same action its menu item
 /// gives. None for an act that isn't the song's, or one the song can't do (any more).
-fn song_action(act: Act, t: Track, logged_in: bool, disliked: bool, file: SongFile) -> Option<Action> {
+fn song_action(act: Act, t: Track, logged_in: bool, disliked: bool) -> Option<Action> {
     Some(match act {
         // Each one's own handler tells signed out apart too; this keeps to what's listed.
         Act::AddToPlaylist if logged_in => Action::AddToPlaylist(vec![t]),
         Act::Dislike if logged_in && disliked => Action::RemoveDislike(t.id),
         Act::Dislike if logged_in => Action::Dislike(t),
         Act::CopyLink => Action::Share(Target::Song(t)),
-        Act::Download => match file {
-            SongFile::None => Action::Download(t),
-            SongFile::Own => Action::DeleteDownload(t),
-            SongFile::Other => return None,
-        },
         Act::Radio => Action::Radio(t),
         Act::Album => Action::Open(Target::Album(widgets::go_to_album(&t, None)?)),
         Act::Artist => Action::Open(Target::Artist(t.first_artist_id()?.to_owned())),
@@ -192,9 +159,9 @@ struct Entry {
 /// Settings' categories and sections, by their titles. One named as its category opens
 /// that; any other is looked for with Settings' own search.
 /// As Settings titles them, in this run's language: a search for one finds it there.
-fn sections() -> [(&'static str, SettingsTab); 32] {
+fn sections() -> [(&'static str, SettingsTab); 26] {
     use SettingsTab::*;
-    let mut all = [("", General); 32];
+    let mut all = [("", General); 26];
     // Each category as itself, then the sections that aren't named as theirs.
     for (slot, tab) in all.iter_mut().zip(SettingsTab::ALL) {
         *slot = (tab.label(), tab);
@@ -206,17 +173,14 @@ fn sections() -> [(&'static str, SettingsTab); 32] {
         (tr!("settings-section-motion"), Appearance),
         (tr!("settings-app-icon"), Appearance),
         (tr!("settings-section-between-songs"), Playback),
-        (tr!("settings-section-translation"), Lyrics),
         (tr!("settings-playback-speed"), Playback),
-        (tr!("settings-lyrics-timing"), Lyrics),
-        (tr!("settings-lyrics-sources"), Lyrics),
         (tr!("settings-content"), Content),
         (tr!("settings-song-ratings"), Content),
         (tr!("settings-colours"), Themes),
         (tr!("settings-window"), General),
         (crate::tr!("extra-system-shortcuts"), Shortcuts),
+        (tr!("settings-storage"), Advanced),
         (tr!("settings-network"), Advanced),
-        (tr!("settings-storage"), Downloads),
     ]);
     all
 }
@@ -235,7 +199,7 @@ pub(super) fn shortcut(app: &mut App, ctx: &egui::Context) {
     let p = &mut app.palette;
     // The mini player has no room for it, and a dialog or the release notes come first.
     let other_modal = ctx.memory(|m| m.top_modal_layer()).is_some_and(|l| l.id != id());
-    if app.mini.busy() || app.dialog.is_some() || !app.download_confirmations.is_empty() || other_modal {
+    if app.mini.busy() || app.dialog.is_some() || other_modal {
         p.open = false;
         return;
     }
@@ -268,7 +232,6 @@ fn entries(app: &App) -> Vec<Entry> {
             let glyph = match page {
                 Page::Home => icon::HOUSE,
                 Page::Explore => icon::COMPASS,
-                Page::Library(LibTab::Downloads) => icon::DOWNLOAD,
                 Page::Tube(_) => icon::MONITOR_SPEAKER,
                 _ => icon::LIBRARY,
             };
@@ -298,14 +261,13 @@ fn entries(app: &App) -> Vec<Entry> {
         add(Group::Actions, act(Act::Prev), crate::tr!("player-previous-song"), "Ctrl + ←", icon::SKIP_BACK);
         add(Group::Actions, act(Act::Shuffle), if app.queue.shuffled() { crate::tr!("player-shuffle-off") } else { crate::tr!("player-shuffle-on") }, "", icon::SHUFFLE);
         add(Group::Actions, act(Act::Like), if app.heard_liked() { crate::tr!("ui-unlike") } else { crate::tr!("ui-like-song") }, "+", icon::HEART);
-        add(Group::Actions, act(Act::Lyrics), crate::tr!("settings-lyrics-and-now-playing"), "L", icon::MIC_VOCAL);
         let (label, glyph) = if app.fullscreen { (crate::tr!("player-exit-full-screen"), icon::SHRINK) } else { (crate::tr!("player-full-screen"), icon::EXPAND) };
         add(Group::Actions, act(Act::FullScreen), label, "F", glyph);
         // What's heard, as the player bar's song menu has it: a song version standing in
         // for a music video.
         if let Some(t) = app.playing_track() {
             let disliked = app.ratings.get(&t.id) == Some(crate::ytm::SongRating::Dislike);
-            for (a, label, glyph) in song_acts(t, app.logged_in, disliked, SongFile::of(t)) {
+            for (a, label, glyph) in song_acts(t, app.logged_in, disliked) {
                 add(Group::Actions, act(a), label, "", glyph);
             }
         }
@@ -744,7 +706,6 @@ fn run_command(app: &mut App, ctx: &egui::Context, cmd: Command) {
                     app.actions.push(action);
                 }
             }
-            Act::Lyrics => app.toggle_lyrics(),
             Act::Queue => app.toggle_queue(),
             Act::Mini => app.actions.push(Action::Mini(!app.mini.target())),
             Act::FullScreen => {
@@ -752,12 +713,11 @@ fn run_command(app: &mut App, ctx: &egui::Context, cmd: Command) {
                 app.toggle_fullscreen(ctx);
             }
             Act::NewPlaylist => app.actions.push(Action::NewPlaylist(Vec::new())),
-            Act::AddToPlaylist | Act::Dislike | Act::Artist | Act::Album | Act::CopyLink | Act::SongInfo | Act::Download | Act::Radio => {
+            Act::AddToPlaylist | Act::Dislike | Act::Artist | Act::Album | Act::CopyLink | Act::SongInfo | Act::Radio => {
                 // The song playing now: another may have started since the palette opened.
                 let Some(t) = app.playing_track().cloned() else { return };
                 let disliked = app.ratings.get(&t.id) == Some(crate::ytm::SongRating::Dislike);
-                let file = SongFile::of(&t);
-                if let Some(action) = song_action(a, t, app.logged_in, disliked, file) {
+                if let Some(action) = song_action(a, t, app.logged_in, disliked) {
                     app.actions.push(action);
                 }
             }
@@ -969,69 +929,57 @@ mod tests {
         }
     }
 
-    fn acts(t: &Track, logged_in: bool, disliked: bool, file: SongFile) -> Vec<Act> {
-        song_acts(t, logged_in, disliked, file).into_iter().map(|(a, ..)| a).collect()
+    fn acts(t: &Track, logged_in: bool, disliked: bool) -> Vec<Act> {
+        song_acts(t, logged_in, disliked).into_iter().map(|(a, ..)| a).collect()
     }
 
-    fn act_label(t: &Track, logged_in: bool, disliked: bool, file: SongFile, act: Act) -> Option<&'static str> {
-        song_acts(t, logged_in, disliked, file).into_iter().find(|(a, ..)| *a == act).map(|(_, label, _)| label)
+    fn act_label(t: &Track, logged_in: bool, disliked: bool, act: Act) -> Option<&'static str> {
+        song_acts(t, logged_in, disliked).into_iter().find(|(a, ..)| *a == act).map(|(_, label, _)| label)
     }
 
     #[test]
     fn a_song_with_everything_has_every_action_in_its_menus_order() {
         let t = song("dQw4w9WgXcQ", Some("MPREb_album"), Some("UCartist"));
         use Act::*;
-        assert_eq!(acts(&t, true, false, SongFile::None), [Dislike, AddToPlaylist, CopyLink, Download, Radio, Album, Artist, SongInfo]);
+        assert_eq!(acts(&t, true, false), [Dislike, AddToPlaylist, CopyLink, Radio, Album, Artist, SongInfo]);
     }
 
     #[test]
     fn rating_and_playlists_are_for_signed_in_only() {
         let t = song("dQw4w9WgXcQ", Some("MPREb_album"), Some("UCartist"));
-        let signed_out = acts(&t, false, false, SongFile::None);
+        let signed_out = acts(&t, false, false);
         assert!(!signed_out.contains(&Act::Dislike) && !signed_out.contains(&Act::AddToPlaylist), "listed signed out");
-        assert!(signed_out.contains(&Act::CopyLink) && signed_out.contains(&Act::Radio) && signed_out.contains(&Act::Download));
+        assert!(signed_out.contains(&Act::CopyLink) && signed_out.contains(&Act::Radio));
         // And run signed out (signed out since it opened), they do nothing.
-        assert!(song_action(Act::Dislike, t.clone(), false, false, SongFile::None).is_none());
-        assert!(song_action(Act::Dislike, t.clone(), false, true, SongFile::None).is_none());
-        assert!(song_action(Act::AddToPlaylist, t, false, false, SongFile::None).is_none());
+        assert!(song_action(Act::Dislike, t.clone(), false, false).is_none());
+        assert!(song_action(Act::Dislike, t.clone(), false, true).is_none());
+        assert!(song_action(Act::AddToPlaylist, t, false, false).is_none());
     }
 
     #[test]
     fn dislike_turns_to_remove_dislike() {
         let t = song("dQw4w9WgXcQ", None, None);
-        assert_eq!(act_label(&t, true, false, SongFile::None, Act::Dislike), Some("Dislike song"));
-        assert_eq!(act_label(&t, true, true, SongFile::None, Act::Dislike), Some("Remove dislike"));
-        assert!(matches!(song_action(Act::Dislike, t.clone(), true, false, SongFile::None), Some(Action::Dislike(s)) if s.id == t.id));
-        assert!(matches!(song_action(Act::Dislike, t.clone(), true, true, SongFile::None), Some(Action::RemoveDislike(id)) if id == t.id));
-    }
-
-    #[test]
-    fn download_turns_to_delete_and_a_song_versions_file_has_neither() {
-        let t = song("dQw4w9WgXcQ", None, None);
-        assert_eq!(act_label(&t, false, false, SongFile::None, Act::Download), Some("Download"));
-        assert_eq!(act_label(&t, false, false, SongFile::Own, Act::Download), Some("Delete from downloads folder"));
-        assert_eq!(act_label(&t, false, false, SongFile::Other, Act::Download), None);
-        assert!(matches!(song_action(Act::Download, t.clone(), false, false, SongFile::None), Some(Action::Download(s)) if s.id == t.id));
-        assert!(matches!(song_action(Act::Download, t.clone(), false, false, SongFile::Own), Some(Action::DeleteDownload(s)) if s.id == t.id));
-        // Its music video's: kept under the song version's id, so not deleted from here.
-        assert!(song_action(Act::Download, t, false, false, SongFile::Other).is_none());
+        assert_eq!(act_label(&t, true, false, Act::Dislike), Some("Dislike song"));
+        assert_eq!(act_label(&t, true, true, Act::Dislike), Some("Remove dislike"));
+        assert!(matches!(song_action(Act::Dislike, t.clone(), true, false), Some(Action::Dislike(s)) if s.id == t.id));
+        assert!(matches!(song_action(Act::Dislike, t.clone(), true, true), Some(Action::RemoveDislike(id)) if id == t.id));
     }
 
     #[test]
     fn album_and_artist_only_with_somewhere_to_go() {
         let none = song("dQw4w9WgXcQ", None, None);
-        let listed = acts(&none, true, false, SongFile::None);
+        let listed = acts(&none, true, false);
         assert!(!listed.contains(&Act::Album) && !listed.contains(&Act::Artist));
-        assert!(song_action(Act::Album, none.clone(), true, false, SongFile::None).is_none());
-        assert!(song_action(Act::Artist, none, true, false, SongFile::None).is_none());
+        assert!(song_action(Act::Album, none.clone(), true, false).is_none());
+        assert!(song_action(Act::Artist, none, true, false).is_none());
         // An album named with no id to open has none either.
         let mut nameless = song("dQw4w9WgXcQ", None, None);
         nameless.album = Some(crate::model::Link { name: "Album".into(), id: None });
-        assert!(!acts(&nameless, true, false, SongFile::None).contains(&Act::Album));
+        assert!(!acts(&nameless, true, false).contains(&Act::Album));
         // The first artist with a page, as the menu goes.
         let t = song("dQw4w9WgXcQ", Some("MPREb_album"), Some("UCartist"));
-        assert!(matches!(song_action(Act::Album, t.clone(), true, false, SongFile::None), Some(Action::Open(Target::Album(id))) if id == "MPREb_album"));
-        assert!(matches!(song_action(Act::Artist, t, true, false, SongFile::None), Some(Action::Open(Target::Artist(id))) if id == "UCartist"));
+        assert!(matches!(song_action(Act::Album, t.clone(), true, false), Some(Action::Open(Target::Album(id))) if id == "MPREb_album"));
+        assert!(matches!(song_action(Act::Artist, t, true, false), Some(Action::Open(Target::Artist(id))) if id == "UCartist"));
     }
 
     #[test]
@@ -1039,29 +987,29 @@ mod tests {
         // An upload's or an episode's id isn't one of a video.
         for id in ["t_upload_entity_id", "episode-of-a-feed"] {
             let t = song(id, None, None);
-            assert!(!acts(&t, true, false, SongFile::None).contains(&Act::SongInfo), "{id}");
-            assert!(song_action(Act::SongInfo, t, true, false, SongFile::None).is_none(), "{id}");
+            assert!(!acts(&t, true, false).contains(&Act::SongInfo), "{id}");
+            assert!(song_action(Act::SongInfo, t, true, false).is_none(), "{id}");
         }
         let t = song("dQw4w9WgXcQ", None, None);
-        assert!(matches!(song_action(Act::SongInfo, t, true, false, SongFile::None), Some(Action::SongInfo(s)) if s.id == "dQw4w9WgXcQ"));
+        assert!(matches!(song_action(Act::SongInfo, t, true, false), Some(Action::SongInfo(s)) if s.id == "dQw4w9WgXcQ"));
     }
 
     #[test]
     fn the_rest_do_what_their_menu_items_do() {
         let t = song("dQw4w9WgXcQ", None, None);
-        let run = |act| song_action(act, t.clone(), true, false, SongFile::None);
+        let run = |act| song_action(act, t.clone(), true, false);
         assert!(matches!(run(Act::AddToPlaylist), Some(Action::AddToPlaylist(v)) if v.len() == 1 && v[0].id == t.id));
         assert!(matches!(run(Act::CopyLink), Some(Action::Share(Target::Song(s))) if s.id == t.id));
         assert!(matches!(run(Act::Radio), Some(Action::Radio(s)) if s.id == t.id));
         // Not the song's: run elsewhere.
-        for act in [Act::TogglePlay, Act::Next, Act::Like, Act::Lyrics, Act::NewPlaylist] {
+        for act in [Act::TogglePlay, Act::Next, Act::Like, Act::NewPlaylist] {
             assert!(run(act).is_none());
         }
     }
 
     #[test]
     fn what_changes_things_needs_typing_out() {
-        for a in [Act::Dislike, Act::Download, Act::Radio] {
+        for a in [Act::Dislike, Act::Radio] {
             assert!(a.changes_things());
         }
         for a in [Act::AddToPlaylist, Act::Artist, Act::Album, Act::CopyLink, Act::SongInfo] {
@@ -1069,7 +1017,7 @@ mod tests {
         }
         let list = || {
             let t = song("dQw4w9WgXcQ", Some("MPREb_album"), Some("UCartist"));
-            song_acts(&t, true, false, SongFile::Own).into_iter().map(|(a, label, _)| action(label, a)).collect::<Vec<_>>()
+            song_acts(&t, true, false).into_iter().map(|(a, label, _)| action(label, a)).collect::<Vec<_>>()
         };
         let first = |query| labels(&results(list(), query, &[])).first().map(|s| (*s).to_owned());
         assert_eq!(first("dislike").as_deref(), Some("Dislike song"));
@@ -1084,8 +1032,8 @@ mod tests {
     #[test]
     fn each_song_action_has_its_own_label() {
         let t = song("dQw4w9WgXcQ", Some("MPREb_album"), Some("UCartist"));
-        for (disliked, file) in [(false, SongFile::None), (true, SongFile::Own)] {
-            let list = song_acts(&t, true, disliked, file);
+        for disliked in [false, true] {
+            let list = song_acts(&t, true, disliked);
             let mut names: Vec<_> = list.iter().map(|(_, label, _)| *label).collect();
             names.sort_unstable();
             names.dedup();

@@ -10,7 +10,6 @@
 //! What YouTube Music sends (titles, names, its shelves) isn't the app's own, and stays
 //! as it comes.
 
-use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
@@ -61,41 +60,31 @@ fn lookup(lang: &str, id: &str, args: Option<&FluentArgs>) -> String {
     }).unwrap_or_else(|| format!("Unknown localization key: {id:?}"))
 }
 
-pub struct Language {
-    pub locale: &'static str,
-    pub lyrics: &'static str,
-}
-
-const fn language(locale: &'static str, lyrics: &'static str) -> Language {
-    Language { locale, lyrics }
-}
-
-/// Both settings pickers use this order. Lyrics keep the codes expected by the
-/// translation providers and stored in existing preferences.
-pub const LANGUAGES: &[Language] = &[
-    language("en-US", "en"),
-    language("es-ES", "es"),
-    language("de-DE", "de"),
-    language("ja-JP", "ja"),
-    language("fr-FR", "fr"),
-    language("pt-BR", "pt"),
-    language("pt-PT", "pt-PT"),
-    language("ru-RU", "ru"),
-    language("it-IT", "it"),
-    language("nl-NL", "nl"),
-    language("pl-PL", "pl"),
-    language("ro-RO", "ro"),
-    language("uk-UA", "uk"),
-    language("tr-TR", "tr"),
-    language("ar", "ar"),
-    language("he-IL", "he"),
-    language("hi-IN", "hi"),
-    language("id-ID", "id"),
-    language("vi-VN", "vi"),
-    language("th-TH", "th"),
-    language("ko-KR", "ko"),
-    language("zh-CN", "zh-CN"),
-    language("zh-TW", "zh-TW"),
+/// In the settings picker's order.
+pub const LANGUAGES: &[&str] = &[
+    "en-US",
+    "es-ES",
+    "de-DE",
+    "ja-JP",
+    "fr-FR",
+    "pt-BR",
+    "pt-PT",
+    "ru-RU",
+    "it-IT",
+    "nl-NL",
+    "pl-PL",
+    "ro-RO",
+    "uk-UA",
+    "tr-TR",
+    "ar",
+    "he-IL",
+    "hi-IN",
+    "id-ID",
+    "vi-VN",
+    "th-TH",
+    "ko-KR",
+    "zh-CN",
+    "zh-TW",
 ];
 
 /// Dev hook: YTM_PSEUDO_LOCALE=1 shows every message accented, bracketed and a good deal
@@ -233,7 +222,7 @@ fn decimal_in(language: &str, n: &str) -> String {
 /// Of [`LANGUAGES`]: `picked`, else the first of the system's languages offered (its
 /// region's own if there is one, else the same language's), else English.
 fn choose(picked: Option<&str>, system: &[String]) -> &'static str {
-    let locales = || LANGUAGES.iter().map(|lang| lang.locale);
+    let locales = || LANGUAGES.iter().copied();
     let offered = |tag: &str| locales().find(|l| l.eq_ignore_ascii_case(tag));
     if let Some(l) = picked.and_then(offered) {
         return l;
@@ -268,12 +257,6 @@ pub fn name(lang: &str) -> String {
     let files = FILES.iter().find(|(l, _)| *l == lang).map_or(&[][..], |(_, files)| *files);
     files.iter().flat_map(|src| src.lines()).find_map(|line| line.strip_prefix("language-name ="))
         .map_or_else(|| lookup("en-US", "language-name", None), |name| name.trim().to_owned())
-}
-
-/// The same name in the lyrics picker and the player's translation tooltip.
-pub fn lyrics_name(code: &str) -> Cow<'_, str> {
-    LANGUAGES.iter().find(|lang| lang.lyrics == code)
-        .map_or(Cow::Borrowed(code), |lang| Cow::Owned(name(lang.locale)))
 }
 
 /// Names in the Song info pickers, in the interface language.
@@ -418,12 +401,9 @@ mod tests {
 
         let english = defined_ids("en-US").into_iter().collect::<HashSet<_>>();
         let mut locales = HashSet::new();
-        let mut lyrics = HashSet::new();
         let mut names = HashSet::new();
-        for language in LANGUAGES {
-            let lang = language.locale;
+        for lang in LANGUAGES.iter().copied() {
             assert!(locales.insert(lang), "duplicate locale {lang}");
-            assert!(lyrics.insert(language.lyrics), "duplicate lyrics code {}", language.lyrics);
             let ids = defined_ids(lang);
             let distinct = ids.iter().cloned().collect::<HashSet<_>>();
             assert_eq!(ids.len(), distinct.len(), "{lang} has duplicate messages");
@@ -436,7 +416,6 @@ mod tests {
             let label = bundle.format_pattern(pattern, None, &mut Vec::new()).into_owned();
             assert!(!label.is_empty(), "{lang} has an empty picker label");
             assert_eq!(name(lang), label);
-            assert_eq!(lyrics_name(language.lyrics), label);
             assert!(names.insert(label), "{lang} has a duplicate picker label");
             assert_eq!(choose(Some(lang), &[]), lang);
         }
@@ -481,18 +460,6 @@ mod tests {
         ] {
             let args = FluentArgs::from_iter([("count", arg(count))]);
             assert_eq!(lookup("ro-RO", "status-songs", Some(&args)), expected);
-        }
-    }
-
-    /// What's said once the downloads have moved is right for any count in every language.
-    #[test]
-    fn files_left_behind_are_counted_in_every_language() {
-        for Language { locale, .. } in LANGUAGES {
-            let of = |lang, n: usize| lookup(lang, "status-downloads-moved-but", Some(&FluentArgs::from_iter([("count", arg(n))])));
-            for n in [1, 2, 3, 11, 21, 100] {
-                assert!(*locale == "en-US" || of(locale, n) != of("en-US", n), "{locale} fell back to English for {n}");
-                assert!(n < 3 || of(locale, n).contains(&n.to_string()), "{locale}: {}", of(locale, n));
-            }
         }
     }
 

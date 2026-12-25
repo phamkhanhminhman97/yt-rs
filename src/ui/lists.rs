@@ -662,11 +662,6 @@ impl RecentEdits {
             || self.removals.get(playlist).is_some_and(|r| r.age.live(REMOVAL_UNANSWERED))
     }
 
-    /// Songs were liked or unliked here lately, so what Liked Music says may not show that yet.
-    pub fn likes_pending(&self) -> bool {
-        self.likes.values().any(|(_, _, age)| age.live(LIKE_UNANSWERED))
-    }
-
     fn prune(&mut self) {
         self.likes.retain(|_, (_, _, age)| age.live(LIKE_UNANSWERED));
         self.removals.retain(|_, r| r.age.live(REMOVAL_UNANSWERED));

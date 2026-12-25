@@ -11,7 +11,6 @@ use crate::link::Link;
 use crate::model::{ShelfKind, Target, Track};
 use crate::ytm::{HomePage, Scope};
 
-use super::dialogs::DownloadConfirmation;
 use super::{Action, App, Dialog, HomeState, LibTab, ListenAgainState, Page, PlayingAs, Sleep, SongCredits, dev_var};
 
 impl App {
@@ -77,7 +76,7 @@ impl App {
                 AudioEvent::Ending { .. } => {}
                 AudioEvent::PrepareNext { generation } => self.stage_next(generation),
                 AudioEvent::GaplessAdvanced { generation } => self.on_gapless_advanced(generation),
-                AudioEvent::Interrupted { generation, at, failure } if generation == self.generation => self.recover(at, failure),
+                AudioEvent::Interrupted { generation, at, reason } if generation == self.generation => self.recover(at, reason),
                 AudioEvent::Interrupted { .. } => {}
                 AudioEvent::Error(e) => self.toast(e),
             }
@@ -400,101 +399,12 @@ impl App {
                     None => self.toast(msg),
                 }
             }
-            Resp::Downloaded { title, path } => {
-                log::info!("downloaded to {}", path.display());
-                self.toast(crate::tr!("status-downloaded", title = title.as_str()));
-                self.all_downloaded.clear();
-                if self.page == Page::Library(LibTab::Downloads) {
-                    self.reload_downloads();
-                }
-            }
-            Resp::Deleted { id, title, path } => {
-                if let Some(path) = &path {
-                    log::info!("deleted {}", path.display());
-                    self.toast(crate::tr!("status-deleted", title = title.as_str()));
-                }
-                self.all_downloaded.clear();
-                self.drop_download_row(&id);
-            }
-            Resp::KeptDeleted(ids) => {
-                self.toast(crate::tr!("status-kept-cleaned-up", count = ids.len()));
-                self.all_downloaded.clear();
-                for id in &ids {
-                    self.drop_download_row(id);
-                }
-            }
-            Resp::Downloads(runs) => self.on_download_runs(runs),
-            Resp::KeptDownloadChecked(kept) => self.kept_download_checked(kept),
-            Resp::ConfirmDownload { target, title, tracks, count, kept } => {
-                if kept.as_ref().is_some_and(|k| !self.kept_pending.get(&k.id).is_some_and(|p| p.same(k))) {
-                    return;
-                }
-                self.download_confirmations.push(DownloadConfirmation { target, title, tracks, count, kept: kept.is_some(), manual: kept.is_none() });
-            }
             Resp::Uploaded { done, failed } => {
                 self.toast(match (done, failed.len()) {
                     (_, 0) => crate::tr!("status-upload-complete", count = done),
                     (0, _) => crate::tr!("status-upload-failed", details = failed.join(", ")),
                     _ => crate::tr!("status-upload-partial", count = done, details = failed.join(", ")),
                 });
-            }
-            Resp::Lyrics { video_id, lyrics, custom, edit } => {
-                self.lyrics_ask.got(&video_id);
-                // A look already on its way when custom lyrics were saved or reset comes
-                // back from before: it must not replace what the user picked or reset.
-                if self.playing_id() == Some(video_id.as_str()) && self.lyric_edits.current(&video_id, edit) {
-                    let available = self.lyric_prefs.available(&lyrics);
-                    let shown = self.lyric_prefs.choose(&video_id, &lyrics);
-                    let missing: Vec<&str> = self.lyric_prefs.order.iter().filter(|(p, on)| *on && !available.contains(p)).map(|(p, _)| p.key()).collect();
-                    log::info!(
-                        "lyrics: showing {} ({}/{}); available: {}; no lyrics from: {}",
-                        shown.map_or("nothing", |p| p.key()),
-                        shown.and_then(|p| available.iter().position(|x| *x == p)).map_or(0, |i| i + 1),
-                        available.len(),
-                        available.iter().map(|p| p.key()).collect::<Vec<_>>().join(", "),
-                        missing.join(", ")
-                    );
-                    self.lyrics = Some((video_id, lyrics));
-                    self.lyrics_custom = custom;
-                }
-            }
-            Resp::ManualLyricsSearch { video_id, generation, results } => {
-                if let Some(Dialog::ManualLyrics(d)) = &mut self.dialog
-                    && d.video_id == video_id
-                    && d.generation == generation
-                {
-                    d.searching = false;
-                    d.results = Some(results);
-                }
-            }
-            Resp::CustomLyricsSaved { video_id, lyrics, edit } => {
-                // A reset or save made after this one stands.
-                if !self.lyric_edits.current(&video_id, edit) {
-                    return;
-                }
-                if self.playing_id() == Some(video_id.as_str()) {
-                    self.lyrics = Some((video_id, lyrics));
-                    self.lyrics_custom = true;
-                    self.lyrics_extras = None;
-                    // The picked lyrics may share a source key with what was shown before,
-                    // so the ask has to be forgotten for them to be asked for again, and an
-                    // answer still on its way for the old ones must not land on these.
-                    self.extras_asked = None;
-                    self.lyrics_extras_gen += 1;
-                    self.lyric_view.reset();
-                }
-                self.toast(crate::tr!("toast-lyrics-saved"));
-            }
-            Resp::UnisonCredit { video_id, credits } => {
-                if let Some((id, set)) = &mut self.lyrics
-                    && *id == video_id
-                {
-                    for (provider, credit) in credits {
-                        if let Some(l) = set.sources.iter_mut().find(|l| l.provider == provider && l.unison.as_ref().is_some_and(|c| c.submitter.is_none())) {
-                            l.unison = Some(credit);
-                        }
-                    }
-                }
             }
             Resp::CommentsPage { token, page } => super::comments::on_page(&token, page),
             Resp::Related { generation, epoch, shelves } => {
@@ -525,13 +435,6 @@ impl App {
                         self.heatmaps.remove(&video_id);
                         self.likes.remove(&video_id);
                     }
-                }
-            }
-            Resp::LyricsExtras { video_id, source, target, extras, generation } => {
-                // The lyrics may have been picked anew (or reset) while this was on its
-                // way, so an answer about the ones shown before is dropped.
-                if self.playing_id() == Some(video_id.as_str()) && generation == self.lyrics_extras_gen {
-                    self.lyrics_extras = Some((video_id, source, target, extras));
                 }
             }
             Resp::Art { key, art } => {
@@ -903,7 +806,7 @@ impl App {
                         }
                     };
                     self.show_in_media(&shown);
-                    self.refresh_lyrics(shown);
+                    self.refresh_extras();
                 }
             }
             Resp::StagedSong { generation, listed, song } => {
@@ -926,7 +829,7 @@ impl App {
                     self.prefetch_next();
                 }
             }
-            Resp::PlayError { generation, msg, offer_backup_at, without_premium } => self.on_play_error(generation, msg, offer_backup_at, without_premium),
+            Resp::PlayError { generation, msg, without_premium } => self.on_play_error(generation, msg, without_premium),
             Resp::ServerQueue(q) => self.adopt_server_queue(q),
             Resp::Account { name, photo } => {
                 self.account_name = name.or(self.account_name.take());
@@ -977,9 +880,7 @@ impl App {
     }
 
     fn on_offline(&mut self, load: Option<u64>) {
-        // On Downloads already, it doesn't point there.
-        let here = self.page == super::Page::Library(super::LibTab::Downloads);
-        self.on_error(super::offline_text(here).to_owned(), load, true);
+        self.on_error(super::offline_text().to_owned(), load, true);
     }
 
     /// A search's next page: only into the results it was asked for, and only if that
@@ -1051,97 +952,6 @@ impl App {
         }
     }
 
-    /// A deleted song's row goes from Library › Downloads.
-    fn drop_download_row(&mut self, id: &str) {
-        let Some(list) = &mut self.downloads else { return };
-        let Some(i) = list.iter().position(|t| t.id == id) else { return };
-        list.remove(i);
-        if self.selection.page == Some(Page::Library(LibTab::Downloads)) {
-            // Its row goes, so the picks below it move up a row with their songs.
-            let shift = |r: usize| match r {
-                r if r == i => None,
-                r if r > i => Some(r - 1),
-                r => Some(r),
-            };
-            self.selection.rows = self.selection.rows.iter().filter_map(|&r| shift(r)).collect();
-            self.selection.anchor = self.selection.anchor.and_then(shift);
-        }
-    }
-
-    /// Library › Downloads read whole: every file looked at (disk work, so on a visit,
-    /// not as each song lands).
-    pub(super) fn read_downloads(&mut self) {
-        // Counted first: a song saved meanwhile is taken on again next time, not missed.
-        self.downloads_seen = crate::downloads::saves();
-        self.downloads = Some(crate::downloads::all());
-    }
-
-    /// Library › Downloads takes on the songs saved since it was read, at the top, from
-    /// the index (no look at the other files). New files come first, so the picked rows
-    /// move: the same songs stay picked.
-    fn reload_downloads(&mut self) {
-        let Some(old) = self.downloads.take() else { return self.read_downloads() };
-        let (seen, mut new) = crate::downloads::saved_since(self.downloads_seen);
-        self.downloads_seen = seen;
-        if new.is_empty() {
-            self.downloads = Some(old);
-            return;
-        }
-        let fresh: HashSet<String> = new.iter().map(|t| t.id.clone()).collect();
-        new.extend(old.iter().filter(|t| !fresh.contains(&t.id)).cloned());
-        if self.selection.page == Some(Page::Library(LibTab::Downloads)) {
-            let id = |i: usize| old.get(i).map(|t| t.id.as_str());
-            let at = |id: &str| new.iter().position(|t| t.id == id);
-            let picked: HashSet<&str> = self.selection.rows.iter().filter_map(|&i| id(i)).collect();
-            self.selection.rows = new.iter().enumerate().filter(|(_, t)| picked.contains(t.id.as_str())).map(|(i, _)| i).collect();
-            self.selection.anchor = self.selection.anchor.and_then(id).and_then(at);
-        }
-        self.downloads = Some(new);
-    }
-
-    /// Downloads of albums, playlists and selections moved on. One toast as each starts
-    /// and one as it ends, not one per song: their pages and Library › Downloads show
-    /// how far they are.
-    fn on_download_runs(&mut self, runs: Vec<crate::backend::DownloadRun>) {
-        let mut notes = Vec::new();
-        for r in &runs {
-            if r.finished() {
-                // A playlist kept downloaded catching up says so when it saved songs or one
-                // failed for the first time, not each time it tries the same few again.
-                if r.quiet {
-                    let mut news = r.saved > 0;
-                    for id in &r.failed_ids {
-                        news |= self.kept_failed.insert(id.clone());
-                    }
-                    if !news {
-                        continue;
-                    }
-                }
-                notes.push(download_summary(r, &r.title));
-            } else if !r.quiet && !self.download_runs.iter().any(|o| o.key == r.key) {
-                let count = r.total - r.done;
-                notes.push(if r.title.is_empty() {
-                    crate::tr!("status-download-batch", count = count)
-                } else {
-                    crate::tr!("status-download-collection", title = r.title.as_str(), count = count)
-                });
-            }
-        }
-        // Lists that finished are looked at again for their "Downloaded".
-        if runs.iter().any(|r| r.finished()) {
-            self.all_downloaded.clear();
-        }
-        let saved = |rs: &[crate::backend::DownloadRun], key: &str| rs.iter().find(|r| r.key == key).map_or(0, |r| r.saved);
-        let more = runs.iter().any(|r| r.saved > saved(&self.download_runs, &r.key));
-        self.download_runs = runs.into_iter().filter(|r| !r.finished()).collect();
-        if !notes.is_empty() {
-            self.toast(notes.join(" \u{b7} "));
-        }
-        if more && self.page == Page::Library(LibTab::Downloads) {
-            self.reload_downloads();
-        }
-    }
-
     /// Liking or unliking many songs at once has finished: `failed` are the ones YouTube
     /// Music refused.
     fn on_liked_many(&mut self, video_ids: Vec<String>, failed: Vec<String>, like: bool) {
@@ -1186,15 +996,10 @@ impl App {
         if change == PlaylistChange::Deleted {
             // Its load is dropped too, and the queue stops waiting for it.
             self.lists.forget(&id);
-            // Kept downloaded, it would be loaded at every launch, and fail each time.
-            self.cancel_kept_request(&id);
-            self.kept_downloaded.retain(|k| *k != id);
-            self.kept_asking.remove(&id);
             if self.queue.fill.as_ref().is_some_and(|f| f.id == id) {
                 self.queue.fill = None;
             }
             self.leave_playlist(&id);
-            self.forget_offline_playlist(&id);
         } else {
             if change == PlaylistChange::Removed {
                 self.lists.edits.confirm_removal(&id);
@@ -1221,11 +1026,8 @@ impl App {
     }
 
     /// A song couldn't play: skip it, or stop when skipping can't help.
-    fn on_play_error(&mut self, generation: u64, msg: String, offer_backup_at: Option<Duration>, without_premium: bool) {
+    fn on_play_error(&mut self, generation: u64, msg: String, without_premium: bool) {
         if generation == self.generation {
-            if offer_backup_at.is_some_and(|at| self.offer_backup_stream(at)) {
-                return;
-            }
             self.buffering = false;
             let title = self.current().map(|t| t.title.clone()).unwrap_or_default();
             let has_next = !self.queue.at_end() && self.queue.index.is_some();
@@ -1275,7 +1077,6 @@ impl App {
         self.logged_in = v;
         super::saved::reset(v);
         self.library_removals = Default::default();
-        self.switch_offline_playlists();
         self.channels = None;
         self.channels_asked = None;
         // Recent searches belong to the account.
@@ -1301,15 +1102,6 @@ impl App {
         self.lists.clear();
         self.lists.edits = Default::default();
         self.liked.clear();
-        // The playlists kept downloaded are the last account's (or channel's), maybe its
-        // private ones: they aren't loaded for this one. What's downloaded stays.
-        self.kept_downloaded.clear();
-        for (_, pending) in self.kept_pending.drain() {
-            pending.cancel();
-        }
-        self.kept_asking.clear();
-        self.kept_followup.clear();
-        self.download_confirmations.clear_kept();
         self.queue.fill = None;
         // What the queue was started from was the last account's: its Liked Music isn't
         // this one's, which has the same id.
@@ -1406,57 +1198,6 @@ mod ends_waits_tests {
 
 /// Unplayable songs skipped in a row before playback stops.
 const MAX_SKIPS: u32 = 3;
-
-/// What a finished download of many songs did. A selection has an empty title.
-fn download_summary(r: &crate::backend::DownloadRun, title: &str) -> String {
-    let name = if title.is_empty() {
-        String::new()
-    } else {
-        format!(" {}", crate::tr!("status-download-quoted-title", title = title))
-    };
-    let songs = crate::tr!("status-songs", count = r.saved);
-    let mut msg = if r.cancelled {
-        crate::tr!("status-download-stopped", name = name.as_str(), songs = songs.as_str())
-    } else if r.saved == 0 && r.failed.is_empty() {
-        return if title.is_empty() { crate::tr!("status-download-already").to_owned() } else { crate::tr!("status-download-name-already", title = title) };
-    } else {
-        crate::tr!("status-download-done", name = name.as_str(), songs = songs.as_str())
-    };
-    if r.skipped > 0 && !r.cancelled {
-        msg += &format!(", {}", crate::tr!("status-download-already-count", count = r.skipped));
-    }
-    if !r.failed.is_empty() {
-        let few: Vec<&str> = r.failed.iter().take(3).map(String::as_str).collect();
-        let more = if r.failed.len() > 3 { ", …" } else { "" };
-        let details = format!("{}{more}", few.join(", "));
-        msg += &format!("; {}", crate::tr!("status-download-fail-count", count = r.failed.len(), details = details));
-    }
-    msg
-}
-
-#[cfg(test)]
-mod download_summary_tests {
-    use super::download_summary;
-    use crate::backend::DownloadRun;
-
-    fn run(saved: usize, skipped: usize, failed: &[&str], cancelled: bool) -> DownloadRun {
-        let failed: Vec<String> = failed.iter().map(|s| s.to_string()).collect();
-        DownloadRun { key: "PL1".into(), title: "Mix".into(), total: saved + failed.len(), done: saved + failed.len(), saved, skipped, failed, cancelled, ..Default::default() }
-    }
-
-    #[test]
-    fn says_what_a_run_did() {
-        let name = "Mix";
-        assert_eq!(download_summary(&run(37, 3, &[], false), name), "Downloaded \u{201c}Mix\u{201d}: 37 songs, 3 already there");
-        assert_eq!(download_summary(&run(0, 12, &[], false), name), "\u{201c}Mix\u{201d} is downloaded already");
-        assert_eq!(download_summary(&run(0, 2, &[], false), ""), "Downloaded already");
-        assert_eq!(download_summary(&run(5, 0, &[], true), name), "Stopped downloading \u{201c}Mix\u{201d}: 5 songs saved");
-        assert_eq!(
-            download_summary(&run(1, 0, &["A", "B", "C", "D"], false), ""),
-            "Downloaded: 1 song; 4 couldn't be downloaded (A, B, C, …)"
-        );
-    }
-}
 
 /// When a song failed because of the account (Premium-only, or needs signing in) or the
 /// connection (YouTube refuses it), the message to show instead of skipping: the rest of

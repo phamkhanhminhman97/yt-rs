@@ -5,6 +5,3 @@ likes-removed = { $count ->
     [one] { $count } like verwijderd
    *[other] { $count } likes verwijderd
 }
-
-toast-lyrics-saved = Songtekst opgeslagen
-toast-lyrics-reset-failed = Kan de songtekst niet herstellen

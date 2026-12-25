@@ -1,5 +1,4 @@
-//! Headphone crossfeed, mono and left/right balance on everything the app plays, after
-//! the equalizer.
+//! Headphone crossfeed, mono and left/right balance on everything the app plays.
 //!
 //! The UI sets `StereoParams` (one atomic, so a frame never sees half a change); `Stereo`
 //! runs on the device's thread over each frame. Changes glide over `RAMP_MS` rather than

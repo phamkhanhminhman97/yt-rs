@@ -1,9 +1,8 @@
-//! How this copy was installed (an app bundle, a portable folder, a Flatpak), starting it
-//! again, and GitHub's API, which yt-dlp's releases are asked of.
+//! How this copy was installed (an app bundle, a portable folder, a Flatpak), and starting
+//! it again.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
 
 /// The version this was built as: the release workflow's (`YTM_VERSION`), which for a
 /// nightly is the version it leads up to with its build number
@@ -138,86 +137,9 @@ fn spawn(cmd: &mut Command) -> bool {
     cmd.spawn().inspect_err(|e| log::warn!("update: couldn't start {}: {e}", cmd.get_program().display())).is_ok()
 }
 
-/// GitHub's API turned a request down for its rate limit.
-#[derive(Debug)]
-pub(crate) struct RateLimited;
-
-impl std::fmt::Display for RateLimited {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.write_str("GitHub's rate limit")
-    }
-}
-
-impl std::error::Error for RateLimited {}
-
-/// A GitHub token for a higher API rate limit. Not `GITHUB_TOKEN`: plenty of people have
-/// one of those set for other tools, with more access than this needs.
-const TOKEN_VAR: &str = "YTM_GITHUB_TOKEN";
-
-/// GET `url`, with the token in `YTM_GITHUB_TOKEN` if it's for GitHub's API (never for a
-/// download or another feed). A refusal for the rate limit is a [`RateLimited`] error.
-pub(crate) async fn github_api(http: &reqwest::Client, url: &str) -> anyhow::Result<reqwest::Response> {
-    let token = std::env::var(TOKEN_VAR).ok().map(|t| t.trim().to_owned()).filter(|t| !t.is_empty() && url.starts_with("https://api.github.com/"));
-    let mut req = http.get(url).timeout(Duration::from_secs(60));
-    if let Some(t) = &token {
-        req = req.bearer_auth(t);
-    }
-    let resp = req.send().await?;
-    let status = resp.status();
-    if rate_limited(status, resp.headers()) {
-        return Err(RateLimited.into());
-    }
-    if status == reqwest::StatusCode::UNAUTHORIZED && token.is_some() {
-        anyhow::bail!("GitHub didn't accept the token in {TOKEN_VAR}");
-    }
-    // A secondary limit can come without its headers: the body says so.
-    if status == reqwest::StatusCode::FORBIDDEN {
-        if resp.text().await.unwrap_or_default().contains("rate limit") {
-            return Err(RateLimited.into());
-        }
-        anyhow::bail!("{status} from {url}");
-    }
-    Ok(resp.error_for_status()?)
-}
-
-/// Whether this is a refusal for GitHub's rate limit: `retry-after` for a secondary limit,
-/// `x-ratelimit-remaining` at 0, or a 429.
-fn rate_limited(status: reqwest::StatusCode, headers: &reqwest::header::HeaderMap) -> bool {
-    let is = |name: &str, want: fn(&str) -> bool| headers.get(name).and_then(|v| v.to_str().ok()).is_some_and(|v| want(v.trim()));
-    status == reqwest::StatusCode::TOO_MANY_REQUESTS || (status == reqwest::StatusCode::FORBIDDEN && (is("retry-after", |_| true) || is("x-ratelimit-remaining", |v| v == "0")))
-}
-
-/// A release asset's SHA-256 as GitHub's API gives it (`"digest": "sha256:<hex>"`), in
-/// lowercase hex.
-pub(crate) fn asset_sha256(asset: &serde_json::Value) -> Option<String> {
-    asset["digest"].as_str()?.strip_prefix("sha256:").map(str::to_ascii_lowercase)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use reqwest::StatusCode;
-    use reqwest::header::HeaderMap;
-    use serde_json::json;
-
-    #[test]
-    fn a_rate_limit_is_told_by_its_headers() {
-        let refused = |status, pairs: &[(&'static str, &str)]| rate_limited(status, &pairs.iter().map(|(k, v)| (reqwest::header::HeaderName::from_static(k), v.parse().unwrap())).collect::<HeaderMap>());
-        assert!(refused(StatusCode::FORBIDDEN, &[("x-ratelimit-remaining", "0")]) && refused(StatusCode::FORBIDDEN, &[("retry-after", "120")]));
-        assert!(refused(StatusCode::TOO_MANY_REQUESTS, &[]));
-        // Another 403, or requests left: not by the headers (the body may still say so).
-        assert!(!refused(StatusCode::FORBIDDEN, &[]) && !refused(StatusCode::FORBIDDEN, &[("x-ratelimit-remaining", "12")]));
-        assert!(!refused(StatusCode::NOT_FOUND, &[("x-ratelimit-remaining", "0")]));
-    }
-
-    #[test]
-    fn a_download_is_checked_against_the_assets_hash() {
-        let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-        assert_eq!(asset_sha256(&json!({ "digest": format!("sha256:{}", abc.to_uppercase()) })).as_deref(), Some(abc));
-        // Releases from before GitHub hashed assets, and another kind of hash.
-        assert_eq!(asset_sha256(&json!({ "digest": null })), None);
-        assert_eq!(asset_sha256(&json!({ "digest": "sha512:00" })), None);
-    }
 
     #[test]
     fn a_flatpak_is_known_by_its_info_file() {

@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music ไม่มีเครดิตสำหร�
 dialog-credits-failed = ไม่สามารถโหลดเครดิตได้
 dialog-delete-playlist-body = “{ $title }” จะถูกลบออกจากไลบรารี่ YouTube Music ของคุณ การดำเนินการนี้ไม่สามารถยกเลิกได้
 dialog-delete-upload-body = “{ $title }” ถูกลบออกจากการอัปโหลด YouTube Music ของคุณ การดำเนินการนี้ไม่สามารถยกเลิกได้
-dialog-download-count = ดาวน์โหลด ({ $count })
 dialog-edit-playlist = แก้ไขเพลย์ลิสต์
 dialog-picture = รูปภาพ
 dialog-change-picture = เปลี่ยนรูปภาพ
 dialog-remove-picture = ลบ
-dialog-download-body = เพลงที่เหลือให้ดาวน์โหลด: { $count }. การดาวน์โหลดจะทำงานอยู่เบื้องหลังและเริ่มต้นด้วยแทร็กปัจจุบัน
-dialog-download-collection-body = แทร็กที่เหลือให้ดาวน์โหลดจาก “{ $title }”: { $count } การดาวน์โหลดจะทำงานอยู่เบื้องหลังและเริ่มต้นด้วยแทร็กปัจจุบัน
 dialog-add-duplicates-title = มีอยู่ในเพลย์ลิสต์แล้ว
 dialog-add-duplicates-some = เพลงเหล่านี้บางเพลงมีอยู่ใน "{ $title }" แล้ว เพิ่มต่อไปไหม?
 dialog-add-duplicates-body =
@@ -64,39 +61,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = เพิ่มต่อไป
 dialog-skip-duplicates = ข้ามรายการซ้ำ
-dialog-lyrics-title = ค้นหาเนื้อเพลง
-dialog-lyrics-field-title = ชื่อเรื่อง
-dialog-lyrics-hint-title = ชื่อเพลง
-dialog-lyrics-field-artist = ศิลปิน
-dialog-lyrics-hint-artist = ชื่อศิลปิน
-dialog-lyrics-field-album = อัลบั้ม
-dialog-lyrics-hint-album = ไม่บังคับ
-dialog-lyrics-field-duration = ระยะเวลา
-dialog-lyrics-hint-duration = เช่น 3:45
-dialog-lyrics-search = ค้นหา
-dialog-lyrics-import = นำเข้าไฟล์…
-dialog-lyrics-searching = กำลังค้นหา…
-dialog-lyrics-no-results = ไม่พบเนื้อเพลง ลองปรับชื่อเพลงหรือศิลปิน หรือนำเข้าไฟล์
-dialog-lyrics-import-empty = ไฟล์นั้นไม่มีเนื้อเพลงที่ใช้ได้
-dialog-lyrics-import-failed = อ่านไฟล์ไม่ได้: { $error }
-dialog-lyrics-import-too-large = ไฟล์นั้นใหญ่เกินไปสำหรับเนื้อเพลง (เกิน { $limit } MB)
-dialog-lyrics-import-not-utf8 = ไฟล์นั้นไม่ใช่ข้อความ UTF-8 หรือ UTF-16 จึงอ่านเป็นเนื้อเพลงไม่ได้
-dialog-lyrics-search-failed = ติดต่อบริการเนื้อเพลงไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
-dialog-lyrics-file-filter = เนื้อเพลง
-lyrics-source-local-file = ไฟล์ในเครื่อง
-dialog-lyrics-lines =
-    { $count ->
-       *[other] { $count } บรรทัด
-    }
 dialog-export-playlist = ส่งออกเพลย์ลิสต์
 dialog-export-csv = บันทึกเป็น CSV…
 dialog-export-json = บันทึกเป็น JSON…
 dialog-export-extension = ใช้ส่วนขยายไฟล์ .{ $extension } สำหรับรูปแบบนี้
-
-dialog-move-downloads-title = ytm-rs เปลี่ยนชื่อเป็น Aeri แล้ว
-dialog-move-downloads-body = เพลงที่คุณดาวน์โหลดไว้อยู่ในโฟลเดอร์เก่า ต้องการย้ายไปโฟลเดอร์ใหม่ไหม
-dialog-move-downloads-from = โฟลเดอร์เก่า
-dialog-move-downloads-to = โฟลเดอร์ใหม่
-dialog-move-downloads = ย้ายไปที่ Aeri
-dialog-move-downloads-keep = ใช้โฟลเดอร์เก่าต่อ
-dialog-move-downloads-moving = กำลังย้ายเพลงของคุณ…

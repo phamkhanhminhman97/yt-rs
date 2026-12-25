@@ -5,6 +5,3 @@ likes-removed = { $count ->
     [one] { $count } mention « J’aime » retirée
    *[other] { $count } mentions « J’aime » retirées
 }
-
-toast-lyrics-saved = Paroles enregistrées
-toast-lyrics-reset-failed = Impossible de réinitialiser les paroles

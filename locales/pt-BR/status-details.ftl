@@ -36,14 +36,6 @@ status-like-success = Curtidas adicionadas: { $count }
 status-like-refused = O YouTube Music não aceitou a alteração. Tente novamente mais tarde.
 status-refused-count = Recusadas pelo YouTube Music: { $count }
 status-removed-liked = Removido das faixas curtidas
-status-download-batch = Baixando faixas: { $count }
-status-download-collection = Baixando de “{ $title }”: { $count }
-status-download-stopped = Download interrompido{ $name }. Salvas: { $songs }
-status-download-already = Já foi baixado
-status-download-name-already = “{ $title }” já foi baixado
-status-download-done = Baixado{ $name }: { $songs }
-status-download-already-count = { $count } já estavam lá
-status-download-fail-count = Não foi possível baixar { $count } ({ $details })
 status-play-premium = “{ $title }” requer YouTube Music Premium
 status-play-sign-in = Entre para tocar “{ $title }”
 status-age-restricted = tem restrição de idade
@@ -69,13 +61,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } ouvinte mensal
    *[other] { $shown } ouvintes mensais
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = Mantida baixada: as músicas adicionadas a esta playlist também são baixadas
-status-not-kept-downloaded = Não está mais mantida baixada. As músicas já baixadas continuam
-status-kept-cleaned-up = { $count ->
-    [one] Excluída 1 música que saiu de uma playlist mantida
-   *[other] Excluídas { $count } músicas que saíram de playlists mantidas
-    }
 status-resumed-at = Continuando de onde você parou, em { $time }
 status-settings-exported = Configurações exportadas
 status-settings-export-failed = Não foi possível exportar as configurações: { $error }
@@ -85,10 +70,3 @@ status-settings-from-newer-app = Essas configurações são de uma versão mais 
 status-settings-file-empty = Esse arquivo de configurações não tem nenhuma configuração. Nada foi alterado.
 status-settings-file-unreadable = Não foi possível ler esse arquivo. Nada foi alterado.
 status-settings-bad-value = Esse arquivo de configurações tem um valor que o app não pode usar em “{ $setting }”. Nada foi alterado.
-
-status-downloads-moved = Suas músicas agora estão na pasta Aeri
-status-downloads-moved-but = { $count ->
-    [one] Não foi possível mover { $count } arquivo, que continua na pasta antiga
-   *[other] Não foi possível mover { $count } arquivos, que continuam na pasta antiga
-}
-status-downloads-not-moved = Não foi possível mover suas músicas. Elas continuam na pasta antiga.

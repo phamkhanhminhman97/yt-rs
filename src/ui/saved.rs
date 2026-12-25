@@ -1,6 +1,5 @@
 //! What the signed-in account's library holds, for album menus to offer Save to library or
-//! Remove from library. Kept here, as the downloads index is for Download or Show in
-//! folder: those menus are drawn from every list and shelf. A song's own row says whether
+//! Remove from library. Kept here, as those menus are drawn from every list and shelf. A song's own row says whether
 //! it's saved (`ytm::in_library`).
 
 use std::collections::{BTreeSet, HashSet};

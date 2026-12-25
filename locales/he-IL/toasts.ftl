@@ -6,6 +6,3 @@ likes-removed = { $count ->
     [two] הוסרו שני לייקים
    *[other] הוסרו { $count } לייקים
 }
-
-toast-lyrics-saved = המילים נשמרו
-toast-lyrics-reset-failed = לא ניתן לאפס את המילים

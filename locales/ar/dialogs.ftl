@@ -46,13 +46,10 @@ dialog-no-credits = لا توجد اعتمادات لهذه الأغنية في 
 dialog-credits-failed = تعذّر تحميل الاعتمادات.
 dialog-delete-playlist-body = ستتم إزالة «{ $title }» من مكتبتك على YouTube Music. لا يمكن التراجع عن هذا الإجراء.
 dialog-delete-upload-body = سيتم حذف «{ $title }» من ملفاتك المرفوعة على YouTube Music. لا يمكن التراجع عن هذا الإجراء.
-dialog-download-count = تنزيل ({ $count })
 dialog-edit-playlist = تعديل قائمة التشغيل
 dialog-picture = الصورة
 dialog-change-picture = تغيير الصورة
 dialog-remove-picture = إزالة
-dialog-download-body = الأغاني المتبقية للتنزيل: { $count }. تعمل التنزيلات في الخلفية وتبدأ بالأغنية الحالية.
-dialog-download-collection-body = الأغاني المتبقية للتنزيل من «{ $title }»: { $count }. تعمل التنزيلات في الخلفية وتبدأ بالأغنية الحالية.
 dialog-add-duplicates-title = موجودة بالفعل في قائمة التشغيل
 dialog-add-duplicates-some = بعض هذه الأغاني موجود بالفعل في «{ $title }». أتضيفها على أي حال؟
 dialog-add-duplicates-body =
@@ -78,43 +75,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = أضف على أي حال
 dialog-skip-duplicates = تخطّ التكرارات
-dialog-lyrics-title = البحث عن الكلمات
-dialog-lyrics-field-title = العنوان
-dialog-lyrics-hint-title = عنوان الأغنية
-dialog-lyrics-field-artist = الفنان
-dialog-lyrics-hint-artist = اسم الفنان
-dialog-lyrics-field-album = الألبوم
-dialog-lyrics-hint-album = اختياري
-dialog-lyrics-field-duration = المدة
-dialog-lyrics-hint-duration = مثلاً 3:45
-dialog-lyrics-search = بحث
-dialog-lyrics-import = استيراد ملف…
-dialog-lyrics-searching = جارٍ البحث…
-dialog-lyrics-no-results = لم يُعثر على كلمات. جرّب تعديل العنوان أو الفنان، أو استورد ملفاً.
-dialog-lyrics-import-empty = لا يحتوي ذلك الملف على كلمات يمكن استخدامها.
-dialog-lyrics-import-failed = تعذّرت قراءة الملف: { $error }
-dialog-lyrics-import-too-large = ذلك الملف أكبر من أن يُستخدم للكلمات (أكثر من { $limit } ميغابايت).
-dialog-lyrics-import-not-utf8 = ذلك الملف ليس نصاً بترميز UTF-8 أو UTF-16، لذا لا يمكن قراءته ككلمات.
-dialog-lyrics-search-failed = تعذّر الوصول إلى خدمات الكلمات. تحقق من اتصالك وحاول مرة أخرى.
-dialog-lyrics-file-filter = الكلمات
-lyrics-source-local-file = ملف محلي
-dialog-lyrics-lines = { $count ->
-    [zero] { $count } سطر
-    [one] سطر واحد
-    [two] سطران
-    [few] { $count } أسطر
-    [many] { $count } سطراً
-   *[other] { $count } سطر
-    }
 dialog-export-playlist = تصدير قائمة التشغيل
 dialog-export-csv = حفظ بصيغة CSV…
 dialog-export-json = حفظ بصيغة JSON…
 dialog-export-extension = استخدم امتداد الملف .{ $extension } لهذا التنسيق.
-
-dialog-move-downloads-title = أصبح ytm-rs الآن Aeri
-dialog-move-downloads-body = الموسيقى التي نزّلتها موجودة في المجلد القديم. هل تريد نقلها إلى المجلد الجديد؟
-dialog-move-downloads-from = المجلد القديم
-dialog-move-downloads-to = المجلد الجديد
-dialog-move-downloads = نقل إلى Aeri
-dialog-move-downloads-keep = إبقاء المجلد القديم
-dialog-move-downloads-moving = جارٍ نقل الموسيقى…

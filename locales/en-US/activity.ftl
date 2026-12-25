@@ -26,14 +26,11 @@ status-sign-in-upload = Sign in to upload music
 status-upload-formats = YouTube Music only takes MP3, M4A, FLAC, OGG and WMA files
 status-uploading = Uploading tracks: { $count }…
 status-liking = Liking tracks: { $count }…
-status-downloading = Downloading “{ $title }”
-status-downloaded = Downloaded “{ $title }”
 status-playlist-exported = Exported “{ $title }”
 status-export-repeated-page = YouTube Music sent the same page of this playlist twice, so it wasn't exported. Try again later.
-status-deleted = Deleted “{ $title }”
 status-playlist-loading = This playlist is still loading. Try again in a moment.
 status-playlist-reload = YouTube Music didn't say where these songs are in the playlist. Reload it and try again.
-# Songs that had a speed, effects and equalizer of their own, and now play with the usual ones.
+# Songs that had a speed and pitch of their own, and now play with the usual ones.
 status-song-sound-forgotten =
     { $count ->
         [one] Forgot this song's own sound

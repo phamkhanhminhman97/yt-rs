@@ -38,14 +38,6 @@ status-like-success = Likes toegevoegd: { $count }
 status-like-refused = YouTube Music heeft de wijziging geweigerd. Probeer het later opnieuw.
 status-refused-count = Geweigerd door YouTube Music: { $count }
 status-removed-liked = Uit gelikete nummers verwijderd
-status-download-batch = Nummers downloaden: { $count }
-status-download-collection = Downloaden uit ‘{ $title }’: { $count }
-status-download-stopped = Downloaden{ $name } gestopt. Opgeslagen: { $songs }
-status-download-already = Al gedownload
-status-download-name-already = ‘{ $title }’ is al gedownload
-status-download-done = Gedownload{ $name }: { $songs }
-status-download-already-count = { $count } al aanwezig
-status-download-fail-count = { $count } konden niet worden gedownload ({ $details })
 status-play-premium = ‘{ $title }’ vereist YouTube Music Premium
 status-play-sign-in = Log in om ‘{ $title }’ af te spelen
 status-age-restricted = heeft een leeftijdsbeperking
@@ -71,13 +63,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } maandelijkse luisteraar
    *[other] { $shown } maandelijkse luisteraars
     }
-status-download-quoted-title = ‘{ $title }’
-status-kept-downloaded = Gedownload houden: nummers die aan deze afspeellijst worden toegevoegd, worden ook gedownload
-status-not-kept-downloaded = Wordt niet meer gedownload gehouden. Nummers die al gedownload zijn, blijven
-status-kept-cleaned-up = { $count ->
-    [one] 1 nummer verwijderd dat een bewaarde afspeellijst heeft verlaten
-   *[other] { $count } nummers verwijderd die bewaarde afspeellijsten hebben verlaten
-    }
 status-resumed-at = Verder waar je was gebleven, bij { $time }
 status-settings-exported = Instellingen geëxporteerd
 status-settings-export-failed = Kan de instellingen niet exporteren: { $error }
@@ -87,10 +72,3 @@ status-settings-from-newer-app = Die instellingen komen van een nieuwere versie 
 status-settings-file-empty = Dat instellingenbestand bevat geen instellingen. Er is niets gewijzigd.
 status-settings-file-unreadable = Kan dat bestand niet lezen. Er is niets gewijzigd.
 status-settings-bad-value = Dat instellingenbestand heeft een waarde die de app niet kan gebruiken voor ‘{ $setting }’. Er is niets gewijzigd.
-
-status-downloads-moved = Je muziek staat nu in de map Aeri
-status-downloads-moved-but = { $count ->
-    [one] 1 bestand kon niet worden verplaatst en staat nog in de oude map
-   *[other] { $count } bestanden konden niet worden verplaatst en staan nog in de oude map
-}
-status-downloads-not-moved = Je muziek kon niet worden verplaatst. Alles staat nog in de oude map.

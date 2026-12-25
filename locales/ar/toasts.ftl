@@ -9,6 +9,3 @@ likes-removed = { $count ->
     [many] تمت إزالة { $count } إعجابًا
    *[other] تمت إزالة { $count } إعجاب
 }
-
-toast-lyrics-saved = تم حفظ الكلمات
-toast-lyrics-reset-failed = تعذّرت إعادة ضبط الكلمات

@@ -67,17 +67,15 @@ fn replace(dir: &Path, update: &Update, json: &str) -> Result<&'static Preset, F
     })
 }
 
-/// The themes in use that came with the app before, and aren't here.
-fn missing(theme: &str, look: Option<&str>) -> Vec<String> {
-    let mut ids: Vec<String> = [Some(theme), look].into_iter().flatten().filter(|id| preset::is_retired(id) && !preset::is_installed(id)).map(str::to_owned).collect();
-    ids.dedup();
-    ids
+/// The theme in use, if it came with the app before and isn't here.
+fn missing(theme: &str) -> Option<String> {
+    (preset::is_retired(theme) && !preset::is_installed(theme)).then(|| theme.to_owned())
 }
 
 /// Installs the theme `slug` fetched for a launch, unless it's no longer the one in use: a
 /// theme picked while it was on its way stays.
-fn restore(dir: &Path, slug: &str, json: &str, theme: &str, look: Option<&str>) -> Option<&'static Preset> {
-    if theme != slug && look != Some(slug) {
+fn restore(dir: &Path, slug: &str, json: &str, theme: &str) -> Option<&'static Preset> {
+    if theme != slug {
         return None;
     }
     if id_in(json).as_deref() != Some(slug) {
@@ -189,16 +187,16 @@ impl App {
             self.themes.updates.checked = true;
             return;
         }
-        if !std::mem::replace(&mut self.themes.updates.restored, true) {
-            for slug in missing(&self.theme_id, self.lyric_prefs.look.as_deref()) {
-                log::info!("themes: {slug} no longer comes with the app, fetching it");
-                let (tx, backend) = (self.themes.tx.clone(), self.backend.clone());
-                self.backend.spawn(async move {
-                    let file = themes_site::download(&slug, true).await;
-                    let _ = tx.send(Event::Restored { slug, file });
-                    backend.wake();
-                });
-            }
+        if !std::mem::replace(&mut self.themes.updates.restored, true)
+            && let Some(slug) = missing(&self.theme_id)
+        {
+            log::info!("themes: {slug} no longer comes with the app, fetching it");
+            let (tx, backend) = (self.themes.tx.clone(), self.backend.clone());
+            self.backend.spawn(async move {
+                let file = themes_site::download(&slug, true).await;
+                let _ = tx.send(Event::Restored { slug, file });
+                backend.wake();
+            });
         }
         if now < CHECK_AT {
             ctx.request_repaint_after(Duration::from_secs_f64(CHECK_AT - now + 0.1));
@@ -230,7 +228,7 @@ impl App {
             Ok(json) => json,
             Err(e) => return log::warn!("themes: {slug} not fetched: {e:?}"),
         };
-        if restore(&self.themes_dir(), slug, &json, &self.theme_id, self.lyric_prefs.look.as_deref()).is_some() {
+        if restore(&self.themes_dir(), slug, &json, &self.theme_id).is_some() {
             log::info!("themes: {slug} is back");
             self.theme_replaced(slug);
             self.ask_picture(slug);
@@ -499,21 +497,16 @@ mod tests {
     #[test]
     fn a_theme_the_app_came_with_comes_back_unless_another_was_picked() {
         let dir = dir("restore");
-        assert_eq!(missing("burn", Some("sustain")), ["burn", "sustain"]);
-        assert_eq!(missing("burn", Some("burn")), ["burn"]);
-        assert_eq!(missing("classic", Some("sustain")), ["sustain"]);
-        assert!(missing("aeri", None).is_empty() && missing("midnight-drive", Some("gone")).is_empty());
+        assert_eq!(missing("burn").as_deref(), Some("burn"));
+        assert!(missing("aeri").is_none() && missing("midnight-drive").is_none());
 
         let json = file("burn", "Burn", "someone", 1);
-        assert!(restore(&dir, "burn", &json, "classic", Some("sustain")).is_none());
-        assert!(restore(&dir, "burn", &file("sustain", "Sustain", "someone", 1), "burn", None).is_none());
-        assert!(restore(&dir, "burn", "<html>", "burn", None).is_none());
+        assert!(restore(&dir, "burn", &json, "classic").is_none());
+        assert!(restore(&dir, "burn", &file("sustain", "Sustain", "someone", 1), "burn").is_none());
+        assert!(restore(&dir, "burn", "<html>", "burn").is_none());
         assert!(!dir.exists() && !preset::is_installed("burn"));
-        // For the lyrics alone too.
-        assert!(restore(&dir, "burn", &json, "classic", Some("burn")).is_some());
-        assert!(preset::remove(&dir, "burn"));
-        assert!(restore(&dir, "burn", &json, "burn", None).is_some());
-        assert!(missing("burn", Some("burn")).is_empty());
+        assert!(restore(&dir, "burn", &json, "burn").is_some());
+        assert!(missing("burn").is_none());
         assert!(preset::remove(&dir, "burn"));
         let _ = std::fs::remove_dir_all(&dir);
     }

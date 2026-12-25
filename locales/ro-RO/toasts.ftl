@@ -6,6 +6,3 @@ likes-removed = { RO_PLURAL($count) ->
     [few] Ai retras { $count } aprecieri
    *[other] Ai retras { $count } de aprecieri
 }
-
-toast-lyrics-saved = Versuri salvate
-toast-lyrics-reset-failed = Nu s-au putut reseta versurile

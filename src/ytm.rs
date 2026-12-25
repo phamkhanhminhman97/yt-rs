@@ -408,11 +408,6 @@ fn top_card(r: &Value) -> Option<Card> {
     Some(Card { title, subtitle: text(sub).unwrap_or_default(), thumbs, target, round, links: artists_or_show(sub), album })
 }
 
-/// `auth`: as the signed-in account, which adds the query to its search history.
-pub async fn search_songs(api: &Api, query: &str, auth: bool) -> anyhow::Result<Vec<Track>> {
-    Ok(search_songs_page(api, query, auth).await?.tracks)
-}
-
 /// Like [`search_songs`], in English whatever Settings › Song info says: for matching
 /// against titles and names that aren't translated (a video's, an imported playlist's), which "スターボーイ"
 /// by "ザ・ウィークエンド" wouldn't.
@@ -424,14 +419,6 @@ pub async fn search_songs_in_english(api: &Api, query: &str, auth: bool) -> anyh
 /// Videos for a search: music videos and plain uploads, which song results leave out.
 pub async fn search_videos(api: &Api, query: &str, auth: bool) -> anyhow::Result<Vec<Track>> {
     Ok(search_videos_page(api, query, auth).await?.tracks)
-}
-
-/// A song's plays as YouTube Music counts them, which some lists (album pages) leave
-/// out: from a song search for it, signed out so it stays out of the account's search
-/// history. `None` when the song isn't among the results.
-pub async fn song_plays(api: &Api, t: &Track) -> anyhow::Result<Option<u64>> {
-    let query = format!("{} {}", t.artist_line(), t.title);
-    Ok(search_songs(api, query.trim(), false).await?.into_iter().find(|s| s.id == t.id).and_then(|s| s.plays))
 }
 
 /// Podcast episodes for a search.
@@ -1569,23 +1556,6 @@ pub async fn comments(api: &Api, video_id: &str, auth: bool) -> anyhow::Result<O
     api.call("next", json!({ "continuation": token }), auth).await.map(Some)
 }
 
-/// The lyrics YouTube Music shows on a song's Lyrics tab (licensed from Musixmatch or
-/// LyricFind), as plain text: a signed-out client gets them without timing. `None`: the
-/// song has no lyrics there. Signed out, so looking them up leaves no trace on the account.
-pub async fn lyrics(api: &Api, video_id: &str) -> anyhow::Result<Option<String>> {
-    let watch = api.call("next", json!({ "videoId": video_id }), false).await?;
-    let tabs = &watch["contents"]["singleColumnMusicWatchNextResultsRenderer"]["tabbedRenderer"]["watchNextTabbedResultsRenderer"]["tabs"];
-    // The Lyrics tab by its page (`MPLY…`), whatever language the tab's title is in.
-    let Some(id) = arr(tabs).iter().filter_map(|t| t["tabRenderer"]["endpoint"]["browseEndpoint"]["browseId"].as_str()).find(|id| id.starts_with("MPLY")) else { return Ok(None) };
-    let page = api.call("browse", json!({ "browseId": id }), false).await?;
-    let text: String = arr(&page["contents"]["sectionListRenderer"]["contents"])
-        .iter()
-        .flat_map(|s| arr(&s["musicDescriptionShelfRenderer"]["description"]["runs"]))
-        .filter_map(|r| r["text"].as_str())
-        .collect();
-    Ok(Some(text).filter(|t| !t.trim().is_empty()))
-}
-
 /// The `browseId` of a song's Related tab (`MPTR…`) from a `next` response.
 fn related_browse_id(watch: &Value) -> Option<&str> {
     let tabs = arr(&watch["contents"]["singleColumnMusicWatchNextResultsRenderer"]["tabbedRenderer"]["watchNextTabbedResultsRenderer"]["tabs"]);
@@ -1609,14 +1579,6 @@ pub async fn related(api: &Api, video_id: &str, auth: bool) -> anyhow::Result<Ve
     let Some(id) = related_browse_id(&watch) else { return Ok(Vec::new()) };
     let page = api.call("browse", json!({ "browseId": id }), auth).await?;
     Ok(parse_related(&page))
-}
-
-/// What to look a song's lyrics up by where only names match (LRCLib): its title without
-/// what marks a music video, a leading "Artist - " or a closing "(feat. …)", and its first
-/// artist.
-pub fn lyrics_names(t: &Track) -> (String, String) {
-    let title = without_artist(&song_title(&t.title), t);
-    (without_guests(&title).to_owned(), t.artists.first().map(|a| a.name.clone()).unwrap_or_default())
 }
 
 /// How many songs a playlist header's second subtitle says it has: "[views •] 39 songs
@@ -4978,21 +4940,6 @@ mod tests {
         assert!(!qualifiers_agree("Song (Part 2)", "Song") && !qualifiers_agree("Song (Part 1)", "Song (Part 2)"));
     }
 
-    /// Looks up the plays of a real song an album page lists without them. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::song_plays_live --exact --nocapture`
-    #[tokio::test]
-    #[ignore]
-    async fn song_plays_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-song-plays-test"));
-        let artist = |name: &str| vec![Link { name: name.into(), id: None }];
-        let song = |id: &str, title: &str, by: &str| Track { id: id.into(), title: title.into(), artists: artist(by), ..Default::default() };
-        for t in [song("L3XPdkm2F9Q", "独り言 - Hitori Goto", "Asagaya Romantics")] {
-            let plays = song_plays(&api, &t).await.unwrap();
-            println!("{} {}: {plays:?}", t.id, t.title);
-            assert!(plays.is_some_and(|n| n > 0), "{} should have plays", t.title);
-        }
-    }
-
     /// What a song's id, an artist's handle and an album's list stand for, signed out. Run alone:
     /// `cargo test --bin ytm-rs -- --ignored ytm::tests::links_live --exact`
     #[tokio::test]
@@ -5005,16 +4952,6 @@ mod tests {
         let album = "https://music.youtube.com/playlist?list=OLAK5uy_nmDUsWOMoEcz0SsVqUwir0oxu-k1oUyXE";
         assert_eq!(resolve(&api, album).await.unwrap(), Some(Target::Album("MPREb_dcYZhAh5urI".into())));
         assert_eq!(resolve(&api, "https://music.youtube.com/@doesnotexist123456789xyz").await.unwrap(), None);
-    }
-
-    /// A song's Lyrics tab, signed out. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::lyrics_live --exact`
-    #[tokio::test]
-    #[ignore]
-    async fn lyrics_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-lyrics-test"));
-        let text = lyrics(&api, "fJ9rUzIMcZQ").await.unwrap().expect("Bohemian Rhapsody has lyrics");
-        assert!(text.starts_with("Is this the real life?"), "{text}");
     }
 
     /// Asks the Android VR client for a real album (no sign-in). Run alone:
@@ -5956,14 +5893,6 @@ mod tests {
 
     fn video(title: &str, artists: &[&str], secs: u32) -> Track {
         Track { music_video: true, ..song(title, artists, secs) }
-    }
-
-    #[test]
-    fn lyrics_are_looked_up_by_the_bare_title_and_first_artist() {
-        let v = video("Dua Lipa - Levitating (feat. DaBaby) (Official Music Video)", &["Dua Lipa", "DaBaby"], 203);
-        assert_eq!(lyrics_names(&v), ("Levitating".to_owned(), "Dua Lipa".to_owned()));
-        // A song's own qualifiers stay: they're part of its name on LRCLib too.
-        assert_eq!(lyrics_names(&song("Together Forever (2022 Remaster)", &["Rick Astley"], 200)).0, "Together Forever (2022 Remaster)");
     }
 
     #[test]

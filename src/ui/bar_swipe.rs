@@ -1,7 +1,7 @@
 //! A finger swiping up the player bar opens Now playing, and swiping down it (or Now
 //! playing itself) closes it, as on phones. Only touches count: a mouse or trackpad never
 //! sends them, so dragging with one does what it always did. A swipe that something there
-//! took for itself (the seek line, the volume, the lyrics) is that thing's, not a swipe.
+//! took for itself (the seek line, the volume) is that thing's, not a swipe.
 
 use egui::{Event, Pos2, Rect, TouchPhase};
 

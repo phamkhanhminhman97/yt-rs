@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music 沒有這個項目的製作名單。只有歌�
 dialog-credits-failed = 無法載入製作名單。
 dialog-delete-playlist-body = 「{ $title }」將從你的媒體庫中移除。此操作無法復原。
 dialog-delete-upload-body = 「{ $title }」將從你上傳的音樂中刪除。此操作無法復原。
-dialog-download-count = 下載 ({ $count })
 dialog-edit-playlist = 編輯播放清單
 dialog-picture = 圖片
 dialog-change-picture = 更換圖片
 dialog-remove-picture = 移除
-dialog-download-body = 還有 { $count } 首曲目待下載。下載將在背景執行，並從目前的曲目開始。
-dialog-download-collection-body = 從「{ $title }」待下載的曲目還有：{ $count } 首。下載將在背景執行，並從目前的曲目開始。
 dialog-add-duplicates-title = 已在播放清單中
 dialog-add-duplicates-some = 部分歌曲已在「{ $title }」中。仍要加入嗎？
 dialog-add-duplicates-body =
@@ -65,40 +62,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = 仍要加入
 dialog-skip-duplicates = 略過重複項目
-dialog-lyrics-title = 搜尋歌詞
-dialog-lyrics-field-title = 標題
-dialog-lyrics-hint-title = 歌名
-dialog-lyrics-field-artist = 藝人
-dialog-lyrics-hint-artist = 藝人名稱
-dialog-lyrics-field-album = 專輯
-dialog-lyrics-hint-album = 選填
-dialog-lyrics-field-duration = 長度
-dialog-lyrics-hint-duration = 例如 3:45
-dialog-lyrics-search = 搜尋
-dialog-lyrics-import = 匯入檔案…
-dialog-lyrics-searching = 搜尋中…
-dialog-lyrics-no-results = 找不到歌詞。改改歌名或藝人，或匯入檔案試試。
-dialog-lyrics-import-empty = 那個檔案裡沒有能用的歌詞。
-dialog-lyrics-import-failed = 讀不到檔案：{ $error }
-dialog-lyrics-import-too-large = 那個檔案當歌詞太大（超過 { $limit } MB）。
-dialog-lyrics-import-not-utf8 = 那個檔案不是 UTF-8 或 UTF-16 文字，沒辦法當歌詞讀。
-dialog-lyrics-search-failed = 連不到歌詞服務。檢查網路後再試一次。
-dialog-lyrics-file-filter = 歌詞
-lyrics-source-local-file = 本機檔案
-dialog-lyrics-lines =
-    { $count ->
-        [one] { $count } 行
-       *[other] { $count } 行
-    }
 dialog-export-playlist = 匯出播放清單
 dialog-export-csv = 另存成 CSV…
 dialog-export-json = 另存成 JSON…
 dialog-export-extension = 這個格式請用 .{ $extension } 副檔名。
-
-dialog-move-downloads-title = ytm-rs 現已更名為 Aeri
-dialog-move-downloads-body = 你下載的音樂在舊資料夾中。要移到新資料夾嗎？
-dialog-move-downloads-from = 舊資料夾
-dialog-move-downloads-to = 新資料夾
-dialog-move-downloads = 移到 Aeri
-dialog-move-downloads-keep = 保留舊資料夾
-dialog-move-downloads-moving = 正在移動你的音樂…

@@ -25,35 +25,6 @@ player-related = 関連コンテンツ
 player-loading-related = 関連コンテンツを読み込み中…
 player-no-related = この曲に関連するコンテンツはありません
 player-related-load-failed = 関連コンテンツを読み込めませんでした
-player-no-lyrics = この曲の歌詞はありません
-player-video-lyrics = 歌詞は音源に合わせて同期されています。「曲」に切り替えてください。
-player-loading-lyrics = 歌詞を読み込み中…
-player-resume-autoscroll = 自動スクロールを再開
-player-lyrics-unsynced = この歌詞は同期されていません
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = この行をコピー
-player-copy-lyrics = 歌詞をコピー
-player-lyric-line-copied = 歌詞の行をコピーしました
-player-lyrics-copied = 歌詞をコピーしました
-player-sync-syllable = 音節同期
-player-sync-word = 単語同期
-player-sync-line = 行同期
-player-sync-none = 同期なし
-player-lyrics-source = 歌詞の配信元
-player-only-lyrics-source = 歌詞の配信元 · 1 件のみ見つかりました
-player-lyrics-source-name = 歌詞の配信元：{ $name }
-player-lyrics-original-retimed = 原曲に合わせて同期調整済み
-player-lyrics-from-unison = Unison の歌詞
-player-lyrics-submitted-by = 提供：{ $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = 作詞：{ $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = 作詞：{ $names }、{ $last }
-player-timing = タイミング
-player-lyrics-later = 歌詞を遅らせる（+0.1 秒）
-player-lyrics-earlier = 歌詞を早める（−0.1 秒）
-player-timing-reset = この曲の歌詞の同期タイミングです。ダブルクリックでリセットできます。
-player-translation-language = 翻訳 · { $language }
 player-nothing-playing = 再生中の曲はありません
 player-full-window = 通常ウィンドウ
 player-more = もっと見る
@@ -64,7 +35,6 @@ player-pitch-semitones =
     { $count ->
        *[other] { $pitch } 半音
     }
-player-reverb-amount = リバーブ { $percent }%
 player-playing-playlist = プレイリストから再生中
 player-playing-album = アルバムから再生中
 player-playing-artist = アーティストから再生中
@@ -88,5 +58,3 @@ player-sleep-timer = スリープタイマー
 player-sleep-off = オフ
 player-sleep-minutes = { $minutes } 分
 player-sleep-song-end = 曲の終了時
-player-search-lyrics = 歌詞を検索…
-player-reset-lyrics = 歌詞の自動取得に戻す

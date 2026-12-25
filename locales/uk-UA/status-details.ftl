@@ -40,14 +40,6 @@ status-like-success = Додано вподобайок: { $count }
 status-like-refused = YouTube Music не прийняв зміну. Спробуйте пізніше.
 status-refused-count = Відхилено YouTube Music: { $count }
 status-removed-liked = Вилучено з уподобаних
-status-download-batch = Завантаження треків: { $count }
-status-download-collection = Завантаження з «{ $title }»: { $count }
-status-download-stopped = Завантаження{ $name } зупинено. Збережено: { $songs }
-status-download-already = Уже завантажено
-status-download-name-already = «{ $title }» уже завантажено
-status-download-done = Завантажено{ $name }: { $songs }
-status-download-already-count = Уже було: { $count }
-status-download-fail-count = Не вдалося завантажити: { $count } ({ $details })
 status-play-premium = Для «{ $title }» потрібен YouTube Music Premium
 status-play-sign-in = Увійдіть, щоб відтворити «{ $title }»
 status-age-restricted = діє вікове обмеження
@@ -83,15 +75,6 @@ status-monthly-audience = { $count ->
     [many] { $shown } слухачів на місяць
    *[other] { $shown } слухача на місяць
     }
-status-download-quoted-title = «{ $title }»
-status-kept-downloaded = Залишати завантаженим: треки, додані до цього списку, теж завантажуються
-status-not-kept-downloaded = Більше не залишається завантаженим. Уже завантажені треки лишаються
-status-kept-cleaned-up = { $count ->
-    [one] Видалено 1 трек, що пішов зі збереженого списку
-    [few] Видалено { $count } треки, що пішли зі збережених списків
-    [many] Видалено { $count } треків, що пішли зі збережених списків
-   *[other] Видалено { $count } треку, що пішли зі збережених списків
-    }
 status-resumed-at = Продовжуємо з місця, де ви зупинились, з { $time }
 status-settings-exported = Налаштування експортовано
 status-settings-export-failed = Не вдалося експортувати налаштування: { $error }
@@ -101,12 +84,3 @@ status-settings-from-newer-app = Ці налаштування з новішої
 status-settings-file-empty = У цьому файлі налаштувань немає налаштувань. Нічого не змінено.
 status-settings-file-unreadable = Не вдалося прочитати цей файл. Нічого не змінено.
 status-settings-bad-value = У цьому файлі налаштувань є значення, яке застосунок не може використати для «{ $setting }». Нічого не змінено.
-
-status-downloads-moved = Музика тепер у папці Aeri
-status-downloads-moved-but = { $count ->
-    [one] Не вдалося перемістити { $count } файл: він залишився в старій папці
-    [few] Не вдалося перемістити { $count } файли: вони залишилися в старій папці
-    [many] Не вдалося перемістити { $count } файлів: вони залишилися в старій папці
-   *[other] Не вдалося перемістити { $count } файлу: вони залишилися в старій папці
-}
-status-downloads-not-moved = Не вдалося перемістити музику. Вона залишилася в старій папці.

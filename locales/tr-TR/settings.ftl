@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Oynatma
-settings-lyrics = Şarkı sözleri
 settings-appearance = Görünüm
 settings-account = Hesap
 settings-general = Genel
@@ -26,7 +18,6 @@ settings-section-text = Metin ve boyut
 settings-section-layout = Düzen
 settings-section-motion = Hareket
 settings-section-between-songs = Şarkılar arasında
-settings-section-translation = Çeviri ve Latin harfleriyle yazım
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Arama sonuçları
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = Kendi çalma listelerinizin altında, YouTu
 settings-show-podcasts = Podcast'leri göster
 settings-show-podcasts-desc = Podcast şovları ve bölümleri: Ana Sayfa'da, arama sonuçlarında ve kitaplığınıza kaydettiğiniz Podcast'ler filtresi.
 settings-show-comments = Yorumları göster
-settings-show-comments-desc = Şu anda oynatılıyorken Sıradaki ve Şarkı Sözleri'nin yanında bir Yorumlar sekmesi: Cevaplarla birlikte insanların şarkı hakkında söyledikleri (En İyi veya En Yeni). Oturum açtınız, siz de yorum yapabilir, yanıt verebilir ve beğenebilirsiniz.
 settings-use-youtubes-restricted-mode = YouTube'nin Kısıtlı Modunu Kullan
 settings-use-youtubes-restricted-mode-desc = Daha katı: YouTube ayrıca sadece müstehcen şarkıları değil, olgun bulduğu her şeyi dışarıda bırakır. Şu andan itibaren yüklenen sayfalar için geçerlidir.
 
@@ -163,52 +153,22 @@ settings-balance = Bakiye
 settings-balance-desc = Sesi sol veya sağ kulağa doğru hareket ettirin. Genel olarak yüksek ses devam ediyor: Hareket ettiği tarafın sesi yükselirken diğer tarafının sessizliği artıyor.
 settings-centre = Merkez
 
-## Equalizer
-
-settings-equalizer = Ekolayzer
-settings-equalizer-desc = Sesi derin bastan tize kadar şekillendirin.
-settings-preset = Ön Ayar
 settings-custom = Özel
-settings-equalizer-preset = Ekolayzer ön ayarı
-# The equalizer's presets.
-settings-eq-flat = Düz
-settings-eq-bass-boost = Bas artırma
-settings-eq-treble-boost = Tiz artırma
-settings-eq-vocal = Vokal
-settings-eq-rock = Rock
-settings-eq-pop = Pop
-settings-eq-electronic = Elektronik
-settings-eq-acoustic = Akustik
-settings-eq-classical = Klasik
-settings-eq-late-night = Gece
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = Ekolayzer bantları bas orta tiz frekansı
-settings-prevent-clipping = Kırpmayı önle
-settings-prevent-clipping-desc = Grubun gücü arttıkça her şeyi kısın, böylece yüksek sesli şarkıların cızırtısı daha az olur.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = Hız ve efektler
-settings-playback-speed-desc = Şarkıları daha hızlı veya daha yavaş, başka bir tonda veya yankıyla çalın; oynatıcı çubuğundaki düğmeden de erişilebilir. Şarkı sözleri senkronize kalır. Aeri her başladığında normale döner.
 settings-speed = Hız
 settings-keep-pitch = Perdeyi koru
 settings-keep-pitch-desc = Daha tiz veya daha pes olmadan hızlanır ya da yavaşlar. Kapalıyken perde hıza göre değişir, plak gibi.
 settings-transpose = Transpoze
 settings-transpose-desc = Aynı hızda yarım tonlarla daha tiz veya daha pes. 12 bir oktavdır.
-settings-reverb = Yankı
-settings-reverb-desc = Şarkılar bir odada veya salonda çalınıyormuş gibi duyulur. Yalnızca siz duyarsınız: indirmelere eklenmez.
-settings-reverb-room-size = Oda boyutu
-settings-reverb-room = Oda
-settings-reverb-hall = Salon
-settings-reverb-big-hall = Büyük salon
 ## Music videos
 
 settings-music-videos = Müzik videoları
 settings-songs-not-videos = Müzik videolarını değil şarkıları oynatın
 settings-songs-not-videos-desc = YouTube Music'de bir resmi müzik videosu varsa, şarkı, albüm kaydı olarak oynatılır: giriş, skeç veya yalnızca video düzenlemesi yoktur. Listeler hâlâ neleri tuttuklarını gösteriyor.
 settings-show-music-videos = Müzik videolarını göster
-settings-show-music-videos-desc = Müzik videoları hareketli video olarak, kendi sesleriyle ve şarkı sözleri olmadan oynatılıyor. Şarkılar yerinde çalınırken kapatılır; şarkıların Şimdi yürütülüyor'da Şarkı ve Video anahtarı yoktur; müzik videoları kendilerine ait olmaya devam ediyor.
 settings-video-quality = Video kalitesi
 settings-video-quality-desc = Müzik videoları bu kadar keskin veya video yaklaştıkça bu keskinliğin altında oynatılıyor. 1080p, 720p'nin yaklaşık üç katı iş gerektirir; daha yavaş bir bilgisayar buna yetişemeyebilir.
 settings-ambient-light = Ortam ışığı
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = Ana Sayfa'da geniş ekran küçük resimler
 settings-widescreen-home-videos-desc = Ana Sayfa'daki müzik videolarını kareye kırpmak yerine 16:9 geniş ekranda gösterin.
 settings-skip-non-music-parts = Müzik dışı kısımları atla
 settings-skip-non-music-parts-desc = SponsorBlock topluluğu tarafından işaretlendiği gibi, müzik videolarındaki konuşmaların, skeçlerin ve sponsorluk aralarının üzerinden geçin. Albüm şarkılarında hiç yok.
-
-## Lyrics
-
-settings-romanization = Latin harfleriyle yazım
-settings-romanization-desc = Japonca, Korece, Çince, Kiril ve Latin harfleriyle yazılmış diğer alfabeler. Kaynakta mevcut olduğunda şarkı sözleriyle zamanlanmıştır.
-settings-roman-only = Yalnızca latin harfli şarkı sözleri
-settings-roman-only-desc = Her satırın yerine latin harfli yazımı gösterin. Latin harfli yazım yoksa özgün metni koruyun.
-settings-translation = Çeviri
-settings-translation-desc = Varsa şarkı sözlerinin kendi çevirisi gösterilir. Diğer durumlarda Unison, o çeviremezse Google kullanılır.
-settings-translate-into = Çeviri dili
-settings-skip-translation = Bu dilleri çevirme
-settings-skip-translation-desc = Kaynak bu dillerden birini belirlediğinde özgün şarkı sözlerini koruyun. Latin harfleriyle yazım yine çalışır.
-settings-lyrics-look = Şarkı sözü biçimi
-settings-lyrics-look-desc = Spicy gibi başka bir temanın şarkı sözleri; uygulamanın geri kalanı seninkini korur.
-settings-text-size = Metin boyutu
-settings-text-size-desc = Şarkı sözlerini büyütün veya küçültün. Temanın kendi boyutunun üstünde çalışır.
-settings-larger = Daha büyük
-settings-smaller = Daha küçük
-settings-line-weight = Yazı kalınlığı
-settings-line-weight-desc = Sözlerin ne kadar kalın görüneceği, temanın kendi ayarı yerine.
-settings-theme-default = Temanın varsayılanı
-settings-lyrics-font = Şarkı sözü yazı tipi
-settings-lyrics-font-desc = Yalnızca söz satırları için. Latin harfli yazım ve çeviri uygulamanın yazı tipini kullanmaya devam eder.
-settings-lyrics-font-app = Uygulamanın yazı tipi
-settings-weight-light = İnce
-settings-weight-regular = Normal
-settings-weight-medium = Orta
-settings-weight-semibold = Yarı kalın
-settings-weight-bold = Kalın
-settings-weight-extra-bold = Ekstra kalın
-settings-translation-size = Çeviri boyutu
-settings-translation-size-desc = Çevrilmiş ve latin harfli satırları sözlerin yanında büyütür veya küçültür. %100 temanın kendi boyutudur.
-settings-quick-line-changes = Hızlı satır geçişleri
-settings-quick-line-changes-desc = Bir sonraki satır, Better Lyrics yoluyla hızlı bir şekilde yerine oturur. Kapalıyken her tema kendi çizgilerini kendi hızında hareket ettirir.
-settings-lyrics-full-frame-rate = Ekranın yenileme hızında şarkı sözleri
-settings-lyrics-full-frame-rate-desc = Senkronize şarkı sözleri, ekranınız yenilendiği kadar hızlı canlandırılır; örneğin 144 Hz monitörde 60 yerine 144 fps. Daha fazla CPU ve grafik çalışması için hızlı ekranlarda daha akıcı.
-
-## Lyrics timing
-
-settings-lyrics-timing = Şarkı sözü zamanlaması
-settings-timing-offset = Zamanlama ofseti
-settings-timing-offset-desc = Tüm şarkı sözlerini daha sonraya (+) veya önceye (-) kaydırın.
-settings-word-synced-trim = Word ile senkronize edilmiş kırpma
-settings-word-synced-trim-desc = Hece ve sözcük senkronizasyonlu şarkı sözleri için ekstra kaydırma.
-settings-line-synced-trim = Hat senkronizasyonlu kırpma
-settings-line-synced-trim-desc = Satır senkronizasyonlu şarkı sözleri için ekstra geçiş.
-settings-later = Daha sonra
-settings-earlier = Daha önce
-
-## Lyrics sources
-
-settings-netease-source-desc = Şarkıyı başlık, sanatçı ve süreye göre NetEase Cloud Music’te bulur. Çince şarkılarda güçlüdür ve genellikle Çince çeviri ile romanizasyon içerir.
-settings-lyrics-sources = Şarkı sözü kaynakları
-settings-lyrics-sources-note = Kaynaklar bu sırayla denenir. Atlamak için birini kapatın; Şimdi oynatılıyor ekranındaki ⋯ menüsünden tek bir şarkı için başka bir kaynak seçilebilir.
-settings-lower = Daha düşük
-settings-higher = Daha Yüksek
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = Şimdi oynatılıyor ekranının ve sayfal
 settings-brighter = Daha parlak
 settings-darker = Daha koyu
 settings-animation-speed = Animasyon hızı
-settings-animation-speed-desc = Sayfaların, menülerin ve panellerin hareket ve belirme hızı. Şarkı sözleri şarkıyla senkronize kalır. %100 temanın kendi hızıdır.
+settings-animation-speed-desc = Sayfaların, menülerin ve panellerin hareket ve belirme hızı. %100 temanın kendi hızıdır.
 settings-smooth-scrolling = Yumuşak kaydırma
 settings-smooth-scrolling-desc = Fare tekerleği adımları yumuşakça kayar. Kapalıyken her adım anında kayar. Dokunmatik yüzeyler her iki durumda da aynı şekilde kaydırır.
 settings-rubber-band-scrolling = Lastik bant kaydırma
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = Arka planı hareket eden temalarda arka pla
 settings-visualizer = Görselleştirici
 settings-visualizer-desc = Şimdi oynatılıyor ekranının altındaki çubuklar müzikle hareket eder, vurgu renginde.
 settings-dim-bright-covers = Loş parlak kapaklar
-settings-dim-bright-covers-desc = Albüm kapağı parlak olduğunda arka planı karartır, böylece şarkı sözleri ve başlıklar kolayca okunabilir. Koyu örtüler olduğu gibi bırakılmıştır.
 settings-font = Yazı Tipi
-settings-font-desc = Uygulamanın tamamı ve şarkı sözleri için. Bu bilgisayarda yüklü olan herhangi bir yazı tipi çalışır; dilinize uygun bir tane.
 settings-themes = Temalar
 settings-zoom = Yakınlaştır
 settings-zoom-desc = Her şeyi büyütür veya küçültür. Ctrl + artı ve Ctrl + eksi aynısını yapar ve Ctrl + 0 %100'e geri döner.
@@ -349,16 +251,9 @@ settings-mini-player = Mini oynatıcı
 settings-auto-mini-player = Odak kaybolunca mini oynatıcıya geç
 settings-auto-mini-player-desc = Başka bir uygulamaya geçtiğinizde pencere mini oynatıcı olur. Aeri'ye dönmek tam pencereyi geri getirir; mini oynatıcıya tıklamak onu korur.
 settings-pill-mini-player = Hap mini oynatıcısı
-settings-mini-autohide = Denetimleri otomatik gizle
 settings-mini-swipe = Köşeye kaydır
 settings-mini-swipe-desc = Mini oynatıcı üzerinde iki parmakla dokunmatik yüzey kaydırması, sesi değiştirmek yerine onu ekran köşesine gönderir.
-settings-mini-autohide-desc = Şarkı sözü kipinde üst çubuk ve oynatıcı denetimleri kaybolur, yalnız sözler kalır. Mini oynatıcıyı gösterdiğinizde geri gelirler.
-settings-mini-translation = Şarkı sözü çevirilerini göster
-settings-mini-translation-desc = Şarkı sözlerinde çeviri açıkken, çeviriyi kartta her satırın altında veya hapta satırın yerinde gösterin.
-settings-mini-pill-extended = Şarkı sözü kipinde hapı açık tut
-settings-mini-pill-extended-desc = Sözler görünürken mini oynatıcı üzerine gelinen genişlikte kalır, satıra daha çok yer kalır. Üzerini göstermek denetimleri yine açar.
 settings-mini-cover-bg = Kapak resmi arka planı
-settings-mini-cover-bg-desc = Şarkının kapağı mini oynatıcı kartını doldurur, sözlerin ve denetimlerin arkasında karartılmış.
 settings-mini-cover-blur = Kapak bulanıklık dizini
 settings-mini-cover-opacity = Kapak opaklığı
 settings-mini-pill-opacity = Hap opaklığı
@@ -417,7 +312,6 @@ settings-hidden-home-show = Göster
 
 settings-window = Pencere
 settings-open-on = Başlangıç sayfası
-settings-open-on-desc = Uygulamanın başladığı sayfa. İndirilenler dışında Kitaplığın kendi sekmelerinde oturum açmanız gerekir; Oturum kapatıldığında uygulama Ana Sayfa'da açılır.
 settings-home = Ana Sayfa
 settings-close-to-tray-desc-linux = Tepside bir simge tutar. × öğesine tıklamak pencereyi gizler ve müziğin çalmaya devam etmesini sağlar. Pencereyi göstermek veya gizlemek için simgeye tıklayın ya da göstermek, gizlemek veya çıkmak için menüyü kullanın. GNOME gibi bazı masaüstlerinde tıklamak menüyü açar. Sistemin medya kontrollerinde şarkıya tıklamak da pencereyi geri getirir ve Ctrl+Q çıkar.
 settings-close-to-tray-desc = Tepside bir simge tutar. × öğesine tıklamak pencereyi gizler ve müziğin çalmaya devam etmesini sağlar. Pencereyi göstermek veya gizlemek için simgeye tıklayın ya da gizlemek, göstermek veya çıkmak için sağ tıklayın.
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = Uygulama, bir sonraki başlangıçtan itibaren 
 settings-disable-rtss = RTSS katmanını devre dışı bırak
 settings-disable-rtss-desc = RivaTuner Statistics Server’dan bu pencerenin üzerinde FPS ve donanım katmanını göstermemesini iste.
 settings-settings-file = Ayar dosyası
-settings-settings-file-desc = Tercihlerinizi bir dosyaya kaydedin veya bir dosyadan alın; örneğin başka bir bilgisayarda. Oturumunuz ve hesabınız içinde yoktur; bu bilgisayarın penceresi, ses aygıtı ve indirme klasörü de yoktur. İçe aktarmak uygulamayı yeniden başlatır.
 settings-export-settings = Dışa aktar…
 settings-import-settings = İçe aktar…
 settings-export-settings-title = Ayarları dışa aktar
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = RTSS katmanı ayarı bir sonraki başlangıçta ge�
 
 ## Downloads
 
-settings-downloads = İndirilenler
-settings-downloads-note = Menülerinden şarkıları veya sayfalarından tüm albümleri ve çalma listelerini indirin. Hesabınızın aldığı en iyi kalitede kaydedilirler, kapak resimleriyle etiketlenirler ve çevrimdışıyken bile dosyadan oynatılırlar.
-settings-download-folder = İndirme klasörü
 settings-change = Değişiklik
 settings-open = Aç
-settings-download-liked = Beğenilen şarkıları indir
-settings-download-liked-desc = Beğendiğin şarkılar hemen indirilir. Bu açıldığında ve uygulama her başladığında, henüz inmemiş beğenilenler de iner. Yalnızca oturum açıkken; şarkı başına yaklaşık 4 MB.
-settings-keep-downloaded-playlists = İndirilen çalma listelerini eşitlenmiş tut
-settings-keep-downloaded-playlists-desc = Bir çalma listesini indirmek İndirilmiş tut seçeneğini de açar; böylece sonradan eklenen şarkılar da indirilir. Yalnızca oturum açıkken.
-settings-kept-cleanup = Tutulan çalma listelerinden çıkan şarkıları sil
-settings-kept-cleanup-desc = Bir şarkı indirilmiş tutulan bir çalma listesinden çıktığında veya Beğenilen şarkıları indir açıkken beğenisi kaldırıldığında dosyasını siler. Kendiniz indirdiğiniz veya başka bir tutulan çalma listesinde olan şarkılar kalır; bu açılmadan önce indirilenler de kalır.
-settings-folder-per-list = Her albümü ve çalma listesini ayrı klasöre kaydet
-settings-folder-per-list-desc = Bir albümü veya çalma listesini sayfasından ya da menüsünden indirirken şarkıları aynı adlı klasöre kaydeder. Önceden indirilen şarkılar yerlerinde kalır.
-settings-folder-per-artist = Albümleri sanatçılarının klasörüne koy
-settings-folder-per-artist-desc = Yukarıdaki ayar açıkken albümün klasörü, sanatçısının adını taşıyan bir klasörün içine girer. Her şarkıda aynı sanatçısı olmayan albümler ve çalma listeleri indirme klasöründe kalır. Daha önce indirilen albümler yerlerinde kalır.
-settings-file-lyrics = Dosyadaki sözler
-settings-file-lyrics-desc = İndirilen şarkılar, diğer çalarlar için gördüğün sözleri taşır. Zamanlı sözler LRC olarak kaydedilir.
-settings-file-lyrics-synced = Zamanlı
-settings-file-lyrics-plain = Yalnızca sözler
-settings-file-lyrics-off = Yok
-settings-file-format = Dosya biçimi
-settings-file-format-desc = Bundan sonra indirilen şarkılar için. AAC neredeyse her yerde çalar. Opus aynı boyutta biraz daha iyi duyulur, ancak bazı oynatıcılar ve cihazlar onu çalmaz.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (dönüştürülmüş)
-settings-file-format-mp3-desc = Bundan sonra indirilen şarkılar için. MP3 her oynatıcıda ve aygıtta çalar, ancak YouTube akışından dönüştürüldüğü için AAC veya Opus'tan biraz daha kötü duyulur ve dosyalar daha büyüktür.
-settings-no-opus = Bir şarkının Opus'u yoksa
-settings-no-opus-desc = Bazı şarkılar yalnızca AAC olarak var.
-settings-no-opus-aac = AAC olarak kaydet
-settings-no-opus-skip = Atla
 
 ## Network
 
 settings-network = Ağ
-settings-backup-stream = Şarkı durduğunda yedek akış kullan
-settings-backup-stream-desc = Oturum açıkken YouTube bot kontrolü nedeniyle bir şarkıyı durdurursa (VPN kullanırken olabilir), videoyu da içeren bir akıştan çalar. Daha fazla veri kullanır.
-settings-backup-stream-prompt-title = Oynatma durduruldu
-settings-backup-stream-prompt-body = YouTube bot kontrolü nedeniyle bu şarkıyı durdurdu. VPN kullanırken olabilir. Yedek akışla çalmaya devam edebilirsiniz. Video da içerdiği için daha fazla veri kullanır.
-settings-backup-stream-prompt-enable = Etkinleştir ve yeniden dene
-settings-backup-stream-prompt-settings = Ayarlar
-settings-backup-stream-prompt-dismiss = Şimdi değil
 settings-proxy = Vekil
 settings-proxy-use-system = Windows ayarlarını kullan
 settings-proxy-use-system-system = Sistem ayarlarını kullan
 settings-proxy-off = Proxy yok
-settings-proxy-desc = Aeri'nin getirdiği her şeyi bir proxy aracılığıyla gönderin: şarkılar, şarkı sözleri ve oturum açma.
 settings-proxy-windows-uses = Windows, { $proxy }'yi kullanacak şekilde ayarlandı.
 settings-proxy-windows-none = Windows proxy kullanacak şekilde ayarlanmadığından Aeri doğrudan bağlanır.
 settings-proxy-environment-sets = Ortam { $proxy }'yi ayarlar.
@@ -547,7 +404,7 @@ settings-measuring = Ölçülüyor…
 settings-cache = Önbellek
 settings-clear-cache = Önbelleği temizle
 settings-audio-cache = Çalınan şarkıları diskte tut
-settings-audio-cache-desc = Çaldığınız şarkılar önbellekte tutulur; yeniden çalmak onları yeniden indirmez. İndirmeler yine önce gelir. Kapatıldığında tutulan şarkılar önbelleği temizleyene kadar kalır.
+settings-audio-cache-desc = Çaldığınız şarkılar önbellekte tutulur; yeniden çalmak onları yeniden indirmez. Kapatıldığında tutulan şarkılar önbelleği temizleyene kadar kalır.
 settings-audio-cache-limit = Çalınan şarkılar için alan
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $limit } içinden { $used } kullanıldı
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = Uygulama içi diğer klavye kısayolları
 settings-search = Ara
 settings-shortcut-find-in-list = Şarkı listesinde bul
 settings-shift = Shift
-settings-lyrics-and-now-playing = Şarkı sözleri ve şimdi çalınıyor
 settings-shortcut-queue = Sırayı göster / gizle
-settings-shortcut-full-screen = Şu anda oynatılıyorken tam ekran: şarkı sözleri veya video
 settings-shortcut-video-fill = Tam ekran video: ekranı doldurun veya sığdırın
 settings-mini-player-on-off = Mini oynatıcı açık/kapalı
 settings-back-forward = Geri / ileri
@@ -588,10 +443,6 @@ settings-shortcut-undo = Son iletinin geri almayı önerdiği işlemi geri al
 settings-shortcut-quit = Kapatınca sistem tepsisine küçült açıkken bile çık
 settings-esc = Esc
 
-## Updates
-
-settings-download = İndir
-
 ## About
 
 settings-about-tagline = Hızlı, yerel bir YouTube Music istemcisi.
@@ -600,7 +451,6 @@ settings-copy-version-tip = Sürümü kopyalamak için çift tıklayın
 settings-version-copied = Sürüm kopyalandı
 settings-log-files = Günlük dosyaları
 settings-log-files-desc = Bir hata raporuna eklemek için bu oturumun aeri.log ve önceki oturumun aeri.prev.log dosyaları.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou ve Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics tema mağazasından uyarlanmıştır; her kart yaratıcılarına kredi verir
 settings-background = Arkaplan
 settings-about-background-credit = Kawarp limanı, MIT © Better Lyrics

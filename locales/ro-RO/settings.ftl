@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Redare
-settings-lyrics = Versuri
 settings-appearance = Aspect
 settings-account = Cont
 settings-general = General
@@ -26,7 +18,6 @@ settings-section-text = Text și dimensiune
 settings-section-layout = Aranjare
 settings-section-motion = Mișcare
 settings-section-between-songs = Între melodii
-settings-section-translation = Traducere și transliterare
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Rezultatele căutării
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = La finalul fiecărui playlist creat de tine
 settings-show-podcasts = Arată podcasturile
 settings-show-podcasts-desc = Arată emisiunile și episoadele salvate în bibliotecă și filtrul Podcasturi pe pagina principală și în rezultatele căutării.
 settings-show-comments = Arată comentariile
-settings-show-comments-desc = Adaugă fila Comentarii lângă Urmează și Versuri pe ecranul de redare. Vezi cele mai populare sau cele mai noi comentarii și răspunsurile lor. După conectare poți comenta, răspunde și aprecia comentarii.
 settings-use-youtubes-restricted-mode = Folosește Modul restricționat YouTube
 settings-use-youtubes-restricted-mode-desc = Filtrare mai strictă. YouTube ascunde și alte materiale pe care le consideră destinate adulților. Se aplică paginilor încărcate de acum înainte.
 
@@ -163,52 +153,22 @@ settings-balance = Balans
 settings-balance-desc = Mută sunetul spre stânga sau spre dreapta. Volumul total rămâne constant pe măsură ce crește într-o parte și scade în cealaltă.
 settings-centre = Centru
 
-## Equalizer
-
-settings-equalizer = Egalizator
-settings-equalizer-desc = Reglează sunetul de la bas profund la înalte.
-settings-preset = Presetare
 settings-custom = Personalizat
-settings-equalizer-preset = Presetare egalizator
-# The equalizer's presets.
-settings-eq-flat = Neutru
-settings-eq-bass-boost = Bas accentuat
-settings-eq-treble-boost = Înalte accentuate
-settings-eq-vocal = Voce
-settings-eq-rock = Rock
-settings-eq-pop = Pop
-settings-eq-electronic = Electronică
-settings-eq-acoustic = Acustică
-settings-eq-classical = Clasică
-settings-eq-late-night = Noaptea târziu
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = Egalizator benzi bas joase medii înalte frecvență
-settings-prevent-clipping = Previne distorsiunile
-settings-prevent-clipping-desc = Redu volumul general pentru a compensa amplificarea benzilor și a evita distorsiunile la piesele puternice.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = Viteză și efecte
-settings-playback-speed-desc = Redă piesele mai repede sau mai încet, în altă tonalitate sau cu reverberație. Poți folosi și butonul din bara de redare. Versurile rămân sincronizate. Setările se resetează la fiecare pornire a aplicației.
 settings-speed = Viteză
 settings-keep-pitch = Păstrează tonalitatea
 settings-keep-pitch-desc = Schimbă viteza fără a modifica înălțimea sunetului. Cu opțiunea dezactivată, înălțimea se schimbă odată cu viteza, ca pe un disc de vinil.
 settings-transpose = Transpunere
 settings-transpose-desc = Ridică sau coboară tonalitatea în semitonuri, la aceeași viteză. 12 semitonuri formează o octavă.
-settings-reverb = Reverberație
-settings-reverb-desc = Piesele sună ca într-o cameră sau într-o sală. Doar tu auzi efectul. Descărcările rămân neschimbate.
-settings-reverb-room-size = Dimensiunea încăperii
-settings-reverb-room = Cameră
-settings-reverb-hall = Sală
-settings-reverb-big-hall = Sală mare
 ## Music videos
 
 settings-music-videos = Videoclipuri muzicale
 settings-songs-not-videos = Redă piesele în locul videoclipurilor
 settings-songs-not-videos-desc = Pentru videoclipurile oficiale, redă versiunea de pe album când este disponibilă pe YouTube Music, fără introduceri, scenete sau modificări specifice videoclipului. Listele își păstrează conținutul original.
 settings-show-music-videos = Arată videoclipurile muzicale
-settings-show-music-videos-desc = Videoclipurile se redau cu imagine și sunet propriu, fără versuri. Când opțiunea e dezactivată și se redau piesele în locul lor, comutatorul Piesă/Videoclip apare pe ecranul de redare doar pentru videoclipuri.
 settings-video-quality = Calitate video
 settings-video-quality-desc = Redă videoclipurile la rezoluția aleasă sau la cea mai apropiată rezoluție inferioară disponibilă. Redarea la 1080p necesită de aproximativ trei ori mai multe resurse decât la 720p și poate sacada pe computere mai lente.
 settings-ambient-light = Lumină ambientală
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = Miniaturi panoramice pe pagina principală
 settings-widescreen-home-videos-desc = Pe pagina principală, miniaturile videoclipurilor muzicale apar în format 16:9 în loc de format pătrat.
 settings-skip-non-music-parts = Omite secvențele fără muzică
 settings-skip-non-music-parts-desc = Sari peste dialoguri, scenete și reclame din videoclipuri, conform marcajelor comunității SponsorBlock. Piesele de pe albume nu au astfel de marcaje.
-
-## Lyrics
-
-settings-romanization = Transliterare în alfabetul latin
-settings-romanization-desc = Transcrie cu litere latine versurile scrise cu caractere japoneze, coreene, chinezești, chirilice sau din alte sisteme de scriere. Păstrează sincronizarea oferită de sursă.
-settings-roman-only = Doar versuri transliterate
-settings-roman-only-desc = Afișează fiecare vers în alfabetul latin. Dacă transliterarea lipsește, păstrează versul original.
-settings-translation = Traducere
-settings-translation-desc = Versurile sunt traduse de Unison sau, dacă nu este posibil, de Google. Dacă versurile includ deja o traducere, se folosește aceasta.
-settings-translate-into = Tradu în
-settings-skip-translation = Nu traduce din aceste limbi
-settings-skip-translation-desc = Păstrează versurile originale când sursa indică una dintre aceste limbi. Transliterarea rămâne disponibilă.
-settings-lyrics-look = Stilul versurilor
-settings-lyrics-look-desc = Folosește stilul versurilor din altă temă, de exemplu Spicy, și păstrează tema ta pentru restul aplicației.
-settings-text-size = Dimensiunea textului
-settings-text-size-desc = Mărește sau micșorează versurile în raport cu dimensiunea stabilită de temă.
-settings-larger = Mai mare
-settings-smaller = Mai mic
-settings-line-weight = Grosimea textului
-settings-line-weight-desc = Alege cât de îngroșate să fie versurile, în locul valorii stabilite de temă.
-settings-theme-default = Ca în temă
-settings-lyrics-font = Fontul versurilor
-settings-lyrics-font-desc = Se aplică doar versurilor. Transliterarea și traducerea păstrează fontul aplicației.
-settings-lyrics-font-app = Fontul aplicației
-settings-weight-light = Subțire
-settings-weight-regular = Normal
-settings-weight-medium = Mediu
-settings-weight-semibold = Semialdin
-settings-weight-bold = Aldin
-settings-weight-extra-bold = Foarte gros
-settings-translation-size = Dimensiunea traducerii
-settings-translation-size-desc = Mărește sau micșorează traducerea și transliterarea afișate lângă versuri. 100% corespunde dimensiunii din temă.
-settings-quick-line-changes = Schimbare rapidă a versurilor
-settings-quick-line-changes-desc = Următorul vers ajunge rapid la locul lui, ca în Better Lyrics. Dacă dezactivezi opțiunea, fiecare temă își păstrează ritmul propriu.
-settings-lyrics-full-frame-rate = Versuri la rata de reîmprospătare a ecranului
-settings-lyrics-full-frame-rate-desc = Animația versurilor sincronizate folosește rata ecranului, de exemplu 144 fps pe un monitor de 144 Hz în loc de 60 fps. Mișcarea e mai fluidă pe ecranele rapide, dar solicită mai mult procesorul și placa video.
-
-## Lyrics timing
-
-settings-lyrics-timing = Sincronizarea versurilor
-settings-timing-offset = Decalaj
-settings-timing-offset-desc = Afișează toate versurile mai târziu (+) sau mai devreme (−).
-settings-word-synced-trim = Ajustare pentru sincronizarea pe cuvinte
-settings-word-synced-trim-desc = Decalaj suplimentar pentru versurile sincronizate pe silabe sau cuvinte.
-settings-line-synced-trim = Ajustare pentru sincronizarea pe versuri
-settings-line-synced-trim-desc = Decalaj suplimentar pentru versurile sincronizate rând cu rând.
-settings-later = Mai târziu
-settings-earlier = Mai devreme
-
-## Lyrics sources
-
-settings-netease-source-desc = Caută piesa pe NetEase Cloud Music după titlu, artist și durată. O sursă bună pentru piese chinezești, care oferă adesea traduceri în chineză și transliterări.
-settings-lyrics-sources = Surse de versuri
-settings-lyrics-sources-note = Sursele sunt încercate în această ordine. Dezactivează o sursă pentru a o omite. Din meniul ⋯ al ecranului de redare poți alege altă sursă pentru o singură piesă.
-settings-lower = Mai jos
-settings-higher = Mai sus
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = Luminează sau întunecă imaginea coperte
 settings-brighter = Mai luminos
 settings-darker = Mai întunecat
 settings-animation-speed = Viteza animațiilor
-settings-animation-speed-desc = Cât de repede se mișcă și apar paginile, meniurile și panourile. Versurile rămân sincronizate cu piesa. 100% corespunde vitezei din temă.
+settings-animation-speed-desc = Cât de repede se mișcă și apar paginile, meniurile și panourile. 100% corespunde vitezei din temă.
 settings-smooth-scrolling = Derulare lină
 settings-smooth-scrolling-desc = Netezește derularea cu rotița mouse-ului. Dacă dezactivezi opțiunea, fiecare pas se aplică instantaneu. Derularea pe touchpad nu se schimbă.
 settings-rubber-band-scrolling = Derulare elastică
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = Fundalul se dilată în ritmul muzicii în 
 settings-visualizer = Vizualizator
 settings-visualizer-desc = În partea de jos a ecranului de redare apar bare în culoarea de accent care se mișcă în ritmul muzicii.
 settings-dim-bright-covers = Estompează copertele luminoase
-settings-dim-bright-covers-desc = Întunecă fundalul când coperta este luminoasă, ca să poți citi ușor versurile și titlurile. Copertele întunecate rămân neschimbate.
 settings-font = Font
-settings-font-desc = Pentru toată aplicația, inclusiv versurile. Poți folosi orice font instalat pe computer, de exemplu unul creat pentru limba ta.
 settings-themes = Teme
 settings-zoom = Zoom
 settings-zoom-desc = Mărește sau micșorează întreaga interfață. Poți folosi și Ctrl + plus sau Ctrl + minus. Ctrl + 0 revine la 100%.
@@ -349,18 +251,9 @@ settings-mini-player = Miniplayer
 settings-auto-mini-player = Activează miniplayerul când fereastra devine inactivă
 settings-auto-mini-player-desc = Când treci la altă aplicație, fereastra devine miniplayer. Când revii la Aeri, se restabilește fereastra completă. Un clic pe miniplayer îl păstrează deschis.
 settings-pill-mini-player = Miniplayer în formă de capsulă
-settings-mini-autohide = Ascunde automat comenzile
 settings-mini-swipe = Glisează spre un colț
 settings-mini-swipe-desc = Glisează cu două degete pe touchpad deasupra miniplayerului pentru a-l muta într-un colț al ecranului în loc să modifici volumul.
-settings-mini-autohide-desc = În modul versuri, bara de sus și comenzile de redare se retrag. Rămân doar versurile. Comenzile reapar când treci cu mouse-ul peste miniplayer.
-settings-mini-next-line = Afișează versul următor
-settings-mini-next-line-desc = Dacă încap ambele versuri, următorul apare sub cel curent într-o nuanță mai estompată.
-settings-mini-translation = Afișează traducerea versurilor
-settings-mini-translation-desc = Dacă ai activat traducerea în secțiunea Versuri, aceasta apare sub fiecare vers pe card sau în locul lui în capsulă.
-settings-mini-pill-extended = Păstrează capsula extinsă în modul versuri
-settings-mini-pill-extended-desc = Când afișează versuri, miniplayerul rămâne la lățimea maximă pentru a lăsa mai mult loc textului. Comenzile apar când treci cu mouse-ul peste el.
 settings-mini-cover-bg = Copertă ca fundal
-settings-mini-cover-bg-desc = Coperta piesei umple miniplayerul și apare estompată în spatele versurilor și comenzilor.
 settings-mini-cover-blur = Gradul de estompare a copertei
 settings-mini-cover-opacity = Opacitatea copertei
 settings-mini-pill-opacity = Opacitatea capsulei
@@ -422,7 +315,6 @@ settings-hidden-home-show = Arată
 
 settings-window = Fereastră
 settings-open-on = Pagina de pornire
-settings-open-on-desc = Pagina care se deschide la pornire. Filele bibliotecii, cu excepția descărcărilor, necesită conectare. Dacă nu te-ai conectat, se deschide pagina principală.
 settings-home = Acasă
 settings-close-to-tray-desc-linux = Păstrează o pictogramă în zona de notificare. Un clic pe × ascunde fereastra acolo și muzica continuă. Dă clic pe pictogramă pentru a afișa sau a ascunde fereastra, ori folosește meniul pentru a o afișa, a o ascunde ori a închide aplicația. Pe unele desktopuri, cum ar fi GNOME, un clic deschide meniul. Un clic pe piesă în comenzile multimedia ale sistemului readuce fereastra, iar Ctrl+Q închide aplicația.
 settings-close-to-tray-desc = Păstrează o pictogramă în zona de notificare. Un clic pe × ascunde fereastra acolo și muzica continuă. Dă clic pe pictogramă pentru a afișa sau a ascunde fereastra ori clic dreapta pentru a o ascunde, a o afișa ori a închide aplicația.
@@ -454,7 +346,6 @@ settings-renderer-restart-desc = Aplicația folosește noul motor grafic de la u
 settings-disable-rtss = Dezactivează suprapunerea RTSS
 settings-disable-rtss-desc = Cere aplicației RivaTuner Statistics Server să nu afișeze numărul de cadre pe secundă și informațiile hardware peste această fereastră.
 settings-settings-file = Fișier de setări
-settings-settings-file-desc = Salvează preferințele într-un fișier sau importă-le dintr-un fișier, de exemplu pe alt computer. Fișierul nu include datele de conectare, contul, setările ferestrei, dispozitivul audio sau dosarul de descărcări al acestui computer. Importul repornește aplicația.
 settings-export-settings = Exportă…
 settings-import-settings = Importă…
 settings-export-settings-title = Exportă setările
@@ -463,52 +354,16 @@ settings-rtss-restart-desc = Setarea pentru suprapunerea RTSS se aplică la urm�
 
 ## Downloads
 
-settings-downloads = Descărcări
-settings-downloads-note = Descarcă piese din meniul lor sau albume și playlisturi întregi de pe paginile lor. Piesele sunt salvate la cea mai bună calitate disponibilă pentru contul tău, cu coperta inclusă, și se redau din fișier chiar și offline.
-settings-download-folder = Dosar de descărcări
 settings-change = Schimbă
 settings-open = Deschide
-settings-download-liked = Descarcă piesele apreciate
-settings-download-liked-desc = Piesele pe care le apreciezi se descarcă imediat. La activare și la fiecare pornire a aplicației se descarcă și piesele apreciate care lipsesc. Necesită conectare și aproximativ 4 MB per piesă.
-settings-keep-downloaded-playlists = Sincronizează playlisturile descărcate
-settings-keep-downloaded-playlists-desc = Descărcarea unui playlist activează și „Păstrează offline”, astfel încât piesele adăugate ulterior se descarcă și ele. Necesită conectare.
-settings-kept-cleanup = Șterge piesele eliminate din playlisturile păstrate offline
-settings-kept-cleanup-desc = Șterge fișierul unei piese când o elimini dintr-un playlist păstrat offline sau când îi retragi aprecierea și ai activat „Descarcă piesele apreciate”. Se păstrează piesele descărcate manual, cele din alte playlisturi păstrate offline și cele descărcate înainte de activarea opțiunii.
-settings-folder-per-list = Creează câte un dosar pentru fiecare album și playlist
-settings-folder-per-list-desc = Când descarci un album sau un playlist din pagina ori meniul său, piesele se salvează într-un dosar cu același nume. Piesele deja descărcate rămân unde sunt.
-settings-folder-per-artist = Grupează albumele în dosare după artist
-settings-folder-per-artist-desc = Dacă activezi opțiunea de mai sus, dosarul fiecărui album se salvează într-un dosar cu numele artistului. Playlisturile și albumele fără un artist comun tuturor pieselor rămân în dosarul de descărcări. Albumele deja descărcate rămân unde sunt.
-settings-file-lyrics = Versuri în fișier
-settings-file-lyrics-desc = Include în fișierele descărcate versurile afișate aici, pentru a le folosi în alte playere. Versurile sincronizate sunt salvate în format LRC.
-settings-file-lyrics-synced = Sincronizate
-settings-file-lyrics-plain = Doar text
-settings-file-lyrics-off = Fără versuri
-settings-file-format = Formatul fișierului
-settings-file-format-desc = Pentru piesele descărcate de acum înainte. AAC funcționează aproape peste tot. Opus sună puțin mai bine la aceeași dimensiune, dar unele playere și dispozitive nu îl acceptă.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (convertit)
-settings-file-format-mp3-desc = Pentru piesele descărcate de acum înainte. Formatul MP3 funcționează pe orice dispozitiv sau player. Din cauza conversiei din fluxul YouTube, sunetul este puțin mai slab decât în format AAC sau Opus, iar fișierele sunt mai mari.
-settings-no-opus = Când o piesă nu e disponibilă în format Opus
-settings-no-opus-desc = Unele piese sunt disponibile doar în format AAC.
-settings-no-opus-aac = Salvează în format AAC
-settings-no-opus-skip = Omite piesa
 
 ## Network
 
 settings-network = Rețea
-settings-backup-stream = Flux de rezervă când se opresc piesele
-settings-backup-stream-desc = Dacă te-ai conectat la cont și YouTube oprește o piesă pentru a verifica dacă ești robot (se poate întâmpla când folosești un VPN), redă piesa din fluxul care include și videoclipul. Consumă mai multe date.
-settings-backup-stream-prompt-title = Redare oprită
-settings-backup-stream-prompt-body = YouTube a oprit piesa pentru a verifica dacă ești robot. Acest lucru se poate întâmpla când folosești un VPN. Poți reda piesa printr-un flux de rezervă care include și videoclipul, deci consumă mai multe date.
-settings-backup-stream-prompt-enable = Activează și încearcă din nou
-settings-backup-stream-prompt-settings = Setări
-settings-backup-stream-prompt-dismiss = Nu acum
 settings-proxy = Proxy
 settings-proxy-use-system = Folosește setările Windows
 settings-proxy-use-system-system = Folosește setările sistemului
 settings-proxy-off = Fără proxy
-settings-proxy-desc = Trimite printr-un proxy toate solicitările Aeri, inclusiv cele pentru piese, versuri și conectare.
 settings-proxy-windows-uses = Windows este configurat să folosească { $proxy }.
 settings-proxy-windows-none = Windows nu are un proxy configurat, așa că Aeri se conectează direct.
 settings-proxy-environment-sets = Variabilele de mediu indică { $proxy }.
@@ -552,7 +407,7 @@ settings-measuring = Se calculează…
 settings-cache = Memorie cache
 settings-clear-cache = Golește memoria cache
 settings-audio-cache = Păstrează pe disc piesele redate
-settings-audio-cache-desc = Piesele redate rămân în memoria cache ca să nu fie descărcate din nou când le reasculți. Piesele descărcate au în continuare prioritate. Dacă dezactivezi opțiunea, piesele rămân pe disc până când golești memoria cache.
+settings-audio-cache-desc = Piesele redate rămân în memoria cache ca să nu fie descărcate din nou când le reasculți. Dacă dezactivezi opțiunea, piesele rămân pe disc până când golești memoria cache.
 settings-audio-cache-limit = Spațiu pentru piesele redate
 settings-audio-cache-used = Spațiu utilizat: { $used } din { $limit }
 ## Keyboard shortcuts
@@ -574,9 +429,7 @@ settings-other-keyboard-shortcuts = Alte comenzi rapide în aplicație
 settings-search = Caută
 settings-shortcut-find-in-list = Caută într-o listă de piese
 settings-shift = Shift
-settings-lyrics-and-now-playing = Versuri și ecranul de redare
 settings-shortcut-queue = Arată / ascunde lista de redare
-settings-shortcut-full-screen = Arată versurile sau videoclipul pe tot ecranul în timpul redării
 settings-shortcut-video-fill = Videoclip pe tot ecranul: umple ecranul sau potrivește imaginea
 settings-mini-player-on-off = Activează / dezactivează miniplayerul
 settings-back-forward = Înapoi / înainte
@@ -592,10 +445,6 @@ settings-shortcut-undo = Anulează acțiunea indicată în ultimul mesaj
 settings-shortcut-quit = Închide aplicația chiar și cu „Închide în zona de notificare” activat
 settings-esc = Esc
 
-## Updates
-
-settings-download = Descarcă
-
 ## About
 
 settings-about-tagline = Un client YouTube Music nativ și rapid.
@@ -604,7 +453,6 @@ settings-copy-version-tip = Dublu clic pentru a copia versiunea
 settings-version-copied = Versiune copiată
 settings-log-files = Fișiere jurnal
 settings-log-files-desc = Fișierele aeri.log din sesiunea curentă și aeri.prev.log din cea anterioară, pe care le poți atașa la raportarea unei erori.
-settings-about-lyrics-sources = API Better Lyrics: LRCLIB, QQ, KuGou și Better Lyrics TTML
 settings-about-themes-credit = Adaptate din magazinul de teme Better Lyrics. Fiecare card menționează creatorii temei.
 settings-background = Fundal
 settings-about-background-credit = O adaptare a Kawarp, MIT © Better Lyrics

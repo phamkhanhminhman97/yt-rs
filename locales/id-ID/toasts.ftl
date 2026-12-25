@@ -4,6 +4,3 @@
 likes-removed = { $count ->
    *[other] Suka dihapus dari { $count } lagu
 }
-
-toast-lyrics-saved = Lirik disimpan
-toast-lyrics-reset-failed = Tidak dapat mengatur ulang lirik

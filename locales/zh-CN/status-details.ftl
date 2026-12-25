@@ -38,14 +38,6 @@ status-like-success = 已添加赞：{ $count }
 status-like-refused = YouTube Music 不接受更改。过一会儿再试一次。
 status-refused-count = YouTube Music 拒绝：{ $count }
 status-removed-liked = 从喜欢的歌曲中删除
-status-download-batch = 正在下载曲目：{ $count }
-status-download-collection = 从“{ $title }”下载：{ $count }
-status-download-stopped = 停止下载{ $name }: { $songs } 已保存
-status-download-already = 已下载
-status-download-name-already = “{ $title }”已下载
-status-download-done = 已下载{ $name }：{ $songs }
-status-download-already-count = { $count } 已经在那里
-status-download-fail-count = { $count } 无法下载 ({ $details })
 status-play-premium = “{ $title }”需要YouTube Music Premium
 status-play-sign-in = 登录玩“{ $title }”
 status-age-restricted = 有年龄限制
@@ -59,13 +51,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } 位月度听众
    *[other] { $shown } 位月度听众
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = 保持已下载：加入此播放列表的歌曲也会下载
-status-not-kept-downloaded = 不再保持已下载。已经下载的歌曲还在
-status-kept-cleaned-up = { $count ->
-    [one] 已删除 1 首离开已保留播放列表的歌
-   *[other] 已删除 { $count } 首离开已保留播放列表的歌
-    }
 status-resumed-at = 从上次停下的地方继续，在 { $time }
 status-settings-exported = 设置已导出
 status-settings-export-failed = 无法导出设置：{ $error }
@@ -75,7 +60,3 @@ status-settings-from-newer-app = 这些设置来自更新版本的应用。请�
 status-settings-file-empty = 该设置文件里没有任何设置。没有做任何更改。
 status-settings-file-unreadable = 无法读取该文件。没有做任何更改。
 status-settings-bad-value = 该设置文件里有应用无法用于“{ $setting }”的值。没有做任何更改。
-
-status-downloads-moved = 你的音乐现已在 Aeri 文件夹中
-status-downloads-moved-but = 有 { $count } 个文件无法移动，仍在旧文件夹中
-status-downloads-not-moved = 无法移动你的音乐，它们仍在旧文件夹中。

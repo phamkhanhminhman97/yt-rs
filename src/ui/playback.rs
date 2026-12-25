@@ -9,11 +9,10 @@ use std::time::Duration;
 use crate::audio::AudioCmd;
 use crate::backend::{self, Req};
 use crate::link::Link;
-use crate::lyrics::Lyrics;
 use crate::model::Track;
 
 use super::queue::{Entry, QueueFill};
-use super::{App, PlayingAs, Repeat, Session, Sleep, StagedNext, VideoChoice, lyric_prefs, widgets};
+use super::{App, PlayingAs, Repeat, Session, Sleep, StagedNext, VideoChoice, widgets};
 
 /// How long a SponsorBlock skip takes to show in the position: no second one meanwhile.
 const SKIP_SETTLE: Duration = Duration::from_millis(1500);
@@ -21,7 +20,6 @@ const SKIP_SETTLE: Duration = Duration::from_millis(1500);
 enum Start {
     Usual,
     Swap,
-    Kept,
 }
 
 /// Whether a play shows video: the Song/Video switch's choice for it, or the "Show music
@@ -69,10 +67,7 @@ fn as_song_version(play_songs: bool, setting: bool, choice: Option<bool>, music_
 /// for Play to start it at once: asked for as `start_current` will ask, as the song
 /// version that was playing (`playing_as`) when it goes on partway in. `None`
 /// for a download, which opens at once anyway.
-fn restored_prefetch(track: &Track, at: Duration, playing_as: Option<&Track>, song_of: Option<Track>, downloaded: bool) -> Option<Req> {
-    if downloaded {
-        return None;
-    }
+fn restored_prefetch(track: &Track, at: Duration, playing_as: Option<&Track>, song_of: Option<Track>) -> Option<Req> {
     let (video_id, song_of) = match playing_as.filter(|_| !at.is_zero()) {
         Some(song) => (song.id.clone(), None),
         None => (track.id.clone(), song_of),
@@ -96,93 +91,9 @@ fn segments_for(sponsorblock: bool, song_lookup: bool, playing: Option<&Track>) 
     playing.filter(|t| sponsorblock && !song_lookup && t.has_video()).map(|t| t.id.as_str())
 }
 
-fn needs_extras(lyrics: &Lyrics, target: &str, romanize: bool, translate: bool) -> bool {
-    lyrics.lines.iter().any(|x| {
-        !x.instrumental
-            && !x.text.trim().is_empty()
-            && ((romanize && x.romanization.is_none() && crate::translate::non_latin(&x.text))
-                || (translate && lyric_prefs::shipped_translation(x, target).is_none()))
-    })
-}
-
-/// What's in hand, or not needed, for the shown lyrics' romanization and translation, so
-/// each is asked for once.
-#[derive(Clone, Debug, PartialEq)]
-pub(super) struct ExtrasAsked {
-    /// Video ID, source key and target language.
-    lyrics: (String, String, String),
-    roman: bool,
-    translate: bool,
-}
-
-/// One check of the extras for `lyrics`, with romanization and translation shown or not.
-/// `None`: what's settled already covers them. Otherwise what's settled after this check,
-/// and whether to send a request; `needs` says whether any line is missing one. A request
-/// always brings romanization, and its answer replaces the extras in hand.
-fn plan_extras(asked: Option<&ExtrasAsked>, lyrics: (String, String, String), roman: bool, translate: bool, needs: impl FnOnce() -> bool) -> Option<(ExtrasAsked, bool)> {
-    let kept = asked.filter(|a| a.lyrics == lyrics);
-    // Translations in hand while they're off are just not shown.
-    if kept.is_some_and(|a| (a.roman || !roman) && (a.translate || !translate)) {
-        return None;
-    }
-    let send = needs();
-    let settled = ExtrasAsked {
-        roman: send || roman || kept.is_some_and(|a| a.roman),
-        translate: translate || (!send && kept.is_some_and(|a| a.translate)),
-        lyrics,
-    };
-    Some((settled, send))
-}
-
 impl App {
     pub fn current(&self) -> Option<&Track> {
         self.queue.current()
-    }
-
-    /// The lyrics shown for the current song: the song's pick, then the listener's order.
-    fn lyric_choice(&self) -> Option<&Lyrics> {
-        let (id, set) = self.lyrics.as_ref()?;
-        self.lyric_prefs
-            .choose(id, set)
-            .and_then(|p| set.get(p))
-            .or_else(|| self.lyrics_custom.then(|| set.sources.first()).flatten())
-    }
-
-    /// Lyrics have loaded, and no enabled source has any.
-    pub(super) fn no_lyrics(&self) -> bool {
-        self.lyrics.is_some() && self.lyric_choice().is_none()
-    }
-
-    /// Ask for romanization/translation of the shown source once, when they're switched on
-    /// and some line needs one the lyrics don't ship.
-    pub(super) fn request_lyric_extras(&mut self) {
-        if !(self.show_roman || self.show_trans) {
-            return;
-        }
-        let Some(l) = self.lyric_choice() else { return };
-        let Some((id, _)) = &self.lyrics else { return };
-        let target = self.lyric_prefs.target_for(l.language.as_deref()).to_owned();
-        let translate = self.show_trans && !self.lyric_prefs.skips_translation(l.language.as_deref());
-        let lyrics = (id.clone(), l.provider.key().to_owned(), target.clone());
-        let Some((asked, send)) = plan_extras(self.extras_asked.as_ref(), lyrics, self.show_roman, translate, || needs_extras(l, &target, self.show_roman, translate)) else {
-            return;
-        };
-        let generation = self.lyrics_extras_gen + 1;
-        let req = send.then(|| Req::LyricsExtras {
-            video_id: id.clone(),
-            source: l.provider.key().to_owned(),
-            lines: l.lines.iter().map(|x| if x.instrumental { String::new() } else { x.text.clone() }).collect(),
-            lang: l.language.clone(),
-            target,
-            translate,
-            generation,
-        });
-        self.extras_asked = Some(asked);
-        if let Some(r) = req {
-            // An answer still on its way was asked for with other choices; this one replaces it.
-            self.lyrics_extras_gen = generation;
-            self.backend.request(r);
-        }
     }
 
     pub(super) fn current_id(&self) -> Option<&str> {
@@ -261,11 +172,6 @@ impl App {
     /// The setting as the default for a new play: songs rather than their music videos.
     pub(super) fn allows_song_versions(&self) -> bool {
         self.play_songs && !self.video_default()
-    }
-
-    /// The same for a queue still to start, which leaves the side picked for this one behind.
-    pub(super) fn new_queue_allows_song_versions(&self) -> bool {
-        self.play_songs && !self.show_video
     }
 
     /// The Song/Video default for the queue: a side picked by hand, else the "Show music
@@ -375,15 +281,6 @@ impl App {
         }
     }
 
-    /// A kept playlist starts in its saved order even if shuffle was on.
-    pub(super) fn play_offline_list(&mut self, tracks: Vec<Track>, start: usize) {
-        let played = self.queue.replace(tracks, start, None);
-        if played {
-            self.note_hidden_asked();
-        }
-        self.start_queue(played, Start::Kept);
-    }
-
     /// Just `t`, for its radio to follow: the radio's order is its own, so shuffle goes off.
     pub(super) fn play_for_radio(&mut self, t: Track) {
         let played = self.queue.replace(vec![t], 0, None);
@@ -471,7 +368,6 @@ impl App {
     /// Whatever was about to play doesn't: something else does.
     pub(super) fn drop_pending_play(&mut self) {
         self.play_pending = None;
-        self.offline_play_pending = None;
         self.link_pending.take_if(|l| plays(l));
     }
 
@@ -498,7 +394,6 @@ impl App {
         self.listened_at = s.listened_at;
         self.request_art();
         self.show_in_media(&shown);
-        self.want_lyrics(shown);
         self.request_heatmap();
     }
 
@@ -507,7 +402,7 @@ impl App {
     /// much (`stream::HEAD_BLOCKS`): the rest comes once it plays.
     pub(super) fn prefetch_restored(&self) {
         let (Some(at), Some(track)) = (self.resume_at, self.current()) else { return };
-        let req = restored_prefetch(track, at, self.playing_as(), self.song_of_current(track), crate::downloads::indexed(&track.id));
+        let req = restored_prefetch(track, at, self.playing_as(), self.song_of_current(track));
         if let Some(req) = req {
             self.backend.request(req);
         }
@@ -576,7 +471,6 @@ impl App {
         self.resume_counts = true;
         self.request_art();
         self.show_in_media(track);
-        self.want_lyrics(track.clone());
         self.request_heatmap();
     }
 
@@ -655,13 +549,8 @@ impl App {
     /// The song's download failed partway: pick it up where it stopped from a fresh
     /// stream, rather than letting it end early and skip to the next one. If that keeps
     /// failing, stay on the song, ready to resume from there.
-    pub(super) fn recover(&mut self, at: Duration, failure: crate::stream::DownloadFailure) {
+    pub(super) fn recover(&mut self, at: Duration, reason: String) {
         const MAX_RECOVERIES: u32 = 3;
-        let reason = failure.reason;
-        if failure.offer_backup && self.offer_backup_stream(at) {
-            log::warn!("playback interrupted at {at:?} ({reason}); offering the backup stream");
-            return;
-        }
         if self.recoveries < MAX_RECOVERIES {
             self.recoveries += 1;
             log::warn!("playback interrupted at {at:?} ({reason}); reopening (try {})", self.recoveries);
@@ -672,19 +561,6 @@ impl App {
         self.hold_interrupted_track(at);
         let title = self.current().map(|t| t.title.clone()).unwrap_or_default();
         self.toast(crate::tr!("status-track-disconnected", title = title.as_str()));
-    }
-
-    pub(super) fn offer_backup_stream(&mut self, at: Duration) -> bool {
-        use super::BackupPrompt;
-        if self.backup_stream || self.backup_prompt == BackupPrompt::Dismissed || self.current().is_none() {
-            return false;
-        }
-        self.backup_prompt = BackupPrompt::Open;
-        self.skip_streak = 0;
-        self.recoveries = 0;
-        self.audio.send(AudioCmd::Pause);
-        self.hold_interrupted_track(at);
-        true
     }
 
     fn hold_interrupted_track(&mut self, at: Duration) {
@@ -844,8 +720,7 @@ impl App {
 
     /// `Swap`: the same play going on as its song version or its music video, from `at`.
     fn start_current(&mut self, at: Duration, report: bool, start: Start) {
-        let kept = matches!(start, Start::Kept);
-        let swap = (std::mem::take(&mut self.resume_as_song) && !kept) || matches!(start, Start::Swap);
+        let swap = std::mem::take(&mut self.resume_as_song) || matches!(start, Start::Swap);
         let picked = std::mem::take(&mut self.picked) && std::env::var_os("YTM_SMOKE").is_none();
         self.note_where_left();
         // Noted again once it's playing: one that fails to start has got nowhere.
@@ -853,14 +728,14 @@ impl App {
         let Some(track) = self.current().cloned() else { return };
         self.note_list_place(&track.id);
         // A link's time goes before where it was left (#597).
-        let linked = if at.is_zero() && !swap && !kept { self.link_start(&track.id, track.duration) } else { None };
+        let linked = if at.is_zero() && !swap { self.link_start(&track.id, track.duration) } else { None };
         // A long track picked again picks up where it was left. Come to by Next, the queue or radio, it starts over.
         let resumed = (linked.is_none() && picked && at.is_zero() && report && !swap).then(|| self.resume.at(&track.id)).flatten();
         let at = resumed.unwrap_or(at);
         // Picking up mid-song (a resume, a download that broke off): the position is the
         // song version's when one was playing, so that goes on; a music video stays one.
         // Likewise a song's music video.
-        let mut carried = if kept || (at.is_zero() && !swap) { None } else { self.playing_as().cloned() };
+        let mut carried = if at.is_zero() && !swap { None } else { self.playing_as().cloned() };
         // A remembered Video pick starts the next song as its music video when one is
         // known, from the song's place in it; an unknown one is looked up and swapped in.
         let mut video_offset = None;
@@ -894,14 +769,12 @@ impl App {
         // on); going back or picking a song cuts over. A song's music video starts where the song does in it.
         let handoff = self.handoff && from_start;
         self.audio.send(if handoff { AudioCmd::Handoff } else { AudioCmd::Stop });
-        self.song_sound.crossfading_into = (handoff && self.crossfade).then_some(self.generation);
         self.audio.send(AudioCmd::Warm);
         self.buffering = true;
         self.starting_at = from;
         self.seek_drag = None;
         // A carried song version goes with its music video, which plays if the song won't.
-        // A kept row uses the current preference even when its play starts partway in.
-        let song_of = if carried.is_none() && (at.is_zero() || swap || kept) { self.song_of_current(&track) } else { None };
+        let song_of = if carried.is_none() && (at.is_zero() || swap) { self.song_of_current(&track) } else { None };
         self.playing_as = carried.clone().map(|song| PlayingAs { generation: self.generation, listed: track.id.clone(), song });
         self.song_lookup = song_of.is_some().then_some(self.generation);
         self.start_sound(Arc::default());
@@ -910,10 +783,10 @@ impl App {
         if let Some(m) = &mut self.media {
             m.start(from);
         }
-        // Background art follows the track; lyrics and segments, what plays.
+        // Background art follows the track; segments, what plays.
         self.request_art();
         self.ask_album();
-        self.refresh_lyrics(shown);
+        self.refresh_extras();
         self.top_up();
         if let Some(at) = resumed {
             self.toast(crate::tr!("status-resumed-at", time = super::fmt_time(at.as_secs() as u32)));
@@ -963,10 +836,9 @@ impl App {
         }
     }
 
-    /// Lyrics, SponsorBlock segments and the "Most replayed" graph for `playing`, which
-    /// timing is its own.
-    pub(super) fn refresh_lyrics(&mut self, playing: Track) {
-        self.want_lyrics(playing);
+    /// SponsorBlock segments and the "Most replayed" graph for what plays, whose timing is
+    /// its own.
+    pub(super) fn refresh_extras(&mut self) {
         self.segments = None;
         self.request_segments();
         self.request_heatmap();
@@ -999,69 +871,6 @@ impl App {
         *self.likes.get(self.playing_id()?)?
     }
 
-    /// `playing`'s lyrics are the ones to show, asked for when `ask_lyrics` says. The same
-    /// song again keeps what it has, loaded or on its way; an empty answer (no lyrics, or
-    /// a lookup that failed offline) is asked for again.
-    fn want_lyrics(&mut self, playing: Track) {
-        use super::lyrics_ask::Held;
-        self.lyric_view.reset();
-        let held = match &self.lyrics {
-            Some((id, set)) if *id == playing.id => {
-                if set.sources.is_empty() { Held::Empty } else { Held::Lyrics }
-            }
-            _ => Held::Nothing,
-        };
-        if self.lyrics_ask.want(playing, held, std::time::Instant::now()) {
-            self.lyrics = None;
-            self.lyrics_custom = false;
-            self.lyrics_extras = None;
-            self.extras_asked = None;
-        }
-    }
-
-    /// Lyrics are on screen: now playing on them (or on a video, with its line), or the
-    /// mini player in its lyrics mode. The mini player is the window itself, so neither
-    /// shows while it's minimized or in the tray.
-    pub(super) fn lyrics_on_screen(&self) -> bool {
-        if self.window_hidden || self.current().is_none() {
-            return false;
-        }
-        if self.mini.busy() {
-            self.mini.lyrics_on()
-        } else {
-            self.np_open && (self.np_tab == super::NpTab::Lyrics || self.shown_video().is_some())
-        }
-    }
-
-    /// Every frame: ask for the playing song's lyrics once they're due (see `lyrics_ask`).
-    pub(super) fn ask_lyrics(&mut self, ctx: &egui::Context) {
-        let now = std::time::Instant::now();
-        let playing = self.playing() && !self.buffering;
-        // Stalled midway (the download fell behind): not heard, and looked at again soon.
-        let heard = self.lyrics_ask.moving(playing, self.audio.status.position(), now);
-        if playing && !heard && self.lyrics_ask.waiting() {
-            ctx.request_repaint_after(super::lyrics_ask::STALLED);
-        }
-        let seen = super::lyrics_ask::Seen { on_screen: self.lyrics_on_screen(), hidden: self.window_hidden, playing: heard };
-        match self.lyrics_ask.poll(now, seen) {
-            super::lyrics_ask::Due::Now(track) => {
-                log::debug!("lyrics: asking for {} (on screen: {}, playing: {})", track.id, seen.on_screen, seen.playing);
-                let edit = self.lyric_edits.of(&track.id);
-                self.backend.request(Req::Lyrics { track, edit });
-            }
-            super::lyrics_ask::Due::After(wait) => ctx.request_repaint_after(wait),
-            super::lyrics_ask::Due::Wait => {}
-        }
-    }
-
-    /// Ask for `track`'s lyrics now, outside the usual wait (Settings, as a source is
-    /// switched on): it isn't asked for a second time when it's due or wanted again.
-    pub(super) fn ask_lyrics_now(&mut self, track: Track) {
-        self.lyrics_ask.asked_elsewhere(&track.id, std::time::Instant::now());
-        let edit = self.lyric_edits.of(&track.id);
-        self.backend.request(Req::Lyrics { track, edit });
-    }
-
     /// Keep the queue topped up so autoplay never stalls at the end; a playlist still
     /// coming in goes first.
     pub(super) fn top_up(&mut self) {
@@ -1077,45 +886,27 @@ impl App {
         }
     }
 
-    pub(crate) fn set_eq(&self) {
-        self.audio.set_eq(self.eq_on, &self.eq_gains, self.eq_no_clip, 0);
-    }
-
     /// The song now current plays at `speed`, its own: set before it can start, not with the
     /// next frame, and out of the way of the one before, which may still be fading out.
     fn start_sound(&mut self, speed: Arc<crate::audio::tempo::Speed>) {
         self.audio.use_speed(speed);
-        self.song_sound.starting = true;
         self.sync_song_sound();
         self.sync_tempo();
     }
 
-    /// Every frame. (Reverb is only for here: downloads don't get it.) What's shown is what's heard, so a
-    /// transpose that can't go as low is held where it can (`Tempo::heard`).
+    /// Every frame. What's shown is what's heard, so a transpose that can't go as low is held where it can (`Tempo::heard`).
     pub(super) fn sync_tempo(&mut self) {
         let in_use = self.tempo_in_use();
-        let tempo = self.sound().tempo.heard(in_use);
+        let tempo = self.sound().heard(in_use);
         if in_use {
             self.transpose = tempo.transpose;
         }
         tempo.put_in(&self.audio.status.speed_arc());
-        if self.sound_waits() {
-            return;
-        }
-        // Crossfaded into, they come in along with the song.
-        let over = self.song_sound.crossfading_into.take().map_or(0, |generation| self.audio.status.fades_in(generation));
-        // Told again even when they're the same: skipped to in the middle of a crossfade, its
-        // glide would go on without the song it was for.
-        let anew = std::mem::take(&mut self.song_sound.starting);
-        if std::mem::take(&mut self.song_sound.eq_due) || anew {
-            self.audio.set_eq(self.eq_on, &self.eq_gains, self.eq_no_clip, over);
-        }
-        self.audio.set_reverb(tempo.reverb, tempo.room, over, anew);
     }
 
-    /// Speed, transpose or reverb moved off normal.
+    /// Speed or transpose moved off normal.
     pub(super) fn tempo_changed(&self) -> bool {
-        (self.speed - 1.0).abs() > 0.001 || self.transpose != 0 || self.reverb > 0
+        (self.speed - 1.0).abs() > 0.001 || self.transpose != 0
     }
 
     pub(crate) fn set_crossfade(&mut self) {
@@ -1277,7 +1068,7 @@ impl App {
         }
         self.request_art();
         self.ask_album();
-        self.refresh_lyrics(shown);
+        self.refresh_extras();
         self.top_up();
         self.play_remembered_video();
         self.prefetch_next();
@@ -1513,7 +1304,6 @@ impl App {
     }
 
     pub(super) fn toggle(&mut self) {
-        self.offline_play_pending = None;
         if self.queue.index.is_none() {
             return;
         }
@@ -1594,13 +1384,11 @@ mod tests {
         let song = Track { id: "song".into(), ..video.clone() };
         let song = Track { music_video: false, ..song };
         let at = Duration::from_secs(105);
-        let Some(Req::Prefetch { video_id, song_of, restored }) = restored_prefetch(&video, at, Some(&song), Some(video.clone()), false) else { panic!("not fetched ahead") };
+        let Some(Req::Prefetch { video_id, song_of, restored }) = restored_prefetch(&video, at, Some(&song), Some(video.clone())) else { panic!("not fetched ahead") };
         assert_eq!((video_id.as_str(), song_of, restored), ("song", None, Some(at)));
         // From 0:00 it's a new play: the song version is looked up again.
-        let Some(Req::Prefetch { video_id, song_of, restored, .. }) = restored_prefetch(&video, Duration::ZERO, Some(&song), Some(video.clone()), false) else { panic!("not fetched ahead") };
+        let Some(Req::Prefetch { video_id, song_of, restored, .. }) = restored_prefetch(&video, Duration::ZERO, Some(&song), Some(video.clone())) else { panic!("not fetched ahead") };
         assert_eq!((video_id.as_str(), song_of.map(|t| t.id), restored), ("mv", Some("mv".to_owned()), Some(Duration::ZERO)));
-        // Not for a download, there already.
-        assert!(restored_prefetch(&video, at, None, None, true).is_none());
     }
 
     fn track(id: &str, music_video: bool, video: bool) -> Track {
@@ -1644,79 +1432,6 @@ mod tests {
         assert_eq!(segments_for(true, false, Some(&video)), Some("music-video"));
         // Found: album audio plays, with nothing to ask about.
         assert_eq!(segments_for(true, false, Some(&track("song-version", false, false))), None);
-    }
-
-    /// Frame by frame, which checks ask for extras: `None` is no check at all, `Some(sent)`
-    /// a check that sent a request or found nothing missing.
-    #[test]
-    fn extras_are_asked_for_once_per_choice_that_needs_them() {
-        use super::{ExtrasAsked, needs_extras, plan_extras};
-        use crate::lyrics::{Line, Lyrics, Provider, Sync};
-        // Japanese, so romanizable, with no translation shipped.
-        let lyrics = Lyrics {
-            lines: vec![Line { text: "朝".into(), ..Default::default() }],
-            sync: Sync::Line, provider: Provider::BLyricsSynced, language: Some("ja".into()), songwriters: vec![], unison: None,
-        };
-        let key = |id: &str| (id.to_owned(), "blyrics".to_owned(), "en".to_owned());
-        let frame = |asked: &mut Option<ExtrasAsked>, id: &str, roman: bool, translate: bool| {
-            let (settled, sent) = plan_extras(asked.as_ref(), key(id), roman, translate, || needs_extras(&lyrics, "en", roman, translate))?;
-            *asked = Some(settled);
-            Some(sent)
-        };
-
-        // Translation skipped for this language, romanization off: nothing to ask for.
-        let mut asked = None;
-        assert_eq!(frame(&mut asked, "a", false, false), Some(false));
-        assert_eq!(frame(&mut asked, "a", false, false), None);
-        // Romanization switched on later still gets asked for, once.
-        assert_eq!(frame(&mut asked, "a", true, false), Some(true));
-        assert_eq!(frame(&mut asked, "a", true, false), None);
-        // Off and on again: it's in hand, nothing more is asked.
-        assert_eq!(frame(&mut asked, "a", false, false), None);
-        assert_eq!(frame(&mut asked, "a", true, false), None);
-        // Translation on: that's new, so asked for, and the answer has both.
-        assert_eq!(frame(&mut asked, "a", true, true), Some(true));
-        assert_eq!(frame(&mut asked, "a", false, true), None);
-        assert_eq!(frame(&mut asked, "a", true, true), None);
-        // Translation off keeps what's in hand rather than asking again.
-        assert_eq!(frame(&mut asked, "a", true, false), None);
-
-        // A translation request brings romanization along, so turning it on asks nothing.
-        let mut asked = None;
-        assert_eq!(frame(&mut asked, "a", false, true), Some(true));
-        assert_eq!(frame(&mut asked, "a", true, true), None);
-
-        // Other lyrics are checked afresh.
-        assert_eq!(frame(&mut asked, "b", true, true), Some(true));
-
-        // With nothing missing (romanization shipped), romanization on asks nothing either.
-        let mut shipped = lyrics.clone();
-        shipped.lines[0].romanization = Some("asa".into());
-        let mut asked = None;
-        let check = |asked: &mut Option<ExtrasAsked>, roman: bool| {
-            let (settled, sent) = plan_extras(asked.as_ref(), key("a"), roman, false, || needs_extras(&shipped, "en", roman, false))?;
-            *asked = Some(settled);
-            Some(sent)
-        };
-        assert_eq!(check(&mut asked, true), Some(false));
-        assert_eq!(check(&mut asked, false), None);
-        assert_eq!(check(&mut asked, true), None);
-    }
-
-    #[test]
-    fn skipping_translation_only_requests_missing_romanization() {
-        use crate::lyrics::{Line, Lyrics, Provider, Sync};
-        let mut lyrics = Lyrics {
-            lines: vec![Line { text: "Bună dimineața".into(), ..Default::default() }],
-            sync: Sync::Line, provider: Provider::BLyricsSynced, language: Some("ro".into()), songwriters: vec![], unison: None,
-        };
-        assert!(super::needs_extras(&lyrics, "en", true, true));
-        assert!(!super::needs_extras(&lyrics, "en", true, false));
-        lyrics.language = Some("ja".into());
-        lyrics.lines[0].text = "朝".into();
-        assert!(super::needs_extras(&lyrics, "en", true, false));
-        lyrics.lines[0].romanization = Some("asa".into());
-        assert!(!super::needs_extras(&lyrics, "en", true, false));
     }
 
     /// "Songs only", as Now playing works it out: songs, not videos, with no liked video

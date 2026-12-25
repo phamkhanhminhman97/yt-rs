@@ -5,6 +5,3 @@ likes-removed = { $count ->
     [one] Removed { $count } like
    *[other] Removed { $count } likes
 }
-
-toast-lyrics-saved = Lyrics saved
-toast-lyrics-reset-failed = Couldn't reset the lyrics

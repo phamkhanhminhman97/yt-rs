@@ -36,14 +36,6 @@ status-like-success = Đã thêm lượt thích: { $count }
 status-like-refused = YouTube Music không chấp nhận thay đổi. Hãy thử lại sau một thời gian.
 status-refused-count = YouTube Music từ chối: { $count }
 status-removed-liked = Đã xóa khỏi bài hát đã thích
-status-download-batch = Đang tải xuống bản nhạc: { $count }
-status-download-collection = Đang tải xuống từ “{ $title }”: { $count }
-status-download-stopped = Đã dừng tải xuống{ $name }: Đã lưu { $songs }
-status-download-already = Đã tải xuống rồi
-status-download-name-already = “{ $title }” đã được tải xuống rồi
-status-download-done = Đã tải xuống{ $name }: { $songs }
-status-download-already-count = { $count } đã có rồi
-status-download-fail-count = Không thể tải xuống { $count } ({ $details })
 status-play-premium = “{ $title }” cần YouTube Music Premium
 status-play-sign-in = Đăng nhập để chơi “{ $title }”
 status-age-restricted = nó bị giới hạn độ tuổi
@@ -56,12 +48,6 @@ status-subscribers = { $shown } người đăng ký
 status-monthly-audience = { $count ->
    *[other] { $shown } người nghe hàng tháng
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = Giữ đã tải: bài thêm vào danh sách phát này cũng được tải
-status-not-kept-downloaded = Không còn giữ đã tải. Bài đã tải vẫn còn
-status-kept-cleaned-up = { $count ->
-   *[other] Đã xóa { $count } bài hát rời khỏi danh sách phát được giữ đã tải
-    }
 status-resumed-at = Tiếp từ chỗ bạn dừng, tại { $time }
 status-settings-exported = Đã xuất cài đặt
 status-settings-export-failed = Không xuất được cài đặt: { $error }
@@ -71,7 +57,3 @@ status-settings-from-newer-app = Các cài đặt đó đến từ phiên bản 
 status-settings-file-empty = Tệp cài đặt đó không có cài đặt nào. Không có gì bị thay đổi.
 status-settings-file-unreadable = Không đọc được tệp đó. Không có gì bị thay đổi.
 status-settings-bad-value = Tệp cài đặt đó có giá trị ứng dụng không dùng được cho “{ $setting }”. Không có gì bị thay đổi.
-
-status-downloads-moved = Nhạc của bạn hiện ở trong thư mục Aeri
-status-downloads-moved-but = Không thể chuyển { $count } tệp, các tệp này vẫn ở thư mục cũ
-status-downloads-not-moved = Không thể chuyển nhạc của bạn. Nhạc vẫn ở thư mục cũ.

@@ -36,14 +36,6 @@ status-like-success = Suka ditambahkan: { $count }
 status-like-refused = YouTube Music tidak menerima perubahan tersebut. Coba lagi nanti.
 status-refused-count = Ditolak YouTube Music: { $count }
 status-removed-liked = Dihapus dari lagu yang disukai
-status-download-batch = Mengunduh lagu: { $count }
-status-download-collection = Mengunduh dari “{ $title }”: { $count }
-status-download-stopped = Unduhan{ $name } dihentikan: { $songs } tersimpan
-status-download-already = Sudah diunduh
-status-download-name-already = “{ $title }” sudah diunduh
-status-download-done = Unduhan{ $name } selesai: { $songs }
-status-download-already-count = { $count } sudah ada
-status-download-fail-count = { $count } gagal diunduh ({ $details })
 status-play-premium = “{ $title }” memerlukan YouTube Music Premium
 status-play-sign-in = Masuk untuk memutar “{ $title }”
 status-age-restricted = dibatasi usia
@@ -60,12 +52,6 @@ status-subscribers = { $shown } subscriber
 status-monthly-audience = { $count ->
    *[other] { $shown } pendengar bulanan
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = Tetap terunduh: lagu yang ditambahkan ke playlist ini juga akan diunduh
-status-not-kept-downloaded = Tidak lagi tetap terunduh. Lagu yang telah diunduh akan tetap tersimpan
-status-kept-cleaned-up = { $count ->
-   *[other] Menghapus { $count } lagu yang keluar dari playlist yang tetap terunduh
-    }
 status-resumed-at = Melanjutkan dari sebelumnya, pada { $time }
 status-settings-exported = Pengaturan diekspor
 status-settings-export-failed = Tidak dapat mengekspor pengaturan: { $error }
@@ -75,7 +61,3 @@ status-settings-from-newer-app = Pengaturan itu berasal dari versi aplikasi yang
 status-settings-file-empty = File pengaturan itu tidak berisi pengaturan. Tidak ada yang diubah.
 status-settings-file-unreadable = Tidak dapat membaca file itu. Tidak ada yang diubah.
 status-settings-bad-value = File pengaturan itu memiliki nilai yang tidak dapat digunakan aplikasi untuk “{ $setting }”. Tidak ada yang diubah.
-
-status-downloads-moved = Musikmu sekarang ada di folder Aeri
-status-downloads-moved-but = { $count } file tidak bisa dipindahkan dan masih ada di folder lama
-status-downloads-not-moved = Musikmu tidak bisa dipindahkan. Semuanya masih di folder lama.

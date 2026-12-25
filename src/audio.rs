@@ -17,10 +17,8 @@ use crate::stream::{self, Shared};
 
 pub use crate::stream::TrackDecoder;
 
-pub mod eq;
 mod improve;
 pub mod limiter;
-pub mod reverb;
 pub mod spectrum;
 pub mod stereo;
 pub mod tempo;
@@ -87,7 +85,7 @@ pub enum AudioEvent {
     GaplessAdvanced { generation: u64 },
     /// The song's download failed, so playback stopped at `at` (or a seek to `at`
     /// couldn't be served). Reopening the song there resolves a fresh stream.
-    Interrupted { generation: u64, at: Duration, failure: stream::DownloadFailure },
+    Interrupted { generation: u64, at: Duration, reason: String },
     Error(String),
 }
 
@@ -171,12 +169,8 @@ pub struct AudioStatus {
     instant_pause: AtomicBool,
     /// A song ends where it goes silent for good (Settings â€º Playback).
     skip_silence: AtomicBool,
-    /// The equalizer's settings, applied to everything on its way to the device.
-    eq: Arc<eq::EqParams>,
-    /// Crossfeed, mono and balance, after the equalizer.
+    /// Crossfeed, mono and balance, applied to everything on its way to the device.
     stereo: Arc<stereo::StereoParams>,
-    /// The reverb, between the equalizer and those.
-    reverb: Arc<reverb::ReverbParams>,
     /// The speed and pitch of the song the app is on. Another song comes with its own
     /// (`AudioHandle::use_speed`); one still fading out keeps the one it had.
     speed: std::sync::Mutex<Arc<tempo::Speed>>,
@@ -217,12 +211,6 @@ impl AudioStatus {
         self.started_gen.load(Ordering::Acquire) == generation && self.playing.load(Ordering::Relaxed)
     }
 
-    /// How long the song asked for as `generation` fades in over the one before it, in ms:
-    /// 0 when it doesn't, or hasn't started.
-    pub fn fades_in(&self, generation: u64) -> u32 {
-        if self.started(generation) { self.fade_in_ms.load(Ordering::Relaxed) } else { 0 }
-    }
-
     /// The length the song asked for as `generation` has by its stream, once started.
     pub fn stream_duration(&self, generation: u64) -> Option<Duration> {
         // Read after `started`, so the length is that song's, not the one before.
@@ -245,17 +233,6 @@ impl AudioStatus {
     fn publish_info(&self, generation: u64, shared: &Shared, rate: u32) {
         let info = shared.info().map(|i| crate::quality::StreamInfo { codec: shared.seen().unwrap_or(i.codec), sample_rate: Some(rate).filter(|&r| r > 0), ..i.clone() });
         *self.stream_info.lock().unwrap() = info.map(|i| (generation, i));
-    }
-
-    /// How far the speakers run behind the position (the output buffer), on the song's
-    /// clock: more of the song at a faster speed.
-    fn output_latency(&self) -> Duration {
-        Duration::from_millis(self.latency_ms.load(Ordering::Relaxed) as u64).mul_f32(self.speed())
-    }
-
-    /// Delay that timed lyrics still need to allow for on the published clock.
-    pub fn lyric_latency(&self) -> Duration {
-        self.output_latency()
     }
 
     pub fn level(&self) -> f32 {
@@ -739,22 +716,9 @@ impl AudioHandle {
         self.send(AudioCmd::Refresh);
     }
 
-    /// Takes effect at once, gliding there. `no_clip` turns everything down by the
-    /// curve's highest boost, leaving room for it in loud songs. `over` is how long to take
-    /// (ms), for a song fading in with another equalizer; 0 is as quick as goes unheard.
-    pub fn set_eq(&self, on: bool, gains: &eq::Gains, no_clip: bool, over: u32) {
-        self.status.eq.set_over(on, gains, no_clip, over);
-    }
-
     /// Takes effect at once, gliding there.
     pub fn set_stereo(&self, s: stereo::Settings) {
         self.status.stereo.set(s);
-    }
-
-    /// The reverb's amount, 0 (off) to 100, and its room. Takes effect at once, gliding
-    /// there over `over` ms (see `set_eq`).
-    pub fn set_reverb(&self, amount: u8, room: reverb::RoomSize, over: u32, anew: bool) {
-        self.status.reverb.set_over(amount, room, over, anew);
     }
 
     /// The app went on to another song, with `speed` for its own.
@@ -813,9 +777,9 @@ fn build_seek(mut j: SeekJob, pending: &std::sync::Mutex<Option<SeekJob>>, tx: &
         Ok((decoder, pos)) => {
             let _ = tx.send(AudioCmd::Replace { generation, seek, decoder, at: pos, seekable });
         }
-        Err(e) => match shared.failure() {
-            Some(failure) => {
-                let _ = events.send(AudioEvent::Interrupted { generation, at: pos, failure });
+        Err(e) => match shared.error() {
+            Some(reason) => {
+                let _ = events.send(AudioEvent::Interrupted { generation, at: pos, reason });
             }
             // Stopped, or skipped, while it waited: nothing to seek in any more.
             None if shared.cancelled() => {}
@@ -1195,7 +1159,7 @@ const MAX_BOOST_DB: f32 = 6.0;
 /// What volume normalization does to a song, in dB: brings it from the loudness YouTube
 /// measured to the level picked, turning loud songs down and quiet ones up (up to
 /// `MAX_BOOST_DB`; the limiter keeps their peaks from clipping). None when it leaves it
-/// as it is: off, or no loudness figure (yt-dlp's streams, podcast feeds).
+/// as it is: off, or no loudness figure (podcast feeds).
 fn norm_db(status: &AudioStatus, shared: Option<&Shared>) -> Option<f32> {
     let level = Normalize::from_u8(status.normalize.load(Ordering::Relaxed));
     if level == Normalize::Off {
@@ -1750,11 +1714,6 @@ struct Bridge {
     /// would get the channels swapped). `at` is the next sample of it to hand out.
     frame: Vec<f32>,
     at: usize,
-    /// Here, after the mixer, so one equalizer covers both songs in a crossfade and a
-    /// new song or a seek doesn't restart it.
-    eq: eq::Eq,
-    /// Likewise: the last song's tail rings on into the next, or past a seek.
-    reverb: reverb::Reverb,
     /// None on a mono device.
     stereo: Option<stereo::Stereo>,
     /// Last, after the volume, so it only acts on what would really clip.
@@ -1765,11 +1724,9 @@ impl Bridge {
     fn new(source: MixerSource, slot: Arc<std::sync::Mutex<Option<MixerSource>>>, status: &AudioStatus, stereo: bool) -> Self {
         let channels = rodio::Source::channels(&source).get();
         let rate = rodio::Source::sample_rate(&source).get();
-        let eq = eq::Eq::new(status.eq.clone(), rate, channels);
-        let reverb = reverb::Reverb::new(status.reverb.clone(), rate);
         let stereo = stereo.then(|| stereo::Stereo::new(status.stereo.clone(), rate));
         let limiter = limiter::Limiter::new(status.limit.clone(), rate, channels);
-        Self { inner: Some(source), slot, frame: vec![0.0; channels.max(1) as usize], at: 0, eq, reverb, stereo, limiter }
+        Self { inner: Some(source), slot, frame: vec![0.0; channels.max(1) as usize], at: 0, stereo, limiter }
     }
 }
 
@@ -1779,12 +1736,8 @@ impl Iterator for Bridge {
         let channel = self.at;
         self.at = (self.at + 1) % self.frame.len();
         if channel == 0 {
-            for (c, s) in self.frame.iter_mut().enumerate() {
-                *s = self.eq.process(self.inner.as_mut().and_then(Iterator::next).unwrap_or(0.0), c);
-            }
-            // The room adds to the music's peaks.
-            if self.reverb.process(&mut self.frame) {
-                self.limiter.boost();
+            for s in &mut self.frame {
+                *s = self.inner.as_mut().and_then(Iterator::next).unwrap_or(0.0);
             }
             if let Some(st) = &mut self.stereo {
                 st.process(&mut self.frame);
@@ -2658,8 +2611,8 @@ fn run(
             if player.empty() && !status.hushed.load(Ordering::Relaxed) && rx.is_empty() {
                 clear_queued(&mut queued, &mut prepare_sent, true);
                 // A failed download ends the decoder early: that's not the song ending.
-                let event = match shared.as_ref().and_then(|s| s.failure()) {
-                    Some(failure) => AudioEvent::Interrupted { generation: current, at: song_pos(&song_ms), failure },
+                let event = match shared.as_ref().and_then(|s| s.error()) {
+                    Some(reason) => AudioEvent::Interrupted { generation: current, at: song_pos(&song_ms), reason },
                     None => AudioEvent::Finished { generation: current },
                 };
                 let _ = events.send(event);
@@ -3426,17 +3379,15 @@ mod tests {
     fn neutral_stereo_leaves_the_chain_as_it_was() {
         use std::num::NonZero;
         let status = AudioStatus::default();
-        status.eq.set(true, &eq::PRESETS[1].1, true);
         status.limit.store(true, Ordering::Relaxed);
         let samples: Vec<f32> = (0..9_600).map(|k| (k as f32 * 0.03).sin() * if k % 2 == 0 { 1.2 } else { 0.4 }).collect();
         let (mixer, source) = rodio::mixer::mixer(NonZero::new(2).unwrap(), NonZero::new(48_000).unwrap());
         mixer.add(rodio::buffer::SamplesBuffer::new(NonZero::new(2).unwrap(), NonZero::new(48_000).unwrap(), samples.clone()));
         let slot = Arc::new(std::sync::Mutex::new(None));
-        let (eq, stereo, limiter) = (eq::Eq::new(status.eq.clone(), 48_000, 2), Some(stereo::Stereo::new(status.stereo.clone(), 48_000)), limiter::Limiter::new(status.limit.clone(), 48_000, 2));
-        let reverb = reverb::Reverb::new(status.reverb.clone(), 48_000);
-        let bridge = Bridge { inner: Some(source), slot: slot.clone(), frame: vec![0.0; 2], at: 0, eq, reverb, stereo, limiter };
-        let (mut eq, mut limiter) = (eq::Eq::new(status.eq.clone(), 48_000, 2), limiter::Limiter::new(status.limit.clone(), 48_000, 2));
-        let want = samples.iter().enumerate().map(|(n, s)| limiter.process(eq.process(*s, n % 2), n % 2));
+        let (stereo, limiter) = (Some(stereo::Stereo::new(status.stereo.clone(), 48_000)), limiter::Limiter::new(status.limit.clone(), 48_000, 2));
+        let bridge = Bridge { inner: Some(source), slot: slot.clone(), frame: vec![0.0; 2], at: 0, stereo, limiter };
+        let mut limiter = limiter::Limiter::new(status.limit.clone(), 48_000, 2);
+        let want = samples.iter().enumerate().map(|(n, s)| limiter.process(*s, n % 2));
         assert!(bridge.take(samples.len()).map(f32::to_bits).eq(want.map(f32::to_bits)));
         // Given back once dropped.
         assert!(slot.lock().unwrap().is_some());

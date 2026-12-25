@@ -36,14 +36,6 @@ status-like-success = «Me gusta» añadidos: { $count }
 status-like-refused = YouTube Music no aceptó el cambio. Vuelve a intentarlo más tarde.
 status-refused-count = Rechazadas por YouTube Music: { $count }
 status-removed-liked = Quitado de las canciones favoritas
-status-download-batch = Descargando canciones: { $count }
-status-download-collection = Descargando de «{ $title }»: { $count }
-status-download-stopped = Descarga detenida{ $name }. Guardadas: { $songs }
-status-download-already = Ya está descargado
-status-download-name-already = «{ $title }» ya está descargado
-status-download-done = Descarga completa{ $name }: { $songs }
-status-download-already-count = { $count } ya estaban
-status-download-fail-count = No se pudieron descargar { $count } ({ $details })
 status-play-premium = «{ $title }» requiere YouTube Music Premium
 status-play-sign-in = Inicia sesión para reproducir «{ $title }»
 status-age-restricted = tiene restricción de edad
@@ -69,13 +61,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } oyente mensual
    *[other] { $shown } oyentes mensuales
     }
-status-download-quoted-title = «{ $title }»
-status-kept-downloaded = Se mantiene descargada: las canciones que se añadan a esta lista también se descargan
-status-not-kept-downloaded = Ya no se mantiene descargada. Las canciones ya descargadas siguen
-status-kept-cleaned-up = { $count ->
-    [one] Se borró 1 canción que salió de una lista mantenida
-   *[other] Se borraron { $count } canciones que salieron de listas mantenidas
-    }
 status-resumed-at = Retomando donde lo dejaste, en { $time }
 status-settings-exported = Ajustes exportados
 status-settings-export-failed = No se pudieron exportar los ajustes: { $error }
@@ -85,10 +70,3 @@ status-settings-from-newer-app = Esos ajustes son de una versión más nueva de 
 status-settings-file-empty = Ese archivo de ajustes no tiene ningún ajuste. No se cambió nada.
 status-settings-file-unreadable = No se pudo leer ese archivo. No se cambió nada.
 status-settings-bad-value = Ese archivo de ajustes tiene un valor que la app no puede usar en «{ $setting }». No se cambió nada.
-
-status-downloads-moved = Tu música ya está en la carpeta Aeri
-status-downloads-moved-but = { $count ->
-    [one] No se pudo mover 1 archivo, que sigue en la carpeta antigua
-   *[other] No se pudieron mover { $count } archivos, que siguen en la carpeta antigua
-}
-status-downloads-not-moved = No se pudo mover tu música. Sigue en la carpeta antigua.

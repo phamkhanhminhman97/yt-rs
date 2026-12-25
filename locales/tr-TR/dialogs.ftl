@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music’te bunun için kredi yok. Yalnızca şarkıl
 dialog-credits-failed = Krediler yüklenemedi.
 dialog-delete-playlist-body = “{ $title }”, YouTube Music kitaplığınızdan kaldırılacak. Bu geri alınamaz.
 dialog-delete-upload-body = “{ $title }”, YouTube Music yüklemelerinizden silindi. Bu geri alınamaz.
-dialog-download-count = İndir ({ $count })
 dialog-edit-playlist = Çalma listesini düzenle
 dialog-picture = Resim
 dialog-change-picture = Resmi değiştir
 dialog-remove-picture = Kaldır
-dialog-download-body = İndirilecek parçalar kaldı: { $count }. İndirmeler arka planda çalışır ve geçerli parçayla başlar.
-dialog-download-collection-body = “{ $title }”den indirilebilecek parçalar kaldı: { $count }. İndirmeler arka planda çalışır ve geçerli parçayla başlar.
 dialog-add-duplicates-title = Zaten çalma listesinde
 dialog-add-duplicates-some = Bu şarkıların bazıları zaten "{ $title }" içinde. Yine de eklensin mi?
 dialog-add-duplicates-body =
@@ -65,40 +62,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = Yine de ekle
 dialog-skip-duplicates = Yinelenenleri atla
-dialog-lyrics-title = Şarkı sözü ara
-dialog-lyrics-field-title = Başlık
-dialog-lyrics-hint-title = Şarkı başlığı
-dialog-lyrics-field-artist = Sanatçı
-dialog-lyrics-hint-artist = Sanatçı adı
-dialog-lyrics-field-album = Albüm
-dialog-lyrics-hint-album = İsteğe bağlı
-dialog-lyrics-field-duration = Süre
-dialog-lyrics-hint-duration = ör. 3:45
-dialog-lyrics-search = Ara
-dialog-lyrics-import = Dosya içe aktar…
-dialog-lyrics-searching = Aranıyor…
-dialog-lyrics-no-results = Şarkı sözü bulunamadı. Başlığı veya sanatçıyı değiştirmeyi deneyin ya da bir dosya içe aktarın.
-dialog-lyrics-import-empty = Bu dosyada kullanılabilir şarkı sözü yok.
-dialog-lyrics-import-failed = Dosya okunamadı: { $error }
-dialog-lyrics-import-too-large = Bu dosya şarkı sözleri için çok büyük ({ $limit } MB üzeri).
-dialog-lyrics-import-not-utf8 = Bu dosya UTF-8 veya UTF-16 metin değil, bu yüzden şarkı sözü olarak okunamaz.
-dialog-lyrics-search-failed = Şarkı sözü hizmetlerine ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.
-dialog-lyrics-file-filter = Şarkı sözleri
-lyrics-source-local-file = Yerel dosya
-dialog-lyrics-lines =
-    { $count ->
-        [one] { $count } satır
-       *[other] { $count } satır
-    }
 dialog-export-playlist = Çalma listesini dışa aktar
 dialog-export-csv = CSV olarak kaydet…
 dialog-export-json = JSON olarak kaydet…
 dialog-export-extension = Bu biçim için .{ $extension } dosya uzantısını kullanın.
-
-dialog-move-downloads-title = ytm-rs artık Aeri
-dialog-move-downloads-body = İndirdiğiniz müzikler eski klasörde. Yeni klasöre taşınsın mı?
-dialog-move-downloads-from = Eski klasör
-dialog-move-downloads-to = Yeni klasör
-dialog-move-downloads = Aeri klasörüne taşı
-dialog-move-downloads-keep = Eski klasörü koru
-dialog-move-downloads-moving = Müzikleriniz taşınıyor…

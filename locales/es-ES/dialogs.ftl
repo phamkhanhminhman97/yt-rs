@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music no tiene créditos para esta. Solo las cancion
 dialog-credits-failed = No se pudieron cargar los créditos.
 dialog-delete-playlist-body = «{ $title }» se eliminará de tu biblioteca de YouTube Music. Esta acción no se puede deshacer.
 dialog-delete-upload-body = Se elimina «{ $title }» de tus subidas de YouTube Music. Esta acción no se puede deshacer.
-dialog-download-count = Descargar ({ $count })
 dialog-edit-playlist = Editar lista
 dialog-picture = Imagen
 dialog-change-picture = Cambiar imagen
 dialog-remove-picture = Quitar
-dialog-download-body = Canciones pendientes: { $count }. Las descargas se ejecutan en segundo plano y empiezan por la canción en reproducción.
-dialog-download-collection-body = Canciones pendientes de «{ $title }»: { $count }. Las descargas se ejecutan en segundo plano y empiezan por la canción en reproducción.
 dialog-add-duplicates-title = Ya está en la lista
 dialog-add-duplicates-some = Algunas de estas canciones ya están en «{ $title }». ¿Añadirlas de todos modos?
 dialog-add-duplicates-body =
@@ -65,39 +62,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = Añadir de todos modos
 dialog-skip-duplicates = Omitir duplicados
-dialog-lyrics-title = Buscar letras
-dialog-lyrics-field-title = Título
-dialog-lyrics-hint-title = Título de la canción
-dialog-lyrics-field-artist = Artista
-dialog-lyrics-hint-artist = Nombre del artista
-dialog-lyrics-field-album = Álbum
-dialog-lyrics-hint-album = Opcional
-dialog-lyrics-field-duration = Duración
-dialog-lyrics-hint-duration = p. ej. 3:45
-dialog-lyrics-search = Buscar
-dialog-lyrics-import = Importar archivo…
-dialog-lyrics-searching = Buscando…
-dialog-lyrics-no-results = No se encontraron letras. Prueba a ajustar el título o el artista, o importa un archivo.
-dialog-lyrics-import-empty = Ese archivo no contiene letras utilizables.
-dialog-lyrics-import-failed = No se pudo leer el archivo: { $error }
-dialog-lyrics-import-too-large = Ese archivo es demasiado grande para una letra (más de { $limit } MB).
-dialog-lyrics-import-not-utf8 = Ese archivo no es texto UTF-8 ni UTF-16, así que no se puede leer como letra.
-dialog-lyrics-search-failed = No se pudo conectar con los servicios de letras. Comprueba la conexión e inténtalo de nuevo.
-dialog-lyrics-file-filter = Letras
-lyrics-source-local-file = Archivo local
-dialog-lyrics-lines = { $count ->
-    [one] { $count } línea
-   *[other] { $count } líneas
-    }
 dialog-export-playlist = Exportar lista
 dialog-export-csv = Guardar como CSV…
 dialog-export-json = Guardar como JSON…
 dialog-export-extension = Usa la extensión .{ $extension } para este formato.
-
-dialog-move-downloads-title = ytm-rs ahora es Aeri
-dialog-move-downloads-body = Tu música descargada está en la carpeta antigua. ¿Quieres moverla a la nueva?
-dialog-move-downloads-from = Carpeta antigua
-dialog-move-downloads-to = Carpeta nueva
-dialog-move-downloads = Mover a Aeri
-dialog-move-downloads-keep = Mantener la carpeta antigua
-dialog-move-downloads-moving = Moviendo tu música…

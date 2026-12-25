@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music के पास इसके लिए को
 dialog-credits-failed = क्रेडिट लोड नहीं किए जा सके।
 dialog-delete-playlist-body = “{ $title }” को आपकी YouTube Music लाइब्रेरी से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता.
 dialog-delete-upload-body = आपके YouTube Music अपलोड से “{ $title }” हटा दिया गया है। इसे पूर्ववत नहीं किया जा सकता.
-dialog-download-count = डाउनलोड करें ({ $count })
 dialog-edit-playlist = प्लेलिस्ट संपादित करें
 dialog-picture = चित्र
 dialog-change-picture = चित्र बदलें
 dialog-remove-picture = हटाएँ
-dialog-download-body = डाउनलोड करने के लिए ट्रैक शेष हैं: { $count }। डाउनलोड पृष्ठभूमि में चलते हैं और वर्तमान ट्रैक से शुरू होते हैं।
-dialog-download-collection-body = “{ $title }” से डाउनलोड करने के लिए ट्रैक शेष हैं: { $count }। डाउनलोड पृष्ठभूमि में चलते हैं और वर्तमान ट्रैक से शुरू होते हैं।
 dialog-add-duplicates-title = पहले से प्लेलिस्ट में है
 dialog-add-duplicates-some = इनमें से कुछ गाने पहले से “{ $title }” में हैं। फिर भी जोड़ें?
 dialog-add-duplicates-body =
@@ -65,39 +62,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = फिर भी जोड़ें
 dialog-skip-duplicates = डुप्लिकेट छोड़ें
-dialog-lyrics-title = बोल खोजें
-dialog-lyrics-field-title = शीर्षक
-dialog-lyrics-hint-title = गाने का शीर्षक
-dialog-lyrics-field-artist = कलाकार
-dialog-lyrics-hint-artist = कलाकार का नाम
-dialog-lyrics-field-album = एल्बम
-dialog-lyrics-hint-album = वैकल्पिक
-dialog-lyrics-field-duration = अवधि
-dialog-lyrics-hint-duration = जैसे 3:45
-dialog-lyrics-search = खोजें
-dialog-lyrics-import = फ़ाइल आयात करें…
-dialog-lyrics-searching = खोजा जा रहा है…
-dialog-lyrics-no-results = कोई बोल नहीं मिले। शीर्षक या कलाकार बदलकर देखें, या कोई फ़ाइल आयात करें।
-dialog-lyrics-import-empty = उस फ़ाइल में इस्तेमाल लायक बोल नहीं हैं।
-dialog-lyrics-import-failed = फ़ाइल नहीं पढ़ी जा सकी: { $error }
-dialog-lyrics-import-too-large = वह फ़ाइल बोल के लिए बहुत बड़ी है ({ $limit } MB से अधिक)।
-dialog-lyrics-import-not-utf8 = वह फ़ाइल UTF-8 या UTF-16 टेक्स्ट नहीं है, इसलिए उसे बोल के रूप में नहीं पढ़ा जा सकता।
-dialog-lyrics-search-failed = बोल सेवाओं तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर कोशिश करें।
-dialog-lyrics-file-filter = बोल
-lyrics-source-local-file = स्थानीय फ़ाइल
-dialog-lyrics-lines = { $count ->
-    [one] { $count } पंक्ति
-   *[other] { $count } पंक्तियाँ
-    }
 dialog-export-playlist = प्लेलिस्ट निर्यात करें
 dialog-export-csv = CSV के रूप में सहेजें…
 dialog-export-json = JSON के रूप में सहेजें…
 dialog-export-extension = इस फ़ॉर्मैट के लिए .{ $extension } फ़ाइल एक्सटेंशन इस्तेमाल करें।
-
-dialog-move-downloads-title = ytm-rs अब Aeri है
-dialog-move-downloads-body = आपका डाउनलोड किया गया संगीत पुराने फ़ोल्डर में है। इसे नए फ़ोल्डर में ले जाएँ?
-dialog-move-downloads-from = पुराना फ़ोल्डर
-dialog-move-downloads-to = नया फ़ोल्डर
-dialog-move-downloads = Aeri में ले जाएँ
-dialog-move-downloads-keep = पुराना फ़ोल्डर रखें
-dialog-move-downloads-moving = आपका संगीत ले जाया जा रहा है…

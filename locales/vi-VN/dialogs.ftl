@@ -46,13 +46,10 @@ dialog-no-credits = YouTube Music không có thông tin ghi công cho mục này
 dialog-credits-failed = Không thể tải thông tin ghi công.
 dialog-delete-playlist-body = “{ $title }” sẽ bị xóa khỏi thư viện YouTube Music của bạn. Không thể hoàn tác việc này.
 dialog-delete-upload-body = “{ $title }” bị xóa khỏi các bản tải lên YouTube Music của bạn. Không thể hoàn tác việc này.
-dialog-download-count = Tải xuống ({ $count })
 dialog-edit-playlist = Chỉnh sửa danh sách phát
 dialog-picture = Hình ảnh
 dialog-change-picture = Đổi hình ảnh
 dialog-remove-picture = Xóa
-dialog-download-body = Các bản nhạc còn lại để tải xuống: { $count }. Tải xuống chạy ở chế độ nền và bắt đầu với bản nhạc hiện tại.
-dialog-download-collection-body = Các bản nhạc còn lại để tải xuống từ “{ $title }”: { $count }. Tải xuống chạy ở chế độ nền và bắt đầu với bản nhạc hiện tại.
 dialog-add-duplicates-title = Đã có trong danh sách phát
 dialog-add-duplicates-some = Một số bài này đã có trong "{ $title }". Vẫn thêm chứ?
 dialog-add-duplicates-body =
@@ -64,39 +61,7 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = Vẫn thêm
 dialog-skip-duplicates = Bỏ qua bản trùng
-dialog-lyrics-title = Tìm lời bài hát
-dialog-lyrics-field-title = Tiêu đề
-dialog-lyrics-hint-title = Tiêu đề bài hát
-dialog-lyrics-field-artist = Nghệ sĩ
-dialog-lyrics-hint-artist = Tên nghệ sĩ
-dialog-lyrics-field-album = Album
-dialog-lyrics-hint-album = Không bắt buộc
-dialog-lyrics-field-duration = Thời lượng
-dialog-lyrics-hint-duration = ví dụ 3:45
-dialog-lyrics-search = Tìm
-dialog-lyrics-import = Nhập tệp…
-dialog-lyrics-searching = Đang tìm…
-dialog-lyrics-no-results = Không tìm thấy lời bài hát. Hãy thử chỉnh tiêu đề hoặc nghệ sĩ, hoặc nhập một tệp.
-dialog-lyrics-import-empty = Tệp đó không chứa lời bài hát dùng được.
-dialog-lyrics-import-failed = Không đọc được tệp: { $error }
-dialog-lyrics-import-too-large = Tệp đó quá lớn cho lời bài hát (hơn { $limit } MB).
-dialog-lyrics-import-not-utf8 = Tệp đó không phải văn bản UTF-8 hoặc UTF-16, nên không thể đọc thành lời bài hát.
-dialog-lyrics-search-failed = Không kết nối được các dịch vụ lời bài hát. Hãy kiểm tra kết nối và thử lại.
-dialog-lyrics-file-filter = Lời bài hát
-lyrics-source-local-file = Tệp cục bộ
-dialog-lyrics-lines =
-    { $count ->
-       *[other] { $count } dòng
-    }
 dialog-export-playlist = Xuất danh sách phát
 dialog-export-csv = Lưu dạng CSV…
 dialog-export-json = Lưu dạng JSON…
 dialog-export-extension = Dùng phần mở rộng tệp .{ $extension } cho định dạng này.
-
-dialog-move-downloads-title = ytm-rs nay là Aeri
-dialog-move-downloads-body = Nhạc bạn đã tải đang ở thư mục cũ. Chuyển sang thư mục mới?
-dialog-move-downloads-from = Thư mục cũ
-dialog-move-downloads-to = Thư mục mới
-dialog-move-downloads = Chuyển sang Aeri
-dialog-move-downloads-keep = Giữ thư mục cũ
-dialog-move-downloads-moving = Đang chuyển nhạc của bạn…

@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = 재생
-settings-lyrics = 가사
 settings-appearance = 모양
 settings-account = 계정
 settings-general = 일반
@@ -26,7 +18,6 @@ settings-section-text = 글자와 크기
 settings-section-layout = 레이아웃
 settings-section-motion = 움직임
 settings-section-between-songs = 곡 사이
-settings-section-translation = 번역과 로마자 표기
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = 검색 결과
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = 내 재생목록 아래에 YouTube Music이
 settings-show-podcasts = 팟캐스트 표시
 settings-show-podcasts-desc = 팟캐스트 프로그램 및 에피소드: 홈, 검색 결과 및 라이브러리에 저장한 팟캐스트 필터입니다.
 settings-show-comments = 댓글 표시
-settings-show-comments-desc = 다음 곡 및 가사 옆에 있는 지금 재생 중인 댓글 탭: 인기 또는 최신 노래에 대해 사람들이 답글과 함께 말하는 내용입니다. 로그인하시면 댓글을 달고 답글을 달고 좋아요를 누를 수도 있습니다.
 settings-use-youtubes-restricted-mode = YouTube의 제한 모드 사용
 settings-use-youtubes-restricted-mode-desc = 더 엄격하게: YouTube는 노골적인 노래뿐만 아니라 성숙한 노래도 모두 제외합니다. 지금부터 로드되는 페이지에 적용됩니다.
 
@@ -163,52 +153,22 @@ settings-balance = 균형
 settings-balance-desc = 소리를 왼쪽 또는 오른쪽 귀 쪽으로 이동합니다. 전반적으로 큰 소리를 유지합니다. 움직이는 쪽이 더 커지면서 다른 쪽이 더 조용해집니다.
 settings-centre = 센터
 
-## Equalizer
-
-settings-equalizer = 평형 장치
-settings-equalizer-desc = 깊은 저음부터 고음까지 사운드를 형성합니다.
-settings-preset = 프리셋
 settings-custom = 커스텀
-settings-equalizer-preset = 이퀄라이저 프리셋
-# The equalizer's presets.
-settings-eq-flat = 플랫
-settings-eq-bass-boost = 저음 강조
-settings-eq-treble-boost = 고음 강조
-settings-eq-vocal = 보컬
-settings-eq-rock = 록
-settings-eq-pop = 팝
-settings-eq-electronic = 일렉트로닉
-settings-eq-acoustic = 어쿠스틱
-settings-eq-classical = 클래식
-settings-eq-late-night = 심야
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = 이퀄라이저 밴드 베이스 중음 고음 주파수
-settings-prevent-clipping = 클리핑 방지
-settings-prevent-clipping-desc = 밴드가 부스트되는 만큼 모든 것을 낮추어 시끄러운 노래에서 딱딱거리는 현상이 줄어들도록 합니다.
-settings-0-db = 0dB
 
 ## Speed and effects
 
 settings-playback-speed = 속도 및 효과
-settings-playback-speed-desc = 플레이어 바의 버튼으로도 곡을 더 빠르거나 느리게, 다른 키로, 또는 리버브와 함께 재생할 수 있습니다. 가사는 박자에 맞게 유지됩니다. Aeri를 시작할 때마다 기본값으로 돌아갑니다.
 settings-speed = 속도
 settings-keep-pitch = 음정 유지
 settings-keep-pitch-desc = 더 높거나 낮아지지 않고 빠르게 또는 느리게 재생합니다. 끄면 레코드처럼 속도에 따라 음정이 바뀝니다.
 settings-transpose = 조옮김
 settings-transpose-desc = 같은 속도로 반음 단위로 높이거나 낮춥니다. 12는 한 옥타브입니다.
-settings-reverb = 리버브
-settings-reverb-desc = 곡이 방이나 홀에서 연주되는 것처럼 들립니다. 본인만 들으며, 다운로드에는 포함되지 않습니다.
-settings-reverb-room-size = 공간 크기
-settings-reverb-room = 방
-settings-reverb-hall = 홀
-settings-reverb-big-hall = 큰 홀
 ## Music videos
 
 settings-music-videos = 뮤직 비디오
 settings-songs-not-videos = 뮤직 비디오가 아닌 노래를 재생하세요
 settings-songs-not-videos-desc = 공식 뮤직 비디오는 YouTube Music에 인트로, 촌극 또는 비디오 전용 편집이 없는 노래인 앨범 녹음으로 재생됩니다. 목록에는 여전히 보유하고 있는 내용이 표시됩니다.
 settings-show-music-videos = 뮤직 비디오 표시
-settings-show-music-videos-desc = 뮤직 비디오는 가사 없이 자체 사운드로 움직이는 비디오로 재생됩니다. 노래가 제자리에서 재생되는 동안에는 꺼져 있으며, 지금 재생 중인 노래에는 노래 및 비디오 스위치가 없습니다. 뮤직 비디오는 그대로 유지됩니다.
 settings-video-quality = 비디오 품질
 settings-video-quality-desc = 뮤직비디오는 영상만큼 선명하게 재생되거나 그 아래로 가깝게 재생됩니다. 1080p는 720p 작업의 약 3배를 차지하므로 느린 컴퓨터에서는 이를 따라잡지 못할 수 있습니다.
 settings-ambient-light = 주변광
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = 홈에서 와이드 썸네일
 settings-widescreen-home-videos-desc = 홈의 뮤직 비디오를 정사각형으로 자르지 않고 16:9 와이드로 보여 줍니다.
 settings-skip-non-music-parts = 음악이 아닌 부분 건너뛰기
 settings-skip-non-music-parts-desc = SponsorBlock 커뮤니티에서 표시한 대로 뮤직 비디오에서 대화, 촌극, 스폰서 브레이크를 뛰어넘으세요. 앨범곡은 없습니다.
-
-## Lyrics
-
-settings-romanization = 로마자 표기
-settings-romanization-desc = 일본어, 한국어, 중국어, 키릴 문자 및 라틴 문자로 된 기타 스크립트. 소스에 가사가 있는 경우 해당 가사로 시간을 측정합니다.
-settings-roman-only = 로마자 표기 가사만
-settings-roman-only-desc = 각 줄 대신 로마자 표기를 보여 줍니다. 로마자 표기가 없으면 원문을 유지합니다.
-settings-translation = 번역
-settings-translation-desc = 가사에 번역이 포함되어 있으면 해당 번역을 표시합니다. 그 외에는 Unison으로 번역하고, 불가능하면 Google을 사용합니다.
-settings-translate-into = 번역 언어
-settings-skip-translation = 이 언어는 번역하지 않기
-settings-skip-translation-desc = 출처가 이 언어 중 하나로 표시한 가사는 원문을 유지합니다. 로마자 표기는 그대로 됩니다.
-settings-lyrics-look = 가사 스타일
-settings-lyrics-look-desc = Spicy처럼 다른 테마의 가사를 쓰고, 앱의 나머지는 지금 테마를 유지합니다.
-settings-text-size = 텍스트 크기
-settings-text-size-desc = 가사를 더 크게 또는 더 작게 만드세요. 테마 자체 크기에 맞춰 작동합니다.
-settings-larger = 더 크게
-settings-smaller = 작게
-settings-line-weight = 글자 굵기
-settings-line-weight-desc = 테마 기본값 대신 가사를 얼마나 굵게 할지 정합니다.
-settings-theme-default = 테마 기본값
-settings-lyrics-font = 가사 글꼴
-settings-lyrics-font-desc = 가사 줄에만 적용됩니다. 로마자 표기와 번역은 앱 글꼴을 유지합니다.
-settings-lyrics-font-app = 앱 글꼴
-settings-weight-light = 가늘게
-settings-weight-regular = 보통
-settings-weight-medium = 중간
-settings-weight-semibold = 약간 굵게
-settings-weight-bold = 굵게
-settings-weight-extra-bold = 아주 굵게
-settings-translation-size = 번역 크기
-settings-translation-size-desc = 가사 옆의 번역과 로마자 줄을 더 크거나 작게 합니다. 100%는 테마 기본 크기입니다.
-settings-quick-line-changes = 가사 줄 빠르게 전환
-settings-quick-line-changes-desc = 다음 줄은 Better Lyrics 방식으로 빠르게 제자리에 고정됩니다. 꺼지면 각 테마가 고유한 속도로 라인을 이동합니다.
-settings-lyrics-full-frame-rate = 화면 새로 고침 빈도에 따른 가사
-settings-lyrics-full-frame-rate-desc = 동기화된 가사는 60이 아닌 144Hz 모니터에서 144fps와 같이 화면을 새로 고칠 때마다 애니메이션이 적용됩니다. 더 많은 CPU 및 그래픽 작업을 위해 빠른 화면에서 더 부드러워집니다.
-
-## Lyrics timing
-
-settings-lyrics-timing = 가사 싱크
-settings-timing-offset = 타이밍 오프셋
-settings-timing-offset-desc = 모든 가사를 나중에(+) 또는 이전(-)으로 이동합니다.
-settings-word-synced-trim = 워드싱크 트림
-settings-word-synced-trim-desc = 음절 및 단어 동기화 가사에 대한 추가 이동입니다.
-settings-line-synced-trim = 라인 동기화 트림
-settings-line-synced-trim-desc = 라인 동기화 가사에 대한 추가 이동.
-settings-later = 나중에
-settings-earlier = 더 일찍
-
-## Lyrics sources
-
-settings-netease-source-desc = 제목, 아티스트, 길이로 NetEase Cloud Music에서 곡을 찾습니다. 중국어 곡에 강하며 중국어 번역과 로마자 표기가 있는 경우가 많습니다.
-settings-lyrics-sources = 가사 출처
-settings-lyrics-sources-note = 이 순서대로 시도합니다. 건너뛰려면 끄세요. 지금 재생 중의 ⋯ 메뉴에서 한 곡에만 다른 출처를 고를 수 있습니다.
-settings-lower = 하강
-settings-higher = 더 높음
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = 지금 재생 중 화면과 페이지 뒤�
 settings-brighter = 더 밝게
 settings-darker = 더 어둡게
 settings-animation-speed = 애니메이션 속도
-settings-animation-speed-desc = 페이지, 메뉴, 패널이 움직이고 나타나는 속도입니다. 가사는 곡에 맞춰 동기화됩니다. 100%는 테마 기본값입니다.
+settings-animation-speed-desc = 페이지, 메뉴, 패널이 움직이고 나타나는 속도입니다. 100%는 테마 기본값입니다.
 settings-smooth-scrolling = 부드러운 스크롤
 settings-smooth-scrolling-desc = 마우스 휠 눈금이 부드럽게 미끄러집니다. 끄면 한 눈금씩 즉시 스크롤됩니다. 터치패드는 어느 쪽이든 동일합니다.
 settings-rubber-band-scrolling = 고무줄 스크롤
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = 배경이 움직이는 테마에서 배경�
 settings-visualizer = 비주얼라이저
 settings-visualizer-desc = 지금 재생 중 화면 아래의 막대가 강조색으로 음악에 맞춰 움직입니다.
 settings-dim-bright-covers = 어둡고 밝은 커버
-settings-dim-bright-covers-desc = 앨범 아트가 밝을 때 배경을 어둡게 하여 그 위에 있는 가사와 제목을 읽기 쉽게 유지합니다. 어두운 덮개는 그대로 남아 있습니다.
 settings-font = 세례반
-settings-font-desc = 전체 앱과 가사에 사용됩니다. 이 PC에 설치된 모든 글꼴이 작동합니다. 귀하의 언어로 만들어진 것입니다.
 settings-themes = 테마
 settings-zoom = 줌
 settings-zoom-desc = 모든 것을 더 크게 또는 더 작게 만듭니다. Ctrl + 더하기와 Ctrl + 빼기는 동일한 작업을 수행하며 Ctrl + 0은 100%로 돌아갑니다.
@@ -349,16 +251,9 @@ settings-mini-player = 미니 플레이어
 settings-auto-mini-player = 포커스를 잃으면 미니 플레이어로 전환
 settings-auto-mini-player-desc = 다른 앱으로 바꾸면 창이 미니 플레이어가 됩니다. Aeri로 돌아오면 전체 창이 다시 나오고, 미니 플레이어를 클릭하면 그대로 둡니다.
 settings-pill-mini-player = 알약 미니 플레이어
-settings-mini-autohide = 컨트롤 자동 숨기기
 settings-mini-swipe = 쓸어서 모서리로 보내기
 settings-mini-swipe-desc = 미니 플레이어 위에서 터치패드를 두 손가락으로 쓸면 음량을 바꾸는 대신 화면 모서리로 보냅니다.
-settings-mini-autohide-desc = 가사 모드에서는 위 막대와 플레이어 컨트롤이 들어가고 가사만 남습니다. 미니 플레이어를 가리키면 돌아옵니다.
-settings-mini-translation = 가사 번역 표시
-settings-mini-translation-desc = 가사에서 번역이 켜져 있으면, 카드에서는 각 줄 아래에 번역을, 알약에서는 가사 자리에 번역을 보여 줍니다.
-settings-mini-pill-extended = 가사 모드에서 알약을 펼친 채로 두기
-settings-mini-pill-extended-desc = 가사가 보이는 동안 미니 플레이어는 가리켰을 때의 너비를 유지해 줄에 자리가 넓어집니다. 가리키면 컨트롤은 그대로 나옵니다.
 settings-mini-cover-bg = 표지 배경
-settings-mini-cover-bg-desc = 곡 표지가 미니 플레이어 카드를 채우고, 가사와 컨트롤 뒤에서 어두워집니다.
 settings-mini-cover-blur = 표지 흐림 지수
 settings-mini-cover-opacity = 표지 불투명도
 settings-mini-pill-opacity = 알약 불투명도
@@ -417,7 +312,6 @@ settings-hidden-home-show = 표시
 
 settings-window = 창
 settings-open-on = 시작 페이지
-settings-open-on-desc = 앱이 시작되는 페이지입니다. 다운로드를 제외한 라이브러리 자체 탭에는 로그인이 필요합니다. 로그아웃하면 홈에서 앱이 열립니다.
 settings-home = 홈
 settings-close-to-tray-desc-linux = 트레이에 아이콘을 유지합니다. ×를 클릭하면 창이 숨겨지고 음악이 계속 재생됩니다. 아이콘을 클릭하면 창을 표시하거나 숨기고, 메뉴에서 표시, 숨기기, 종료를 고를 수 있습니다. GNOME 같은 일부 데스크톱에서는 클릭하면 메뉴가 열립니다. 시스템 미디어 컨트롤에서 노래를 클릭해도 창이 돌아오고, Ctrl+Q로 종료합니다.
 settings-close-to-tray-desc = 트레이에 아이콘을 유지합니다. ×를 클릭하면 창이 숨겨지고 음악이 계속 재생됩니다. 아이콘을 클릭하면 창을 표시하거나 숨기고, 마우스 오른쪽 버튼을 클릭하면 숨기거나 표시하거나 종료할 수 있습니다.
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = 앱은 다음 시작부터 새 렌더러를 사
 settings-disable-rtss = RTSS 오버레이 비활성화
 settings-disable-rtss-desc = 이 창 위에 FPS 및 하드웨어 오버레이를 표시하지 않도록 RivaTuner Statistics Server에 요청합니다.
 settings-settings-file = 설정 파일
-settings-settings-file-desc = 설정을 파일로 저장하거나, 다른 컴퓨터 등에서 가져올 수 있습니다. 로그인과 계정, 이 컴퓨터의 창, 오디오 장치, 다운로드 폴더는 들어 있지 않습니다. 가져오면 앱이 다시 시작됩니다.
 settings-export-settings = 내보내기…
 settings-import-settings = 가져오기…
 settings-export-settings-title = 설정 내보내기
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = RTSS 오버레이 설정은 다음 시작부터 적
 
 ## Downloads
 
-settings-downloads = 다운로드
-settings-downloads-note = 메뉴에서 노래를 다운로드하거나 페이지에서 전체 앨범과 재생 목록을 다운로드하세요. 계정에서 얻을 수 있는 최고 품질로 저장되고 표지 아트로 태그가 지정되며 오프라인에서도 파일에서 재생됩니다.
-settings-download-folder = 다운로드 폴더
 settings-change = 변경
 settings-open = 열려 있는
-settings-download-liked = 좋아요 한 곡 다운로드
-settings-download-liked-desc = 좋아요 한 곡은 바로 다운로드됩니다. 이 옵션을 켜면, 그리고 앱을 시작할 때마다, 아직 받지 않은 좋아요 곡도 받습니다. 로그인한 경우에만, 곡당 약 4 MB입니다.
-settings-keep-downloaded-playlists = 다운로드한 재생목록을 동기화해 유지
-settings-keep-downloaded-playlists-desc = 재생목록을 다운로드하면 다운로드 유지도 켜져, 나중에 추가된 곡도 다운로드됩니다. 로그인한 경우에만 됩니다.
-settings-kept-cleanup = 유지 중인 재생목록에서 빠진 곡 삭제
-settings-kept-cleanup-desc = 다운로드를 유지하는 재생목록에서 곡이 빠지거나, 좋아요 한 곡 다운로드가 켜진 상태에서 좋아요를 취소하면 그 곡 파일을 삭제합니다. 직접 받은 곡, 다른 유지 재생목록에 있는 곡, 이 설정을 켜기 전에 받은 곡은 남습니다.
-settings-folder-per-list = 앨범과 재생목록을 각각 별도 폴더에 저장
-settings-folder-per-list-desc = 앨범이나 재생목록의 페이지 또는 메뉴에서 다운로드하면 같은 이름의 폴더에 노래를 저장합니다. 이미 다운로드한 노래는 기존 위치에 유지됩니다.
-settings-folder-per-artist = 앨범을 아티스트 폴더에 넣기
-settings-folder-per-artist-desc = 위 설정이 켜져 있으면 앨범 폴더가 아티스트 이름 폴더 안에 들어갑니다. 모든 곡에 같은 아티스트가 없는 앨범과 재생목록은 다운로드 폴더에 남습니다. 이미 받은 앨범은 있던 자리에 그대로 있습니다.
-settings-file-lyrics = 파일에 가사
-settings-file-lyrics-desc = 다운로드한 곡에는 보이는 가사가 들어가 다른 플레이어에서도 쓸 수 있습니다. 시간이 있는 가사는 LRC로 저장됩니다.
-settings-file-lyrics-synced = 시간 맞춤
-settings-file-lyrics-plain = 가사만
-settings-file-lyrics-off = 없음
-settings-file-format = 파일 형식
-settings-file-format-desc = 지금부터 다운로드하는 곡에 적용됩니다. AAC는 거의 어디서나 재생됩니다. Opus는 같은 크기에서 조금 더 좋은 소리를 내지만, 일부 플레이어와 기기에서는 재생되지 않습니다.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3(변환)
-settings-file-format-mp3-desc = 지금부터 받는 곡에 적용됩니다. MP3는 거의 모든 플레이어와 기기에서 재생되지만, YouTube 스트림에서 변환하므로 AAC나 Opus보다 소리가 조금 떨어지고 파일도 더 큽니다.
-settings-no-opus = 곡에 Opus가 없을 때
-settings-no-opus-desc = 일부 곡은 AAC로만 제공됩니다.
-settings-no-opus-aac = AAC로 저장
-settings-no-opus-skip = 건너뛰기
 
 ## Network
 
 settings-network = 회로망
-settings-backup-stream = 노래가 멈추면 대체 스트림 사용
-settings-backup-stream-desc = 로그인한 상태에서 YouTube가 봇 확인으로 노래를 중지하면(VPN 사용 시 발생할 수 있음) 동영상이 포함된 스트림으로 재생합니다. 데이터를 더 많이 사용합니다.
-settings-backup-stream-prompt-title = 재생이 중단되었습니다
-settings-backup-stream-prompt-body = YouTube가 봇 확인을 위해 이 노래를 중지했습니다. VPN 사용 시 발생할 수 있습니다. 대체 스트림으로 재생을 계속할 수 있습니다. 동영상이 포함되어 데이터를 더 많이 사용합니다.
-settings-backup-stream-prompt-enable = 사용 설정 후 다시 시도
-settings-backup-stream-prompt-settings = 설정
-settings-backup-stream-prompt-dismiss = 나중에
 settings-proxy = 대리
 settings-proxy-use-system = Windows 설정 사용
 settings-proxy-use-system-system = 시스템 설정 사용
 settings-proxy-off = 프록시 없음
-settings-proxy-desc = 노래, 가사, 로그인 등 Aeri가 가져오는 모든 항목을 프록시를 통해 보냅니다.
 settings-proxy-windows-uses = Windows는 { $proxy }를 사용하도록 설정되어 있습니다.
 settings-proxy-windows-none = Windows는 프록시를 사용하도록 설정되지 않았으므로 Aeri가 직접 연결됩니다.
 settings-proxy-environment-sets = 환경은 { $proxy }를 설정합니다.
@@ -547,7 +404,7 @@ settings-measuring = 측정 중…
 settings-cache = 캐시
 settings-clear-cache = 캐시 지우기
 settings-audio-cache = 재생한 곡을 디스크에 보관
-settings-audio-cache-desc = 재생한 곡을 캐시에 두어, 다시 재생할 때 다시 받지 않습니다. 다운로드한 곡이 먼저입니다. 꺼도 캐시를 지우기 전까지 보관된 곡은 남습니다.
+settings-audio-cache-desc = 재생한 곡을 캐시에 두어, 다시 재생할 때 다시 받지 않습니다. 꺼도 캐시를 지우기 전까지 보관된 곡은 남습니다.
 settings-audio-cache-limit = 재생한 곡용 공간
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $limit } 중 { $used } 사용
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = 앱 안의 다른 키보드 단축키
 settings-search = 찾다
 settings-shortcut-find-in-list = 노래 목록에서 찾기
 settings-shift = 쉬프트
-settings-lyrics-and-now-playing = 가사가 있으며 지금 재생 중입니다.
 settings-shortcut-queue = 대기열 표시 / 숨기기
-settings-shortcut-full-screen = 지금 재생 중 전체 화면: 가사 또는 동영상
 settings-shortcut-video-fill = 전체 화면 비디오: 화면을 채우거나 맞춥니다.
 settings-mini-player-on-off = 미니 플레이어 켜기 / 끄기
 settings-back-forward = 뒤로/앞으로
@@ -588,10 +443,6 @@ settings-shortcut-undo = 마지막 메시지가 제안하는 실행 취소
 settings-shortcut-quit = 닫을 때 트레이로 숨기기가 켜져 있어도 종료
 settings-esc = Esc
 
-## Updates
-
-settings-download = 다운로드
-
 ## About
 
 settings-about-tagline = 빠른 기본 YouTube Music 클라이언트.
@@ -600,7 +451,6 @@ settings-copy-version-tip = 더블클릭하여 버전 복사
 settings-version-copied = 버전이 복사되었습니다
 settings-log-files = 로그 파일
 settings-log-files-desc = 버그 신고에 첨부할 이번 실행의 aeri.log와 이전 실행의 aeri.prev.log입니다.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou 및 Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics 테마 스토어에서 채택되었습니다. 각 카드는 제작자에게 크레딧을 제공합니다.
 settings-background = 배경
 settings-about-background-credit = Kawarp 포트, MIT © Better Lyrics

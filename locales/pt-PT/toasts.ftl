@@ -5,6 +5,3 @@ likes-removed = { $count ->
     [one] Removido { $count } gosto
    *[other] Removidos { $count } gostos
 }
-
-toast-lyrics-saved = Letras guardadas
-toast-lyrics-reset-failed = Não foi possível repor as letras

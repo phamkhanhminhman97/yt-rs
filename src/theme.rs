@@ -922,11 +922,6 @@ fn egui_timings(s: &mut egui::Style) {
     s.scroll_animation = egui::style::ScrollAnimation { points_per_second: d.points_per_second * k, duration: egui::Rangef::new(d.duration.min / k, d.duration.max / k) };
 }
 
-/// Animate toward `target` (eased), keyed by `id`. Requests repaints while moving.
-pub fn anim(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug, target: f32, secs: f32) -> f32 {
-    ctx.animate_value_with_time(egui::Id::unique(id), target, secs * speed() * fade())
-}
-
 pub fn anim_bool(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug, on: bool, secs: f32) -> f32 {
     eased(anim_bool_linear(ctx, id, on, secs))
 }
@@ -939,18 +934,6 @@ pub fn anim_bool_linear(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt
 /// [`anim_bool`] eased in and out, never overshooting: for a slow, gentle change such as a dimming.
 pub fn anim_bool_soft(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug, on: bool, secs: f32) -> f32 {
     ease_in_out(ctx.animate_bool_with_time(egui::Id::unique(id), on, secs * speed() * fade()))
-}
-
-/// [`anim_bool`] for a fade the song's timing starts (a lyric line lighting up), which
-/// Animation speed leaves alone as it does the lyrics.
-pub fn anim_bool_song(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug, on: bool, secs: f32) -> f32 {
-    eased(ctx.animate_bool_with_time(egui::Id::unique(id), on, secs * SPEED * fade()))
-}
-
-/// [`anim`] for a change the song's timing starts (the credits brightening once the last line
-/// is sung), left alone by Animation speed like [`anim_bool_song`].
-pub fn anim_song(ctx: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug, target: f32, secs: f32) -> f32 {
-    ctx.animate_value_with_time(egui::Id::unique(id), target, secs * SPEED * fade())
 }
 
 /// [`anim_bool`] for a transition whose length the theme sets itself, so `ui_fade_secs` leaves it alone.
@@ -1083,9 +1066,9 @@ const INTER: [&[u8]; 5] = [
 ];
 const LUCIDE: &[u8] = include_bytes!("../assets/fonts/lucide.ttf");
 
-/// Lyric typefaces used by theme presets (all SIL OFL 1.1), as static
-/// regular / semibold / bold instances. They cover Latin only (their upstream has no
-/// Vietnamese, Greek or Cyrillic); `lyric_font_for` sets such lines in Inter instead.
+/// Typefaces used by theme presets (all SIL OFL 1.1), as static regular / semibold / bold
+/// instances. They cover Latin only (their upstream has no Vietnamese, Greek or Cyrillic):
+/// Inter draws those letters.
 /// Instrument Sans is only ever used at semibold (one preset), so its bold slot reuses
 /// that instead of shipping a weight nothing draws.
 const LYRIC_FONTS: &[(&str, [&[u8]; 5])] = &[
@@ -1137,7 +1120,7 @@ fn lyric_key(name: &str) -> Option<&'static str> {
 // ------------------------------------------------------------------ font setting
 
 /// The listener's font (Settings › Appearance), used instead of the theme's for the
-/// interface and the lyrics. Empty: the theme's own.
+/// interface. Empty: the theme's own.
 static FONT_CHOICE: std::sync::RwLock<String> = std::sync::RwLock::new(String::new());
 
 /// An installed font the listener (or the theme) picked, once its faces are loaded. Drawn through the
@@ -1145,21 +1128,10 @@ static FONT_CHOICE: std::sync::RwLock<String> = std::sync::RwLock::new(String::n
 /// a frame laid out before egui swaps fonts in never names a missing family.
 static CHOICE: std::sync::RwLock<Option<Chosen>> = std::sync::RwLock::new(None);
 
-/// The listener's lyrics font (Settings › Lyrics), for the lines themselves, over the
-/// font above. Empty: that one, or the theme's.
-static LYRIC_FONT_CHOICE: std::sync::RwLock<String> = std::sync::RwLock::new(String::new());
-
-/// Other installed fonts the theme names (its lyrics, romanization, translation), through
+/// Other installed fonts the theme names (its lyrics' font, for titles), through
 /// the same always-there families as the one above, "extra0-<weight>" and on.
 static EXTRAS: std::sync::RwLock<Vec<Chosen>> = std::sync::RwLock::new(Vec::new());
 const EXTRA_KEYS: [&str; 3] = ["extra0", "extra1", "extra2"];
-
-/// Counts what `install_fonts` really changed: the same name can draw differently after.
-static FONTS_GENERATION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-
-pub fn fonts_generation() -> u32 {
-    FONTS_GENERATION.load(std::sync::atomic::Ordering::Relaxed)
-}
 
 struct Chosen {
     name: String,
@@ -1191,21 +1163,6 @@ pub fn set_font_choice(name: &str) {
 
 pub fn font_choice() -> String {
     FONT_CHOICE.read().unwrap().clone()
-}
-
-pub fn set_lyric_font_choice(name: &str) {
-    *LYRIC_FONT_CHOICE.write().unwrap() = name.to_owned();
-    // A bundled face installs nothing new, yet the lyrics laid out in the old one must go.
-    FONTS_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-}
-
-pub fn lyric_font_choice() -> String {
-    LYRIC_FONT_CHOICE.read().unwrap().clone()
-}
-
-/// Whether the listener's font is `name`, without copying it.
-pub fn font_choice_is(name: &str) -> bool {
-    *FONT_CHOICE.read().unwrap() == name
 }
 
 /// The font name to draw with where a theme asks for `theme_font`.
@@ -1244,104 +1201,9 @@ fn family(key: &str, weight: crate::preset::Weight, size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(format!("{key}-{w}").into()))
 }
 
-/// Lyric font for a preset's font name and weight.
+/// The font for a preset's font name and weight.
 pub fn lyric_font(name: &str, weight: crate::preset::Weight, size: f32) -> FontId {
     family(font_key(name), weight, size)
-}
-
-/// Lyric font for one piece of text. When the font lacks letters the text uses and
-/// Inter has them (Vietnamese, Greek or Cyrillic in DM Sans, Figtree, …), the whole
-/// text is set in Inter rather than mixing two typefaces letter by letter.
-pub fn lyric_font_for(name: &str, weight: crate::preset::Weight, size: f32, text: &str) -> FontId {
-    font_for_text(font_key(name), weight, size, text)
-}
-
-/// `lyric_font_for` for the lyric lines themselves, in the listener's lyrics font if
-/// they picked one. Romanization and translation keep `lyric_font_for`.
-pub fn lyric_line_font_for(name: &str, weight: crate::preset::Weight, size: f32, text: &str) -> FontId {
-    lyric_line_font_with(&LYRIC_FONT_CHOICE.read().unwrap(), name, weight, size, text)
-}
-
-/// `lyric_line_font_for` with the lyrics font given (empty: none chosen).
-pub fn lyric_line_font_with(lyric: &str, name: &str, weight: crate::preset::Weight, size: f32, text: &str) -> FontId {
-    if lyric.is_empty() { font_for_text(font_key(name), weight, size, text) } else { chosen_font_for_text(key_of(lyric), weight, size, text) }
-}
-
-fn font_for_text(key: &'static str, weight: crate::preset::Weight, size: f32, text: &str) -> FontId {
-    let key = if key != "inter" && letters_check(key, text, lacks_letters) { "inter" } else { key };
-    family(key, weight, size)
-}
-
-/// `font_for_text` for a font the listener chose for the lyrics: it stays on lines it
-/// covers only in part (a Bengali font on a line with English words), the letters it
-/// lacks coming from the fallback fonts. The whole line goes to Inter only when the font
-/// has none of its letters, or lacks accented letters whose plain ones it has, which
-/// would mix two typefaces inside one word (Vietnamese in DM Sans).
-fn chosen_font_for_text(key: &'static str, weight: crate::preset::Weight, size: f32, text: &str) -> FontId {
-    let key = if key != "inter" && letters_check(key, text, chosen_needs_inter) { "inter" } else { key };
-    family(key, weight, size)
-}
-
-/// Whether a font has a character.
-type Charmap<'a> = &'a dyn Fn(char) -> bool;
-
-/// Any letter in `text` that the font lacks and Inter has.
-fn lacks_letters(text: &str, has: Charmap, inter: Charmap) -> bool {
-    text.chars().any(|c| c.is_alphabetic() && !has(c) && inter(c))
-}
-
-fn chosen_needs_inter(text: &str, has: Charmap, inter: Charmap) -> bool {
-    use unicode_normalization::UnicodeNormalization;
-    let (mut covered, mut lacking) = (false, false);
-    // Whether the last letter was one the font has, for accents typed as combining marks.
-    let mut base_has = false;
-    for c in text.chars() {
-        if unicode_normalization::char::is_combining_mark(c) {
-            // `e` + U+0301 breaks the word just like a precomposed `é` the font lacks.
-            if base_has && !has(c) && inter(c) {
-                return true;
-            }
-            continue;
-        }
-        base_has = false;
-        if !c.is_alphabetic() {
-            continue;
-        }
-        if has(c) {
-            covered = true;
-            base_has = true;
-        } else if inter(c) {
-            let base = std::iter::once(c).nfd().next().filter(|b| *b != c);
-            if base.is_some_and(has) {
-                return true;
-            }
-            lacking = true;
-        }
-    }
-    lacking && !covered
-}
-
-/// Runs `check` on `text` with the charmaps of the font behind `key` and Inter's. False
-/// for a font it can't read.
-fn letters_check(key: &str, text: &str, check: fn(&str, Charmap, Charmap) -> bool) -> bool {
-    use skrifa::MetadataProvider;
-    let face = match key {
-        "choice" => match CHOICE.read().unwrap().as_ref() {
-            Some(c) => c.faces[0],
-            None => return false,
-        },
-        k if EXTRA_KEYS.contains(&k) => match EXTRA_KEYS.iter().position(|e| *e == k).and_then(|i| EXTRAS.read().unwrap().get(i).map(|c| c.faces[0])) {
-            Some(f) => f,
-            None => return false,
-        },
-        k => match LYRIC_FONTS.iter().find(|(n, _)| *n == k) {
-            Some((_, w)) => Face::of(w[0]),
-            None => return false,
-        },
-    };
-    let (Ok(font), Ok(inter)) = (skrifa::FontRef::from_index(face.bytes, face.index), skrifa::FontRef::new(INTER[0])) else { return false };
-    let (has, inter) = (font.charmap(), inter.charmap());
-    check(text, &|c| has.map(c).is_some(), &|c| inter.map(c).is_some())
 }
 
 // ------------------------------------------------------------------ installed fonts
@@ -1349,7 +1211,7 @@ fn letters_check(key: &str, text: &str, check: fn(&str, Charmap, Charmap) -> boo
 /// A font family installed on this PC, for the font setting.
 pub struct SysFamily {
     pub name: String,
-    /// Whether it has Latin letters. One without (a Bengali font) suits the lyrics only.
+    /// Whether it has Latin letters. One without (a Bengali font) isn't offered.
     pub latin: bool,
     faces: Vec<SysFace>,
 }
@@ -1507,10 +1369,6 @@ fn load_choice(ui_font: &str, others: &[&str]) {
         if wanted(&n) && !n.eq_ignore_ascii_case(&ui_name) && !extras.iter().any(|e| e.eq_ignore_ascii_case(&n)) {
             extras.push(n);
         }
-    }
-    let lyric = lyric_font_choice();
-    if wanted(&lyric) && !lyric.eq_ignore_ascii_case(&ui_name) && !extras.iter().any(|e| e.eq_ignore_ascii_case(&lyric)) {
-        extras.insert(0, lyric);
     }
     extras.truncate(EXTRA_KEYS.len());
     let name = wanted(&ui_name).then_some(ui_name);
@@ -1688,7 +1546,6 @@ pub fn install_fonts(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
         }
         *installed = state;
     }
-    FONTS_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let mut defs = FontDefinitions::default();
     let egui_default = defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     defs.font_data.insert("lucide".into(), Arc::new(FontData::from_static(LUCIDE).tweak(egui::FontTweak { y_offset_factor: 0.0, ..Default::default() })));
@@ -1829,15 +1686,14 @@ fn map(path: impl AsRef<std::path::Path>) -> Option<&'static [u8]> {
 
 /// Apply a theme preset's chrome: how strong glass surfaces are and how round
 /// buttons, pills and fields are.
-/// `lyrics`: the lyrics look in use, another theme's when the listener picked one.
-pub fn apply_chrome(ctx: &egui::Context, p: &crate::preset::Preset, lyrics: &crate::preset::LyricStyle) {
+pub fn apply_chrome(ctx: &egui::Context, p: &crate::preset::Preset) {
     GLASS.store(p.chrome.glass.clamp(0.0, 2.5).to_bits(), std::sync::atomic::Ordering::Relaxed);
     let dim = crate::preset::colour(&p.app.text_dim).unwrap_or(TEXT_DIM);
     DIM.store(u32::from_le_bytes(dim.to_array()), std::sync::atomic::Ordering::Relaxed);
     TEXT_OVER.store(crate::preset::colour(&p.app.text_color).map_or(0, |c| u32::from_le_bytes(c.to_array())), std::sync::atomic::Ordering::Relaxed);
     FADE.store(p.app.ui_fade_secs.map_or(1.0, |s| (s / 0.18).clamp(0.3, 3.0)).to_bits(), std::sync::atomic::Ordering::Relaxed);
     install_style(ctx);
-    install_fonts(ctx, &p.app.font, &[&p.lyrics.font, &lyrics.font]);
+    install_fonts(ctx, &p.app.font, &[&p.lyrics.font]);
 }
 
 /// Linux: tell the window the pages' light or dark, once a frame (only a change is sent). An
@@ -1945,37 +1801,6 @@ fn visuals() -> egui::Visuals {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// A lyrics font the listener chose stays on a line it covers in part; the app font
-    /// (and a theme's) still sets such a line in Inter whole.
-    #[test]
-    fn a_chosen_lyrics_font_keeps_lines_it_covers_in_part() {
-        let latin = |c: char| c.is_ascii_alphabetic();
-        let inter = |_: char| true;
-        let chosen = |t: &str| chosen_needs_inter(t, &latin, &inter);
-        assert!(!chosen("Привет love"), "mixed script keeps the chosen font");
-        assert!(!chosen("love"));
-        assert!(chosen("Привет"), "none of its letters: Inter");
-        assert!(chosen("Người ta"), "accents it lacks on letters it has would mix faces in a word");
-        assert!(lacks_letters("Привет love", &latin, &inter), "the app font's rule is unchanged");
-        // Letters neither has don't count: the fallback fonts draw them either way.
-        assert!(!chosen("নমস্কার love"));
-        assert!(!chosen_needs_inter("নমস্কার love", &latin, &latin));
-        // An accent typed as a combining mark the font lacks, on a letter it has.
-        assert!(chosen("Ne\u{301}e"), "e + U+0301 goes to Inter like a precomposed é");
-        let latin_acute = |c: char| c.is_ascii_alphabetic() || c == '\u{301}';
-        assert!(!chosen_needs_inter("Ne\u{301}e", &latin_acute, &inter), "a font with the mark keeps it");
-
-        // With the real DM Sans, which has no Cyrillic.
-        let w = crate::preset::Weight::Regular;
-        let name = |f: FontId| match f.family {
-            FontFamily::Name(n) => n.to_string(),
-            _ => String::new(),
-        };
-        assert_eq!(name(chosen_font_for_text("dmsans", w, 20.0, "Привет love")), "dmsans-0");
-        assert_eq!(name(font_for_text("dmsans", w, 20.0, "Привет love")), "inter-0");
-        assert_eq!(name(chosen_font_for_text("dmsans", w, 20.0, "Привет")), "inter-0");
-    }
 
     #[test]
     fn at_the_usual_animation_speed_transitions_run_as_they_always_have() {

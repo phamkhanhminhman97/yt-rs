@@ -23,35 +23,6 @@ player-related = Схожі
 player-loading-related = Завантаження схожих…
 player-no-related = Немає схожих для цього треку
 player-related-load-failed = Не вдалося завантажити схожу музику
-player-no-lyrics = Для цього треку немає тексту
-player-video-lyrics = Текст синхронізовано з аудіо. Перемкніться на «Трек».
-player-loading-lyrics = Завантаження тексту…
-player-resume-autoscroll = Відновити автопрокручування
-player-lyrics-unsynced = Цей текст не синхронізовано
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = Копіювати рядок
-player-copy-lyrics = Копіювати текст
-player-lyric-line-copied = Рядок скопійовано
-player-lyrics-copied = Текст скопійовано
-player-sync-syllable = Синхронізація за складами
-player-sync-word = Синхронізація за словами
-player-sync-line = Синхронізація за рядками
-player-sync-none = Без синхронізації
-player-lyrics-source = Джерело тексту
-player-only-lyrics-source = Джерело тексту · знайдено лише одне
-player-lyrics-source-name = Джерело тексту: { $name }
-player-lyrics-original-retimed = Синхронізовано з оригіналом
-player-lyrics-from-unison = Текст від Unison
-player-lyrics-submitted-by = від { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = Автор тексту: { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = Автори тексту: { $names } і { $last }
-player-timing = Синхронізація
-player-lyrics-later = Текст пізніше (+0,1 с)
-player-lyrics-earlier = Текст раніше (−0,1 с)
-player-timing-reset = Зсув тексту цього треку. Подвійне клацання скидає його.
-player-translation-language = Переклад · { $language }
 player-nothing-playing = Нічого не грає
 player-full-window = Повне вікно
 player-more = Більше
@@ -64,7 +35,6 @@ player-pitch-semitones = { $count ->
     [many] { $pitch } півтонів
    *[other] { $pitch } півтону
 }
-player-reverb-amount = Реверберація { $percent }%
 player-playing-playlist = Зі списку відтворення
 player-playing-album = З альбому
 player-playing-artist = Зі сторінки виконавця
@@ -88,5 +58,3 @@ player-sleep-timer = Таймер сну
 player-sleep-off = Вимк.
 player-sleep-minutes = { $minutes } хв
 player-sleep-song-end = Кінець треку
-player-search-lyrics = Пошук тексту…
-player-reset-lyrics = Повернути автоматичний текст

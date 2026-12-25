@@ -38,14 +38,6 @@ status-like-success = { $count } 曲に高評価を付けました
 status-like-refused = YouTube Music が変更を受け付けませんでした。しばらくしてからもう一度お試しください。
 status-refused-count = YouTube Music が拒否した曲：{ $count } 件
 status-removed-liked = 高く評価した曲から削除しました
-status-download-batch = { $count } 曲をダウンロード中
-status-download-collection = 「{ $title }」から { $count } 曲をダウンロード中
-status-download-stopped = ダウンロードを停止しました{ $name }。保存済み：{ $songs }
-status-download-already = ダウンロード済みです
-status-download-name-already = 「{ $title }」はダウンロード済みです
-status-download-done = ダウンロード済み{ $name }：{ $songs }
-status-download-already-count = { $count } 件はダウンロード済み
-status-download-fail-count = { $count } 件をダウンロードできませんでした（{ $details }）
 status-play-premium = 「{ $title }」の再生には YouTube Music Premium が必要です
 status-play-sign-in = 「{ $title }」を再生するにはログインしてください
 status-age-restricted = 年齢制限があります
@@ -65,13 +57,6 @@ status-monthly-audience = { $count ->
     [one] 月間リスナー数 { $shown } 人
    *[other] 月間リスナー数 { $shown } 人
 }
-status-download-quoted-title = 「{ $title }」
-status-kept-downloaded = ダウンロードの維持をオンにしました。このプレイリストに追加された曲も自動でダウンロードします
-status-not-kept-downloaded = ダウンロードの維持をオフにしました。すでにダウンロードした曲はそのまま残ります
-status-kept-cleaned-up = { $count ->
-    [one] ダウンロードの維持を設定したプレイリストから外れた曲を1曲削除しました
-   *[other] ダウンロードの維持を設定したプレイリストから外れた曲を { $count } 曲削除しました
-}
 status-resumed-at = 前回の続き（{ $time }）から再生します
 status-settings-exported = 設定をエクスポートしました
 status-settings-export-failed = 設定をエクスポートできませんでした：{ $error }
@@ -81,6 +66,3 @@ status-settings-from-newer-app = より新しいバージョンのアプリの�
 status-settings-file-empty = 設定ファイルに設定が含まれていません。設定は変更されていません。
 status-settings-file-unreadable = ファイルを読み込めませんでした。設定は変更されていません。
 status-settings-bad-value = 設定ファイル内の「{ $setting }」に、このアプリで使用できない値が含まれています。設定は変更されていません。
-status-downloads-moved = 音楽を Aeri フォルダーに移動しました
-status-downloads-moved-but = { $count } 個のファイルは移動できず、以前のフォルダーに残っています
-status-downloads-not-moved = 音楽を移動できませんでした。以前のフォルダーに残っています。

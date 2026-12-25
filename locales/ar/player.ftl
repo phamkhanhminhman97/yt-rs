@@ -23,35 +23,6 @@ player-related = ذات صلة
 player-loading-related = جارٍ تحميل المحتوى ذي الصلة…
 player-no-related = لا يوجد محتوى ذو صلة لهذه الأغنية
 player-related-load-failed = تعذّر تحميل الموسيقى ذات الصلة
-player-no-lyrics = لا تتوفّر كلمات لهذه الأغنية
-player-video-lyrics = الكلمات متزامنة مع الأغنية: بدّل إلى «أغنية»
-player-loading-lyrics = جارٍ تحميل الكلمات…
-player-resume-autoscroll = استئناف التمرير التلقائي
-player-lyrics-unsynced = هذه الكلمات غير متزامنة
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = نسخ السطر
-player-copy-lyrics = نسخ الكلمات
-player-lyric-line-copied = تم نسخ السطر
-player-lyrics-copied = تم نسخ الكلمات
-player-sync-syllable = متزامنة بالمقاطع
-player-sync-word = متزامنة بالكلمات
-player-sync-line = متزامنة بالأسطر
-player-sync-none = غير متزامنة
-player-lyrics-source = مصدر الكلمات
-player-only-lyrics-source = مصدر الكلمات · تم العثور على مصدر واحد فقط
-player-lyrics-source-name = مصدر الكلمات: { $name }
-player-lyrics-original-retimed = مضبوط التوقيت من النسخة الأصلية
-player-lyrics-from-unison = كلمات من Unison
-player-lyrics-submitted-by = أرسلها { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = كلمات { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = كلمات { $names } و{ $last }
-player-timing = التوقيت
-player-lyrics-later = تأخير الكلمات (+0.1 ث)
-player-lyrics-earlier = تقديم الكلمات (−0.1 ث)
-player-timing-reset = توقيت كلمات هذه الأغنية. انقر مرتين لإعادة الضبط.
-player-translation-language = الترجمة · { $language }
 player-nothing-playing = لا يوجد شيء قيد التشغيل
 player-full-window = ملء النافذة
 player-more = المزيد
@@ -66,7 +37,6 @@ player-pitch-semitones = { $count ->
     [many] { $pitch } نصف درجة
    *[other] { $pitch } نصف درجة
 }
-player-reverb-amount = الصدى { $percent }%
 player-playing-playlist = التشغيل من قائمة التشغيل
 player-playing-album = التشغيل من الألبوم
 player-playing-artist = التشغيل من الفنّان
@@ -90,5 +60,3 @@ player-sleep-timer = مؤقت النوم
 player-sleep-off = متوقف
 player-sleep-minutes = { $minutes } د
 player-sleep-song-end = نهاية الأغنية
-player-search-lyrics = البحث عن الكلمات…
-player-reset-lyrics = إعادة الكلمات التلقائية

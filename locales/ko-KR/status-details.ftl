@@ -38,14 +38,6 @@ status-like-success = 좋아요 추가됨: { $count }
 status-like-refused = YouTube Music는 변경 사항을 수락하지 않았습니다. 잠시 후에 다시 시도해 보세요.
 status-refused-count = YouTube Music 거부됨: { $count }
 status-removed-liked = 좋아요 표시한 노래에서 삭제되었습니다.
-status-download-batch = 트랙 다운로드 중: { $count }
-status-download-collection = “{ $title }”에서 다운로드: { $count }
-status-download-stopped = 다운로드 중지됨{ $name }: { $songs }가 저장됨
-status-download-already = 이미 다운로드됨
-status-download-name-already = “{ $title }”는 이미 다운로드되었습니다.
-status-download-done = 다운로드됨{ $name }: { $songs }
-status-download-already-count = { $count }가 이미 있습니다
-status-download-fail-count = { $count }를 다운로드할 수 없습니다. ({ $details })
 status-play-premium = “{ $title }”에는 YouTube Music Premium가 필요합니다.
 status-play-sign-in = “{ $title }”를 플레이하려면 로그인하세요.
 status-age-restricted = 연령 제한이 있습니다
@@ -59,13 +51,6 @@ status-monthly-audience = { $count ->
     [one] 월간 청취자 { $shown }명
    *[other] 월간 청취자 { $shown }명
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = 다운로드 유지: 이 재생목록에 추가되는 곡도 다운로드됩니다
-status-not-kept-downloaded = 더 이상 다운로드를 유지하지 않습니다. 이미 받은 곡은 남습니다
-status-kept-cleaned-up = { $count ->
-    [one] 유지 중인 재생목록에서 빠진 곡 1곡을 삭제했습니다
-   *[other] 유지 중인 재생목록에서 빠진 곡 { $count }곡을 삭제했습니다
-    }
 status-resumed-at = 멈춘 곳, { $time }부터 이어서
 status-settings-exported = 설정을 내보냈습니다
 status-settings-export-failed = 설정을 내보내지 못했습니다: { $error }
@@ -75,7 +60,3 @@ status-settings-from-newer-app = 그 설정은 더 새로운 버전의 앱에서
 status-settings-file-empty = 그 설정 파일에 설정이 없습니다. 아무것도 바꾸지 않았습니다.
 status-settings-file-unreadable = 그 파일을 읽지 못했습니다. 아무것도 바꾸지 않았습니다.
 status-settings-bad-value = 그 설정 파일에 “{ $setting }”에 쓸 수 없는 값이 있습니다. 아무것도 바꾸지 않았습니다.
-
-status-downloads-moved = 이제 음악이 Aeri 폴더에 있습니다
-status-downloads-moved-but = 파일 { $count }개를 옮기지 못해 아직 이전 폴더에 있습니다
-status-downloads-not-moved = 음악을 옮기지 못했습니다. 아직 이전 폴더에 있습니다.

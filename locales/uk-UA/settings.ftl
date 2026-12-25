@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Відтворення
-settings-lyrics = Тексти пісень
 settings-appearance = Зовнішній вигляд
 settings-account = Обліковий запис
 settings-general = Загальні
@@ -26,7 +18,6 @@ settings-section-text = Текст і розмір
 settings-section-layout = Розташування
 settings-section-motion = Рух
 settings-section-between-songs = Між піснями
-settings-section-translation = Переклад і транслітерація
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Результати пошуку
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = Під вашими списками від
 settings-show-podcasts = Показувати подкасти
 settings-show-podcasts-desc = Додає фільтр подкастів на головну, показує програми й випуски в пошуку, а збережені подкасти — у бібліотеці.
 settings-show-comments = Показувати коментарі
-settings-show-comments-desc = Додає вкладку «Коментарі» на екран відтворення поруч із чергою й текстом. Можна читати популярні й нові коментарі та відповіді. Увійдіть, щоб писати, відповідати й ставити вподобайки.
 settings-use-youtubes-restricted-mode = Використовувати обмежений режим YouTube
 settings-use-youtubes-restricted-mode-desc = YouTube додатково приховує матеріали, які вважає призначеними для дорослих. Діє на сторінки, завантажені після ввімкнення.
 
@@ -163,52 +153,22 @@ settings-balance = Баланс
 settings-balance-desc = Зміщує звук уліво або вправо, зберігаючи загальну гучність. Один канал стає гучнішим, а інший — тихішим.
 settings-centre = По центру
 
-## Equalizer
-
-settings-equalizer = Еквалайзер
-settings-equalizer-desc = Налаштовує звучання від глибоких басів до високих частот.
-settings-preset = Передустановка
 settings-custom = Власна
-settings-equalizer-preset = Передустановка еквалайзера
-# The equalizer's presets.
-settings-eq-flat = Рівний
-settings-eq-bass-boost = Підсилення басів
-settings-eq-treble-boost = Підсилення високих
-settings-eq-vocal = Вокал
-settings-eq-rock = Рок
-settings-eq-pop = Поп
-settings-eq-electronic = Електроніка
-settings-eq-acoustic = Акустика
-settings-eq-classical = Класика
-settings-eq-late-night = Нічний
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = еквалайзер смуги баси середні високі частота
-settings-prevent-clipping = Запобігати кліпінгу
-settings-prevent-clipping-desc = Знижує загальний рівень на величину підсилення смуг, щоб зменшити спотворення на гучних треках.
-settings-0-db = 0 дБ
 
 ## Speed and effects
 
 settings-playback-speed = Швидкість і ефекти
-settings-playback-speed-desc = Відтворюйте треки швидше або повільніше, в іншій тональності чи з реверберацією — також кнопкою на панелі плеєра. Текст залишається синхронізованим. Повертається до норми щоразу під час запуску Aeri.
 settings-speed = Швидкість
 settings-keep-pitch = Зберігати висоту тону
 settings-keep-pitch-desc = Швидше чи повільніше, без підвищення й пониження тону. Вимкнено — висота змінюється разом зі швидкістю, як у платівки.
 settings-transpose = Транспонування
 settings-transpose-desc = Вище або нижче по півтонах із тією самою швидкістю. 12 — це октава.
-settings-reverb = Реверберація
-settings-reverb-desc = Треки звучать так, ніби їх грають у кімнаті чи залі. Чуєте лише ви: у завантаження ефект не потрапляє.
-settings-reverb-room-size = Розмір приміщення
-settings-reverb-room = Кімната
-settings-reverb-hall = Зал
-settings-reverb-big-hall = Великий зал
 ## Music videos
 
 settings-music-videos = Музичні кліпи
 settings-songs-not-videos = Надавати перевагу аудіоверсіям
 settings-songs-not-videos-desc = Якщо в YouTube Music є альбомна версія, вона грає замість офіційного кліпу без його заставок, діалогів і спеціальних монтажних вставок. Вміст списків зберігається.
 settings-show-music-videos = Показувати музичні кліпи
-settings-show-music-videos-desc = Кліпи відтворюються в русі з власним звуком і без тексту пісні. Якщо вимкнути показ і надати перевагу аудіоверсіям, перемикач «Трек / Відео» лишиться на екрані відтворення тільки для кліпів.
 settings-video-quality = Якість відео
 settings-video-quality-desc = Кліпи відтворюються в цій або найближчій доступній роздільності нижче за неї. 1080p потребує приблизно втричі більше ресурсів, ніж 720p, і може перевантажувати повільні комп’ютери.
 settings-ambient-light = Фонове підсвічування
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = Широкі мініатюри на голо�
 settings-widescreen-home-videos-desc = Показувати кліпи на головній у форматі 16:9, а не обрізати їх до квадрата.
 settings-skip-non-music-parts = Пропускати фрагменти без музики
 settings-skip-non-music-parts-desc = Пропускає розмови, сценки та рекламні вставки, позначені спільнотою SponsorBlock. В альбомних версіях таких фрагментів немає.
-
-## Lyrics
-
-settings-romanization = Транслітерація латиницею
-settings-romanization-desc = Відображає японську, корейську, китайську, кирилицю та інші писемності латинськими літерами. Синхронізується з текстом, якщо джерело надає часові позначки.
-settings-roman-only = Лише транслітерація тексту
-settings-roman-only-desc = Показувати транслітерацію замість кожного рядка. Лишати оригінал, якщо транслітерації немає.
-settings-translation = Переклад
-settings-translation-desc = Спочатку використовується переклад із джерела. Якщо його немає, текст перекладає Unison, а за недоступності — Google.
-settings-translate-into = Мова перекладу
-settings-skip-translation = Не перекладати ці мови
-settings-skip-translation-desc = Лишати початковий текст, якщо джерело вказує одну з цих мов. Транслітерація все одно працює.
-settings-lyrics-look = Стиль тексту
-settings-lyrics-look-desc = Текст іншої теми, наприклад Spicy, а решта застосунку лишається вашою.
-settings-text-size = Розмір тексту
-settings-text-size-desc = Збільшує або зменшує текст відносно розміру, заданого темою.
-settings-larger = Більше
-settings-smaller = Менше
-settings-line-weight = Насиченість
-settings-line-weight-desc = Наскільки жирний текст, замість значення теми.
-settings-theme-default = Як у темі
-settings-lyrics-font = Шрифт тексту
-settings-lyrics-font-desc = Лише для рядків тексту. Транслітерація й переклад лишаються шрифтом застосунку.
-settings-lyrics-font-app = Шрифт застосунку
-settings-weight-light = Тонкий
-settings-weight-regular = Звичайний
-settings-weight-medium = Середній
-settings-weight-semibold = Напівжирний
-settings-weight-bold = Жирний
-settings-weight-extra-bold = Наджирний
-settings-translation-size = Розмір перекладу
-settings-translation-size-desc = Робить переклад і латиницю більшими чи меншими поруч із текстом. 100 % — як у темі.
-settings-quick-line-changes = Швидка зміна рядків
-settings-quick-line-changes-desc = Наступний рядок швидко стає на місце, як у Better Lyrics. Якщо вимкнути, швидкість зміни визначає тема.
-settings-lyrics-full-frame-rate = Тексти з частотою оновлення екрана
-settings-lyrics-full-frame-rate-desc = Анімує синхронізований текст із частотою екрана, наприклад 144 кадри/с на моніторі 144 Гц замість 60. Анімація плавніша, але навантаження на процесор і відеокарту вище.
-
-## Lyrics timing
-
-settings-lyrics-timing = Синхронізація тексту
-settings-timing-offset = Зсув у часі
-settings-timing-offset-desc = Зсуває весь текст на пізніший (+) або раніший (−) час.
-settings-word-synced-trim = Корекція синхронізації за словами
-settings-word-synced-trim-desc = Додатковий зсув тексту, синхронізованого за складами або словами.
-settings-line-synced-trim = Корекція синхронізації за рядками
-settings-line-synced-trim-desc = Додатковий зсув тексту, синхронізованого за рядками.
-settings-later = Пізніше
-settings-earlier = Раніше
-
-## Lyrics sources
-
-settings-netease-source-desc = Шукає трек у NetEase Cloud Music за назвою, виконавцем і тривалістю. Добре працює для китайських пісень, часто має китайський переклад і романізацію.
-settings-lyrics-sources = Джерела текстів
-settings-lyrics-sources-note = Джерела перевіряються в цьому порядку. Вимкнені пропускаються. Для окремої пісні джерело можна вибрати в меню ⋯ екрана «Зараз грає».
-settings-lower = Нижче
-settings-higher = Вище
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = Робить обкладинку за «�
 settings-brighter = Світліше
 settings-darker = Темніше
 settings-animation-speed = Швидкість анімації
-settings-animation-speed-desc = Як швидко рухаються та з’являються сторінки, меню й панелі. Текст пісні залишається в такт музиці. 100% — стандартне значення теми.
+settings-animation-speed-desc = Як швидко рухаються та з’являються сторінки, меню й панелі. 100% — стандартне значення теми.
 settings-smooth-scrolling = Плавне прокручування
 settings-smooth-scrolling-desc = Кроки коліщатка миші прокручуються плавно. Якщо вимкнено, кожен крок прокручує одразу. Тачпади працюють однаково в обох випадках.
 settings-rubber-band-scrolling = Прокручування з відскоком
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = У темах з анімованим тл�
 settings-visualizer = Візуалізатор
 settings-visualizer-desc = Смужки внизу екрана «Зараз грає» рухаються в такт, кольором акценту.
 settings-dim-bright-covers = Затемнювати світлі обкладинки
-settings-dim-bright-covers-desc = Затемнює тло світлих обкладинок, щоб тексти й назви добре читалися. Яскравість темних обкладинок зберігається.
 settings-font = Шрифт
-settings-font-desc = Шрифт усього застосунку й текстів пісень. Можна вибрати будь-який установлений шрифт, наприклад придатний для вашої мови.
 settings-themes = Теми
 settings-zoom = Масштаб
 settings-zoom-desc = Змінює масштаб інтерфейсу. Ctrl + плюс і Ctrl + мінус роблять те саме. Ctrl + 0 повертає 100%.
@@ -349,16 +251,9 @@ settings-mini-player = Мініпрогравач
 settings-auto-mini-player = Перемикатися на мініпрогравач, коли вікно неактивне
 settings-auto-mini-player-desc = Коли ви переходите до іншого застосунку, вікно стає мініпрогравачем. Повернення до Aeri повертає повне вікно; клацання мініпрогравача лишає його.
 settings-pill-mini-player = Мініпрогравач у формі капсули
-settings-mini-autohide = Ховати керування само
 settings-mini-swipe = Змахнути в кут
 settings-mini-swipe-desc = Змахування двома пальцями по тачпаду над мініпрогравачем надсилає його в кут екрана, а не змінює гучність.
-settings-mini-autohide-desc = У режимі тексту верхня панель і керування плеєром зникають, лишаються лише слова. Вони повертаються, коли ви наводите на мініпрогравач.
-settings-mini-translation = Показувати переклад тексту
-settings-mini-translation-desc = Коли переклад увімкнено в розділі «Тексти пісень», показувати переклад під кожним рядком на картці або замість нього на капсулі.
-settings-mini-pill-extended = Лишати капсулу розгорнутою в режимі тексту
-settings-mini-pill-extended-desc = Мініпрогравач лишається ширини при наведенні, поки видно текст, і рядку більше місця. Наведення все одно показує керування.
 settings-mini-cover-bg = Тло з обкладинкою
-settings-mini-cover-bg-desc = Обкладинка треку заповнює картку мініпрогравача, приглушена за текстом і керуванням.
 settings-mini-cover-blur = Ступінь розмиття обкладинки
 settings-mini-cover-opacity = Непрозорість обкладинки
 settings-mini-pill-opacity = Непрозорість капсули
@@ -417,7 +312,6 @@ settings-hidden-home-show = Показати
 
 settings-window = Вікно
 settings-open-on = Сторінка під час запуску
-settings-open-on-desc = Вибирає сторінку під час запуску. Для вкладок бібліотеки, крім завантажень, потрібно ввійти. Без входу відкриється головна.
 settings-home = Головна
 settings-close-to-tray-desc-linux = Залишає піктограму в області сповіщень. Кнопка × приховує вікно, музика продовжує грати. Клацніть піктограму, щоб показати чи приховати вікно, або відкрийте меню, щоб показати, приховати вікно чи вийти. На деяких стільницях, як-от GNOME, клацання відкриває меню. Клацання треку в системних елементах керування відтворенням теж повертає вікно. Ctrl+Q закриває застосунок.
 settings-close-to-tray-desc = Залишає піктограму в області сповіщень. Кнопка × приховує вікно, музика продовжує грати. Клацніть піктограму, щоб показати чи приховати вікно, або клацніть правою кнопкою, щоб приховати, показати вікно чи вийти.
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = Застосунок перейде на нов
 settings-disable-rtss = Вимкнути оверлей RTSS
 settings-disable-rtss-desc = Попросити RivaTuner Statistics Server не показувати оверлей FPS та обладнання поверх цього вікна.
 settings-settings-file = Файл налаштувань
-settings-settings-file-desc = Збережіть налаштування у файл або завантажте їх із файлу, наприклад на іншому комп’ютері. Вхід і обліковий запис до нього не входять, як і вікно, пристрій звуку та папка завантажень цього комп’ютера. Імпорт перезапускає застосунок.
 settings-export-settings = Експорт…
 settings-import-settings = Імпорт…
 settings-export-settings-title = Експорт налаштувань
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = Налаштування оверлею RTSS наб
 
 ## Downloads
 
-settings-downloads = Завантаження
-settings-downloads-note = Завантажуйте треки через їхнє меню, а цілі альбоми та списки відтворення — з їхніх сторінок. Файли зберігаються з обкладинкою в найкращій якості для вашого облікового запису та відтворюються навіть без мережі.
-settings-download-folder = Папка завантажень
 settings-change = Змінити
 settings-open = Відкрити
-settings-download-liked = Завантажувати вподобані треки
-settings-download-liked-desc = Вподобані треки завантажуються одразу. Після ввімкнення і щоразу, коли застосунок запускається, — також ті, яких ще немає. Лише після входу; близько 4 МБ на трек.
-settings-keep-downloaded-playlists = Синхронізувати завантажені списки відтворення
-settings-keep-downloaded-playlists-desc = Завантаження списку відтворення також вмикає «Залишати завантаженим», тож треки, додані пізніше, теж завантажуються. Лише після входу.
-settings-kept-cleanup = Видаляти треки, що йдуть зі збережених списків
-settings-kept-cleanup-desc = Видаляє файл треку, коли він іде зі списку, який залишають завантаженим, або знімають уподобання за ввімкненого «Завантажувати вподобані треки». Треки, які ви завантажили самі або які є в іншому збереженому списку, лишаються, як і треки, завантажені до ввімкнення цього налаштування.
-settings-folder-per-list = Окрема папка для кожного альбому та плейліста
-settings-folder-per-list-desc = Під час завантаження альбому чи плейліста з його сторінки або меню пісні зберігаються в папці з його назвою. Раніше завантажені пісні залишаються на своїх місцях.
-settings-folder-per-artist = Класти альбоми в папку виконавця
-settings-folder-per-artist-desc = Якщо ввімкнено налаштування вище, папка альбому опиняється всередині папки з ім’ям виконавця. Альбоми без одного виконавця на кожному треку і списки відтворення лишаються в папці завантажень. Уже завантажені альбоми лишаються на своїх місцях.
-settings-file-lyrics = Текст у файлі
-settings-file-lyrics-desc = Завантажені треки містять текст, який ви бачите, для інших плеєрів. Текст із таймінгом зберігається як LRC.
-settings-file-lyrics-synced = З таймінгом
-settings-file-lyrics-plain = Лише текст
-settings-file-lyrics-off = Немає
-settings-file-format = Формат файлу
-settings-file-format-desc = Для треків, які ви завантажите відтепер. AAC відтворюється майже всюди. Opus звучить трохи краще за того ж розміру, але деякі плеєри й пристрої його не відтворюють.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (з конвертацією)
-settings-file-format-mp3-desc = Для треків, які ви завантажите відтепер. MP3 грає на будь-якому плеєрі й пристрої, але його конвертують із потоку YouTube, тож він звучить трохи гірше за AAC чи Opus, а файли більші.
-settings-no-opus = Якщо трек не має Opus
-settings-no-opus-desc = Деякі треки є лише в AAC.
-settings-no-opus-aac = Зберегти в AAC
-settings-no-opus-skip = Пропустити
 
 ## Network
 
 settings-network = Мережа
-settings-backup-stream = Резервний потік у разі зупинки пісні
-settings-backup-stream-desc = Якщо ви ввійшли в обліковий запис, а YouTube зупинив пісню для перевірки на бота (таке буває під час використання VPN), відтворити її з потоку з відео. Витрачає більше трафіку.
-settings-backup-stream-prompt-title = Відтворення зупинено
-settings-backup-stream-prompt-body = YouTube зупинив цю пісню для перевірки на бота. Таке буває під час використання VPN. Резервний потік дає змогу продовжити відтворення. Він містить відео, тому витрачає більше трафіку.
-settings-backup-stream-prompt-enable = Увімкнути й повторити
-settings-backup-stream-prompt-settings = Налаштування
-settings-backup-stream-prompt-dismiss = Не зараз
 settings-proxy = Проксі
 settings-proxy-use-system = Використовувати параметри Windows
 settings-proxy-use-system-system = Використовувати параметри системи
 settings-proxy-off = Без проксі
-settings-proxy-desc = Спрямовує весь трафік Aeri через проксі, зокрема треки, тексти й вхід.
 settings-proxy-windows-uses = У Windows налаштовано проксі { $proxy }.
 settings-proxy-windows-none = У Windows проксі не налаштовано, тому Aeri підключається напряму.
 settings-proxy-environment-sets = У змінних середовища вказано проксі { $proxy }.
@@ -547,7 +404,7 @@ settings-measuring = Вимірювання…
 settings-cache = Кеш
 settings-clear-cache = Очистити кеш
 settings-audio-cache = Зберігати прослухані треки на диску
-settings-audio-cache-desc = Треки, які ви слухаєте, лишаються в кеші, тож повторне відтворення не завантажує їх знову. Завантажене й далі має пріоритет. Якщо вимкнути, збережені треки лишаються, доки ви не очистите кеш.
+settings-audio-cache-desc = Треки, які ви слухаєте, лишаються в кеші, тож повторне відтворення не завантажує їх знову. Якщо вимкнути, збережені треки лишаються, доки ви не очистите кеш.
 settings-audio-cache-limit = Місце для прослуханих треків
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = Використано { $used } з { $limit }
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = Інші комбінації клавіш �
 settings-search = Пошук
 settings-shortcut-find-in-list = Знайти у списку треків
 settings-shift = Shift
-settings-lyrics-and-now-playing = Текст і екран відтворення
 settings-shortcut-queue = Показати / приховати чергу
-settings-shortcut-full-screen = Текст або відео на весь екран
 settings-shortcut-video-fill = Заповнити екран відео / вписати відео
 settings-mini-player-on-off = Увімкнути / вимкнути мініпрогравач
 settings-back-forward = Назад / уперед
@@ -588,10 +443,6 @@ settings-shortcut-undo = Скасувати те, що пропонує скас
 settings-shortcut-quit = Вийти, навіть якщо ввімкнено згортання в область сповіщень
 settings-esc = Esc
 
-## Updates
-
-settings-download = Завантажити
-
 ## About
 
 settings-about-tagline = Швидкий нативний клієнт для YouTube Music.
@@ -600,7 +451,6 @@ settings-copy-version-tip = Двічі натисніть, щоб скопіюв
 settings-version-copied = Версію скопійовано
 settings-log-files = Файли журналу
 settings-log-files-desc = aeri.log цього запуску та aeri.prev.log попереднього — щоб додати до звіту про помилку.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou і Better Lyrics TTML
 settings-about-themes-credit = Адаптовано з магазину тем Better Lyrics. Авторів указано на картках тем.
 settings-background = Тло
 settings-about-background-credit = Порт Kawarp, MIT © Better Lyrics

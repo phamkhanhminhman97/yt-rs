@@ -25,35 +25,6 @@ player-related = Related
 player-loading-related = Loading related…
 player-no-related = Nothing related for this song
 player-related-load-failed = Couldn't load related music
-player-no-lyrics = No lyrics for this song
-player-video-lyrics = Lyrics are timed to the song: switch to Song
-player-loading-lyrics = Loading lyrics…
-player-resume-autoscroll = Resume autoscroll
-player-lyrics-unsynced = These lyrics aren't synced
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = Copy line
-player-copy-lyrics = Copy lyrics
-player-lyric-line-copied = Line copied
-player-lyrics-copied = Lyrics copied
-player-sync-syllable = Syllable synced
-player-sync-word = Word synced
-player-sync-line = Line synced
-player-sync-none = Not synced
-player-lyrics-source = Lyrics source
-player-only-lyrics-source = Lyrics source · only one found
-player-lyrics-source-name = Lyrics source: { $name }
-player-lyrics-original-retimed = Timed from the original
-player-lyrics-from-unison = Lyrics from Unison
-player-lyrics-submitted-by = submitted by { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = Written by { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = Written by { $names } & { $last }
-player-timing = Timing
-player-lyrics-later = Lyrics later (+0.1 s)
-player-lyrics-earlier = Lyrics earlier (−0.1 s)
-player-timing-reset = This song's lyrics timing. Double-click to reset.
-player-translation-language = Translation · { $language }
 player-nothing-playing = Nothing playing
 player-full-window = Full window
 player-more = More
@@ -65,10 +36,9 @@ player-pitch-semitones =
         [one] { $pitch } semitone
        *[other] { $pitch } semitones
     }
-player-reverb-amount = Reverb { $percent }%
 # In the speed button's tooltip, under what's set, while the song playing has a sound of its own.
 player-sound-saved = Saved for this song
-# A switch: the song playing always plays with the speed, effects and equalizer it has now.
+# A switch: the song playing always plays with the speed and pitch it has now.
 player-remember-song = Remember for this song
 player-playing-playlist = Playing from playlist
 player-playing-album = Playing from album
@@ -93,5 +63,3 @@ player-sleep-timer = Sleep timer
 player-sleep-off = Off
 player-sleep-minutes = { $minutes } min
 player-sleep-song-end = End of song
-player-search-lyrics = Search lyrics…
-player-reset-lyrics = Reset to automatic lyrics

@@ -76,8 +76,6 @@ pub enum Media {
     Feed(String),
     /// An HLS playlist's segments, one block each.
     Segments(Vec<String>),
-    /// HLS segments carrying audio and video in MPEG-TS. Only the AAC is buffered.
-    TransportStream(Vec<String>),
 }
 
 /// Resolves fresh URLs for the same video and format.
@@ -85,11 +83,6 @@ pub type Refresh = Arc<dyn Fn() -> Pin<Box<dyn Future<Output = anyhow::Result<Me
 
 /// Hears that a download was refused, and whether on every fresh URL too.
 type OnRefused = Box<dyn FnOnce(bool) + Send>;
-
-pub struct DownloadFailure {
-    pub reason: String,
-    pub offer_backup: bool,
-}
 
 struct Inner {
     blocks: Vec<Option<Bytes>>,
@@ -99,7 +92,6 @@ struct Inner {
     error: Option<String>,
     /// The download stopped on HTTP 403s that fresh URLs didn't get past.
     refused: bool,
-    after_bot_check: bool,
     readers: usize,
     /// Set once a reader existed and all were dropped.
     cancelled: bool,
@@ -217,7 +209,6 @@ impl Shared {
                 want: 0,
                 error: None,
                 refused: false,
-                after_bot_check: false,
                 readers: 0,
                 cancelled: false,
                 limit,
@@ -298,7 +289,7 @@ impl Shared {
         self.info.get()
     }
 
-    /// A buffer that already holds the whole file (a downloaded song).
+    /// A buffer that already holds the whole file (one kept in the cache).
     pub fn from_bytes(data: Vec<u8>, duration_ms: u64, loudness_db: Option<f32>) -> Arc<Self> {
         let total = data.len() as u64;
         let data = Bytes::from(data);
@@ -420,18 +411,6 @@ impl Shared {
     /// `on_refused` was told: this download's refusal is on record.
     pub fn refusal_told(&self) -> bool {
         self.refusal_told.load(std::sync::atomic::Ordering::Acquire)
-    }
-
-    pub fn mark_after_bot_check(&self) {
-        self.inner.lock().unwrap().after_bot_check = true;
-    }
-
-    pub fn failure(&self) -> Option<DownloadFailure> {
-        let inner = self.inner.lock().unwrap();
-        Some(DownloadFailure {
-            reason: inner.error.as_ref()?.clone(),
-            offer_backup: inner.after_bot_check && inner.refused,
-        })
     }
 
     /// A block a reader may need now is still to come (a windowed file counts only its
@@ -594,7 +573,7 @@ impl UrlSlot {
         }
         match refresh().await {
             // The buffer is laid out for the stream it started with.
-            Ok(Media::Segments(urls) | Media::TransportStream(urls)) if Some(urls.len()) != self.segments => {
+            Ok(Media::Segments(urls)) if Some(urls.len()) != self.segments => {
                 log::warn!("stream URL refresh: {} segments for a buffer of {:?}", urls.len(), self.segments);
                 false
             }
@@ -622,7 +601,7 @@ impl UrlSlot {
         let mut slot = self.url.lock().await;
         let urls: &mut [String] = match &mut slot.0 {
             Media::File(url) => std::slice::from_mut(url),
-            Media::Segments(urls) | Media::TransportStream(urls) => urls,
+            Media::Segments(urls) => urls,
             Media::Feed(_) => return false,
         };
         if !urls.iter().any(|u| host_of(u) == Some(tried_host)) {
@@ -707,11 +686,6 @@ pub async fn download_behind(http: reqwest::Client, media: Media, ua: String, sh
 /// `http`: the client the stream's URLs were resolved with.
 async fn run(http: reqwest::Client, media: Media, ua: String, shared: Arc<Shared>, refresh: Option<Refresh>, ahead: Option<Ahead>) {
     let segments = shared.segments.as_ref().map(|s| s.len());
-    let transport_stream = matches!(&media, Media::TransportStream(_));
-    // YouTube sometimes ends a Safari playlist with an empty segment shorter
-    // than one AAC frame (e.g. 2 ms).
-    let short_tail = transport_stream && shared.segments.as_ref().and_then(|starts| starts.last())
-        .is_some_and(|&start| (shared.duration_ms as f64 - start * 1000.0) < 10.0);
     let gives_way = shared.gives_way.load(std::sync::atomic::Ordering::Acquire);
     let most = if gives_way { 1 } else { MAX_REFRESHES };
     let slot = Arc::new(UrlSlot { url: tokio::sync::Mutex::new((media, 0)), refresh, segments, most });
@@ -746,7 +720,7 @@ async fn run(http: reqwest::Client, media: Media, ua: String, shared: Arc<Shared
                         match &slot.0 {
                             Media::File(url) => (format!("{url}&range={a}-{b}"), Range::Param(a, b), slot.1),
                             Media::Feed(url) => (url.clone(), Range::Header(a, b), slot.1),
-                            Media::Segments(urls) | Media::TransportStream(urls) => (urls[idx].clone(), Range::Whole, slot.1),
+                            Media::Segments(urls) => (urls[idx].clone(), Range::Whole, slot.1),
                         }
                     };
                     let res = if idx >= FAIL_FROM.load(std::sync::atomic::Ordering::Relaxed) {
@@ -757,14 +731,7 @@ async fn run(http: reqwest::Client, media: Media, ua: String, shared: Arc<Shared
                         // A refreshed URL is tied to the address that resolved it, which is the
                         // current shared client's (a proxy may have switched exits since).
                         let client = if version == 0 { http.clone() } else { crate::proxy::http() };
-                        fetch(&client, &url, &ua, range).await.and_then(|data| {
-                            let empty_tail = short_tail && Some(idx + 1) == segments && data.is_empty();
-                            if transport_stream && !empty_tail {
-                                crate::hls::unpack_audio(&data)
-                            } else {
-                                Ok(data)
-                            }
-                        })
+                        fetch(&client, &url, &ua, range).await
                     };
                     match res {
                         Ok(data) => {
@@ -1111,7 +1078,7 @@ impl Shared {
         // (Without its start, nothing can be read of it anyway.)
         let Some(head) = inner.blocks.first().cloned().flatten() else { return InMemory::Now };
         // As `decoder_over` reads it: what isn't MP3, FLAC, WAV nor Ogg is read as an MP4.
-        let mp4 = !crate::mp3::is_mp3(&head) && !head.starts_with(b"OggS") && !matches!(container(&head), Some(Container::Flac | Container::Wav));
+        let mp4 = !is_mp3(&head) && !head.starts_with(b"OggS") && !matches!(container(&head), Some(Container::Flac | Container::Wav));
         match (mp4, inner.windowed) {
             (false, _) => InMemory::Now,
             (true, false) => InMemory::Whole,
@@ -1124,6 +1091,13 @@ impl Shared {
 /// that's there: it never waits on the download, nor moves it (`StreamReader::in_memory`).
 pub fn decoder_in_memory(shared: Arc<Shared>) -> anyhow::Result<TrackDecoder> {
     decoder_over(StreamReader::in_memory(shared), true)
+}
+
+/// Whether a file starts as MP3 does: its ID3v2 tag, or a Layer III frame header.
+fn is_mp3(head: &[u8]) -> bool {
+    // 11 sync bits, then the layer bits (01 = Layer III). AAC's ADTS frames, which also
+    // start with sync bits, have layer 00.
+    head.starts_with(b"ID3") || matches!(head, [0xff, b, ..] if b & 0xe6 == 0xe2)
 }
 
 /// What a file is, by its first bytes: for a podcast feed's, which
@@ -1144,7 +1118,7 @@ fn container(head: &[u8]) -> Option<Container> {
     } else if head.get(4..8) == Some(b"ftyp") {
         Some(Container::Mp4)
     } else {
-        crate::mp3::is_mp3(head).then_some(Container::Mp3)
+        is_mp3(head).then_some(Container::Mp3)
     }
 }
 
@@ -1180,16 +1154,9 @@ fn decoder_over(mut reader: StreamReader, seekable: bool) -> anyhow::Result<Trac
             Container::Wav => Codec::Wav,
         });
     }
-    // A song downloaded as .mp3: its Info tag gives the length and the gapless trim, so it
-    // seeks exactly and keeps gapless on, unlike a feed's.
-    let mp3 = head.as_deref().is_some_and(crate::mp3::is_mp3);
-    let elst = head.filter(|_| !mp3).and_then(|b| parse_mp4_elst(&b));
+    let elst = head.and_then(|b| parse_mp4_elst(&b));
     let builder = rodio::Decoder::builder().with_data(reader).with_byte_len(size).with_seekable(seekable || feed);
-    let builder = match (feed, mp3) {
-        (true, _) => builder.with_coarse_seek(true).with_gapless(false),
-        (false, true) => builder.with_mime_type("audio/mpeg").with_hint("mp3"),
-        (false, false) => builder.with_mime_type("audio/mp4").with_hint("m4a"),
-    };
+    let builder = if feed { builder.with_coarse_seek(true).with_gapless(false) } else { builder.with_mime_type("audio/mp4").with_hint("m4a") };
     let dec = builder.build()?;
     Ok(TrackDecoder::Aac(Mp4Trim::new(dec, elst)))
 }
@@ -1891,25 +1858,6 @@ mod tests {
     }
 
     #[test]
-    fn backup_offer_requires_both_a_bot_check_and_a_refused_stream() {
-        let shared = || super::Shared::new(1, 0, None, false, false);
-        let ordinary = shared();
-        ordinary.fail("403".into(), true, true);
-        assert!(!ordinary.failure().unwrap().offer_backup);
-
-        let interrupted = shared();
-        interrupted.mark_after_bot_check();
-        assert!(interrupted.failure().is_none());
-        interrupted.fail("connection lost".into(), false, false);
-        assert!(!interrupted.failure().unwrap().offer_backup);
-
-        let refused = shared();
-        refused.mark_after_bot_check();
-        refused.fail("403".into(), true, true);
-        assert!(refused.failure().unwrap().offer_backup);
-    }
-
-    #[test]
     fn mp4_elst_parses_and_trims_leading_and_trailing_padding() {
         use std::num::NonZero;
         fn box_bytes(kind: &[u8; 4], body: &[u8]) -> Vec<u8> {
@@ -1980,8 +1928,8 @@ mod tests {
         assert!(!super::opus_container(include_bytes!("testdata/flac-16-44.oga")) && !super::opus_container(include_bytes!("testdata/vorbis.ogg")));
         // Opus is Opus in either, as ever.
         let webm = include_bytes!("testdata/opus.webm");
-        let ogg = crate::opus::webm_to_ogg(webm).unwrap();
-        assert!(super::opus_container(webm) && super::opus_container(&ogg) && super::opus_container(&ogg[..64]));
+        let ogg = include_bytes!("testdata/opus.ogg");
+        assert!(super::opus_container(webm) && super::opus_container(ogg) && super::opus_container(&ogg[..64]));
         // Too little of an Ogg to tell: not Opus by its being an Ogg.
         assert!(!super::opus_container(b"OggS\0\x02\0\0\0\0\0\0\0\0\0\0"));
     }

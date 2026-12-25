@@ -12,10 +12,9 @@
 //! From the switch on, the position is the new file's, as everything after it (a seek, its
 //! length, where it ends and the next song follows on) goes by that file: a song with half
 //! a second more before the music shows half a second more played, in sound it goes on
-//! where it was. Lyrics are timed to no one file, and stay within that much.
+//! where it was.
 
 use super::*;
-use crate::quality::Origin;
 
 mod align;
 
@@ -71,9 +70,8 @@ fn shifted(at: Duration, offset: i64) -> Option<Duration> {
 
 /// Whether a song playing from `now` gains from going over to `new`.
 fn gains(now: &Shared) -> bool {
-    // A downloaded one is the listener's choice, and a podcast's isn't a song. It stops where
-    // what came of it ends: any that goes on is better.
-    !now.feed && !now.info().is_some_and(|i| matches!(i.origin, Origin::Downloaded { .. })) && now.error().is_some()
+    // A podcast's isn't a song. It stops where what came of it ends: any that goes on is better.
+    !now.feed && now.error().is_some()
 }
 
 /// What a `Preparing` ended with.
@@ -405,7 +403,7 @@ fn prepare(job: Job) -> Prepared {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::quality::{Codec, StreamInfo};
+    use crate::quality::{Codec, Origin, StreamInfo};
     use std::num::NonZero;
 
     const RATE: usize = 48_000;
@@ -646,18 +644,14 @@ mod tests {
 
     #[test]
     fn only_a_better_stream_of_the_same_song_is_gone_over_to() {
-        // Only what was refused partway is gone over from, and not a download or a podcast.
+        // Only what was refused partway is gone over from, and not a podcast.
         let playing = youtube(Codec::Opus, 130);
         assert!(!gains(&playing));
         playing.fail_for_test("403", true, true);
         assert!(gains(&playing));
-        let saved = Shared::from_bytes(vec![0; 64], 1000, None);
-        saved.set_info(StreamInfo::new(Codec::Aac, None, Some(130), Origin::Downloaded { ext: "m4a".into() }));
         let feed = Shared::feed(64, 1000, false);
-        for other in [saved, feed] {
-            other.fail_for_test("403", true, true);
-            assert!(!gains(&other));
-        }
+        feed.fail_for_test("403", true, true);
+        assert!(!gains(&feed));
         // Another length is another cut; and one that isn't used stops downloading.
         let now = Now::new();
         for (secs, fits) in [(SECS, true), (SECS + 3, true), (SECS - 3, true), (SECS + 4, false), (SECS - 5, false)] {

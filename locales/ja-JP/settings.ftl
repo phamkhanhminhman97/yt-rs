@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = 再生
-settings-lyrics = 歌詞
 settings-appearance = 外観
 settings-account = アカウント
 settings-general = 一般
@@ -26,7 +18,6 @@ settings-section-text = 文字とサイズ
 settings-section-layout = レイアウト
 settings-section-motion = 動き
 settings-section-between-songs = 曲間
-settings-section-translation = 翻訳とローマ字表記
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = 検索結果
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -100,7 +91,6 @@ settings-playlist-suggestions-desc = 自分のプレイリストの下に、YouT
 settings-show-podcasts = ポッドキャストを表示
 settings-show-podcasts-desc = ホームにポッドキャストのフィルターを追加し、検索結果に番組とエピソードを表示します。保存した番組はライブラリに表示されます。
 settings-show-comments = コメントを表示
-settings-show-comments-desc = 再生中の画面の「次の曲」「歌詞」の横に「コメント」タブを表示します。コメントと返信を人気順・新着順で読めます。ログインすると投稿、返信、高評価もできます。
 settings-use-youtubes-restricted-mode = YouTube の制限付きモードを使う
 settings-use-youtubes-restricted-mode-desc = 露骨な表現を含む曲だけでなく、YouTube が成人向けと判断したコンテンツも非表示にします。これ以降に読み込むページに適用されます。
 
@@ -165,52 +155,22 @@ settings-balance = バランス
 settings-balance-desc = 全体の音量を保ちながら、音を左右どちらかに寄せます。寄せた側の音量が上がり、反対側は下がります。
 settings-centre = 中央
 
-## Equalizer
-
-settings-equalizer = イコライザー
-settings-equalizer-desc = 低音から高音まで音質を調整します。
-settings-preset = プリセット
 settings-custom = カスタム
-settings-equalizer-preset = イコライザーのプリセット
-# The equalizer's presets.
-settings-eq-flat = フラット
-settings-eq-bass-boost = 低音ブースト
-settings-eq-treble-boost = 高音ブースト
-settings-eq-vocal = ボーカル
-settings-eq-rock = ロック
-settings-eq-pop = ポップ
-settings-eq-electronic = エレクトロニック
-settings-eq-acoustic = アコースティック
-settings-eq-classical = クラシック
-settings-eq-late-night = レイトナイト
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = イコライザー バンド 低音 中音 高音 周波数
-settings-prevent-clipping = クリッピングを防ぐ
-settings-prevent-clipping-desc = 各帯域のブースト量に応じて全体の音量を下げ、音割れを抑えます。
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = 再生速度とエフェクト
-settings-playback-speed-desc = 再生速度や音程を変更したり、リバーブをかけたりできます。プレーヤーバーのボタンからも操作できます。歌詞は引き続き同期されます。Aeri を起動するたびに初期状態に戻ります。
 settings-speed = 速度
 settings-keep-pitch = 音程を維持
 settings-keep-pitch-desc = 音程を維持したまま再生速度を変更します。オフにすると、レコードのように再生速度に応じて音程も変わります。
 settings-transpose = キー変更（トランスポーズ）
 settings-transpose-desc = 再生速度を維持したまま、半音単位で音程を上下させます。12半音で1オクターブです。
-settings-reverb = リバーブ
-settings-reverb-desc = 部屋やホールで演奏しているような残響を加えます。効果は自分の再生音にのみ適用され、ダウンロードした音源には含まれません。
-settings-reverb-room-size = 空間の大きさ
-settings-reverb-room = 部屋
-settings-reverb-hall = ホール
-settings-reverb-big-hall = 大きなホール
 ## Music videos
 
 settings-music-videos = ミュージックビデオ
 settings-songs-not-videos = ミュージックビデオより音源を優先
 settings-songs-not-videos-desc = YouTube Music にアルバム音源がある場合、公式ミュージックビデオの代わりにその音源を再生します。動画独自のイントロや寸劇、編集は含まれません。曲一覧の表示内容は変わりません。
 settings-show-music-videos = ミュージックビデオを表示
-settings-show-music-videos-desc = ミュージックビデオを映像と動画の音声で再生します。歌詞は表示されません。この設定をオフにして音源を優先すると、曲の再生中の画面にある「曲 / 動画」の切り替えが非表示になります。ミュージックビデオには引き続き表示されます。
 settings-video-quality = 動画の画質
 settings-video-quality-desc = 指定した画質か、それ以下で最も近い画質を使います。1080p は 720p の約 3 倍の処理が必要なため、性能の低い PC では再生が追いつかないことがあります。
 settings-ambient-light = アンビエント ライト
@@ -225,62 +185,6 @@ settings-widescreen-home-videos = ホームのサムネイルをワイド表示
 settings-widescreen-home-videos-desc = ホームのミュージックビデオのサムネイルを正方形に切り抜かず、16:9 のワイド画面で表示します。
 settings-skip-non-music-parts = 音楽以外の部分をスキップ
 settings-skip-non-music-parts-desc = SponsorBlock のコミュニティが指定した会話、寸劇、スポンサー紹介をミュージックビデオで飛ばします。アルバム音源にはこうした部分がありません。
-
-## Lyrics
-
-settings-romanization = ローマ字表記
-settings-romanization-desc = 日本語、韓国語、中国語、キリル文字などをラテン文字で表記します。配信元にタイミング情報がある場合は歌詞と同期します。
-settings-roman-only = ローマ字表記のみ表示
-settings-roman-only-desc = 各歌詞の行をローマ字表記に置き換えます。ローマ字表記がない場合は元の歌詞を表示します。
-settings-translation = 翻訳
-settings-translation-desc = 歌詞に付属する翻訳を優先します。それ以外は Unison で翻訳し、利用できない場合は Google を使います。
-settings-translate-into = 翻訳先の言語
-settings-skip-translation = 翻訳しない言語
-settings-skip-translation-desc = 配信元がこれらの言語と判定した歌詞は翻訳せず、原文を表示します。ローマ字表記は引き続き利用できます。
-settings-lyrics-look = 歌詞のスタイル
-settings-lyrics-look-desc = アプリ全体のテーマを変えずに、歌詞だけ別のテーマ（Spicy など）のスタイルで表示します。
-settings-text-size = 文字サイズ
-settings-text-size-desc = テーマで指定されたサイズを基準に、歌詞を大きくしたり小さくしたりします。
-settings-larger = 大きく
-settings-smaller = 小さく
-settings-line-weight = 文字の太さ
-settings-line-weight-desc = テーマの設定より優先して、歌詞の文字の太さを指定します。
-settings-theme-default = テーマの既定
-settings-lyrics-font = 歌詞のフォント
-settings-lyrics-font-desc = 歌詞の行のみに適用されます。翻訳とローマ字表記にはアプリのフォントを使用します。
-settings-lyrics-font-app = アプリのフォント
-settings-weight-light = 細字
-settings-weight-regular = 標準
-settings-weight-medium = 中太字
-settings-weight-semibold = セミボールド
-settings-weight-bold = 太字
-settings-weight-extra-bold = 極太
-settings-translation-size = 翻訳・ローマ字の文字サイズ
-settings-translation-size-desc = 歌詞に添える翻訳やローマ字表記の文字サイズを調整します。100% がテーマ本来のサイズです。
-settings-quick-line-changes = 歌詞の行をすばやく切り替える
-settings-quick-line-changes-desc = Better Lyrics のように、次の歌詞の行へすばやく切り替えます。オフにすると、各テーマの切り替え速度を使用します。
-settings-lyrics-full-frame-rate = 画面のリフレッシュレートで歌詞を表示
-settings-lyrics-full-frame-rate-desc = 同期歌詞を画面の更新に合わせて動かします。たとえば 144 Hz の画面では 60 fps ではなく 144 fps になります。表示が滑らかになる分、CPU と GPU の負荷が増えます。
-
-## Lyrics timing
-
-settings-lyrics-timing = 歌詞の同期
-settings-timing-offset = 同期タイミングの調整
-settings-timing-offset-desc = すべての歌詞の表示タイミングを遅らせる（+）か、早めます（−）。
-settings-word-synced-trim = 単語同期の微調整
-settings-word-synced-trim-desc = 音節同期・単語同期の歌詞に追加のタイミング調整を適用します。
-settings-line-synced-trim = 行同期の微調整
-settings-line-synced-trim-desc = 行同期の歌詞に追加のタイミング調整を適用します。
-settings-later = 遅らせる
-settings-earlier = 早める
-
-## Lyrics sources
-
-settings-netease-source-desc = 曲名、アーティスト名、再生時間をもとに NetEase Cloud Music で検索します。中国語の曲に強く、中国語訳やローマ字表記が含まれていることも多いです。
-settings-lyrics-sources = 歌詞の配信元
-settings-lyrics-sources-note = 上から順に配信元を確認します。使わない配信元はオフにできます。曲ごとに別の配信元を選ぶには、再生中の画面の ⋯ メニューを使用します。
-settings-lower = 下へ
-settings-higher = 上へ
 
 ## Appearance
 
@@ -312,7 +216,7 @@ settings-background-brightness-desc = 再生中の画面や各ページの背景
 settings-brighter = 明るく
 settings-darker = 暗く
 settings-animation-speed = アニメーション速度
-settings-animation-speed-desc = ページ、メニュー、パネルの移動やフェードインの速度を調整します。歌詞は引き続き曲に同期します。100% がテーマ本来の速度です。
+settings-animation-speed-desc = ページ、メニュー、パネルの移動やフェードインの速度を調整します。100% がテーマ本来の速度です。
 settings-smooth-scrolling = スムーズスクロール
 settings-smooth-scrolling-desc = マウスホイールで滑らかにスクロールします。オフにすると1目盛りごとに即座にスクロールします。タッチパッドの動作は変わりません。
 settings-rubber-band-scrolling = バウンススクロール
@@ -329,9 +233,7 @@ settings-pulse-with-the-music-desc = 動く背景に対応したテーマでは�
 settings-visualizer = ビジュアライザー
 settings-visualizer-desc = 再生中の画面の下のバーが、アクセントカラーで音楽に合わせて動きます。
 settings-dim-bright-covers = 明るいカバーを暗くする
-settings-dim-bright-covers-desc = アルバムカバーが明るい場合は背景を暗くし、歌詞や曲名を読みやすくします。暗いカバーはそのまま表示します。
 settings-font = フォント
-settings-font-desc = アプリ全体と歌詞に適用します。使用する言語に合ったフォントなど、パソコンにインストールされているフォントを選べます。
 settings-themes = テーマ
 settings-zoom = 拡大率
 settings-zoom-desc = 全体を拡大・縮小します。Ctrl + プラス、Ctrl + マイナスでも操作できます。Ctrl + 0 で 100% に戻ります。
@@ -351,16 +253,9 @@ settings-mini-player = ミニプレーヤー
 settings-auto-mini-player = 非アクティブ時にミニプレーヤーに切り替える
 settings-auto-mini-player-desc = 別のアプリに切り替えるとミニプレーヤーになります。Aeri に戻ると通常ウィンドウに戻ります。ミニプレーヤーをクリックした場合はそのまま表示します。
 settings-pill-mini-player = カプセル型ミニプレーヤー
-settings-mini-autohide = 操作ボタンを自動で隠す
 settings-mini-swipe = スワイプで画面の隅へ移動
 settings-mini-swipe-desc = ミニプレーヤーの上でタッチパッドを2本指でスワイプすると、音量調整の代わりに画面の隅へ移動します。
-settings-mini-autohide-desc = 歌詞モードでは上部バーと操作ボタンが隠れ、歌詞だけが表示されます。ミニプレーヤーにポインターを合わせると再表示されます。
-settings-mini-translation = 歌詞の翻訳を表示
-settings-mini-translation-desc = 歌詞設定で翻訳がオンの場合、カード型では各行の下に翻訳を表示し、カプセル型では歌詞の代わりに翻訳を表示します。
-settings-mini-pill-extended = 歌詞モードでカプセルを広げたままにする
-settings-mini-pill-extended-desc = 歌詞を表示している間、ミニプレーヤーの幅をポインターを合わせたときの広さに保ち、歌詞を表示するスペースを確保します。ポインターを合わせると操作ボタンも表示されます。
 settings-mini-cover-bg = カバー画像を背景にする
-settings-mini-cover-bg-desc = 曲のカバー画像をカード型ミニプレーヤーの背景全体に表示し、歌詞や操作ボタンが見やすいように暗くします。
 settings-mini-cover-blur = カバー画像のぼかし
 settings-mini-cover-opacity = カバー画像の不透明度
 settings-mini-pill-opacity = カプセルの不透明度
@@ -422,7 +317,6 @@ settings-hidden-home-show = 表示
 
 settings-window = ウィンドウ
 settings-open-on = 起動時のページ
-settings-open-on-desc = 起動時に開くページです。「ダウンロード」以外のライブラリタブにはログインが必要です。未ログイン時はホームを開きます。
 settings-home = ホーム
 settings-close-to-tray-desc-linux = 通知領域にアイコンを表示します。× を押すとウィンドウを隠し、再生は続きます。アイコンをクリックすると表示と非表示を切り替え、メニューから表示、非表示、終了を選べます。GNOME など一部のデスクトップでは、クリックでメニューが開きます。システムのメディアコントロールで曲をクリックしても戻れます。Ctrl+Q で終了します。
 settings-close-to-tray-desc = 通知領域にアイコンを表示します。× を押すとウィンドウを隠し、再生は続きます。アイコンをクリックするとウィンドウの表示と非表示を切り替えます。右クリックで表示、非表示、終了を選べます。
@@ -454,7 +348,6 @@ settings-renderer-restart-desc = 次回の起動時から新しい描画方式�
 settings-disable-rtss = RTSS オーバーレイを無効にする
 settings-disable-rtss-desc = このウィンドウの上に FPS やハードウェアのオーバーレイを表示しないよう RivaTuner Statistics Server に要求します。
 settings-settings-file = 設定ファイル
-settings-settings-file-desc = 設定をファイルに保存したり、別のパソコンなどで読み込んだりできます。ログイン情報、アカウント、このパソコン固有のウィンドウ設定、オーディオデバイス、ダウンロードフォルダーは含まれません。インポートするとアプリが再起動します。
 settings-export-settings = エクスポート…
 settings-import-settings = インポート…
 settings-export-settings-title = 設定をエクスポート
@@ -463,52 +356,16 @@ settings-rtss-restart-desc = RTSS オーバーレイの設定は次回の起動�
 
 ## Downloads
 
-settings-downloads = ダウンロード
-settings-downloads-note = 曲はメニューから、アルバムやプレイリストは各ページからまとめてダウンロードできます。アカウントで利用可能な最高音質で保存し、カバー画像などのタグ情報も付与します。オフラインでもファイルから再生できます。
-settings-download-folder = ダウンロードフォルダー
 settings-change = 変更
 settings-open = 開く
-settings-download-liked = 高評価した曲をダウンロード
-settings-download-liked-desc = 高評価した曲をすぐにダウンロードします。この設定をオンにしたときやアプリの起動時には、未ダウンロードの高評価曲もダウンロードします。ログイン時のみ利用できます。1曲あたり約 4 MB です。
-settings-keep-downloaded-playlists = ダウンロード済みプレイリストを同期
-settings-keep-downloaded-playlists-desc = プレイリストをダウンロードすると「ダウンロードを維持」もオンになり、後から追加された曲も自動でダウンロードします。ログイン時のみ利用できます。
-settings-kept-cleanup = 同期対象から外れた曲を削除
-settings-kept-cleanup-desc = ダウンロードを維持するプレイリストから曲が削除されたとき、または高評価した曲の自動ダウンロードがオンの状態で高評価を取り消したときに、曲のファイルを削除します。手動でダウンロードした曲、ほかの同期対象プレイリストに含まれている曲、この設定をオンにする前にダウンロードした曲は残ります。
-settings-folder-per-list = アルバムやプレイリストごとにフォルダーを作成
-settings-folder-per-list-desc = アルバムやプレイリストのページやメニューからダウンロードすると、その名前のフォルダーに曲を保存します。ダウンロード済みの曲は移動しません。
-settings-folder-per-artist = アーティストごとにアルバムを整理
-settings-folder-per-artist-desc = 上の設定がオンの場合、アルバムのフォルダーをアーティスト名のフォルダー内に作成します。全曲に共通するアーティストがいないアルバムやプレイリストは、ダウンロードフォルダーに直接保存します。既存のアルバムは移動しません。
-settings-file-lyrics = ファイルに歌詞を埋め込む
-settings-file-lyrics-desc = ダウンロードする曲に表示中の歌詞を埋め込み、他のプレーヤーでも利用できるようにします。同期歌詞は LRC 形式で保存します。
-settings-file-lyrics-synced = 同期歌詞
-settings-file-lyrics-plain = 歌詞のみ
-settings-file-lyrics-off = なし
-settings-file-format = ファイル形式
-settings-file-format-desc = これからダウンロードする曲の形式です。AAC はほとんどの機器で再生できます。Opus は同じファイルサイズでわずかに音質が高いものの、対応していないプレーヤーや機器があります。
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3（変換）
-settings-file-format-mp3-desc = これからダウンロードする曲に適用されます。MP3 はほぼすべてのプレーヤーや機器で再生できますが、YouTube のストリームから変換するため AAC や Opus よりわずかに音質が低下し、ファイルサイズも大きくなります。
-settings-no-opus = Opus が利用できない場合
-settings-no-opus-desc = AAC しかない曲もあります。
-settings-no-opus-aac = AAC で保存
-settings-no-opus-skip = スキップ
 
 ## Network
 
 settings-network = ネットワーク
-settings-backup-stream = 再生停止時に代替ストリームを使用
-settings-backup-stream-desc = ログイン中に YouTube のボット確認で曲の再生が止められた場合（VPN 使用時など）、動画に含まれる音声で再生します。データ通信量が増えます。
-settings-backup-stream-prompt-title = 再生が停止しました
-settings-backup-stream-prompt-body = YouTube のボット確認により、この曲の再生が停止しました。VPN 使用時などに発生することがあります。代替ストリームを使うと再生できる場合があります。動画を含むため、データ通信量が増えます。
-settings-backup-stream-prompt-enable = 有効にして再試行
-settings-backup-stream-prompt-settings = 設定
-settings-backup-stream-prompt-dismiss = 後で
 settings-proxy = プロキシ
 settings-proxy-use-system = Windows の設定を使う
 settings-proxy-use-system-system = システムの設定を使う
 settings-proxy-off = プロキシなし
-settings-proxy-desc = 曲、歌詞、ログインなど、Aeri の通信をすべてプロキシ経由にします。
 settings-proxy-windows-uses = Windows は { $proxy } を使うように設定されています。
 settings-proxy-windows-none = Windows にプロキシが設定されていないため、Aeri は直接接続します。
 settings-proxy-environment-sets = 環境変数で { $proxy } が設定されています。
@@ -552,7 +409,7 @@ settings-measuring = 計算中…
 settings-cache = キャッシュ
 settings-clear-cache = キャッシュを削除
 settings-audio-cache = 再生した曲をディスクにキャッシュする
-settings-audio-cache-desc = 再生した曲をキャッシュに保存し、再生し直すときの再ダウンロードを省きます。ダウンロード済みの曲が優先されます。オフにしても、キャッシュを削除するまでは保存済みの曲が残ります。
+settings-audio-cache-desc = 再生した曲をキャッシュに保存し、再生し直すときの再ダウンロードを省きます。オフにしても、キャッシュを削除するまでは保存済みの曲が残ります。
 settings-audio-cache-limit = 再生した曲のキャッシュ上限
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } / { $limit } 使用済み
@@ -575,9 +432,7 @@ settings-other-keyboard-shortcuts = その他のアプリ内ショートカッ�
 settings-search = 検索
 settings-shortcut-find-in-list = 曲一覧内を検索
 settings-shift = Shift
-settings-lyrics-and-now-playing = 歌詞と再生中の画面
 settings-shortcut-queue = 再生キューを表示 / 非表示
-settings-shortcut-full-screen = 歌詞または動画を全画面表示
 settings-shortcut-video-fill = 全画面の動画を画面いっぱいに表示 / 画面内に収める
 settings-mini-player-on-off = ミニプレーヤーの切り替え
 settings-back-forward = 戻る / 進む
@@ -593,10 +448,6 @@ settings-shortcut-undo = 直前の通知で元に戻せる操作を取り消す
 settings-shortcut-quit = アプリを終了（通知領域に格納がオンでも終了）
 settings-esc = Esc
 
-## Updates
-
-settings-download = ダウンロード
-
 ## About
 
 settings-about-tagline = 高速なネイティブ YouTube Music クライアントです。
@@ -605,7 +456,6 @@ settings-copy-version-tip = ダブルクリックでバージョンをコピー
 settings-version-copied = バージョンをコピーしました
 settings-log-files = ログファイル
 settings-log-files-desc = バグ報告に添付できるログファイルです。今回の起動時の aeri.log と、前回の aeri.prev.log が含まれます。
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB、QQ、KuGou、Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics のテーマストアから移植。各カードに作者を記載しています。
 settings-background = 背景
 settings-about-background-credit = Kawarp の移植版、MIT © Better Lyrics

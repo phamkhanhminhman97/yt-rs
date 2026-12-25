@@ -1,28 +1,40 @@
-//! Music videos as moving pictures: YouTube's H.264 in fragmented MP4, decoded on the CPU
-//! with OpenH264 and handed to the UI in time with the audio.
+//! Music videos as moving pictures: YouTube's H.264 in fragmented MP4, decoded by the Mac's
+//! media engine (`hard`), elsewhere on the CPU (`soft`), and handed to the UI in time with
+//! the audio.
 //!
 //! The audio engine stays the clock: a thread here fetches one fragment at a time from
 //! where the song is, decodes it, and keeps a few frames ready. The UI takes whichever frame
 //! is due. Nothing runs unless the listener turned video on.
 
 use std::cell::{Cell, RefCell};
-use std::collections::{BinaryHeap, VecDeque};
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use openh264::OpenH264API;
-use openh264::decoder::{Decoder, DecoderConfig, Flush};
-use openh264::formats::YUVSource;
-
 use crate::audio::AudioStatus;
 use crate::innertube::VideoStream;
 
-/// Frames kept ready: about 50 MB at 1080p. (yt-rs: Aeri keeps 12, twice that. As many
-/// frames are shown late or not at all with 3 as with 12.)
-const READY: usize = 6;
+#[cfg(target_os = "macos")]
+mod hard;
+#[cfg(target_os = "macos")]
+pub mod screen;
+#[cfg(any(not(target_os = "macos"), test))]
+mod soft;
+
+#[cfg(target_os = "macos")]
+use hard::Decoder;
+#[cfg(not(target_os = "macos"))]
+use soft::Decoder;
+
+/// Frames kept ready. (yt-rs: Aeri keeps 12. As many frames are shown late or not at all
+/// with 3 as with 12.) At 1080p one is 3 MB from the media engine, 8 MB from the CPU.
+const READY: usize = if cfg!(target_os = "macos") { 4 } else { 6 };
 /// Decoded this far behind the clock, a frame isn't worth converting: it would never show.
 const LATE: f64 = 0.05;
+/// A picture due this soon is shown now: the clock goes in whole milliseconds, and the
+/// frame drawn a moment short of it would have to be drawn again.
+const EARLY: f64 = 0.004;
 /// The clock this far before what's waiting to show is a seek back.
 const SEEK_BACK: f64 = 0.5;
 
@@ -301,60 +313,6 @@ fn parse_index(sidx: &[u8], after: u64) -> Option<Vec<Fragment>> {
     Some(out)
 }
 
-/// The most an index may take: the 65535 fragments its count goes to fit in it.
-const INDEX_MAX: u64 = 1 << 20;
-
-/// The last byte of a fragmented file's header, and the first and last of its index (what
-/// [`VideoStream`] says of them), from how the file starts. The index itself may be cut off.
-fn file_ranges(start: &[u8]) -> Option<(u64, (u64, u64))> {
-    let (mut at, mut init_end) = (0, None);
-    loop {
-        let rest = start.get(usize::try_from(at).ok()?..)?;
-        let size = u64::from(be32(rest, 0)?);
-        let kind = rest.get(4..8)?;
-        // (0 and 1 stand for "to the end" and a 64-bit size, which neither box has.)
-        if size < 8 {
-            return None;
-        }
-        let end = at + size - 1;
-        match kind {
-            b"moov" => init_end = Some(end),
-            b"sidx" => return init_end.filter(|_| size <= INDEX_MAX).map(|init_end| (init_end, (at, end))),
-            _ => {}
-        }
-        at += size;
-    }
-}
-
-/// [`file_ranges`] of the file at `url`, for a player that doesn't say. `url` moves to its
-/// second host when the first doesn't answer, as [`Download`]'s does.
-pub async fn fetch_ranges(http: &reqwest::Client, url: &mut String, user_agent: &str) -> anyhow::Result<(u64, (u64, u64))> {
-    // The header is under 1 KB, and only the first bytes of the index after it are needed.
-    const START: usize = 4096;
-    let get = async |url: &str| {
-        let mut resp = http.get(format!("{url}&range=0-{}", START - 1)).header("User-Agent", user_agent).timeout(Duration::from_secs(30)).send().await?.error_for_status()?;
-        let mut start = Vec::with_capacity(START);
-        while start.len() < START
-            && let Some(chunk) = resp.chunk().await?
-        {
-            start.extend_from_slice(&chunk[..chunk.len().min(START - start.len())]);
-        }
-        Ok(start)
-    };
-    // Errors leave the URL out: it carries the client's IP address and signatures (logs).
-    let got = get(url).await.map_err(|e: reqwest::Error| anyhow::Error::from(e.without_url()));
-    let next = got.as_ref().err().filter(|e| unresponsive(e)).and_then(|_| crate::stream::second_host(url));
-    let start = match next {
-        Some(next) => {
-            log::warn!("video host unreachable or not answering, trying the other one YouTube named");
-            *url = next;
-            get(url).await.map_err(reqwest::Error::without_url)?
-        }
-        None => got?,
-    };
-    file_ranges(&start).ok_or_else(|| anyhow::anyhow!("no header and index at the start of the video"))
-}
-
 /// The fragment holding `secs`.
 fn fragment_at(fragments: &[Fragment], secs: f64) -> usize {
     fragments.partition_point(|f| f.start <= secs).saturating_sub(1)
@@ -451,19 +409,16 @@ fn parse_moof(moof: &[u8], moof_at: usize, track: &Track, out: &mut Vec<Sample>)
     Some(())
 }
 
-/// A sample's length-prefixed NAL units with start codes, as the decoder takes them.
-fn annex_b(sample: &[u8], nal_len: usize) -> Vec<u8> {
-    let mut out = Vec::with_capacity(sample.len() + 16);
+/// A sample's NAL units, each after its length in `nal_len` bytes. One cut short ends it.
+fn nal_units(sample: &[u8], nal_len: usize) -> impl Iterator<Item = &[u8]> {
     let mut i = 0;
-    while i + nal_len <= sample.len() {
-        let len = sample[i..i + nal_len].iter().fold(0usize, |n, b| n << 8 | *b as usize);
-        i += nal_len;
-        let Some(nal) = sample.get(i..i + len) else { break };
-        out.extend_from_slice(&[0, 0, 0, 1]);
-        out.extend_from_slice(nal);
-        i += len;
-    }
-    out
+    std::iter::from_fn(move || {
+        let len = sample.get(i..i + nal_len)?.iter().fold(0usize, |n, b| n << 8 | *b as usize);
+        let nal = sample.get(i + nal_len..i + nal_len + len)?;
+        i += nal_len + len;
+        Some(nal)
+    })
+    .filter(|nal| !nal.is_empty())
 }
 
 /// The NAL units of Annex B bytes, as HLS segments have them: each after a start code
@@ -495,7 +450,7 @@ fn split_annex_b(b: &[u8]) -> Vec<&[u8]> {
 }
 
 /// An HLS segment's pictures as a fragment's samples: each NAL unit after its length in 4
-/// bytes, as [`annex_b`] and [`disposable`] take them. `offset` (s) comes off their times.
+/// bytes, as [`nal_units`] reads them. `offset` (s) comes off their times.
 fn hls_samples(units: &[crate::hls::AccessUnit], offset: f64) -> (Vec<u8>, Vec<Sample>) {
     let mut bytes = Vec::with_capacity(units.iter().map(|u| u.data.len() + 16).sum());
     let samples = units
@@ -516,7 +471,44 @@ fn hls_samples(units: &[crate::hls::AccessUnit], offset: f64) -> (Vec<u8>, Vec<S
 
 pub struct Frame {
     pub pts: f64,
-    pub image: egui::ColorImage,
+    pub image: Picture,
+}
+
+/// A decoded picture.
+pub enum Picture {
+    Pixels(egui::ColorImage),
+    /// Still in the decoder's memory, which the GPU reads as it is ([`screen`]).
+    #[cfg(target_os = "macos")]
+    Surface(hard::Surface),
+}
+
+impl Picture {
+    /// Its pixels, whole.
+    pub fn into_image(self) -> egui::ColorImage {
+        match self {
+            Self::Pixels(image) => image,
+            #[cfg(target_os = "macos")]
+            Self::Surface(surface) => surface.image(1),
+        }
+    }
+
+    /// Its pixels, whole, to look at.
+    pub fn whole(&self) -> std::borrow::Cow<'_, egui::ColorImage> {
+        match self {
+            Self::Pixels(image) => std::borrow::Cow::Borrowed(image),
+            #[cfg(target_os = "macos")]
+            Self::Surface(surface) => std::borrow::Cow::Owned(surface.image(1)),
+        }
+    }
+
+    /// Enough of its pixels to tell its colours by: about 240 across, where fewer save work.
+    pub fn glance(&self) -> std::borrow::Cow<'_, egui::ColorImage> {
+        match self {
+            Self::Pixels(image) => std::borrow::Cow::Borrowed(image),
+            #[cfg(target_os = "macos")]
+            Self::Surface(surface) => std::borrow::Cow::Owned(surface.image((surface.size()[0] / 240).max(1))),
+        }
+    }
 }
 
 /// The glow's size: stretched across the window it's soft on its own.
@@ -629,6 +621,8 @@ pub struct Player {
     shared: Arc<Shared>,
     status: Arc<AudioStatus>,
     height: u32,
+    /// When `now` was last asked, and what it said.
+    clock: Cell<Option<(std::time::Instant, f64)>>,
 }
 
 impl Player {
@@ -650,7 +644,7 @@ impl Player {
                 }
             })
             .expect("a thread for the video");
-        Self { shared, status, height }
+        Self { shared, status, height, clock: Cell::new(None) }
     }
 
     /// How tall the stream it plays is: the quality it plays at.
@@ -658,18 +652,42 @@ impl Player {
         self.height
     }
 
+    /// Where the audio is, in seconds, without its small steps: the engine says ten times a
+    /// second, a few milliseconds off either way, and at 60 fps each step was a frame drawn
+    /// twice or never. It runs on by itself and is drawn towards what the engine says.
+    fn now(&self) -> f64 {
+        let (at, told) = (std::time::Instant::now(), self.status.position_smooth().as_secs_f64());
+        let now = match self.clock.get().filter(|_| self.status.playing.load(Ordering::Relaxed)) {
+            Some((then, was)) => {
+                let on = was + at.duration_since(then).as_secs_f64() * f64::from(self.status.speed());
+                // Further off it's a seek, or a song that waited for its bytes.
+                if (told - on).abs() > 0.08 { told } else { on + (told - on) * 0.05 }
+            }
+            None => told,
+        };
+        self.clock.set(Some((at, now)));
+        now
+    }
+
     /// The frame to show now, if a newer one than the last is due.
     pub fn take_due(&self) -> Option<Frame> {
-        let now = self.status.position_smooth().as_secs_f64();
+        let now = self.now();
         let mut frames = self.shared.frames.lock().unwrap();
         let mut due = None;
-        while frames.front().is_some_and(|f| f.pts <= now) {
+        while frames.front().is_some_and(|f| f.pts <= now + EARLY) {
             due = frames.pop_front();
         }
         drop(frames);
         // Taken or not: a frame drawn is also when a seek or a resume shows.
         self.shared.took();
         due
+    }
+
+    /// How long until the next picture waiting is due: nothing new to draw before that.
+    pub fn next_due(&self) -> Option<Duration> {
+        let next = self.shared.frames.lock().unwrap().front()?.pts;
+        let left = next - EARLY / 2.0 - self.now();
+        Some(Duration::from_secs_f64((left / f64::from(self.status.speed().max(0.1))).clamp(0.0, 1.0)))
     }
 
     /// It can't play: the picture stays.
@@ -684,44 +702,27 @@ impl Drop for Player {
     }
 }
 
-fn new_decoder(track: &Track) -> anyhow::Result<Decoder> {
-    // YouTube's H.264 has B-frames: flushing after every sample runs the decoder out of
-    // picture buffers within a few frames.
-    let config = DecoderConfig::new().flush_after_decode(Flush::NoFlush);
-    let mut decoder = Decoder::with_api_config(OpenH264API::from_source(), config)?;
-    for nal in openh264::nal_units(&track.params) {
-        decoder.decode(nal)?;
-    }
-    Ok(decoder)
-}
-
-/// Times as sorted on the way out of the decoder, which returns frames in display order.
-#[derive(PartialEq)]
-struct Pts(f64);
-impl Eq for Pts {}
-impl PartialOrd for Pts {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
-    }
-}
-impl Ord for Pts {
-    // Smallest first out of the heap.
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        other.0.total_cmp(&self.0)
-    }
+/// A decoded picture's numbers: light for every pixel, and colour for every 2×2 of them,
+/// `c_step` bytes apart (u and v apart, or side by side).
+pub(crate) struct Planes<'a> {
+    size: [usize; 2],
+    y: &'a [u8],
+    y_stride: usize,
+    u: &'a [u8],
+    v: &'a [u8],
+    c_stride: usize,
+    c_step: usize,
 }
 
 /// The picture in `colors`. Not openh264's own `write_rgba8`, which takes every stream for
 /// full range and BT.601: on YouTube's that lifts black to grey.
-fn to_image(yuv: &openh264::decoder::DecodedYUV, colors: Colors) -> egui::ColorImage {
-    let (w, h) = yuv.dimensions();
-    let (ys, us, vs) = yuv.strides();
-    let (y, u, v) = (yuv.y(), yuv.u(), yuv.v());
+fn to_image(p: &Planes, colors: Colors) -> egui::ColorImage {
+    let [w, h] = p.size;
     let m = colors.to_rgb();
     let mut pixels = Vec::with_capacity(w * h);
     for row in 0..h {
-        let (yr, ur, vr) = (&y[row * ys..], &u[row / 2 * us..], &v[row / 2 * vs..]);
-        pixels.extend((0..w).map(|x| m.rgb(yr[x] as i32, ur[x / 2], vr[x / 2])));
+        let (yr, ur, vr) = (&p.y[row * p.y_stride..], &p.u[row / 2 * p.c_stride..], &p.v[row / 2 * p.c_stride..]);
+        pixels.extend((0..w).map(|x| m.rgb(yr[x] as i32, ur[x / 2 * p.c_step], vr[x / 2 * p.c_step])));
     }
     egui::ColorImage { size: [w, h], source_size: egui::vec2(w as f32, h as f32), pixels }
 }
@@ -790,9 +791,10 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
         }
     }
 
-    let mut decoder = new_decoder(&track)?;
+    let mut decoder = Decoder::new(&track, None)?;
     let mut next = fragment_at(&fragments, status.position_smooth().as_secs_f64());
-    let mut pending: BinaryHeap<Pts> = BinaryHeap::new();
+    // The pictures a sample let out.
+    let mut out = Vec::new();
     // The last frame out of the decoder: with none waiting to show, where the picture is.
     let mut last_out = fragments[next].start;
     // The last frame put up to show, and the frames up to which are shown already: going
@@ -810,8 +812,7 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
             next = at;
             last_out = fragments[at].start;
             waiting_since = Some((std::time::Instant::now(), clock));
-            decoder = new_decoder(&track)?;
-            pending.clear();
+            decoder.reset(&track)?;
             shared.frames.lock().unwrap().clear();
             (pushed, skip_to) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
         }
@@ -849,8 +850,7 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
                         next = if segments.len() == fragments.len() { next - 1 } else { fragment_at(&segments, f.start + 0.05) };
                         (fragments, hls) = (segments, Some(urls));
                         // From that segment's first picture, which needs nothing before it.
-                        decoder = new_decoder(&track)?;
-                        pending.clear();
+                        decoder.reset(&track)?;
                         skip_to = pushed;
                         waiting_since = Some((std::time::Instant::now(), f.start));
                         continue 'play;
@@ -892,33 +892,31 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
                 if (sample.pts < clock - LATE || sample.pts <= skip_to) && disposable(data, nal_len) {
                     continue;
                 }
-                pending.push(Pts(sample.pts));
-                let Ok(Some(yuv)) = decoder.decode(&annex_b(data, nal_len)) else { continue };
-                let Some(Pts(pts)) = pending.pop() else { continue };
-                last_out = pts;
-                if pts < clock - LATE || pts <= skip_to {
-                    continue;
-                }
-                let frame = Frame { pts, image: to_image(&yuv, track.colors) };
-                // Paused, or decoding ahead: wait with this frame for room.
-                loop {
-                    if shared.stop.load(Ordering::Relaxed) {
-                        break 'play;
+                let later = samples[done..].iter().map(|s| s.pts).fold(f64::INFINITY, f64::min);
+                decoder.decode(data, nal_len, sample.pts, later, track.colors, |pts| pts >= clock - LATE && pts > skip_to, &mut out)?;
+                for (pts, image) in out.drain(..) {
+                    last_out = pts;
+                    let Some(image) = image else { continue };
+                    // Paused, or decoding ahead: wait with this frame for room.
+                    loop {
+                        if shared.stop.load(Ordering::Relaxed) {
+                            break 'play;
+                        }
+                        let now = status.position_smooth().as_secs_f64();
+                        if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(pts).min(pts)) {
+                            restart = Some(at);
+                            continue 'play;
+                        }
+                        if shared.frames.lock().unwrap().len() < READY {
+                            break;
+                        }
+                        shared.nap(|f| f.len() >= READY, LOOK_EVERY);
                     }
-                    let now = status.position_smooth().as_secs_f64();
-                    if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(pts).min(pts)) {
-                        restart = Some(at);
-                        continue 'play;
+                    shared.frames.lock().unwrap().push_back(Frame { pts, image });
+                    pushed = pts;
+                    if let Some((since, from)) = waiting_since.take() {
+                        log::info!("video: picture {:.0} ms after starting at {from:.1} s", since.elapsed().as_secs_f64() * 1000.0);
                     }
-                    if shared.frames.lock().unwrap().len() < READY {
-                        break;
-                    }
-                    shared.nap(|f| f.len() >= READY, LOOK_EVERY);
-                }
-                shared.frames.lock().unwrap().push_back(frame);
-                pushed = pts;
-                if let Some((since, from)) = waiting_since.take() {
-                    log::info!("video: picture {:.0} ms after starting at {from:.1} s", since.elapsed().as_secs_f64() * 1000.0);
                 }
             }
             if !more {
@@ -991,21 +989,9 @@ fn seek_target(fragments: &[Fragment], current: usize, clock: f64, showing_from:
 /// Whether nothing is decoded from this sample's picture (`nal_ref_idc` 0 on all of its
 /// slices): it can be left out when it wouldn't show anyway.
 fn disposable(sample: &[u8], nal_len: usize) -> bool {
-    let (mut i, mut slices) = (0, 0);
-    while i + nal_len <= sample.len() {
-        let len = sample[i..i + nal_len].iter().fold(0usize, |n, b| n << 8 | *b as usize);
-        i += nal_len;
-        let Some(&header) = sample.get(i) else { break };
-        // Coded slices: 1, and 5 for the pictures everything after starts from.
-        if matches!(header & 0x1f, 1 | 5) {
-            if header >> 5 & 3 != 0 {
-                return false;
-            }
-            slices += 1;
-        }
-        i += len;
-    }
-    slices > 0
+    // Coded slices: 1, and 5 for the pictures everything after starts from.
+    let mut slices = nal_units(sample, nal_len).map(|nal| nal[0]).filter(|header| matches!(header & 0x1f, 1 | 5)).peekable();
+    slices.peek().is_some() && slices.all(|header| header >> 5 & 3 == 0)
 }
 
 /// Fresh URLs for a video whose URL is refused partway, as the audio gets them.
@@ -1162,25 +1148,23 @@ fn unresponsive(e: &anyhow::Error) -> bool {
 /// a few MB.
 const LOOP_READY: usize = 3;
 
-/// `yuv` at 1/`step` of its size, as [`to_image`] has its colours. Smaller in the
+/// The picture at 1/`step` of its size, as [`to_image`] has its colours. Smaller in the
 /// conversion itself: it costs as much as decoding at full size, and the cover shows no
 /// more than its own size. Each pixel's light is the average of the 2×2 it starts.
-fn scaled_image(yuv: &openh264::decoder::DecodedYUV, step: usize, colors: Colors) -> egui::ColorImage {
-    let (w, h) = yuv.dimensions();
+fn scaled_image(p: &Planes, step: usize, colors: Colors) -> egui::ColorImage {
+    let [w, h] = p.size;
     let step = step.max(1);
     let m = colors.to_rgb();
     let (ow, oh) = (w / step, h / step);
-    let (ys, us, vs) = yuv.strides();
-    let (y, u, v) = (yuv.y(), yuv.u(), yuv.v());
     let mut pixels = Vec::with_capacity(ow * oh);
     for oy in 0..oh {
         let sy = oy * step;
-        let (row, below) = (&y[sy * ys..], &y[(sy + (step > 1) as usize) * ys..]);
-        let (ur, vr) = (&u[sy / 2 * us..], &v[sy / 2 * vs..]);
+        let (row, below) = (&p.y[sy * p.y_stride..], &p.y[(sy + (step > 1) as usize) * p.y_stride..]);
+        let (ur, vr) = (&p.u[sy / 2 * p.c_stride..], &p.v[sy / 2 * p.c_stride..]);
         for ox in 0..ow {
             let sx = ox * step;
             let l = if step > 1 { (row[sx] as i32 + row[sx + 1] as i32 + below[sx] as i32 + below[sx + 1] as i32 + 2) >> 2 } else { row[sx] as i32 };
-            pixels.push(m.rgb(l, ur[sx / 2], vr[sx / 2]));
+            pixels.push(m.rgb(l, ur[sx / 2 * p.c_step], vr[sx / 2 * p.c_step]));
         }
     }
     egui::ColorImage { size: [ow, oh], source_size: egui::vec2(ow as f32, oh as f32), pixels }
@@ -1288,43 +1272,35 @@ fn run_loop(url: &str, http: &reqwest::Client, side: u32, shared: &Shared) -> an
     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
     let clip = rt.block_on(crate::canvas::load(http, url, side))?;
     let track = parse_track(find(&clip.init, &["moov"]).ok_or_else(|| anyhow::anyhow!("no moov"))?).ok_or_else(|| anyhow::anyhow!("not H.264 in MP4"))?;
-    // Every frame of the clip, as the decoder takes it: a cover's clip is short, and this
-    // is a few MB at most.
-    let samples: Vec<(Vec<u8>, f64)> = clip
-        .segments
-        .iter()
-        .flat_map(|seg| parse_fragment(seg, &track).into_iter().filter_map(move |s| Some((annex_b(seg.get(s.at..s.at + s.size)?, track.nal_len), s.pts))))
-        .collect();
+    // Every frame of the clip: a cover's clip is short, and this is a few MB at most.
+    let samples: Vec<(&[u8], f64)> = clip.segments.iter().flat_map(|seg| parse_fragment(seg, &track).into_iter().filter_map(move |s| Some((seg.get(s.at..s.at + s.size)?, s.pts)))).collect();
     if samples.is_empty() {
         anyhow::bail!("no frames");
     }
     let (times, length) = loop_times(&samples.iter().map(|s| s.1).collect::<Vec<_>>());
-    let samples: Vec<(Vec<u8>, f64)> = samples.into_iter().zip(times).map(|((data, _), t)| (data, t)).collect();
+    let samples: Vec<(&[u8], f64)> = samples.into_iter().zip(times).map(|((data, _), t)| (data, t)).collect();
     log::info!("animated cover: {} frames, {length:.1} s", samples.len());
     let room = || room(shared, LOOP_READY, LOOP_LOOK_EVERY);
+    let mut decoder = Decoder::new(&track, Some(side as usize))?;
+    let mut out = Vec::new();
     for lap in 0u64.. {
-        // A fresh decoder each lap: the clip starts on a key frame, with nothing held over.
-        let mut decoder = new_decoder(&track)?;
-        let mut pending: BinaryHeap<Pts> = BinaryHeap::new();
-        let at = |pts: f64| lap as f64 * length + pts;
-        for (data, pts) in &samples {
-            pending.push(Pts(*pts));
-            let Ok(Some(yuv)) = decoder.decode(data) else { continue };
-            let Some(Pts(pts)) = pending.pop() else { continue };
-            let image = scaled_image(&yuv, (yuv.dimensions().0 / side as usize).max(1), track.colors);
-            if !room() {
-                return Ok(());
+        // Afresh each lap: the clip starts on a key frame, with nothing held over.
+        decoder.reset(&track)?;
+        for i in 0..=samples.len() {
+            match samples.get(i) {
+                Some(&(data, pts)) => {
+                    let later = samples[i + 1..].iter().map(|s| s.1).fold(f64::INFINITY, f64::min);
+                    decoder.decode(data, track.nal_len, pts, later, track.colors, |_| true, &mut out)?;
+                }
+                None => decoder.finish(track.colors, &mut out),
             }
-            shared.frames.lock().unwrap().push_back(Frame { pts: at(pts), image });
-        }
-        // The last few, which the decoder holds back for reordering.
-        let rest: Vec<egui::ColorImage> = decoder.flush_remaining().unwrap_or_default().iter().map(|yuv| scaled_image(yuv, (yuv.dimensions().0 / side as usize).max(1), track.colors)).collect();
-        for image in rest {
-            let Some(Pts(pts)) = pending.pop() else { break };
-            if !room() {
-                return Ok(());
+            for (pts, image) in out.drain(..) {
+                let Some(image) = image else { continue };
+                if !room() {
+                    return Ok(());
+                }
+                shared.frames.lock().unwrap().push_back(Frame { pts: lap as f64 * length + pts, image });
             }
-            shared.frames.lock().unwrap().push_back(Frame { pts: at(pts), image });
         }
     }
     Ok(())
@@ -1346,7 +1322,7 @@ mod tests {
     }
 
     fn blank(pts: f64) -> Frame {
-        Frame { pts, image: egui::ColorImage::filled([1, 1], egui::Color32::BLACK) }
+        Frame { pts, image: Picture::Pixels(egui::ColorImage::filled([1, 1], egui::Color32::BLACK)) }
     }
 
     /// A thread waiting for room with a long timeout, as the decoder does, reporting each
@@ -1391,7 +1367,7 @@ mod tests {
         let rx = waiting_thread(shared.clone(), 2);
         assert!(rx.recv_timeout(Duration::from_millis(100)).is_err());
         let status = Arc::new(AudioStatus::default());
-        let player = Player { shared: shared.clone(), status, height: 0 };
+        let player = Player { shared: shared.clone(), status, height: 0, clock: Cell::new(None) };
         // Nothing due yet (the clock is at 0), but the thread is told to look again.
         assert!(player.take_due().is_none());
         drop(player);
@@ -1648,158 +1624,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_header_and_index_are_found_from_how_the_file_starts() {
-        let (ftyp, moov, sidx) = (boxed(b"ftyp", &[0; 16]), boxed(b"moov", &[0; 92]), boxed(b"sidx", &[0; 192]));
-        let file = [ftyp.clone(), moov.clone(), sidx.clone(), boxed(b"moof", &[0; 8])].concat();
-        assert_eq!(file_ranges(&file), Some((123, (124, 323))));
-        // The index cut off, once its size is in.
-        assert_eq!(file_ranges(&file[..132]), Some((123, (124, 323))));
-        for cut in 0..132 {
-            assert_eq!(file_ranges(&file[..cut]), None, "{cut}");
-        }
-        // No index, or none after a header.
-        assert_eq!(file_ranges(&[ftyp.clone(), moov.clone(), boxed(b"moof", &[0; 8])].concat()), None);
-        assert_eq!(file_ranges(&[ftyp.clone(), sidx, moov.clone()].concat()), None);
-        // Sizes no such box has: too small to go on from, or past what would be fetched.
-        for size in [0u32, 1, 7, INDEX_MAX as u32 + 1, u32::MAX] {
-            let odd = [&size.to_be_bytes()[..], b"sidx", &[0; 32]].concat();
-            assert_eq!(file_ranges(&[ftyp.clone(), moov.clone(), odd].concat()), None, "{size}");
-        }
-        assert_eq!(file_ranges(&[&u32::MAX.to_be_bytes()[..], b"moov", &[0; 32]].concat()), None);
-        assert_eq!(file_ranges(&[0xff; 64]), None);
-    }
-
-    #[test]
-    fn only_the_start_of_the_file_is_read_for_its_ranges() {
-        use std::io::{Read, Write};
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!("http://{}/videoplayback?ip=192.0.2.1", listener.local_addr().unwrap());
-        let server = std::thread::spawn(move || {
-            let mut asked = Vec::new();
-            // A file sent on and on whatever range was asked for, then a refusal.
-            for endless in [true, false] {
-                let (mut socket, _) = listener.accept().unwrap();
-                let mut request = [0; 4096];
-                let n = socket.read(&mut request).unwrap();
-                asked.push(String::from_utf8_lossy(&request[..n]).to_ascii_lowercase());
-                if endless {
-                    let file = [boxed(b"moov", &[0; 92]), boxed(b"sidx", &[0; 192]), vec![0; 1 << 16]].concat();
-                    let _ = socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 99999999999\r\n\r\n");
-                    while socket.write_all(&file).is_ok() {}
-                } else {
-                    let _ = socket.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n");
-                }
-            }
-            asked
-        });
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
-        let get = || {
-            let http = reqwest::Client::builder().no_proxy().build().unwrap();
-            rt.block_on(fetch_ranges(&http, &mut url.clone(), "its own agent"))
-        };
-        assert_eq!(get().unwrap(), (99, (100, 299)));
-        let refused = format!("{:#}", get().unwrap_err());
-        assert!(refused.contains("403") && !refused.contains("192.0.2.1"), "{refused}");
-        let asked = server.join().unwrap();
-        assert!(asked[0].contains("&range=0-4095 ") && asked[0].contains("user-agent: its own agent\r\n"), "{}", asked[0]);
-    }
-
-    /// As above, for the request before any download: the stream then starts on the host
-    /// that answered.
-    #[test]
-    fn the_ranges_come_from_the_second_host_when_the_first_is_unreachable() {
-        use std::io::{Read, Write};
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = listener.local_addr().unwrap().port();
-        std::thread::spawn(move || {
-            for socket in listener.incoming() {
-                let Ok(mut socket) = socket else { return };
-                let _ = socket.read(&mut [0; 4096]);
-                let file = [boxed(b"moov", &[0; 92]), boxed(b"sidx", &[0; 192])].concat();
-                let _ = socket.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n", file.len()).as_bytes());
-                let _ = socket.write_all(&file);
-            }
-        });
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
-        // The first host's address listens on nothing; the second's is the server, or neither is.
-        let get = |second: &str| {
-            let http = reqwest::Client::builder()
-                .no_proxy()
-                .resolve("rr4---sn-first.googlevideo.com", "[::1]:0".parse().unwrap())
-                .resolve("rr2---sn-second.googlevideo.com", second.parse().unwrap())
-                .build()
-                .unwrap();
-            let mut url = format!("http://rr4---sn-first.googlevideo.com:{port}/videoplayback?mn=sn-first,sn-second&fvip=2");
-            let got = rt.block_on(fetch_ranges(&http, &mut url, ""));
-            assert!(url.contains("//rr2---sn-second.googlevideo.com:"), "{url}");
-            got
-        };
-        assert_eq!(get("127.0.0.1:0").unwrap(), (99, (100, 299)));
-        // Once only, and without the URL.
-        let e = format!("{:#}", get("[::1]:0").unwrap_err());
-        assert!(!e.contains("videoplayback"), "{e}");
-    }
-
-    /// Signed out, with yt-dlp in a folder of its own: an ordinary video's ranges are the ones
-    /// its player gives, and videos visionOS refuses show a picture from yt-dlp's file, the
-    /// same one each time it's asked.
-    /// `cargo test -- --ignored videos_past_visionos_live --nocapture`
-    #[tokio::test(flavor = "multi_thread")]
-    #[ignore]
-    async fn videos_past_visionos_live() {
-        use crate::{innertube, ytdlp};
-        let dir = std::env::temp_dir().join("ytm-rs-video-live");
-        std::fs::create_dir_all(&dir).unwrap();
-        let visitor = crate::ytmapi::Api::new(&dir).visitor_data(false).await.unwrap();
-        let http = crate::proxy::http();
-        let picture = async |stream: VideoStream| {
-            let player = Player::start(stream, Arc::default(), Box::new(|_| unreachable!("nothing was refused")), Arc::default());
-            for _ in 0..300 {
-                if let Some(f) = player.take_due() {
-                    return Some(f.image.size);
-                }
-                if player.failed() {
-                    return None;
-                }
-                tokio::time::sleep(Duration::from_millis(100)).await;
-            }
-            None
-        };
-
-        let mut known = innertube::video_stream(&http, "dQw4w9WgXcQ", &visitor, 720).await.unwrap();
-        assert_eq!(fetch_ranges(&http, &mut known.url, &known.user_agent).await.unwrap(), (known.init_end, known.index));
-        println!("visionOS: {:?} {:?}", (known.init_end, known.index), picture(known).await);
-
-        let listed = async |id: &str| {
-            let s = ytdlp::resolve(&http, &dir, "", id, ytdlp::Format::File, &|| false).await?;
-            let v = ytdlp::pick_video(&s.videos, 720).ok_or_else(|| anyhow::anyhow!("no H.264 video listed"))?;
-            println!("{id}: yt-dlp lists {} videos, itag {} {}x{}, {:?} bytes", s.videos.len(), v.itag, v.width, v.height, v.size);
-            ytdlp::wait_for_file(&http, &v.url, &v.user_agent, v.available_at, &|| false).await?;
-            let mut url = v.url.clone();
-            let (init_end, index) = fetch_ranges(&http, &mut url, &v.user_agent).await?;
-            anyhow::Ok(VideoStream { url, itag: v.itag, size: v.size, width: v.width, height: v.height, init_end, index, user_agent: v.user_agent.clone(), hls: None })
-        };
-        let mut failed = Vec::new();
-        for id in ["1Qq2NCtweGs", "9-dPp7Aqeio"] {
-            println!("{id}: visionOS: {:?}", innertube::video_stream(&http, id, &visitor, 720).await.map(|v| v.height).map_err(|e| e.to_string()));
-            let got = async {
-                // Asked again, as after a 403, it's the same file at another URL.
-                let (stream, again) = (listed(id).await?, listed(id).await?);
-                anyhow::ensure!(stream.url != again.url && same_file(&stream, &again), "another file the second time");
-                let ranges = (again.init_end, again.index);
-                let shown = picture(again).await;
-                anyhow::ensure!(shown.is_some(), "no picture");
-                anyhow::Ok((ranges, shown))
-            };
-            match got.await {
-                Ok(got) => println!("{id}: {got:?}"),
-                Err(e) => failed.push(format!("{id}: {e:#}")),
-            }
-        }
-        assert!(failed.is_empty(), "{failed:?}");
-    }
-
     fn track() -> Track {
         Track { params: vec![], nal_len: 4, timescale: 1000, default_duration: 40, start: 80, colors: Colors::default() }
     }
@@ -1865,53 +1689,6 @@ mod tests {
         println!("{} frames, pts {:.3}..{:.3}; step min {:.4} max {:.4}; big steps {:?}", pts.len(), pts[0], pts[pts.len() - 1], gaps.iter().cloned().fold(f64::MAX, f64::min), gaps.iter().cloned().fold(0.0, f64::max), big);
     }
 
-    /// `YTM_CLIP_FILE=<saved clip> YTM_CLIP_SIG=<out> cargo test --release -- --ignored clip_order_live --nocapture`:
-    /// each frame the clip player would show, in order, as 16×16 averages of its light
-    /// (one byte each), to match against ffmpeg's decode of the same file.
-    #[test]
-    #[ignore]
-    fn clip_order_live() {
-        let file = std::fs::read(std::env::var("YTM_CLIP_FILE").unwrap()).unwrap();
-        let track = parse_track(find(&file, &["moov"]).unwrap()).unwrap();
-        let samples: Vec<(Vec<u8>, f64)> = parse_fragment(&file, &track).into_iter().map(|s| (annex_b(&file[s.at..s.at + s.size], track.nal_len), s.pts)).collect();
-        let (times, _) = loop_times(&samples.iter().map(|s| s.1).collect::<Vec<_>>());
-        let mut decoder = new_decoder(&track).unwrap();
-        let mut pending: BinaryHeap<Pts> = BinaryHeap::new();
-        let mut out = Vec::new();
-        let mut shown = Vec::new();
-        let sig = |yuv: &openh264::decoder::DecodedYUV, out: &mut Vec<u8>| {
-            let (w, h) = yuv.dimensions();
-            let ys = yuv.strides().0;
-            for by in 0..16 {
-                for bx in 0..16 {
-                    let (x0, x1, y0, y1) = (bx * w / 16, (bx + 1) * w / 16, by * h / 16, (by + 1) * h / 16);
-                    let mut sum = 0u64;
-                    for y in y0..y1 {
-                        for x in x0..x1 {
-                            sum += yuv.y()[y * ys + x] as u64;
-                        }
-                    }
-                    out.push((sum / ((x1 - x0) * (y1 - y0)) as u64) as u8);
-                }
-            }
-        };
-        for ((data, _), t) in samples.iter().zip(&times) {
-            pending.push(Pts(*t));
-            let Ok(Some(yuv)) = decoder.decode(data) else { continue };
-            let Some(Pts(t)) = pending.pop() else { continue };
-            sig(&yuv, &mut out);
-            shown.push(t);
-        }
-        for yuv in decoder.flush_remaining().unwrap_or_default() {
-            let Some(Pts(t)) = pending.pop() else { break };
-            sig(&yuv, &mut out);
-            shown.push(t);
-        }
-        std::fs::write(std::env::var("YTM_CLIP_SIG").unwrap(), &out).unwrap();
-        let backwards = shown.windows(2).filter(|w| w[1] < w[0]).count();
-        println!("{} samples in, {} frames out; times going backwards {backwards}; first {:?}", samples.len(), shown.len(), &shown[..shown.len().min(6)]);
-    }
-
     #[test]
     fn a_clip_keeps_its_own_times_and_loops_after_its_last_frame() {
         // Decode order, B-frames shown out of it, starting late as Apple's do.
@@ -1940,27 +1717,6 @@ mod tests {
         assert_eq!(samples.len(), 5);
         assert_eq!(samples.iter().map(|s| s.at).collect::<Vec<_>>(), [200, 210, 220, 230, 240]);
         assert!((samples[4].pts - 4.0 / 30.0).abs() < 1e-9);
-    }
-
-    #[test]
-    fn a_clip_frame_shrinks_with_the_colours_of_the_full_one() {
-        // A 4×4 frame through the real decoder would need a whole H.264 stream; the
-        // conversion is checked on its own against the full-size one instead.
-        let (w, h) = (64usize, 32usize);
-        let mut enc = openh264::encoder::Encoder::with_api_config(OpenH264API::from_source(), openh264::encoder::EncoderConfig::new()).unwrap();
-        let rgb: Vec<u8> = (0..w * h).flat_map(|i| if i % w < w / 2 { [220u8, 40, 30] } else { [30, 60, 200] }).collect();
-        let yuv = openh264::formats::YUVBuffer::from_rgb_source(openh264::formats::RgbSliceU8::new(&rgb, (w, h)));
-        let stream = enc.encode(&yuv).unwrap().to_vec();
-        let mut dec = Decoder::new().unwrap();
-        let frame = dec.decode(&stream).unwrap().expect("a frame");
-        let full = to_image(&frame, Colors::default());
-        let half = scaled_image(&frame, 2, Colors::default());
-        assert_eq!(half.size, [w / 2, h / 2]);
-        assert_eq!(scaled_image(&frame, 1, Colors::default()).size, [w, h]);
-        let near = |a: egui::Color32, b: egui::Color32| a.to_array().iter().zip(b.to_array()).all(|(x, y)| (*x as i32 - y as i32).abs() <= 4);
-        for (x, y) in [(4, 4), (28, 10), (40, 12), (60, 28)] {
-            assert!(near(half.pixels[(y / 2) * (w / 2) + x / 2], full.pixels[y * w + x]), "at {x},{y}");
-        }
     }
 
     // SPS NAL units from YouTube's H.264 (a 360p Main and a 1080p High stream), which say
@@ -1997,12 +1753,183 @@ mod tests {
         assert_eq!(full.rgb(255, 128, 128), egui::Color32::WHITE);
     }
 
+    /// A short clip of openh264's own: a red block going across blue. Its setup, and each
+    /// picture's NAL units after their lengths in 4 bytes.
+    fn encoded(size: (usize, usize), count: usize) -> (Track, Vec<Vec<u8>>) {
+        use openh264::encoder::{Encoder, EncoderConfig};
+        let (w, h) = size;
+        let mut encoder = Encoder::with_api_config(openh264::OpenH264API::from_source(), EncoderConfig::new()).unwrap();
+        let (mut params, mut samples) = (Vec::new(), Vec::new());
+        for n in 0..count {
+            let block = n * 8..n * 8 + w / 3;
+            let rgb: Vec<u8> = (0..w * h).flat_map(|i| if block.contains(&(i % w)) { [220u8, 40, 30] } else { [30, 60, 200] }).collect();
+            let stream = encoder.encode(&openh264::formats::YUVBuffer::from_rgb_source(openh264::formats::RgbSliceU8::new(&rgb, (w, h)))).unwrap().to_vec();
+            let mut sample = Vec::new();
+            for nal in split_annex_b(&stream) {
+                if matches!(nal[0] & 0x1f, 7 | 8) && n == 0 {
+                    params.extend([&[0, 0, 0, 1], nal].concat());
+                } else if !matches!(nal[0] & 0x1f, 7 | 8) {
+                    sample.extend([&(nal.len() as u32).to_be_bytes()[..], nal].concat());
+                }
+            }
+            samples.push(sample);
+        }
+        (Track { params, nal_len: 4, timescale: 1000, default_duration: 40, start: 0, colors: Colors::default() }, samples)
+    }
+
+    fn near(a: &egui::ColorImage, b: &egui::ColorImage, most: i32) -> bool {
+        a.size == b.size && a.pixels.iter().zip(&b.pixels).all(|(a, b)| a.to_array().iter().zip(b.to_array()).all(|(x, y)| (*x as i32 - y as i32).abs() <= most))
+    }
+
+    #[test]
+    fn a_clip_frame_shrinks_with_the_colours_of_the_full_one() {
+        let (w, h) = (128, 64);
+        let (track, samples) = encoded((w, h), 1);
+        let picture = |width| {
+            let (mut decoder, mut out) = (soft::Decoder::new(&track, width).unwrap(), Vec::new());
+            decoder.reset(&track).unwrap();
+            decoder.decode(&samples[0], 4, 0.0, f64::INFINITY, Colors::default(), |_| true, &mut out).unwrap();
+            decoder.finish(Colors::default(), &mut out);
+            out.remove(0).1.unwrap().into_image()
+        };
+        let (full, half) = (picture(None), picture(Some(w / 2)));
+        assert_eq!((full.size, half.size, picture(Some(w)).size), ([w, h], [w / 2, h / 2], [w, h]));
+        // Away from where the two colours meet.
+        for (x, y) in [(8, 4), (30, 10), (80, 12), (120, 60)] {
+            let (a, b) = (half.pixels[(y / 2) * (w / 2) + x / 2].to_array(), full.pixels[y * w + x].to_array());
+            assert!(a.iter().zip(b).all(|(x, y)| (*x as i32 - y as i32).abs() <= 4), "at {x},{y}: {a:?} {b:?}");
+        }
+    }
+
+    /// The media engine's pictures are the ones OpenH264 makes: H.264 leaves no room for
+    /// others. (Skipped on a Mac without one it can use, as in a virtual machine.)
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_decodes_the_same_pictures_as_openh264() {
+        let (track, samples) = encoded((192, 128), 6);
+        let (mut hard, mut soft) = (hard::Decoder::new(&track, None).unwrap(), soft::Decoder::new(&track, None).unwrap());
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        for (i, sample) in samples.iter().enumerate() {
+            let (pts, later) = (i as f64, if i + 1 < samples.len() { i as f64 + 1.0 } else { f64::INFINITY });
+            // The third is too late to show: it's told, and not made.
+            hard.decode(sample, 4, pts, later, Colors::default(), |t| t != 2.0, &mut a).unwrap();
+            soft.decode(sample, 4, pts, later, Colors::default(), |t| t != 2.0, &mut b).unwrap();
+        }
+        soft.finish(Colors::default(), &mut b);
+        assert_eq!(a.iter().map(|(t, p)| (*t, p.is_some())).collect::<Vec<_>>(), (0..6).map(|i| (i as f64, i != 2)).collect::<Vec<_>>());
+        assert_eq!(a.len(), b.len());
+        for ((t, a), (_, b)) in a.into_iter().zip(b) {
+            let (Some(a), Some(b)) = (a, b) else { continue };
+            let glance = a.glance().into_owned();
+            let (a, b) = (a.into_image(), b.into_image());
+            assert!(near(&a, &b, 1), "at {t}");
+            assert_eq!(glance.size, a.size);
+        }
+    }
+
+    /// Pictures come out in the order they show, however they were decoded, and none before
+    /// one still to come.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_pictures_wait_for_the_ones_before_them() {
+        let (track, samples) = encoded((128, 96), 4);
+        let mut decoder = hard::Decoder::new(&track, None).unwrap();
+        let mut out = Vec::new();
+        // Decoded as B-frames are: the fourth picture before the two it's made of.
+        let mut told = Vec::new();
+        let times = [0.0, 3.0, 1.0, 2.0];
+        for (i, sample) in samples.iter().enumerate() {
+            let later = times[i + 1..].iter().copied().fold(f64::INFINITY, f64::min);
+            decoder.decode(sample, 4, times[i], later, Colors::default(), |_| true, &mut out).unwrap();
+            told.push(out.drain(..).map(|(t, _)| t).collect::<Vec<_>>());
+        }
+        assert_eq!(told, [vec![0.0], vec![], vec![1.0], vec![2.0, 3.0]]);
+        // A seek forgets the ones waiting.
+        decoder.decode(&samples[0], 4, 5.0, 4.0, Colors::default(), |_| true, &mut out).unwrap();
+        decoder.reset(&track).unwrap();
+        decoder.finish(Colors::default(), &mut out);
+        assert!(out.is_empty());
+    }
+
+    /// `cargo test --release -- --ignored hard_and_soft_live --nocapture`: a real 1080p60
+    /// video's first fragments, B-frames and all, through both decoders.
+    #[cfg(target_os = "macos")]
+    #[tokio::test]
+    #[ignore]
+    async fn hard_and_soft_live() {
+        let dir = std::env::temp_dir().join("ytm-rs-video-live");
+        std::fs::create_dir_all(&dir).unwrap();
+        let visitor = crate::ytmapi::Api::new(&dir).visitor_data(false).await.unwrap();
+        let http = crate::proxy::http();
+        let stream = crate::innertube::video_stream(&http, "aqz-KE-bpKQ", &visitor, 1080).await.unwrap();
+        let get = async |from: u64, to: u64| http.get(format!("{}&range={from}-{to}", stream.url)).header("User-Agent", &stream.user_agent).send().await.unwrap().error_for_status().unwrap().bytes().await.unwrap();
+        let start = get(0, stream.index.1).await;
+        let (track, fragments) = file_track(&start, &stream).unwrap();
+        println!("{}x{}, {} fragments", stream.width, stream.height, fragments.len());
+        let (mut hard, mut soft) = (hard::Decoder::new(&track, None).unwrap(), soft::Decoder::new(&track, None).unwrap());
+        let (mut hard_took, mut soft_took, mut made) = (Duration::ZERO, Duration::ZERO, 0);
+        let mut left = (VecDeque::new(), VecDeque::new());
+        for f in &fragments[1..3] {
+            let bytes = get(f.offset, f.offset + f.size as u64 - 1).await;
+            let samples = parse_fragment(&bytes, &track);
+            assert!(samples.windows(2).any(|w| w[1].pts < w[0].pts), "no B-frames in it");
+            for (i, s) in samples.iter().enumerate() {
+                let data = &bytes[s.at..s.at + s.size];
+                let later = samples[i + 1..].iter().map(|s| s.pts).fold(f64::INFINITY, f64::min);
+                let (mut a, mut b) = (Vec::new(), Vec::new());
+                let since = std::time::Instant::now();
+                hard.decode(data, track.nal_len, s.pts, later, track.colors, |_| true, &mut a).unwrap();
+                hard_took += since.elapsed();
+                let since = std::time::Instant::now();
+                soft.decode(data, track.nal_len, s.pts, later, track.colors, |_| true, &mut b).unwrap();
+                soft_took += since.elapsed();
+                left.0.extend(a);
+                left.1.extend(b);
+                while !left.0.is_empty() && !left.1.is_empty() {
+                    let (Some((t, a)), Some((u, b))) = (left.0.pop_front(), left.1.pop_front()) else { break };
+                    assert_eq!(t, u);
+                    made += 1;
+                    if made % 60 == 1 {
+                        // To the eye the same: some B-frames differ by a rounding here and there.
+                        let (a, b) = (a.unwrap().into_image(), b.unwrap().into_image());
+                        assert_eq!(a.size, b.size);
+                        let off: u64 = a.pixels.iter().zip(&b.pixels).map(|(a, b)| u64::from(a.g().abs_diff(b.g()))).sum();
+                        assert!(off < a.pixels.len() as u64 / 4, "at {t:.2} s: {off} over {} pixels", a.pixels.len());
+                    }
+                }
+            }
+        }
+        println!("{made} pictures: {:.1} ms each from macOS, {:.1} ms from OpenH264", hard_took.as_secs_f64() * 1000.0 / made as f64, soft_took.as_secs_f64() * 1000.0 / made as f64);
+        assert!(made > 200);
+    }
+
+    /// The engine's small steps don't show in the clock pictures go by; a seek does at once,
+    /// and paused it says just what the engine does.
+    #[test]
+    fn the_pictures_clock_runs_evenly_and_follows_a_seek() {
+        let status = Arc::new(AudioStatus::default());
+        let player = Player { shared: Arc::default(), status: status.clone(), height: 0, clock: Cell::new(None) };
+        status.position_ms.store(5_000, Ordering::Relaxed);
+        assert_eq!(player.now(), 5.0);
+        status.position_ms.store(5_010, Ordering::Relaxed);
+        assert_eq!(player.now(), 5.01);
+        status.playing.store(true, Ordering::Relaxed);
+        let was = player.now();
+        // The engine says 20 ms on from one look to the next.
+        let told = status.position_smooth().as_secs_f64();
+        status.position_ms.fetch_add(20, Ordering::Relaxed);
+        let on = player.now() - was;
+        assert!((0.0..0.015).contains(&on), "a step of {on} s, the engine from {told}");
+        status.position_ms.store(60_000, Ordering::Relaxed);
+        assert!((player.now() - 60.0).abs() < 0.3);
+    }
+
     #[test]
     fn nal_units_get_start_codes() {
         let sample = [0, 0, 0, 2, 9, 9, 0, 0, 0, 1, 7];
-        assert_eq!(annex_b(&sample, 4), [0, 0, 0, 1, 9, 9, 0, 0, 0, 1, 7]);
+        assert_eq!(soft::annex_b(&sample, 4), [0, 0, 0, 1, 9, 9, 0, 0, 0, 1, 7]);
         // Cut off: what's whole stays.
-        assert_eq!(annex_b(&sample[..9], 4), [0, 0, 0, 1, 9, 9]);
+        assert_eq!(soft::annex_b(&sample[..9], 4), [0, 0, 0, 1, 9, 9]);
     }
 
     #[test]
@@ -2016,7 +1943,7 @@ mod tests {
         assert_eq!(bytes, [0, 0, 0, 2, 9, 0xf0, 0, 0, 0, 2, 0x67, 0x4d, 0, 0, 0, 2, 0x65, 0x88, 0, 0, 0, 2, 0x01, 0x9a]);
         assert_eq!(samples, [Sample { at: 0, size: 18, pts: 0.45 }, Sample { at: 18, size: 6, pts: 0.55 - 0.05 }]);
         // Back to start codes for the decoder; a slice nothing refers to can be left out.
-        assert_eq!(annex_b(&bytes[18..], 4), [0, 0, 0, 1, 0x01, 0x9a]);
+        assert_eq!(soft::annex_b(&bytes[18..], 4), [0, 0, 0, 1, 0x01, 0x9a]);
         assert!(disposable(&bytes[18..], 4) && !disposable(&bytes[..18], 4));
     }
 
@@ -2080,15 +2007,6 @@ mod tests {
         let moof = boxed(b"moof", &[0; 40]);
         assert!(parse_fragment(&moof[..20], &track()).is_empty());
         assert!(parse_fragment(&moof, &track()).is_empty());
-    }
-
-    #[test]
-    fn frames_leave_the_decoder_soonest_first() {
-        let mut heap = BinaryHeap::new();
-        for p in [0.2, 0.0, 0.1] {
-            heap.push(Pts(p));
-        }
-        assert_eq!([heap.pop().unwrap().0, heap.pop().unwrap().0, heap.pop().unwrap().0], [0.0, 0.1, 0.2]);
     }
 
     /// A 160×90 frame, grey inside `inner` (in pixels) and black around it.

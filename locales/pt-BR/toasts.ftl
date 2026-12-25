@@ -5,6 +5,3 @@ likes-removed = { $count ->
     [one] Removida { $count } curtida
    *[other] Removidas { $count } curtidas
 }
-
-toast-lyrics-saved = Letras salvas
-toast-lyrics-reset-failed = Não foi possível redefinir as letras

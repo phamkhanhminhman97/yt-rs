@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Pemutaran
-settings-lyrics = Lirik
 settings-appearance = Tampilan
 settings-account = Akun
 settings-general = Umum
@@ -26,7 +18,6 @@ settings-section-text = Teks dan ukuran
 settings-section-layout = Tata letak
 settings-section-motion = Gerakan
 settings-section-between-songs = Di antara lagu
-settings-section-translation = Terjemahan dan romanisasi
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Hasil pencarian
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = Di bawah playlist Anda sendiri, lagu yang d
 settings-show-podcasts = Tampilkan podcast
 settings-show-podcasts-desc = Acara dan episode podcast: filter Podcast akan muncul di Beranda, pada hasil pencarian, serta podcast yang telah Anda simpan di koleksi.
 settings-show-comments = Tampilkan komentar
-settings-show-comments-desc = Tab Komentar di layar Sedang Diputar. Lihat ulasan tentang lagu, urutkan berdasarkan Teratas atau Terbaru, lengkap dengan balasan. Jika sudah masuk, Anda dapat berkomentar, membalas, dan memberikan tanda suka.
 settings-use-youtubes-restricted-mode = Pakai Mode Terbatas YouTube
 settings-use-youtubes-restricted-mode-desc = Lebih ketat: YouTube juga menyaring konten lain yang dianggap dewasa, tidak hanya lagu eksplisit. Berlaku untuk halaman yang dimuat mulai saat ini.
 
@@ -163,52 +153,22 @@ settings-balance = Keseimbangan
 settings-balance-desc = Geser suara ke telinga kiri atau kanan. Total kerasnya tetap: sisi yang dituju makin keras, sisi lainnya makin pelan.
 settings-centre = Tengah
 
-## Equalizer
-
-settings-equalizer = Equalizer
-settings-equalizer-desc = Atur suara dari bass rendah hingga treble.
-settings-preset = Preset
 settings-custom = Kustom
-settings-equalizer-preset = Preset equalizer
-# The equalizer's presets.
-settings-eq-flat = Datar
-settings-eq-bass-boost = Penguat bass
-settings-eq-treble-boost = Penguat treble
-settings-eq-vocal = Vokal
-settings-eq-rock = Rock
-settings-eq-pop = Pop
-settings-eq-electronic = Elektronik
-settings-eq-acoustic = Akustik
-settings-eq-classical = Klasik
-settings-eq-late-night = Larut malam
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = Equalizer pita bass mid treble frekuensi
-settings-prevent-clipping = Cegah clipping
-settings-prevent-clipping-desc = Seluruh suara diturunkan sebesar penguatan pada pita frekuensi, sehingga memperkecil kemungkinan audio pecah pada lagu yang bervolume tinggi.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = Kecepatan dan efek
-settings-playback-speed-desc = Putar lagu lebih cepat atau lebih lambat, dalam kunci nada lain, atau dengan reverb, juga dari tombol di bilah pemutar. Lirik tetap sinkron. Kembali normal setiap kali Aeri dimulai.
 settings-speed = Kecepatan
 settings-keep-pitch = Jaga nada
 settings-keep-pitch-desc = Lebih cepat atau lebih lambat tanpa bunyinya jadi lebih tinggi atau lebih rendah. Kalau dimatiin, nadanya ikut berubah sama kecepatan, kayak piringan hitam.
 settings-transpose = Transposisi
 settings-transpose-desc = Menaikkan atau menurunkan nada per semitone dengan kecepatan tetap. 12 adalah satu oktaf.
-settings-reverb = Reverb
-settings-reverb-desc = Lagu terdengar seolah diputar di ruangan atau aula. Hanya Anda yang mendengarnya: unduhan tidak mendapatkannya.
-settings-reverb-room-size = Ukuran ruangan
-settings-reverb-room = Ruangan
-settings-reverb-hall = Aula
-settings-reverb-big-hall = Aula besar
 ## Music videos
 
 settings-music-videos = Video musik
 settings-songs-not-videos = Putar lagu, bukan video musik
 settings-songs-not-videos-desc = Jika rekaman album tersedia di YouTube Music, rekaman tersebut diputar sebagai pengganti video musik resmi, tanpa intro, skit, atau suntingan khusus video. Isi daftar tetap ditampilkan seperti semula.
 settings-show-music-videos = Tampilkan video musik
-settings-show-music-videos-desc = Video musik diputar dengan gambar bergerak dan suara aslinya, tanpa lirik. Jika pengaturan ini dinonaktifkan dan versi lagu diputar sebagai gantinya, tombol untuk beralih antara Lagu dan Video tidak muncul di layar Sedang diputar. Tombol itu tetap tersedia untuk video musik.
 settings-video-quality = Kualitas video
 settings-video-quality-desc = Video musik diputar dengan ketajaman ini, atau sedekat mungkin di bawahnya sesuai ketersediaan. Kualitas 1080p memerlukan daya pemrosesan sekitar tiga kali lipat dibanding 720p, yang mungkin membebani komputer berspesifikasi rendah.
 settings-ambient-light = Cahaya ambien
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = Thumbnail layar lebar di Beranda
 settings-widescreen-home-videos-desc = Tampilkan video musik di Beranda dalam layar lebar 16:9, bukan memotongnya menjadi persegi.
 settings-skip-non-music-parts = Lewati bagian non-musik
 settings-skip-non-music-parts-desc = Lompati bagian percakapan, skit, dan jeda sponsor pada video musik berdasarkan penanda komunitas SponsorBlock. Tidak berlaku untuk versi album lagu.
-
-## Lyrics
-
-settings-romanization = Romanisasi
-settings-romanization-desc = Aksara Jepang, Korea, Mandarin, Kiril, dan lainnya ditampilkan dalam huruf Latin. Sinkron dengan lirik kalau sumbernya menyediakan.
-settings-roman-only = Hanya lirik yang diromanisasi
-settings-roman-only-desc = Tampilkan romanisasi sebagai pengganti setiap baris. Pertahankan yang asli jika romanisasi tidak tersedia.
-settings-translation = Terjemahan
-settings-translation-desc = Diterjemahkan oleh Unison, atau Google jika Unison tidak tersedia. Lirik yang menyertakan terjemahan bawaan akan menggunakan terjemahan tersebut.
-settings-translate-into = Terjemahkan ke
-settings-skip-translation = Jangan terjemahkan bahasa ini
-settings-skip-translation-desc = Pertahankan lirik asli saat sumber mengidentifikasi salah satu bahasa ini. Romanisasi tetap berfungsi.
-settings-lyrics-look = Gaya lirik
-settings-lyrics-look-desc = Lirik dari tema lain, seperti Spicy, sementara bagian lain aplikasi tetap punyamu.
-settings-text-size = Ukuran teks
-settings-text-size-desc = Mengatur ukuran teks lirik menjadi lebih besar atau lebih kecil. Diterapkan di atas ukuran bawaan tema.
-settings-larger = Lebih besar
-settings-smaller = Lebih kecil
-settings-line-weight = Ketebalan huruf
-settings-line-weight-desc = Seberapa tebal liriknya, menggantikan bawaan tema.
-settings-theme-default = Bawaan tema
-settings-lyrics-font = Font lirik
-settings-lyrics-font-desc = Hanya untuk baris lirik. Romanisasi dan terjemahan tetap memakai font aplikasi.
-settings-lyrics-font-app = Font aplikasi
-settings-weight-light = Tipis
-settings-weight-regular = Biasa
-settings-weight-medium = Sedang
-settings-weight-semibold = Agak tebal
-settings-weight-bold = Tebal
-settings-weight-extra-bold = Ekstra tebal
-settings-translation-size = Ukuran terjemahan
-settings-translation-size-desc = Membesarkan atau mengecilkan baris terjemahan dan romanisasi di samping lirik. 100% adalah bawaan tema.
-settings-quick-line-changes = Pindah baris cepat
-settings-quick-line-changes-desc = Baris berikutnya langsung pindah ke tempatnya dengan cepat, ala Better Lyrics. Kalau mati, tiap tema menggerakkan barisnya dengan kecepatannya sendiri.
-settings-lyrics-full-frame-rate = Lirik sesuai refresh rate layar
-settings-lyrics-full-frame-rate-desc = Lirik yang tersinkron beranimasi secepat refresh rate layarmu, misalnya 144 fps di monitor 144 Hz, bukan 60. Lebih mulus di layar cepat, tapi kerja CPU dan grafis lebih berat.
-
-## Lyrics timing
-
-settings-lyrics-timing = Waktu lirik
-settings-timing-offset = Geser waktu
-settings-timing-offset-desc = Geser semua lirik jadi lebih lambat (+) atau lebih cepat (−).
-settings-word-synced-trim = Penyesuaian sinkron kata
-settings-word-synced-trim-desc = Geseran tambahan untuk lirik yang sinkron per suku kata dan kata.
-settings-line-synced-trim = Penyesuaian sinkron baris
-settings-line-synced-trim-desc = Geseran tambahan untuk lirik yang sinkron per baris.
-settings-later = Lebih lambat
-settings-earlier = Lebih cepat
-
-## Lyrics sources
-
-settings-netease-source-desc = Mencari lagu di NetEase Cloud Music berdasarkan judul, artis, dan durasi. Unggul untuk lagu berbahasa Mandarin, dan sering menyertakan terjemahan bahasa Mandarin serta romanisasi.
-settings-lyrics-sources = Sumber lirik
-settings-lyrics-sources-note = Dicoba sesuai urutan ini. Nonaktifkan salah satu untuk melewatinya; menu ⋯ di Sedang diputar dapat digunakan untuk memilih sumber lain untuk satu lagu.
-settings-lower = Turun
-settings-higher = Naik
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = Membuat sampul di belakang Sedang diputar 
 settings-brighter = Lebih terang
 settings-darker = Lebih gelap
 settings-animation-speed = Kecepatan animasi
-settings-animation-speed-desc = Seberapa cepat halaman, menu, dan panel bergerak serta memudar masuk. Lirik tetap mengikuti tempo lagu. 100% adalah bawaan tema.
+settings-animation-speed-desc = Seberapa cepat halaman, menu, dan panel bergerak serta memudar masuk. 100% adalah bawaan tema.
 settings-smooth-scrolling = Gulir halus
 settings-smooth-scrolling-desc = Putaran roda tetikus meluncur halus. Jika mati, setiap langkah langsung bergulir. Panel sentuh menggulir sama saja dalam kedua kondisi.
 settings-rubber-band-scrolling = Gulir karet gelang
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = Latar belakang membesar mengikuti beat, di 
 settings-visualizer = Visualisasi
 settings-visualizer-desc = Batang di bawah Sedang diputar bergerak mengikuti musik, dengan warna aksen.
 settings-dim-bright-covers = Redupkan sampul terang
-settings-dim-bright-covers-desc = Gelapkan latar belakang jika sampul album terang, agar lirik dan judul di atasnya tetap nyaman dibaca. Sampul gelap dibiarkan apa adanya.
 settings-font = Font
-settings-font-desc = Untuk seluruh aplikasi dan lirik. Font apa pun yang terpasang di PC ini bisa dipakai, misalnya yang dibuat khusus untuk bahasamu.
 settings-themes = Tema
 settings-zoom = Zoom
 settings-zoom-desc = Mengatur ukuran tampilan antarmuka menjadi lebih besar atau lebih kecil. Pintasan Ctrl + plus dan Ctrl + minus memiliki fungsi serupa, dan Ctrl + 0 untuk mengembalikan ke 100%.
@@ -349,16 +251,9 @@ settings-mini-player = Mini player
 settings-auto-mini-player = Beralih ke mini player saat tidak fokus
 settings-auto-mini-player-desc = Saat Anda beralih ke aplikasi lain, jendela menjadi mini player. Kembali ke Aeri mengembalikan jendela penuh; mengklik mini player mempertahankannya.
 settings-pill-mini-player = Mini player model pil
-settings-mini-autohide = Sembunyikan kontrol otomatis
 settings-mini-swipe = Geser ke sudut
 settings-mini-swipe-desc = Gesekan dua jari di touchpad di atas mini player mengirimnya ke sudut layar, bukan mengubah volume.
-settings-mini-autohide-desc = Di mode lirik, bilah atas dan kontrol pemutar masuk, tinggal liriknya. Mereka kembali saat kamu menunjuk mini player.
-settings-mini-translation = Tampilkan terjemahan lirik
-settings-mini-translation-desc = Saat terjemahan aktif di Lirik, tampilkan terjemahan di bawah setiap baris pada kartu atau di tempatnya pada pil.
-settings-mini-pill-extended = Biarkan pil tetap terbuka di mode lirik
-settings-mini-pill-extended-desc = Mini player tetap selebar saat ditunjuk selama lirik tampil, jadi barisnya lebih lega. Menunjuknya tetap menampilkan kontrol.
 settings-mini-cover-bg = Latar sampul
-settings-mini-cover-bg-desc = Sampul lagu mengisi kartu mini player, diredupkan di belakang lirik dan kontrol.
 settings-mini-cover-blur = Indeks blur sampul
 settings-mini-cover-opacity = Opasitas sampul
 settings-mini-pill-opacity = Opasitas pil
@@ -417,7 +312,6 @@ settings-hidden-home-show = Tampilkan
 
 settings-window = Jendela
 settings-open-on = Halaman awal
-settings-open-on-desc = Halaman awal saat aplikasi dibuka. Tab di Koleksi butuh kamu masuk dulu, kecuali Unduhan; kalau belum masuk, aplikasi dibuka di Beranda.
 settings-home = Beranda
 settings-close-to-tray-desc-linux = Menyimpan ikon di tray. Mengklik × menyembunyikan jendela ke tray dan musik tetap diputar. Klik ikon untuk menampilkan atau menyembunyikan jendela, atau gunakan menunya untuk menampilkan, menyembunyikan, atau keluar. Di beberapa desktop seperti GNOME, klik membuka menu. Mengklik lagu pada kontrol media sistem juga menampilkan jendela kembali, dan Ctrl+Q keluar.
 settings-close-to-tray-desc = Menyimpan ikon di tray. Mengklik × menyembunyikan jendela ke tray dan musik tetap diputar. Klik ikon untuk menampilkan atau menyembunyikan jendela, atau klik kanan untuk menyembunyikan, menampilkan, atau keluar.
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = Aplikasi menggambar pakai renderer baru mulai d
 settings-disable-rtss = Nonaktifkan overlay RTSS
 settings-disable-rtss-desc = Minta RivaTuner Statistics Server untuk tidak menampilkan overlay FPS dan perangkat keras di atas jendela ini.
 settings-settings-file = File pengaturan
-settings-settings-file-desc = Simpan preferensi Anda ke file, atau bawa masuk dari file, misalnya di komputer lain. Proses masuk dan akun Anda tidak ada di dalamnya, begitu juga jendela, perangkat audio, dan folder unduhan komputer ini. Mengimpor memulai ulang aplikasi.
 settings-export-settings = Ekspor…
 settings-import-settings = Impor…
 settings-export-settings-title = Ekspor pengaturan
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = Pengaturan overlay RTSS berlaku mulai pemulaian ber
 
 ## Downloads
 
-settings-downloads = Unduhan
-settings-downloads-note = Unduh lagu dari menunya, atau satu album dan playlist utuh dari halamannya. Disimpan dengan kualitas terbaik yang didapat akunmu, lengkap dengan sampul, dan diputar dari file-nya, bahkan tanpa internet.
-settings-download-folder = Folder unduhan
 settings-change = Ubah
 settings-open = Buka
-settings-download-liked = Unduh lagu yang disukai
-settings-download-liked-desc = Lagu yang kamu suka langsung diunduh. Saat ini dinyalakan, dan setiap aplikasi dibuka, lagu suka yang belum terunduh ikut diunduh. Hanya kalau sudah masuk; sekitar 4 MB per lagu.
-settings-keep-downloaded-playlists = Jaga playlist yang diunduh tetap tersinkron
-settings-keep-downloaded-playlists-desc = Mengunduh playlist juga menyalakan Tetap terunduh, jadi lagu yang ditambahkan kemudian juga diunduh. Hanya jika sudah masuk.
-settings-kept-cleanup = Hapus lagu yang keluar dari playlist yang tetap terunduh
-settings-kept-cleanup-desc = Menghapus file lagu saat lagu itu keluar dari playlist yang tetap terunduh, atau batal disukai saat Unduh lagu yang disukai aktif. Lagu yang Anda unduh sendiri atau yang ada di playlist tetap terunduh lain tetap ada, begitu juga lagu yang diunduh sebelum ini dinyalakan.
-settings-folder-per-list = Taruh album dan playlist di foldernya sendiri
-settings-folder-per-list-desc = Kalau kamu mengunduh album atau playlist dari halaman atau menunya, lagunya disimpan di folder yang dinamai sesuai album atau playlist itu. Lagu yang sudah diunduh sebelumnya tetap di tempatnya.
-settings-folder-per-artist = Taruh album di folder artisnya
-settings-folder-per-artist-desc = Dengan pengaturan di atas aktif, folder album masuk ke dalam folder yang dinamai sesuai artisnya. Album tanpa satu artis di setiap lagu, dan playlist, tetap di folder unduhan. Album yang sudah diunduh tetap di tempatnya.
-settings-file-lyrics = Lirik di file
-settings-file-lyrics-desc = Lagu yang diunduh membawa lirik yang kamu lihat untuk lagu itu, untuk pemutar musik lain. Lirik tersinkron disimpan sebagai LRC.
-settings-file-lyrics-synced = Tersinkron
-settings-file-lyrics-plain = Teks saja
-settings-file-lyrics-off = Tidak ada
-settings-file-format = Format file
-settings-file-format-desc = Untuk lagu yang diunduh mulai sekarang. AAC bisa diputar hampir di mana saja. Opus terdengar sedikit lebih baik dengan ukuran yang sama, tetapi beberapa pemutar dan perangkat tidak bisa memutarnya.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (dikonversi)
-settings-file-format-mp3-desc = Untuk lagu yang diunduh mulai sekarang. MP3 dapat diputar di setiap pemutar dan perangkat, tetapi dikonversi dari stream YouTube, jadi suaranya sedikit lebih buruk daripada AAC atau Opus dan filenya lebih besar.
-settings-no-opus = Jika lagu tidak punya Opus
-settings-no-opus-desc = Beberapa lagu hanya ada dalam AAC.
-settings-no-opus-aac = Simpan sebagai AAC
-settings-no-opus-skip = Lewati
 
 ## Network
 
 settings-network = Jaringan
-settings-backup-stream = Stream cadangan saat lagu berhenti
-settings-backup-stream-desc = Saat sudah masuk, kalau YouTube menghentikan lagu karena cek bot (bisa terjadi kalau pakai VPN), lagu diputar dari stream bawaan videonya. Pakai lebih banyak data.
-settings-backup-stream-prompt-title = Pemutaran berhenti
-settings-backup-stream-prompt-body = YouTube menghentikan lagu ini karena cek bot, yang bisa terjadi kalau pakai VPN. Stream cadangan bisa memutarnya sebagai gantinya. Stream ini bawaan videonya, jadi pakai lebih banyak data.
-settings-backup-stream-prompt-enable = Aktifkan dan coba lagi
-settings-backup-stream-prompt-settings = Pengaturan
-settings-backup-stream-prompt-dismiss = Nanti saja
 settings-proxy = Proxy
 settings-proxy-use-system = Pakai pengaturan Windows
 settings-proxy-use-system-system = Pakai pengaturan sistem
 settings-proxy-off = Tanpa proxy
-settings-proxy-desc = Kirim semua yang diambil Aeri lewat proxy: lagu, lirik, dan proses masuk.
 settings-proxy-windows-uses = Windows dikonfigurasi untuk menggunakan { $proxy }.
 settings-proxy-windows-none = Windows tidak dikonfigurasi menggunakan proxy, sehingga Aeri terhubung langsung.
 settings-proxy-environment-sets = Environment mengatur { $proxy }.
@@ -547,7 +404,7 @@ settings-measuring = Lagi ngukur…
 settings-cache = Cache
 settings-clear-cache = Bersihkan cache
 settings-audio-cache = Simpan lagu yang diputar di disk
-settings-audio-cache-desc = Lagu yang Anda putar disimpan di cache, jadi memutarnya lagi tidak mengunduhnya lagi. Unduhan tetap didahulukan. Jika dimatikan, lagu yang tersimpan tetap ada sampai Anda membersihkan cache.
+settings-audio-cache-desc = Lagu yang Anda putar disimpan di cache, jadi memutarnya lagi tidak mengunduhnya lagi. Jika dimatikan, lagu yang tersimpan tetap ada sampai Anda membersihkan cache.
 settings-audio-cache-limit = Ruang untuk lagu yang diputar
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } dari { $limit } terpakai
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = Pintasan keyboard lain di aplikasi
 settings-search = Cari
 settings-shortcut-find-in-list = Cari di daftar lagu
 settings-shift = Shift
-settings-lyrics-and-now-playing = Lirik dan sedang diputar
 settings-shortcut-queue = Tampilkan / sembunyikan antrean
-settings-shortcut-full-screen = Layar penuh di sedang diputar: liriknya, atau video
 settings-shortcut-video-fill = Video layar penuh: penuhi layar, atau sesuaikan dengan layar
 settings-mini-player-on-off = Mini player nyala / mati
 settings-back-forward = Mundur / maju
@@ -588,10 +443,6 @@ settings-shortcut-undo = Urungkan apa yang ditawarkan pesan terakhir untuk diuru
 settings-shortcut-quit = Keluar, bahkan saat Tutup ke tray aktif
 settings-esc = Esc
 
-## Updates
-
-settings-download = Unduh
-
 ## About
 
 settings-about-tagline = Klien YouTube Music native yang cepat dan ringan.
@@ -600,7 +451,6 @@ settings-copy-version-tip = Klik ganda untuk menyalin versi
 settings-version-copied = Versi disalin
 settings-log-files = Berkas log
 settings-log-files-desc = aeri.log sesi ini dan aeri.prev.log sesi sebelumnya, untuk dilampirkan ke laporan bug.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou, dan Better Lyrics TTML
 settings-about-themes-credit = Diadaptasi dari toko tema Better Lyrics; tiap kartu mencantumkan pembuatnya
 settings-background = Latar belakang
 settings-about-background-credit = Port dari Kawarp, MIT © Better Lyrics

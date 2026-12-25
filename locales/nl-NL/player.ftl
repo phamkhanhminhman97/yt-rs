@@ -23,35 +23,6 @@ player-related = Gerelateerd
 player-loading-related = Gerelateerd laden…
 player-no-related = Niets gerelateerd voor dit nummer
 player-related-load-failed = Kan gerelateerde muziek niet laden
-player-no-lyrics = Geen songtekst voor dit nummer
-player-video-lyrics = De tekst loopt gelijk met de audio. Schakel over naar Nummer.
-player-loading-lyrics = Songtekst laden…
-player-resume-autoscroll = Automatisch scrollen hervatten
-player-lyrics-unsynced = Deze songtekst loopt niet gelijk
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = Regel kopiëren
-player-copy-lyrics = Songtekst kopiëren
-player-lyric-line-copied = Regel gekopieerd
-player-lyrics-copied = Songtekst gekopieerd
-player-sync-syllable = Per lettergreep gesynchroniseerd
-player-sync-word = Per woord gesynchroniseerd
-player-sync-line = Per regel gesynchroniseerd
-player-sync-none = Niet gesynchroniseerd
-player-lyrics-source = Songtekstbron
-player-only-lyrics-source = Songtekstbron · slechts één gevonden
-player-lyrics-source-name = Songtekstbron: { $name }
-player-lyrics-original-retimed = Getimed vanaf het origineel
-player-lyrics-from-unison = Songtekst van Unison
-player-lyrics-submitted-by = ingediend door { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = Geschreven door { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = Geschreven door { $names } en { $last }
-player-timing = Timing
-player-lyrics-later = Songtekst later (+0,1 s)
-player-lyrics-earlier = Songtekst eerder (−0,1 s)
-player-timing-reset = Timing van dit nummer. Dubbelklik om te herstellen.
-player-translation-language = Vertaling · { $language }
 player-nothing-playing = Er speelt niets
 player-full-window = Volledig venster
 player-more = Meer
@@ -62,7 +33,6 @@ player-pitch-semitones = { $count ->
     [one] { $pitch } halve toon
    *[other] { $pitch } halve tonen
 }
-player-reverb-amount = Galm { $percent }%
 player-playing-playlist = Speelt uit de afspeellijst
 player-playing-album = Speelt uit het album
 player-playing-artist = Speelt van de artiestenpagina
@@ -86,5 +56,3 @@ player-sleep-timer = Slaaptimer
 player-sleep-off = Uit
 player-sleep-minutes = { $minutes } min
 player-sleep-song-end = Einde van het nummer
-player-search-lyrics = Songtekst zoeken…
-player-reset-lyrics = Terug naar automatische songtekst

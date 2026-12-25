@@ -312,10 +312,6 @@ impl App {
         if self.theme_id == id {
             self.set_theme(preset::DEFAULT_ID);
         }
-        // Its lyrics too: left saved, one the app came with would be fetched again.
-        if self.lyric_prefs.look.as_deref() == Some(id) {
-            self.lyric_prefs.look = None;
-        }
         self.toast(crate::tr!("themes-removed", name = name));
     }
 

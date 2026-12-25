@@ -40,14 +40,6 @@ status-like-success = Поставлено лайков: { $count }
 status-like-refused = YouTube Music не принял изменение. Повторите попытку позже.
 status-refused-count = Отклонено YouTube Music: { $count }
 status-removed-liked = Убрано из понравившихся
-status-download-batch = Скачивание треков: { $count }
-status-download-collection = Скачивание из «{ $title }»: { $count }
-status-download-stopped = Скачивание{ $name } остановлено. Сохранено: { $songs }
-status-download-already = Уже скачано
-status-download-name-already = «{ $title }» уже скачано
-status-download-done = Скачано{ $name }: { $songs }
-status-download-already-count = Уже было: { $count }
-status-download-fail-count = Не удалось скачать: { $count } ({ $details })
 status-play-premium = Для «{ $title }» нужен YouTube Music Premium
 status-play-sign-in = Войдите, чтобы воспроизвести «{ $title }»
 status-age-restricted = действует ограничение по возрасту
@@ -83,15 +75,6 @@ status-monthly-audience = { $count ->
     [many] { $shown } слушателей в месяц
    *[other] { $shown } слушателя в месяц
     }
-status-download-quoted-title = «{ $title }»
-status-kept-downloaded = Оставлять скачанным: треки, добавленные в этот плейлист, тоже скачиваются
-status-not-kept-downloaded = Больше не оставляется скачанным. Уже скачанные треки остаются
-status-kept-cleaned-up = { $count ->
-    [one] Удалён 1 трек, который ушёл из сохранённого плейлиста
-    [few] Удалены { $count } трека, которые ушли из сохранённых плейлистов
-    [many] Удалено { $count } треков, которые ушли из сохранённых плейлистов
-   *[other] Удалено { $count } трека, которые ушли из сохранённых плейлистов
-    }
 status-resumed-at = Продолжаем с места, где вы остановились, с { $time }
 status-settings-exported = Настройки экспортированы
 status-settings-export-failed = Не удалось экспортировать настройки: { $error }
@@ -101,12 +84,3 @@ status-settings-from-newer-app = Эти настройки из более но�
 status-settings-file-empty = В этом файле настроек нет настроек. Ничего не изменено.
 status-settings-file-unreadable = Не удалось прочитать этот файл. Ничего не изменено.
 status-settings-bad-value = В этом файле настроек есть значение, которое приложение не может использовать для «{ $setting }». Ничего не изменено.
-
-status-downloads-moved = Музыка теперь в папке Aeri
-status-downloads-moved-but = { $count ->
-    [one] Не удалось переместить { $count } файл: он остался в старой папке
-    [few] Не удалось переместить { $count } файла: они остались в старой папке
-    [many] Не удалось переместить { $count } файлов: они остались в старой папке
-   *[other] Не удалось переместить { $count } файла: они остались в старой папке
-}
-status-downloads-not-moved = Не удалось переместить музыку. Она осталась в старой папке.

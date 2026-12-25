@@ -38,14 +38,6 @@ status-like-success = Likes gesetzt: { $count }
 status-like-refused = YouTube Music hat die Änderung nicht übernommen. Versuche es später erneut.
 status-refused-count = Von YouTube Music abgelehnt: { $count }
 status-removed-liked = Aus gelikten Titeln entfernt
-status-download-batch = Lade Titel herunter: { $count }
-status-download-collection = Download aus „{ $title }“: { $count }
-status-download-stopped = Download{ $name } gestoppt. Gespeichert: { $songs }
-status-download-already = Bereits heruntergeladen
-status-download-name-already = „{ $title }“ ist bereits heruntergeladen
-status-download-done = Heruntergeladen{ $name }: { $songs }
-status-download-already-count = { $count } bereits vorhanden
-status-download-fail-count = { $count } konnten nicht heruntergeladen werden ({ $details })
 status-play-premium = „{ $title }“ erfordert YouTube Music Premium
 status-play-sign-in = Melde dich an, um „{ $title }“ abzuspielen
 status-age-restricted = altersbeschränkt
@@ -68,13 +60,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } monatlicher Hörer
    *[other] { $shown } monatliche Hörer
     }
-status-download-quoted-title = „{ $title }“
-status-kept-downloaded = Heruntergeladen behalten: Titel, die zu dieser Playlist kommen, werden auch heruntergeladen
-status-not-kept-downloaded = Wird nicht mehr heruntergeladen behalten. Bereits heruntergeladene Titel bleiben
-status-kept-cleaned-up = { $count ->
-    [one] 1 Titel gelöscht, der eine behaltene Playlist verlassen hat
-   *[other] { $count } Titel gelöscht, die behaltene Playlists verlassen haben
-    }
 status-resumed-at = Es geht weiter, wo du warst, bei { $time }
 status-settings-exported = Einstellungen exportiert
 status-settings-export-failed = Die Einstellungen konnten nicht exportiert werden: { $error }
@@ -84,10 +69,3 @@ status-settings-from-newer-app = Diese Einstellungen stammen von einer neueren V
 status-settings-file-empty = Diese Einstellungsdatei enthält keine Einstellungen. Nichts wurde geändert.
 status-settings-file-unreadable = Diese Datei konnte nicht gelesen werden. Nichts wurde geändert.
 status-settings-bad-value = Diese Einstellungsdatei hat einen Wert, den die App für „{ $setting }“ nicht verwenden kann. Nichts wurde geändert.
-
-status-downloads-moved = Deine Musik liegt jetzt im Aeri-Ordner
-status-downloads-moved-but = { $count ->
-    [one] 1 Datei konnte nicht verschoben werden und liegt weiterhin im alten Ordner
-   *[other] { $count } Dateien konnten nicht verschoben werden und liegen weiterhin im alten Ordner
-}
-status-downloads-not-moved = Deine Musik konnte nicht verschoben werden. Sie liegt weiterhin im alten Ordner.

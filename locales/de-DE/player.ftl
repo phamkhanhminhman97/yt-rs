@@ -23,35 +23,6 @@ player-related = Ähnliche Titel
 player-loading-related = Ähnliche Titel werden geladen…
 player-no-related = Keine ähnlichen Titel für diesen Titel
 player-related-load-failed = Ähnliche Musik konnte nicht geladen werden
-player-no-lyrics = Kein Liedtext für diesen Titel
-player-video-lyrics = Der Liedtext ist auf den Titel abgestimmt. Wechsle zu „Titel“.
-player-loading-lyrics = Liedtext wird geladen…
-player-resume-autoscroll = Automatisch weiterscrollen
-player-lyrics-unsynced = Dieser Liedtext ist nicht synchronisiert
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = Zeile kopieren
-player-copy-lyrics = Liedtext kopieren
-player-lyric-line-copied = Zeile kopiert
-player-lyrics-copied = Liedtext kopiert
-player-sync-syllable = Silbensynchron
-player-sync-word = Wortsynchron
-player-sync-line = Zeilensynchron
-player-sync-none = Nicht synchronisiert
-player-lyrics-source = Liedtextquelle
-player-only-lyrics-source = Liedtextquelle · nur eine gefunden
-player-lyrics-source-name = Liedtextquelle: { $name }
-player-lyrics-original-retimed = Zeitlich an das Original angepasst
-player-lyrics-from-unison = Liedtext von Unison
-player-lyrics-submitted-by = eingereicht von { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = Geschrieben von { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = Geschrieben von { $names } & { $last }
-player-timing = Timing
-player-lyrics-later = Liedtext verzögern (+0,1 s)
-player-lyrics-earlier = Liedtext vorziehen (−0,1 s)
-player-timing-reset = Zeitversatz für diesen Liedtext. Doppelklick setzt ihn zurück.
-player-translation-language = Übersetzung · { $language }
 player-nothing-playing = Keine Wiedergabe
 player-full-window = Vollständiges Fenster
 player-more = Mehr
@@ -62,7 +33,6 @@ player-pitch-semitones = { $count ->
     [one] { $pitch } Halbton
    *[other] { $pitch } Halbtöne
 }
-player-reverb-amount = Hall { $percent }%
 player-playing-playlist = Wiedergabe aus der Playlist
 player-playing-album = Wiedergabe aus dem Album
 player-playing-artist = Wiedergabe vom Interpreten
@@ -86,5 +56,3 @@ player-sleep-timer = Sleep-Timer
 player-sleep-off = Aus
 player-sleep-minutes = { $minutes } Min.
 player-sleep-song-end = Ende des Songs
-player-search-lyrics = Liedtext suchen…
-player-reset-lyrics = Auf automatischen Liedtext zurücksetzen

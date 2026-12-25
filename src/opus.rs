@@ -1,5 +1,5 @@
 //! Opus in WebM (YouTube's itag 251, about 130-160 kbps against AAC's 128), or in Ogg
-//! (a song downloaded as .opus): Symphonia reads the container and `rusty-opus` (pure
+//! (some podcasts): Symphonia reads the container and `rusty-opus` (pure
 //! Rust) decodes the packets. rodio's own decoder only knows Symphonia's codecs, and
 //! Symphonia has no Opus.
 
@@ -340,79 +340,10 @@ fn discard_padding_frames(tail: &[u8], last_packet: &[u8]) -> usize {
     0
 }
 
-/// YouTube's WebM Opus as an Ogg Opus file (RFC 7845) holding the same packets, which
-/// other players and tag editors take as .opus. Granule positions count the samples
-/// through each page, pre-skip included, and the last page's leaves out the end's
-/// `DiscardPadding`, so the song still ends where it does. The tags packet is empty:
-/// the tags are written after.
-pub fn webm_to_ogg(webm: &[u8]) -> anyhow::Result<Vec<u8>> {
-    use ogg::writing::{PacketWriteEndInfo, PacketWriter};
-    let mss = MediaSourceStream::new(Box::new(std::io::Cursor::new(webm.to_vec())), Default::default());
-    let mut format = MkvReader::try_new(mss, &FormatOptions::default())?;
-    let track = format.tracks().iter().find(|t| t.codec_params.codec == CODEC_TYPE_OPUS).ok_or_else(|| anyhow::anyhow!("no Opus track"))?;
-    let (track, head) = (track.id, track.codec_params.extra_data.clone().unwrap_or_default());
-    anyhow::ensure!(head.len() >= 19 && head.starts_with(b"OpusHead"), "no Opus header");
-    let mut packets = Vec::new();
-    loop {
-        match format.next_packet() {
-            Ok(p) if p.track_id() == track => packets.push(p.data),
-            Ok(_) => {}
-            Err(symphonia::core::errors::Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
-            Err(e) => return Err(e.into()),
-        }
-    }
-    let last = packets.last().ok_or_else(|| anyhow::anyhow!("no audio"))?;
-    // Within the last packet, so the last granule doesn't go back past the page before.
-    let trim = (discard_padding_frames(&webm[webm.len().saturating_sub(TAIL_BYTES)..], last) as u64).min(packet_frames(last));
-    // One stream in the file: any serial number will do.
-    const SERIAL: u32 = 0x7974_6d72;
-    let mut w = PacketWriter::new(Vec::with_capacity(webm.len()));
-    w.write_packet(head.into_vec(), SERIAL, PacketWriteEndInfo::EndPage, 0)?;
-    let vendor = b"Aeri";
-    let tags = [&b"OpusTags"[..], &(vendor.len() as u32).to_le_bytes(), vendor, &0u32.to_le_bytes()].concat();
-    w.write_packet(tags, SERIAL, PacketWriteEndInfo::EndPage, 0)?;
-    let (n, mut granule) = (packets.len(), 0u64);
-    for (i, p) in packets.into_iter().enumerate() {
-        granule += packet_frames(&p);
-        // A page each half second (25 packets of 20 ms), about 16 KB at 256 kbps: for
-        // seeking, and so the end trim's read. Symphonia takes it from the last two pages,
-        // which it looks for in the last 64 KB.
-        let (end, at) = match i + 1 {
-            k if k == n => (PacketWriteEndInfo::EndStream, granule.saturating_sub(trim)),
-            k if k % 25 == 0 => (PacketWriteEndInfo::EndPage, granule),
-            _ => (PacketWriteEndInfo::NormalPacket, granule),
-        };
-        w.write_packet(p.into_vec(), SERIAL, end, at)?;
-    }
-    Ok(w.into_inner())
-}
-
-/// How many 48 kHz samples (per channel) an Opus packet holds, from its TOC byte
-/// (RFC 6716 §3.1).
-fn packet_frames(packet: &[u8]) -> u64 {
-    let Some(&toc) = packet.first() else { return 0 };
-    let config = (toc >> 3) as usize;
-    let frame = match config {
-        0..=11 => [480, 960, 1920, 2880][config % 4],
-        12..=15 => [480, 960][config % 2],
-        _ => [120, 240, 480, 960][config % 4],
-    };
-    let frames = match toc & 3 {
-        0 => 1,
-        1 | 2 => 2,
-        _ => packet.get(1).map_or(0, |b| b & 0x3f) as u64,
-    };
-    frame * frames
-}
-
 #[cfg(test)]
 mod tests {
     use super::discard_padding_frames;
     use std::time::{Duration, Instant};
-
-    use symphonia::core::formats::{FormatOptions, FormatReader};
-    use symphonia::core::io::MediaSourceStream;
-    use symphonia::default::formats::MkvReader;
 
     use rodio::Source;
 
@@ -453,6 +384,9 @@ mod tests {
     /// pre-skip, 51 packets of 20 ms and a `DiscardPadding` of 168 samples on the last,
     /// as YouTube's streams have.
     const WEBM: &[u8] = include_bytes!("testdata/opus.webm");
+    /// The same packets in an Ogg (`ffmpeg -c copy`, each page its packet
+    /// with the granule counting the samples through it).
+    const OGG: &[u8] = include_bytes!("testdata/opus.ogg");
     /// What ffmpeg decodes from it (per channel).
     const FRAMES: usize = 48_480;
 
@@ -461,48 +395,13 @@ mod tests {
     }
 
     #[test]
-    fn packet_frames_reads_the_toc() {
-        assert_eq!(super::packet_frames(&[0xFC]), 960, "CELT 20 ms, one frame");
-        assert_eq!(super::packet_frames(&[0xFD]), 1920, "two frames");
-        assert_eq!(super::packet_frames(&[0x1B, 0x83]), 3 * 2880, "SILK 60 ms, code 3 with 3 frames");
-        assert_eq!(super::packet_frames(&[0x60]), 480, "hybrid 10 ms");
-        assert_eq!(super::packet_frames(&[]), 0);
-    }
-
-    #[test]
-    fn webm_becomes_ogg_opus_with_the_same_packets_and_length() {
-        let ogg = super::webm_to_ogg(WEBM).unwrap();
-        let mut r = ogg::reading::PacketReader::new(std::io::Cursor::new(&ogg));
-        let head = r.read_packet_expected().unwrap();
-        assert!(head.data.starts_with(b"OpusHead") && head.last_in_page() && head.absgp_page() == 0);
-        let tags = r.read_packet_expected().unwrap();
-        assert!(tags.data.starts_with(b"OpusTags") && tags.last_in_page() && tags.absgp_page() == 0);
-        let mut audio = Vec::new();
-        let mut last = None;
-        while let Some(p) = r.read_packet().unwrap() {
-            if p.last_in_page() && !p.last_in_stream() {
-                assert_eq!(p.absgp_page(), 960 * audio.len() as u64 + 960, "a page's granule counts the samples through it");
-            }
-            last = Some((p.absgp_page(), p.last_in_stream()));
-            audio.push(p.data);
-        }
-        assert_eq!(audio.len(), 51);
-        assert_eq!(last, Some((312 + FRAMES as u64, true)), "the last granule leaves out the end's padding");
-
-        let mss = MediaSourceStream::new(Box::new(std::io::Cursor::new(WEBM.to_vec())), Default::default());
-        let mut webm = MkvReader::try_new(mss, &FormatOptions::default()).unwrap();
-        let from: Vec<Box<[u8]>> = std::iter::from_fn(|| webm.next_packet().ok().map(|p| p.data)).collect();
-        assert!(from.iter().map(|p| &p[..]).eq(audio.iter().map(|p| &p[..])), "the packets are copied as they are");
-    }
-
-    #[test]
     fn ogg_opus_plays_as_the_webm_did() {
         let webm = decode(WEBM.to_vec());
         assert_eq!(webm.len(), FRAMES * 2);
-        let ogg = decode(super::webm_to_ogg(WEBM).unwrap());
+        let ogg = decode(OGG.to_vec());
         assert_eq!(ogg, webm, "same samples, pre-skip and end trimmed the same");
 
-        let mut d = crate::stream::decoder(crate::stream::Shared::from_bytes(super::webm_to_ogg(WEBM).unwrap(), 1_010, None), true).unwrap();
+        let mut d = crate::stream::decoder(crate::stream::Shared::from_bytes(OGG.to_vec(), 1_010, None), true).unwrap();
         d.try_seek(Duration::from_millis(500)).unwrap();
         let left = d.count() / 2;
         assert!((left as i64 - 24_480).abs() < 960, "a seek lands at 0.5 s: {left} frames left");
@@ -518,7 +417,7 @@ mod tests {
     /// at the start, inside the first 80 ms (pre-skip and preroll), mid-song and near the end.
     #[test]
     fn seek_lands_on_the_sample() {
-        for (name, file) in [("webm", CHIRP.to_vec()), ("ogg", super::webm_to_ogg(CHIRP).unwrap())] {
+        for (name, file) in [("webm", CHIRP.to_vec()), ("ogg", include_bytes!("testdata/opus-chirp.ogg").to_vec())] {
             let full = crate::stream::decoder(crate::stream::Shared::from_bytes(file.clone(), 2_010, None), true).unwrap().collect::<Vec<f32>>();
             let frames = full.len() / 2;
             for ms in [0u64, 3, 50, 81, 500, 1_013, 1_337, 1_850] {

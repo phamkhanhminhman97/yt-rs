@@ -23,35 +23,6 @@ player-related = Relacionado
 player-loading-related = Cargando contenido relacionado…
 player-no-related = No hay contenido relacionado para esta canción
 player-related-load-failed = No se pudo cargar la música relacionada
-player-no-lyrics = No hay letra para esta canción
-player-video-lyrics = La letra está sincronizada con el audio. Cambia a Canción.
-player-loading-lyrics = Cargando la letra…
-player-resume-autoscroll = Reanudar el desplazamiento automático
-player-lyrics-unsynced = La letra no está sincronizada
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = Copiar verso
-player-copy-lyrics = Copiar letra
-player-lyric-line-copied = Verso copiado
-player-lyrics-copied = Letra copiada
-player-sync-syllable = Sincronizado por sílaba
-player-sync-word = Sincronizado por palabra
-player-sync-line = Sincronizado por verso
-player-sync-none = Sin sincronizar
-player-lyrics-source = Fuente de letras
-player-only-lyrics-source = Fuente de letras · solo una disponible
-player-lyrics-source-name = Fuente de letras: { $name }
-player-lyrics-original-retimed = Sincronizada a partir de la original
-player-lyrics-from-unison = Letras de Unison
-player-lyrics-submitted-by = enviadas por { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = Escrita por { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = Escrita por { $names } y { $last }
-player-timing = Sincronización
-player-lyrics-later = Retrasar letra (+0,1 s)
-player-lyrics-earlier = Adelantar letra (−0,1 s)
-player-timing-reset = Desfase de la letra. Haz doble clic para restablecerlo.
-player-translation-language = Traducción · { $language }
 player-nothing-playing = No se está reproduciendo nada
 player-full-window = Ventana completa
 player-more = Más
@@ -62,7 +33,6 @@ player-pitch-semitones = { $count ->
     [one] { $pitch } semitono
    *[other] { $pitch } semitonos
 }
-player-reverb-amount = Reverberación { $percent }%
 player-playing-playlist = Reproduciendo desde la lista
 player-playing-album = Reproduciendo desde el álbum
 player-playing-artist = Reproduciendo desde la página del artista
@@ -86,5 +56,3 @@ player-sleep-timer = Temporizador de reposo
 player-sleep-off = Desactivado
 player-sleep-minutes = { $minutes } min
 player-sleep-song-end = Final de la canción
-player-search-lyrics = Buscar letras…
-player-reset-lyrics = Volver a las letras automáticas

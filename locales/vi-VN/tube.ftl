@@ -1,4 +1,3 @@
-### YouTube's own pages (yt-rs): the feed, subscriptions, a search, a channel, a playlist
 ### and the watch page.
 
 tube-nav-home = YouTube

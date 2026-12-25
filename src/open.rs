@@ -1,4 +1,4 @@
-//! Linux: open a link or a file with the desktop's opener, in the session the user is
+//! Open a folder in the file manager. And on Linux: open a link or a file with the desktop's opener, in the session the user is
 //! really in. With Close to tray or "Keep on top on Wayland" the whole process is switched
 //! to X11 (`settle_window_system`), and a child would inherit that: a Flatpak browser
 //! started that way finds no display and can't start. The children get the environment
@@ -8,6 +8,21 @@
 
 use std::ffi::{OsStr, OsString};
 use std::process::Command;
+
+/// Open a folder in the file manager.
+pub fn dir(dir: &std::path::Path) {
+    // Quoted: unquoted, explorer reads a comma in it as the end of the folder.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let dir: std::path::PathBuf = dir.components().collect();
+        let _ = Command::new("explorer").raw_arg(format!("\"{}\"", dir.display())).spawn();
+    }
+    #[cfg(target_os = "macos")]
+    let _ = Command::new("open").arg(dir).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = url(dir);
+}
 
 /// Where `settle_window_system` keeps the display it took the process off.
 pub const WAYLAND_DISPLAY: &str = "YTM_WAYLAND_DISPLAY";

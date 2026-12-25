@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = التشغيل
-settings-lyrics = الكلمات
 settings-appearance = المظهر
 settings-account = الحساب
 settings-general = عام
@@ -26,7 +18,6 @@ settings-section-text = النص والحجم
 settings-section-layout = التخطيط
 settings-section-motion = الحركة
 settings-section-between-songs = بين الأغاني
-settings-section-translation = الترجمة والكتابة بالحروف اللاتينية
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = نتائج البحث
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = تحت قوائم تشغيلك، تظهر �
 settings-show-podcasts = إظهار البودكاست
 settings-show-podcasts-desc = برامج وحلقات البودكاست: مرشّح البودكاست في الصفحة الرئيسية وفي نتائج البحث، والحلقات أو البرامج التي حفظتها في مكتبتك.
 settings-show-comments = إظهار التعليقات
-settings-show-comments-desc = تبويب التعليقات في قيد التشغيل الآن بجانب التالي والكلمات: رأي الناس في الأغنية، سواء الأهم أو الأحدث، مع الردود. وعند تسجيل الدخول، يمكنك التعليق والرد والإعجاب أيضًا.
 settings-use-youtubes-restricted-mode = استخدام الوضع المقيّد في YouTube
 settings-use-youtubes-restricted-mode-desc = أكثر صرامةً: يستبعد YouTube أيضًا أي محتوى آخر يراه غير مناسب للصغار، وليس الأغاني الصريحة فقط. يُطبَّق على الصفحات التي يتم تحميلها من الآن فصاعدًا.
 
@@ -163,52 +153,22 @@ settings-balance = التوازن
 settings-balance-desc = توجيه الصوت نحو الأذن اليسرى أو اليمنى. ويبقى المستوى الإجمالي كما هو: يعلو صوت الجانب الذي يتجه إليه بينما ينخفض الجانب الآخر.
 settings-centre = الوسط
 
-## Equalizer
-
-settings-equalizer = المعادل الصوتي
-settings-equalizer-desc = تشكيل الصوت من الجهير العميق إلى التريبل.
-settings-preset = إعداد مسبق
 settings-custom = مخصّص
-settings-equalizer-preset = إعداد المعادل الصوتي المسبق
-# The equalizer's presets.
-settings-eq-flat = متوازن
-settings-eq-bass-boost = تعزيز الجهير
-settings-eq-treble-boost = تعزيز الحاد
-settings-eq-vocal = صوتي
-settings-eq-rock = روك
-settings-eq-pop = بوب
-settings-eq-electronic = إلكتروني
-settings-eq-acoustic = أكوستيك
-settings-eq-classical = كلاسيكي
-settings-eq-late-night = ساعات متأخرة
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = المعادل الصوتي نطاقات ترددات جهير متوسط تريبل
-settings-prevent-clipping = منع التشويش
-settings-prevent-clipping-desc = خفض مستوى الصوت بمقدار الرفع في النطاقات نفسها، لتقليل احتمالية حدوث فرقعة في الأغاني ذات الصوت المرتفع.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = السرعة والتأثيرات
-settings-playback-speed-desc = شغّل الأغاني بشكل أسرع أو أبطأ، أو بطبقة صوت أخرى أو مع صدى، أيضاً من زر في شريط المشغّل. تبقى الكلمات متزامنة. يعود إلى الوضع العادي كل مرة يبدأ فيها Aeri.
 settings-speed = السرعة
 settings-keep-pitch = الحفاظ على طبقة الصوت
 settings-keep-pitch-desc = أسرع أو أبطأ دون أن يصبح الصوت أعلى أو أخفض طبقةً. عند إيقافه، تتغير الطبقة مع السرعة، مثل الأسطوانة.
 settings-transpose = تغيير الطبقة
 settings-transpose-desc = أعلى أو أخفض بأنصاف درجات، بنفس السرعة. 12 يساوي أوكتافاً.
-settings-reverb = الصدى
-settings-reverb-desc = تبدو الأغاني كما لو كانت تُشغَّل في غرفة أو قاعة. تسمعه أنت فقط: لا يُضاف إلى التنزيلات.
-settings-reverb-room-size = حجم الغرفة
-settings-reverb-room = غرفة
-settings-reverb-hall = قاعة
-settings-reverb-big-hall = قاعة كبيرة
 ## Music videos
 
 settings-music-videos = مقاطع الفيديو الموسيقية
 settings-songs-not-videos = تشغيل الأغاني بدلًا من مقاطع الفيديو الموسيقية
 settings-songs-not-videos-desc = يُشغَّل الفيديو الموسيقي الرسمي كأغنية (تسجيل الألبوم) عندما يتوفر لدى YouTube Music: دون مقدمات أو مشاهد تمثيلية أو تعديلات خاصة بالفيديو. وتظل القوائم تعرض ما تحتويه.
 settings-show-music-videos = عرض مقاطع الفيديو الموسيقية
-settings-show-music-videos-desc = تُشغَّل مقاطع الفيديو الموسيقية كفيديو متحرك بصوتها الخاص ودون كلمات. وعند إيقاف هذا الخيار وتشغيل الأغاني بدلًا منها، لا يظهر مفتاح التبديل بين أغنية وفيديو في شاشة قيد التشغيل الآن للأغاني، بينما تحتفظ به مقاطع الفيديو الموسيقية.
 settings-video-quality = جودة الفيديو
 settings-video-quality-desc = تُشغَّل مقاطع الفيديو الموسيقية بهذه الدقة، أو بأقرب دقة أقل متوفرة للفيديو. تتطلب دقة 1080p نحو ثلاثة أضعاف الجهد مقارنة بدقة 720p، وهو ما قد تعجز عنه الحواسيب البطيئة.
 settings-ambient-light = الإضاءة المحيطية
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = صور مصغّرة عريضة في الصفح
 settings-widescreen-home-videos-desc = إظهار الفيديوهات الموسيقية في الصفحة الرئيسية بنسبة 16:9 بدل قصّها إلى مربعات.
 settings-skip-non-music-parts = تخطّي الأجزاء غير الموسيقية
 settings-skip-non-music-parts-desc = القفز فوق الحديث والمشاهد التمثيلية وفواصل الرعاة في مقاطع الفيديو الموسيقية، وفق ما حدّده مجتمع SponsorBlock. ولا تحتوي أغاني الألبومات على أيٍّ منها.
-
-## Lyrics
-
-settings-romanization = الكتابة بالحروف اللاتينية
-settings-romanization-desc = اليابانية والكورية والصينية والسيريلية وغيرها من النصوص بالحروف اللاتينية. تكون متزامنة مع الكلمات عندما يوفر المصدر ذلك.
-settings-roman-only = الكلمات بالحروف اللاتينية فقط
-settings-roman-only-desc = إظهار الكتابة بالحروف اللاتينية بدل كل سطر. الإبقاء على الأصل حيث لا تتوفر كتابة لاتينية.
-settings-translation = الترجمة
-settings-translation-desc = تُترجم بواسطة Unison، أو Google عندما يتعذّر ذلك. وتُستخدم الترجمة المرفقة مع الكلمات إن وُجدت.
-settings-translate-into = الترجمة إلى
-settings-skip-translation = عدم ترجمة هذه اللغات
-settings-skip-translation-desc = الإبقاء على الكلمات الأصلية عندما يحدّد المصدر إحدى هذه اللغات. تبقى الكتابة بالحروف اللاتينية تعمل.
-settings-lyrics-look = نمط كلمات الأغنية
-settings-lyrics-look-desc = كلمات من سمة أخرى، مثل Spicy، بينما يبقى باقي التطبيق على سمتك.
-settings-text-size = حجم النص
-settings-text-size-desc = يجعل الكلمات أكبر أو أصغر. يعمل فوق الحجم الخاص بالسمة نفسها.
-settings-larger = أكبر
-settings-smaller = أصغر
-settings-line-weight = سُمك الخط
-settings-line-weight-desc = مدى سماكة الكلمات، بدل سُمك السمة نفسها.
-settings-theme-default = افتراضي السمة
-settings-lyrics-font = خط الكلمات
-settings-lyrics-font-desc = لأسطر الكلمات فقط. تبقى الكتابة بالحروف اللاتينية والترجمة بخط التطبيق.
-settings-lyrics-font-app = خط التطبيق
-settings-weight-light = خفيف
-settings-weight-regular = عادي
-settings-weight-medium = متوسط
-settings-weight-semibold = شبه عريض
-settings-weight-bold = عريض
-settings-weight-extra-bold = عريض جدًا
-settings-translation-size = حجم الترجمة
-settings-translation-size-desc = يكبّر أو يصغّر الأسطر المترجمة والمنقولة بالحروف اللاتينية بجانب الكلمات. ‎100% هي قيمة السمة.
-settings-quick-line-changes = الانتقال السريع للأسطر
-settings-quick-line-changes-desc = ينتقل السطر التالي إلى موضعه بسرعة على طريقة Better Lyrics. وعند الإيقاف، تحرّك كل سمة أسطرها بوتيرتها الخاصة.
-settings-lyrics-full-frame-rate = الكلمات بمعدل تحديث الشاشة
-settings-lyrics-full-frame-rate-desc = تتحرك الكلمات المتزامنة بأقصى سرعة لتحديث الشاشة، مثل 144 fps على شاشة بتردد 144 Hz، بدلًا من 60. أكثر سلاسة على الشاشات السريعة مقابل جهد أكبر للمعالج والرسوميات.
-
-## Lyrics timing
-
-settings-lyrics-timing = توقيت الكلمات
-settings-timing-offset = إزاحة التوقيت
-settings-timing-offset-desc = إزاحة جميع الكلمات لتظهر متأخرة (+) أو مبكرة (−).
-settings-word-synced-trim = ضبط التزامن بالكلمة
-settings-word-synced-trim-desc = إزاحة إضافية للكلمات المتزامنة حسب المقاطع الصوتية والكلمات.
-settings-line-synced-trim = ضبط التزامن بالسطر
-settings-line-synced-trim-desc = إزاحة إضافية للكلمات المتزامنة حسب السطر.
-settings-later = متأخر
-settings-earlier = مبكر
-
-## Lyrics sources
-
-settings-netease-source-desc = يبحث عن الأغنية في NetEase Cloud Music حسب العنوان والفنان والمدة. قوي في الأغاني الصينية، وغالباً ما يتضمن ترجمة صينية ونطقاً بالحروف اللاتينية.
-settings-lyrics-sources = مصادر الكلمات
-settings-lyrics-sources-note = تُجرَّب بهذا الترتيب. أوقف تفعيل أي مصدر لتخطّيه؛ كما تتيح قائمة ⋯ في قيد التشغيل الآن اختيار مصدر مختلف لأغنية واحدة.
-settings-lower = لأسفل
-settings-higher = لأعلى
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = يجعل غلاف الألبوم خلف ق
 settings-brighter = أكثر سطوعًا
 settings-darker = أكثر عتمة
 settings-animation-speed = سرعة الحركة
-settings-animation-speed-desc = مدى سرعة انتقال الصفحات والقوائم واللوحات وظهورها. تبقى الكلمات متزامنة مع الأغنية. 100% هي سرعة السمة الافتراضية.
+settings-animation-speed-desc = مدى سرعة انتقال الصفحات والقوائم واللوحات وظهورها. 100% هي سرعة السمة الافتراضية.
 settings-smooth-scrolling = تمرير سلس
 settings-smooth-scrolling-desc = تتحرك درجات عجلة الفأرة بانسيابية. عند إيقافه، تنتقل كل درجة فوراً. تعمل لوحات اللمس بالطريقة نفسها في الحالتين.
 settings-rubber-band-scrolling = تمرير مطاطي
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = تتمدد الخلفية مع الإيقا
 settings-visualizer = العارض البصري
 settings-visualizer-desc = أشرطة أسفل قيد التشغيل الآن تتحرك مع الموسيقى، بلون التمييز.
 settings-dim-bright-covers = تعتيم الأغلفة الفاتحة
-settings-dim-bright-covers-desc = يغمّق الخلفية عندما يكون غلاف الألبوم فاتحًا، لتظل الكلمات والعناوين فوقه سهلة القراءة. وتُترك الأغلفة الداكنة كما هي.
 settings-font = الخط
-settings-font-desc = للتطبيق بأكمله والكلمات. يعمل أي خط مثبّت على هذا الجهاز، مثل خط مخصّص للغتك.
 settings-themes = السمات
 settings-zoom = التكبير
 settings-zoom-desc = يجعل كل شيء أكبر أو أصغر. يؤدي الاختصار Ctrl + plus و Ctrl + minus إلى النتيجة نفسها، ويعيد الاختصار Ctrl + 0 الحجم إلى 100%.
@@ -349,16 +251,9 @@ settings-mini-player = المشغّل المصغّر
 settings-auto-mini-player = التبديل إلى المشغّل المصغّر عند فقدان التركيز
 settings-auto-mini-player-desc = عند الانتقال إلى تطبيق آخر، تصبح النافذة المشغّل المصغّر. العودة إلى Aeri تعيد النافذة الكاملة؛ النقر على المشغّل المصغّر يبقيه.
 settings-pill-mini-player = المشغّل المصغّر الكبسولي
-settings-mini-autohide = إخفاء عناصر التحكم تلقائياً
 settings-mini-swipe = السحب إلى زاوية
 settings-mini-swipe-desc = سحب بإصبعين على لوحة اللمس فوق المشغّل المصغّر يرسله إلى زاوية الشاشة، بدل تغيير مستوى الصوت.
-settings-mini-autohide-desc = في وضع الكلمات يختفي الشريط العلوي وعناصر تحكم المشغّل، وتبقى الكلمات فقط. تعود عندما تشير إلى المشغّل المصغّر.
-settings-mini-translation = إظهار ترجمات الكلمات
-settings-mini-translation-desc = عندما تكون الترجمة مفعّلة في الكلمات، أظهر الترجمة تحت كل سطر على البطاقة أو مكانه على الكبسولة.
-settings-mini-pill-extended = إبقاء الكبسولة ممتدة في وضع الكلمات
-settings-mini-pill-extended-desc = يبقى المشغّل المصغّر بعرض المرور عليه بينما تظهر الكلمات، فيتسع السطر. الإشارة إليه ما زالت تُظهر عناصر التحكم.
 settings-mini-cover-bg = خلفية بصورة الغلاف
-settings-mini-cover-bg-desc = غلاف الأغنية يملأ بطاقة المشغّل المصغّر، خافتاً خلف الكلمات وعناصر التحكم.
 settings-mini-cover-blur = مؤشر ضبابية الغلاف
 settings-mini-cover-opacity = شفافية الغلاف
 settings-mini-pill-opacity = شفافية الكبسولة
@@ -420,7 +315,6 @@ settings-hidden-home-show = إظهار
 
 settings-window = النافذة
 settings-open-on = الفتح على
-settings-open-on-desc = الصفحة التي يبدأ بها التطبيق. تتطلب تبويبات المكتبة تسجيل الدخول باستثناء التنزيلات؛ وعند تسجيل الخروج، يُفتح التطبيق على الصفحة الرئيسية.
 settings-home = الصفحة الرئيسية
 settings-close-to-tray-desc-linux = يبقي أيقونة في علبة النظام. النقر على × يخفي النافذة هناك ويستمر تشغيل الموسيقى. انقر الأيقونة لإظهار النافذة أو إخفائها، أو استخدم قائمتها للإظهار أو الإخفاء أو الخروج. في بعض أسطح المكتب مثل GNOME، يفتح النقر القائمة. النقر على الأغنية في عناصر تحكم الوسائط في النظام يعيد النافذة أيضاً، وCtrl+Q يخرج.
 settings-close-to-tray-desc = يبقي أيقونة في علبة النظام. النقر على × يخفي النافذة هناك ويستمر تشغيل الموسيقى. انقر الأيقونة لإظهار النافذة أو إخفائها، أو انقر بزر الفأرة الأيمن للإخفاء أو الإظهار أو الخروج.
@@ -452,7 +346,6 @@ settings-renderer-restart-desc = سيستخدم التطبيق محرّك الع
 settings-disable-rtss = تعطيل طبقة RTSS
 settings-disable-rtss-desc = يطلب من RivaTuner Statistics Server عدم عرض طبقة FPS والأجهزة فوق هذه النافذة.
 settings-settings-file = ملف الإعدادات
-settings-settings-file-desc = احفظ تفضيلاتك في ملف، أو استوردها من ملف، مثلاً على جهاز آخر. لا يتضمن تسجيل الدخول والحساب، ولا نافذة هذا الجهاز وجهاز الصوت ومجلد التنزيلات. يؤدي الاستيراد إلى إعادة تشغيل التطبيق.
 settings-export-settings = تصدير…
 settings-import-settings = استيراد…
 settings-export-settings-title = تصدير الإعدادات
@@ -461,52 +354,16 @@ settings-rtss-restart-desc = يسري إعداد طبقة RTSS عند التشغ
 
 ## Downloads
 
-settings-downloads = التنزيلات
-settings-downloads-note = نزّل الأغاني من قائمتها، أو الألبومات وقوائم التشغيل بالكامل من صفحتها. تُحفظ بأعلى جودة يتيحها حسابك، وتُرفق بصورة الغلاف، وتعمل من الملف مباشرةً حتى دون اتصال بالإنترنت.
-settings-download-folder = مجلد التنزيلات
 settings-change = تغيير
 settings-open = فتح
-settings-download-liked = تنزيل الأغاني التي أُعجبتَ بها
-settings-download-liked-desc = تُنزَّل الأغاني التي تعجبك فورًا. وعند تشغيل هذا، وفي كل مرة يبدأ التطبيق، تُنزَّل أيضًا الأغاني التي أُعجبتَ بها ولم تُنزَّل بعد. عند تسجيل الدخول فقط؛ نحو 4 ميغابايت للأغنية.
-settings-keep-downloaded-playlists = إبقاء قوائم التشغيل المنزَّلة متزامنة
-settings-keep-downloaded-playlists-desc = تنزيل قائمة تشغيل يفعّل أيضاً إبقاء التنزيل، فتُنزَّل الأغاني التي تُضاف إليها لاحقاً أيضاً. عند تسجيل الدخول فقط.
-settings-kept-cleanup = حذف الأغاني التي تغادر قوائم التشغيل المحفوظة
-settings-kept-cleanup-desc = يحذف ملف الأغنية عندما تغادر قائمة تشغيل مُبقاة منزَّلة، أو عند إزالة الإعجاب مع تفعيل تنزيل الأغاني التي أُعجبتَ بها. تبقى الأغاني التي نزّلتها بنفسك أو التي تملكها قائمة تشغيل محفوظة أخرى، وكذلك الأغاني المنزَّلة قبل تفعيل هذا.
-settings-folder-per-list = وضع الألبومات وقوائم التشغيل في مجلد خاص بها
-settings-folder-per-list-desc = تنزيل ألبوم أو قائمة تشغيل من صفحتها أو قائمتها يحفظ أغانيها في مجلد يحمل اسمها. تبقى الأغاني المُنزَّلة مسبقاً في مكانها الحالي.
-settings-folder-per-artist = وضع الألبومات في مجلد لفنانها
-settings-folder-per-artist-desc = مع تفعيل الإعداد أعلاه، يدخل مجلد الألبوم داخل مجلد باسم فنانه. تبقى الألبومات التي ليس لها فنان واحد في كل أغنية، وقوائم التشغيل، في مجلد التنزيلات. تبقى الألبومات المنزَّلة مسبقاً في مكانها.
-settings-file-lyrics = الكلمات في الملف
-settings-file-lyrics-desc = تحمل الأغاني المُنزَّلة الكلمات التي تراها لها، لمشغّلات الموسيقى الأخرى. تُحفَظ الكلمات المتزامنة بصيغة LRC.
-settings-file-lyrics-synced = متزامنة
-settings-file-lyrics-plain = النص فقط
-settings-file-lyrics-off = بلا كلمات
-settings-file-format = صيغة الملف
-settings-file-format-desc = للأغاني التي تنزّلها من الآن فصاعدًا. تعمل AAC في كل مكان تقريبًا. صوت Opus أفضل قليلًا بالحجم نفسه، لكن بعض المشغّلات والأجهزة لا تشغّلها.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (محوَّل)
-settings-file-format-mp3-desc = للأغاني المنزَّلة من الآن فصاعداً. يعمل MP3 على كل مشغّل وجهاز، لكنه محوَّل من بث YouTube، لذلك يبدو أسوأ قليلاً من AAC أو Opus والملفات أكبر.
-settings-no-opus = عندما لا تتوفر الأغنية بصيغة Opus
-settings-no-opus-desc = بعض الأغاني متوفرة بصيغة AAC فقط.
-settings-no-opus-aac = حفظها بصيغة AAC
-settings-no-opus-skip = تخطّيها
 
 ## Network
 
 settings-network = الشبكة
-settings-backup-stream = بث احتياطي عند توقف الأغاني
-settings-backup-stream-desc = عند تسجيل الدخول وإيقاف YouTube للأغنية بسبب التحقق من الروبوت (قد يحدث ذلك عند استخدام VPN)، يتم تشغيلها من بث مصاحب للفيديو. يستهلك بيانات أكثر.
-settings-backup-stream-prompt-title = توقف التشغيل
-settings-backup-stream-prompt-body = أوقف YouTube هذه الأغنية بسبب التحقق من الروبوت، وهو أمر قد يحدث عند استخدام VPN. يمكن تشغيلها عبر بث احتياطي بدلًا من ذلك، وبما أنه يأتي مع الفيديو فهو يستهلك بيانات أكثر.
-settings-backup-stream-prompt-enable = تشغيل وإعادة المحاولة
-settings-backup-stream-prompt-settings = الإعدادات
-settings-backup-stream-prompt-dismiss = ليس الآن
 settings-proxy = الوكيل
 settings-proxy-use-system = استخدام إعدادات Windows
 settings-proxy-use-system-system = استخدام إعدادات النظام
 settings-proxy-off = بدون وكيل
-settings-proxy-desc = إرسال كل ما يجلبه Aeri عبر وكيل: الأغاني، الكلمات، وتسجيل الدخول.
 settings-proxy-windows-uses = نظام Windows مضبوط لاستخدام { $proxy }.
 settings-proxy-windows-none = نظام Windows غير مضبوط لاستخدام وكيل، لذا يتصل Aeri مباشرةً.
 settings-proxy-environment-sets = تعيّن متغيرات البيئة { $proxy }.
@@ -550,7 +407,7 @@ settings-measuring = جارٍ القياس…
 settings-cache = التخزين المؤقت
 settings-clear-cache = مسح التخزين المؤقت
 settings-audio-cache = الإبقاء على الأغاني المشغَّلة على القرص
-settings-audio-cache-desc = تُحفظ الأغاني التي تشغّلها في ذاكرة التخزين المؤقت، فلا يُعاد تنزيلها عند تشغيلها مرة أخرى. تبقى التنزيلات أولاً. عند الإيقاف، تبقى الأغاني المحفوظة حتى تمسح ذاكرة التخزين المؤقت.
+settings-audio-cache-desc = تُحفظ الأغاني التي تشغّلها في ذاكرة التخزين المؤقت، فلا يُعاد تنزيلها عند تشغيلها مرة أخرى. عند الإيقاف، تبقى الأغاني المحفوظة حتى تمسح ذاكرة التخزين المؤقت.
 settings-audio-cache-limit = مساحة الأغاني المشغَّلة
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = المستخدم { $used } من { $limit }
@@ -573,9 +430,7 @@ settings-other-keyboard-shortcuts = اختصارات لوحة مفاتيح أخ�
 settings-search = بحث
 settings-shortcut-find-in-list = البحث في قائمة أغانٍ
 settings-shift = Shift
-settings-lyrics-and-now-playing = كلمات الأغاني وشاشة قيد التشغيل الآن
 settings-shortcut-queue = إظهار / إخفاء قائمة الانتظار
-settings-shortcut-full-screen = ملء الشاشة في قيد التشغيل الآن: كلمات الأغاني أو الفيديو
 settings-shortcut-video-fill = فيديو بملء الشاشة: ملء الشاشة أو ملاءمتها
 settings-mini-player-on-off = تشغيل / إيقاف المشغّل المصغّر
 settings-back-forward = للخلف / للأمام
@@ -591,10 +446,6 @@ settings-shortcut-undo = التراجع عما تعرض الرسالة الأخ�
 settings-shortcut-quit = الإنهاء، حتى مع تفعيل الإغلاق إلى شريط النظام
 settings-esc = Esc
 
-## Updates
-
-settings-download = تنزيل
-
 ## About
 
 settings-about-tagline = عميل سريع وأصلي لـ YouTube Music.
@@ -603,7 +454,6 @@ settings-copy-version-tip = انقر نقراً مزدوجاً لنسخ الإص
 settings-version-copied = تم نسخ الإصدار
 settings-log-files = ملفات السجل
 settings-log-files-desc = ملف aeri.log لهذا التشغيل وملف aeri.prev.log للتشغيل السابق، لإرفاقهما بتقرير خطأ.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB وQQ وKuGou وBetter Lyrics TTML
 settings-about-themes-credit = مقتبس من متجر سمات Better Lyrics؛ وتنسب كل بطاقة الفضل إلى منشئيها
 settings-background = الخلفية
 settings-about-background-credit = منفذ منقول من Kawarp، رخصة MIT © Better Lyrics

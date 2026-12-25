@@ -36,14 +36,6 @@ status-like-success = เพิ่มไลค์: { $count }
 status-like-refused = YouTube Music ไม่ยอมรับการเปลี่ยนแปลง โปรดลองอีกครั้งในอีกสักครู่
 status-refused-count = YouTube Music ปฏิเสธ: { $count }
 status-removed-liked = ลบออกจากเพลงที่ชอบ
-status-download-batch = กำลังดาวน์โหลดแทร็ก: { $count }
-status-download-collection = กำลังดาวน์โหลดจาก “{ $title }”: { $count }
-status-download-stopped = หยุดการดาวน์โหลด { $name }: บันทึก { $songs } แล้ว
-status-download-already = ดาวน์โหลดแล้ว
-status-download-name-already = ดาวน์โหลด “{ $title }” แล้ว
-status-download-done = ดาวน์โหลดแล้ว{ $name }: { $songs }
-status-download-already-count = { $count } มาแล้ว
-status-download-fail-count = ไม่สามารถดาวน์โหลด { $count } ได้ ({ $details })
 status-play-premium = “{ $title }” ต้องใช้ YouTube Music Premium
 status-play-sign-in = ลงชื่อเข้าใช้เพื่อเล่น “{ $title }”
 status-age-restricted = มีการจำกัดอายุ
@@ -56,12 +48,6 @@ status-subscribers = ผู้ติดตาม { $shown } คน
 status-monthly-audience = { $count ->
    *[other] ผู้ฟังรายเดือน { $shown } คน
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = คงไว้ที่ดาวน์โหลด: เพลงที่เพิ่มในเพลย์ลิสต์นี้จะถูกดาวน์โหลดด้วย
-status-not-kept-downloaded = ไม่คงไว้ที่ดาวน์โหลดแล้ว เพลงที่ดาวน์โหลดไว้ยังอยู่
-status-kept-cleaned-up = { $count ->
-   *[other] ลบเพลง { $count } เพลงที่ออกจากเพลย์ลิสต์ที่คงไว้ที่ดาวน์โหลดแล้ว
-    }
 status-resumed-at = เล่นต่อจากที่ค้างไว้ ที่ { $time }
 status-settings-exported = ส่งออกการตั้งค่าแล้ว
 status-settings-export-failed = ส่งออกการตั้งค่าไม่ได้: { $error }
@@ -71,7 +57,3 @@ status-settings-from-newer-app = การตั้งค่านั้นม�
 status-settings-file-empty = ไฟล์การตั้งค่านั้นไม่มีการตั้งค่า ไม่มีอะไรถูกเปลี่ยน
 status-settings-file-unreadable = อ่านไฟล์นั้นไม่ได้ ไม่มีอะไรถูกเปลี่ยน
 status-settings-bad-value = ไฟล์การตั้งค่านั้นมีค่าที่แอปใช้ไม่ได้สำหรับ “{ $setting }” ไม่มีอะไรถูกเปลี่ยน
-
-status-downloads-moved = เพลงของคุณอยู่ในโฟลเดอร์ Aeri แล้ว
-status-downloads-moved-but = ย้ายไม่ได้ { $count } ไฟล์ และยังอยู่ในโฟลเดอร์เก่า
-status-downloads-not-moved = ย้ายเพลงของคุณไม่ได้ เพลงยังอยู่ในโฟลเดอร์เก่า

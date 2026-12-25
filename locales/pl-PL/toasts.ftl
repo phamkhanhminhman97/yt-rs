@@ -7,6 +7,3 @@ likes-removed = { $count ->
     [many] Cofnięto { $count } polubień
    *[other] Cofnięto { $count } polubienia
 }
-
-toast-lyrics-saved = Zapisano tekst
-toast-lyrics-reset-failed = Nie udało się przywrócić tekstu

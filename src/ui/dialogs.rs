@@ -9,156 +9,21 @@ use crate::model::{Target, Track};
 use crate::theme;
 use crate::ytm::Duplicates;
 
-use super::{Action, App, Dialog, NewCover, Page, BackupPrompt, SongCredits, pages, widgets};
-
-/// State for the manual lyrics search and local file import dialog.
-pub(super) struct ManualLyrics {
-    pub(super) video_id: String,
-    pub(super) title: String,
-    pub(super) artist: String,
-    pub(super) album: String,
-    pub(super) duration: String,
-    pub(super) track_duration_ms: i32,
-    pub(super) searching: bool,
-    pub(super) generation: u64,
-    pub(super) results: Option<Result<crate::lyrics::LyricsSet, String>>,
-    pub(super) import_error: Option<String>,
-    /// The import picker, reading the file and parsing it run on their own thread; this is
-    /// where it hands back the lyrics, or why it couldn't.
-    pub(super) picked_import: std::sync::Arc<std::sync::Mutex<Option<Result<crate::lyrics::Lyrics, String>>>>,
-}
-
-/// The most a lyrics file may be: a `.lrc` is a few KiB, and the picker shouldn't read
-/// something huge into memory because it was pointed at the wrong file.
-const IMPORT_LIMIT: u64 = 2 * 1024 * 1024;
-
-/// Read a picked lyrics file off the UI thread: its size, its encoding (UTF-8 with or
-/// without a BOM, or UTF-16 by its BOM), and a message that says which part went wrong.
-fn read_import_file(path: &std::path::Path) -> Result<String, String> {
-    use std::io::Read;
-    let io = |e: std::io::Error| crate::tr!("dialog-lyrics-import-failed", error = e.to_string());
-    // Read no more than one byte past the limit, whatever size the file says it is (it can
-    // grow while it's read, or be something that has no size).
-    let mut bytes = Vec::new();
-    std::fs::File::open(path).and_then(|f| f.take(IMPORT_LIMIT + 1).read_to_end(&mut bytes)).map_err(io)?;
-    if bytes.len() as u64 > IMPORT_LIMIT {
-        return Err(crate::tr!("dialog-lyrics-import-too-large", limit = (IMPORT_LIMIT / 1024 / 1024).to_string()));
-    }
-    let not_text = || crate::tr!("dialog-lyrics-import-not-utf8").to_owned();
-    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(&bytes);
-    if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
-        return utf16(rest, true).ok_or_else(not_text);
-    }
-    if let Some(rest) = bytes.strip_prefix(&[0xFE, 0xFF]) {
-        return utf16(rest, false).ok_or_else(not_text);
-    }
-    String::from_utf8(bytes.to_vec()).map_err(|_| not_text())
-}
-
-/// A UTF-16 file's text, little or big endian, by its BOM. None when it isn't whole
-/// UTF-16: an odd byte left over, or a half of a pair on its own.
-fn utf16(bytes: &[u8], le: bool) -> Option<String> {
-    let (units, rest) = bytes.as_chunks::<2>();
-    if !rest.is_empty() {
-        return None;
-    }
-    let units: Vec<u16> = units.iter().map(|c| if le { u16::from_le_bytes(*c) } else { u16::from_be_bytes(*c) }).collect();
-    String::from_utf16(&units).ok()
-}
-
-/// A picked lyrics file read and parsed (off the UI thread), for a song `song_ms` long.
-fn import_lyrics(path: &std::path::Path, song_ms: i32) -> Result<crate::lyrics::Lyrics, String> {
-    let text = read_import_file(path)?;
-    crate::lyrics::from_local_file(&text, song_ms).ok_or_else(|| crate::tr!("dialog-lyrics-import-empty").to_owned())
-}
-
-/// A large download asked about before it starts, even while another dialog is open.
-pub(super) struct DownloadConfirmation {
-    pub target: Option<Target>,
-    pub title: String,
-    pub tracks: Vec<Track>,
-    pub count: usize,
-    pub kept: bool,
-    /// A manual request also waiting for this answer, independently of Keep downloaded.
-    pub manual: bool,
-}
-
-impl DownloadConfirmation {
-    fn kept_id(&self) -> Option<&str> {
-        match &self.target {
-            Some(Target::Playlist(id)) if self.kept => Some(id),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Default)]
-pub(super) struct DownloadConfirmations(VecDeque<DownloadConfirmation>);
-
-impl DownloadConfirmations {
-    pub(super) fn push(&mut self, prompt: DownloadConfirmation) {
-        if matches!(prompt.target, Some(Target::Playlist(_)))
-            && let Some(queued) = self.0.iter_mut().find(|p| p.target == prompt.target)
-        {
-            // A manual download covers the whole playlist; a kept check can be for new songs only.
-            if !queued.manual && prompt.manual {
-                *queued = DownloadConfirmation { kept: queued.kept || prompt.kept, ..prompt };
-            } else {
-                queued.kept |= prompt.kept;
-            }
-        } else {
-            self.0.push_back(prompt);
-        }
-    }
-
-    pub(super) fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    pub(super) fn contains_kept(&self, id: &str) -> bool {
-        self.0.iter().any(|p| p.kept_id() == Some(id))
-    }
-
-    pub(super) fn cancel_kept(&mut self, id: &str) {
-        self.0.retain_mut(|p| {
-            if p.kept_id() == Some(id) {
-                p.kept = false;
-            }
-            p.kept || p.manual
-        });
-    }
-
-    pub(super) fn clear_kept(&mut self) {
-        self.0.retain_mut(|p| {
-            p.kept = false;
-            p.manual
-        });
-    }
-
-    fn ask(&mut self, show: impl FnOnce(&DownloadConfirmation) -> Option<bool>) -> Option<(DownloadConfirmation, bool)> {
-        let accepted = show(self.0.front()?)?;
-        self.0.pop_front().map(|prompt| (prompt, accepted))
-    }
-}
+use super::{Action, App, Dialog, NewCover, SongCredits, pages, widgets};
 
 impl App {
     /// Whether something is open, or waiting to be answered, that a question nobody here
-    /// asked for (a theme link's, or about moving the downloads) must not cover or close.
+    /// asked for (a theme link's) must not cover or close.
     /// Modals drawn elsewhere count by their layer, which the caller looks at.
     pub(super) fn something_open(&self, ctx: &egui::Context) -> bool {
         self.dialog.is_some()
             || self.done_adds.waiting()
-            || !self.download_confirmations.is_empty()
-            || self.backup_prompt == BackupPrompt::Open
             || self.palette.is_open()
             || self.hotkeys.capturing()
             || egui::Popup::is_any_open(ctx)
     }
 
     pub(super) fn draw_dialog(&mut self, ctx: &egui::Context) {
-        if self.move_downloads.moving() {
-            return;
-        }
         // Done added to playlists that had some of the songs: their questions, one by one,
         // once nothing else is open.
         if self.dialog.is_none() && !self.mini.busy() {
@@ -179,16 +44,6 @@ impl App {
             }
         }
         if self.dialog.is_none() {
-            if !self.download_confirmations.is_empty() {
-                self.draw_download_confirmation(ctx);
-            } else if self.backup_prompt == BackupPrompt::Open {
-                if self.backup_stream {
-                    self.backup_prompt = BackupPrompt::Hidden;
-                    ctx.request_repaint();
-                } else {
-                    self.backup_stream_dialog(ctx);
-                }
-            }
             return;
         }
         self.draw_active_dialog(ctx);
@@ -261,42 +116,6 @@ impl App {
         }
         let Some(mut dialog) = self.dialog.take() else { return };
         let accent = self.accent_color();
-        // The lyrics search is a fixed-size window rather than a modal: its body changes
-        // height as results arrive, and a modal sized from its content once clips whatever
-        // grows past that. A window keeps the room the same, so the list can fill it.
-        if let Dialog::ManualLyrics(d) = &mut dialog {
-            // It's for the song that was playing when it opened: another song playing now
-            // closes it, so nothing found or imported lands on the wrong song.
-            let song_changed = self.playing_id() != Some(d.video_id.as_str());
-            let (mut body_done, mut closed) = (false, false);
-            // Not drawn once another song plays, so nothing is searched or saved for it.
-            if !song_changed {
-                let id = egui::Id::unique(("lyrics-search-window", d.video_id.as_str()));
-                let mut open = true;
-                let size = egui::vec2(440.0_f32.min(ctx.content_rect().width() - 48.0), (ctx.content_rect().height() - 120.0).clamp(360.0, 620.0));
-                let window = egui::Window::new(crate::tr!("dialog-lyrics-title"))
-                    .id(id)
-                    .fixed_size(size)
-                    .collapsible(false)
-                    .resizable(false)
-                    .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-                    .open(&mut open)
-                    .show(ctx, |ui| {
-                        egui::Frame::new().inner_margin(egui::Margin { left: 22, right: 22, top: 6, bottom: 18 }).show(ui, |ui| {
-                            ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
-                            // The window sizes to what it holds: a set height, so the
-                            // results list below the buttons has the rest of it.
-                            ui.set_height(size.y - 24.0);
-                            body_done = self.manual_lyrics_dialog(ui, d, accent);
-                        });
-                    });
-                closed = window.is_none() || !open || ctx.input(|i| i.key_pressed(egui::Key::Escape));
-            }
-            if lyrics_search_stays(song_changed, body_done, closed) {
-                self.dialog = Some(dialog);
-            }
-            return;
-        }
         let mut done = false;
         let updates;
         let heading = match &dialog {
@@ -315,7 +134,6 @@ impl App {
                 updates = super::theme_updates::updates_heading(asked);
                 updates.as_str()
             }
-            Dialog::ManualLyrics(_) => crate::tr!("dialog-lyrics-title"),
             Dialog::AlbumCover(_) => crate::tr!("ui-preview-album-cover"),
         }.to_owned();
         // A distinct area id per dialog kind. egui keeps an area's previous size when its
@@ -328,7 +146,6 @@ impl App {
             match &dialog {
                 Dialog::SongInfo { track, .. } => track.id.as_str(),
                 Dialog::Description { text, .. } => text.as_str(),
-                Dialog::ManualLyrics(d) => d.video_id.as_str(),
                 _ => "",
             },
             match &dialog {
@@ -339,7 +156,6 @@ impl App {
                 Dialog::Collaborate { .. } => 5,
                 Dialog::SongInfo { .. } => 7,
                 Dialog::Description { .. } => 8,
-                Dialog::ManualLyrics(_) => 9,
                 Dialog::ThemeUpdates(_) => 10,
                 Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => 6,
             },
@@ -482,7 +298,7 @@ impl App {
                     }
                     Dialog::Description { text, .. } => done = description_dialog(ui, text),
                     Dialog::ThemeUpdates(asked) => done = self.theme_updates_dialog(ui, asked, accent),
-                    Dialog::ManualLyrics(_) | Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => unreachable!("drawn on their own, above"),
+                    Dialog::ConfirmDelete { .. } | Dialog::ConfirmDeleteUpload { .. } | Dialog::ConfirmClearCache | Dialog::ConfirmTheme(_) | Dialog::AlbumCover(_) => unreachable!("drawn on their own, above"),
                 }
             });
         });
@@ -493,196 +309,6 @@ impl App {
             self.themes.updates.saw(asked);
         } else if let Dialog::EditPlaylist { cover: Some(NewCover::Picked(uri, _)), .. } = &dialog {
             ctx.forget_image(uri);
-        }
-    }
-
-    fn manual_lyrics_dialog(&mut self, ui: &mut Ui, d: &mut ManualLyrics, accent: Color32) -> bool {
-        let r_title = text_field(ui, crate::tr!("dialog-lyrics-field-title"), &mut d.title, false, crate::tr!("dialog-lyrics-hint-title"));
-        ui.add_space(12.0);
-        let r_artist = text_field(ui, crate::tr!("dialog-lyrics-field-artist"), &mut d.artist, false, crate::tr!("dialog-lyrics-hint-artist"));
-        ui.add_space(12.0);
-        let total_w = ui.available_width();
-        let gap = 12.0;
-        let dur_w = 112.0_f32.min((total_w - gap) * 0.35);
-        let alb_w = (total_w - gap - dur_w).max(120.0);
-        let (mut r_album, mut r_dur) = (None, None);
-        // Top-aligned, so both fields' labels and boxes line up.
-        ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = gap;
-            ui.allocate_ui_with_layout(egui::vec2(alb_w, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-                r_album = Some(text_field(ui, crate::tr!("dialog-lyrics-field-album"), &mut d.album, false, crate::tr!("dialog-lyrics-hint-album")));
-            });
-            ui.allocate_ui_with_layout(egui::vec2(dur_w, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-                r_dur = Some(text_field(ui, crate::tr!("dialog-lyrics-field-duration"), &mut d.duration, false, crate::tr!("dialog-lyrics-hint-duration")));
-            });
-        });
-        let enter = [Some(&r_title), Some(&r_artist), r_album.as_ref(), r_dur.as_ref()]
-            .into_iter()
-            .flatten()
-            .any(|r| r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
-        ui.add_space(16.0);
-        let can_search = !d.searching && !d.title.trim().is_empty();
-        let (search_clicked, import_clicked, cancel) = dialog_buttons(
-            ui,
-            crate::tr!("dialog-lyrics-search"),
-            Some(crate::tr!("dialog-lyrics-import")),
-            can_search,
-            accent,
-        );
-        if cancel {
-            return true;
-        }
-        if can_search && (search_clicked || enter) {
-            self.manual_lyrics_gen += 1;
-            d.generation = self.manual_lyrics_gen;
-            d.searching = true;
-            d.import_error = None;
-            d.results = None;
-            let album = d.album.trim();
-            let album = (!album.is_empty()).then(|| album.to_owned());
-            let duration = crate::lyrics::parse_duration_input(&d.duration);
-            self.backend.request(Req::ManualLyricsSearch {
-                video_id: d.video_id.clone(),
-                title: d.title.trim().to_owned(),
-                artist: d.artist.trim().to_owned(),
-                album,
-                duration,
-                generation: d.generation,
-            });
-        }
-        if import_clicked {
-            d.import_error = None;
-            let (slot, ctx, song_ms) = (d.picked_import.clone(), ui.ctx().clone(), d.track_duration_ms);
-            std::thread::spawn(move || {
-                let path = super::picking(|| {
-                    rfd::FileDialog::new()
-                        .set_title(crate::tr!("dialog-lyrics-import"))
-                        .add_filter(crate::tr!("dialog-lyrics-file-filter"), &["lrc", "txt"])
-                        .pick_file()
-                });
-                if let Some(path) = path {
-                    *slot.lock().unwrap() = Some(import_lyrics(&path, song_ms));
-                    ctx.request_repaint();
-                }
-            });
-        }
-        if let Some(picked) = d.picked_import.lock().unwrap().take() {
-            match picked {
-                Ok(lyrics) => {
-                    let edit = self.lyric_edits.begin(&d.video_id);
-                    self.backend.request(Req::SaveCustomLyrics { video_id: d.video_id.clone(), lyrics, edit });
-                    return true;
-                }
-                Err(msg) => d.import_error = Some(msg),
-            }
-        }
-        ui.add_space(14.0);
-        pages::divider(ui);
-        ui.add_space(10.0);
-        // A slice of the dialog that is always there, whatever it holds: the modal is sized
-        // from its content once, so a region that only appears with results makes the dialog
-        // grow while it's open and egui clips the grown part away rather than resizing.
-        let tall = ui.available_height().max(120.0);
-        let mut chosen = None;
-        ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), tall), egui::Layout::top_down(egui::Align::Min), |ui| {
-            if let Some(err) = &d.import_error {
-                ui.add(egui::Label::new(egui::RichText::new(err).font(theme::regular(13.0)).color(theme::RED)).wrap());
-            }
-            if d.searching {
-                ui.add_space(16.0);
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 10.0;
-                    widgets::loader(ui);
-                    ui.label(egui::RichText::new(crate::tr!("dialog-lyrics-searching")).font(theme::regular(13.5)).color(theme::text_dim()));
-                });
-            } else if let Some(res) = &d.results {
-                match res {
-                    Err(e) => {
-                        ui.add(egui::Label::new(egui::RichText::new(e).font(theme::regular(13.0)).color(theme::RED)).wrap());
-                    }
-                    Ok(set) if set.sources.is_empty() => {
-                        ui.add(egui::Label::new(egui::RichText::new(crate::tr!("dialog-lyrics-no-results")).font(theme::regular(13.5)).color(theme::text_dim())).wrap());
-                    }
-                    Ok(set) => {
-                        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                            ui.spacing_mut().item_spacing.y = 6.0;
-                            for (idx, l) in set.sources.iter().enumerate() {
-                                if lyrics_result_row(ui, idx, l) {
-                                    chosen = Some(l.clone());
-                                }
-                            }
-                        });
-                    }
-                }
-            }
-        });
-        if let Some(lyrics) = chosen {
-            let edit = self.lyric_edits.begin(&d.video_id);
-            self.backend.request(Req::SaveCustomLyrics { video_id: d.video_id.clone(), lyrics, edit });
-            return true;
-        }
-        false
-    }
-
-    fn draw_download_confirmation(&mut self, ctx: &egui::Context) {
-        let accent = self.accent_color();
-        let Some((prompt, accepted)) = self.download_confirmations.ask(|prompt| download_confirmation(ctx, prompt, accent)) else { return };
-        let DownloadConfirmation { target, title, tracks, kept, .. } = prompt;
-        if let (true, Some(Target::Playlist(id))) = (kept, &target) {
-            if accepted {
-                self.request_kept_download(id, title, tracks, true);
-            } else {
-                self.keep_downloaded(id, false);
-            }
-        } else if accepted {
-            self.backend.request(Req::DownloadMany { target, title, tracks: Some(tracks), confirmed: true, kept: None });
-        }
-        ctx.request_repaint();
-    }
-
-    fn backup_stream_dialog(&mut self, ctx: &egui::Context) {
-        let id = egui::Id::unique("backup-stream-dialog");
-        widgets::modal_extras(ctx, id);
-        let modal = egui::Modal::new(id).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
-            ui.set_width(400.0_f32.min(ctx.content_rect().width() - 48.0));
-            egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
-                ui.label(egui::RichText::new(tr!("settings-backup-stream-prompt-title")).font(theme::bold(22.0)).color(theme::text()));
-                ui.add_space(10.0);
-                let body = tr!("settings-backup-stream-prompt-body");
-                ui.add(egui::Label::new(egui::RichText::new(body).font(theme::regular(14.0)).color(theme::text_dim())).wrap().selectable(true));
-                ui.add_space(22.0);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = 10.0;
-                    let enable = widgets::pill(ui, tr!("settings-backup-stream-prompt-enable"), None, true).clicked();
-                    let open = widgets::pill(ui, tr!("settings-backup-stream-prompt-settings"), None, false).clicked();
-                    let dismiss = widgets::pill(ui, tr!("settings-backup-stream-prompt-dismiss"), None, false).clicked();
-                    (enable, open, dismiss)
-                }).inner
-            }).inner
-        });
-        let (enable, open, dismiss) = modal.inner;
-        let pressed_outside = modal.is_top_modal && ctx.input(|input| {
-            input.events.iter().any(|event| {
-                matches!(event, egui::Event::PointerButton { pos, pressed: true, .. } if !modal.response.rect.contains(*pos))
-            })
-        });
-        if enable || open || dismiss || pressed_outside || modal.should_close() {
-            self.backup_prompt = BackupPrompt::Dismissed;
-        }
-        if enable {
-            self.backup_stream = true;
-            self.backend.set_backup_stream(true);
-            // The song waits where it stopped: reopen it there, now on the backup stream.
-            if let Some(at) = self.resume_at {
-                self.play_current_at(at, false);
-            }
-        }
-        if open {
-            self.settings_query.clear();
-            self.settings_tab = pages::SettingsTab::Advanced;
-            self.settings_page = true;
-            self.reveal_backup_setting = true;
-            self.go(Page::Settings);
         }
     }
 
@@ -889,12 +515,6 @@ pub(super) fn duplicates_body(playlist: &str, duplicates: &[String]) -> String {
 
 /// Cancel, an optional middle pill and a primary button, right-aligned:
 /// (primary clicked, middle clicked, cancel clicked).
-/// Whether the lyrics search stays open: not once another song plays, its body is done
-/// (a result picked, Cancel) or the window was closed, whichever the others say.
-fn lyrics_search_stays(song_changed: bool, body_done: bool, closed: bool) -> bool {
-    !(song_changed || body_done || closed)
-}
-
 fn dialog_buttons(ui: &mut Ui, primary: &str, middle: Option<&str>, enabled: bool, accent: Color32) -> (bool, bool, bool) {
     dialog_buttons_or(ui, primary, middle, crate::tr!("ui-cancel"), enabled, accent)
 }
@@ -923,43 +543,6 @@ pub(super) fn dialog_buttons_or(ui: &mut Ui, primary: &str, middle: Option<&str>
         cancel = widgets::pill(ui, other, None, false).clicked();
     });
     (ok, middle_clicked, cancel)
-}
-
-/// One manual-search lyrics result card: provider, sync badge, line count, and a short preview.
-fn lyrics_result_row(ui: &mut Ui, idx: usize, lyrics: &crate::lyrics::Lyrics) -> bool {
-    use egui::{Sense, pos2, vec2};
-    let preview: Vec<&str> = lyrics
-        .lines
-        .iter()
-        .filter(|l| !l.instrumental && !l.text.trim().is_empty())
-        .take(2)
-        .map(|l| l.text.trim())
-        .collect();
-    let count = lyrics.lines.iter().filter(|l| !l.instrumental && !l.text.trim().is_empty()).count();
-    let h = if preview.is_empty() { 40.0 } else if preview.len() == 1 { 56.0 } else { 72.0 };
-    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
-    let resp = widgets::named(resp, lyrics.provider.name()).on_hover_cursor(egui::CursorIcon::PointingHand);
-    let hover = theme::anim_bool(ui.ctx(), ui.scope_id().with(("lyrics-res", idx)), resp.hovered(), 0.12);
-    ui.painter().rect_filled(rect, theme::corner(10.0), theme::glass(0.05 + 0.06 * hover));
-    let pad = 12.0;
-    let top_y = rect.top() + 18.0;
-    let name_g = widgets::galley(ui, lyrics.provider.name(), theme::semibold(13.5), theme::text(), rect.width() * 0.55);
-    let name_w = name_g.size().x;
-    ui.painter().galley(pos2(rect.left() + pad, top_y - name_g.size().y / 2.0), name_g, theme::text());
-    let sync = lyrics.provider.sync();
-    let dot_x = rect.left() + pad + name_w + 10.0;
-    ui.painter().circle_filled(pos2(dot_x, top_y), 3.0, super::nowplaying::sync_color(sync));
-    let meta = format!("{} · {}", super::nowplaying::sync_label(sync), crate::tr!("dialog-lyrics-lines", count = count));
-    let meta_x = dot_x + 8.0;
-    let meta_w = (rect.right() - pad - meta_x).max(0.0);
-    let meta_g = widgets::galley(ui, &meta, theme::regular(12.0), theme::text_dim(), meta_w);
-    ui.painter().galley(pos2(meta_x, top_y - meta_g.size().y / 2.0), meta_g, theme::text_dim());
-    let text_w = (rect.width() - pad * 2.0).max(0.0);
-    for (i, line) in preview.iter().enumerate() {
-        let g = widgets::galley(ui, line, theme::regular(12.5), theme::text_faint(), text_w);
-        ui.painter().galley(pos2(rect.left() + pad, rect.top() + 32.0 + i as f32 * 16.0), g, theme::text_faint());
-    }
-    resp.clicked()
 }
 
 /// Song info: the song, its length, the audio playing (when it's this song), then each
@@ -1214,37 +797,6 @@ fn dialog_row(ui: &mut Ui, thumbs: Option<&[crate::model::Thumb]>, glyph: Option
     resp.clicked()
 }
 
-fn download_confirmation(ctx: &egui::Context, prompt: &DownloadConfirmation, accent: Color32) -> Option<bool> {
-    let DownloadConfirmation { target, title, count, .. } = prompt;
-    let body = if target.is_some() {
-        crate::tr!("dialog-download-collection-body", title = title.as_str(), count = *count)
-    } else {
-        crate::tr!("dialog-download-body", count = *count)
-    };
-    let id = egui::Id::unique("confirm-download");
-    widgets::modal_extras(ctx, id);
-    let modal = egui::Modal::new(id).frame(widgets::modal_frame()).backdrop_color(theme::shade(0.55)).show(ctx, |ui| {
-        ui.set_width(440.0_f32.min(ctx.content_rect().width() - 48.0));
-        egui::Frame::new().inner_margin(egui::Margin { left: 26, right: 26, top: 24, bottom: 22 }).show(ui, |ui| {
-            ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
-            ui.label(egui::RichText::new(crate::tr!("settings-download")).font(theme::bold(22.0)).color(theme::text()));
-            ui.add_space(18.0);
-            ui.add(egui::Label::new(egui::RichText::new(body).font(theme::regular(14.0)).color(theme::text_dim())).wrap().selectable(true));
-            ui.add_space(22.0);
-            let (ok, _, cancel) = dialog_buttons(ui, &crate::tr!("dialog-download-count", count = *count), None, true, accent);
-            (ok, cancel)
-        }).inner
-    });
-    let (ok, cancel) = modal.inner;
-    if ok {
-        Some(true)
-    } else if cancel || modal.should_close() {
-        Some(false)
-    } else {
-        None
-    }
-}
-
 /// A question that isn't about deleting anything, as a modal card with its answer in the
 /// accent: Some(true) yes, Some(false) cancel, None still open.
 fn question(ctx: &egui::Context, heading: &str, body: &str, label: &str, accent: Color32) -> Option<bool> {
@@ -1488,17 +1040,7 @@ fn draw_album_cover(ctx: &egui::Context, thumbs: &[crate::model::Thumb], now: f6
 mod tests {
     use std::collections::HashSet;
 
-    use super::{Dialog, DoneAdds, DownloadConfirmation, DownloadConfirmations, IMPORT_LIMIT, Membership, Target, Tick, Ticks, Track, forget_account, lyrics_search_stays, read_import_file};
-
-    /// Another song playing closes the lyrics search, even when its body (drawn or not)
-    /// has nothing to say.
-    #[test]
-    fn a_song_change_closes_the_lyrics_search() {
-        assert!(lyrics_search_stays(false, false, false));
-        assert!(!lyrics_search_stays(true, false, false));
-        assert!(!lyrics_search_stays(false, true, false));
-        assert!(!lyrics_search_stays(false, false, true));
-    }
+    use super::{Dialog, DoneAdds, Membership, Tick, Ticks, Track, forget_account};
 
     fn songs(ids: &[&str]) -> Vec<Track> {
         ids.iter().map(|id| Track { id: (*id).to_owned(), ..Default::default() }).collect()
@@ -1651,108 +1193,6 @@ mod tests {
             ticks.toggle("PL1");
             ticks.answered(ids);
             assert_eq!(ticks.diff(), (vec![], vec!["PL1".to_owned()]));
-        }
-    }
-
-    fn playlist(id: &str, kept: bool, count: usize) -> DownloadConfirmation {
-        DownloadConfirmation { target: Some(Target::Playlist(id.into())), title: id.into(), tracks: Vec::new(), count, kept, manual: !kept }
-    }
-
-    #[test]
-    fn two_kept_download_confirmations_are_answered_in_order() {
-        let mut confirmations = DownloadConfirmations::default();
-        confirmations.push(playlist("A", true, 101));
-        confirmations.push(playlist("B", true, 102));
-        confirmations.push(playlist("A", true, 101));
-        assert!(confirmations.contains_kept("A") && confirmations.contains_kept("B"));
-        assert!(confirmations.ask(|prompt| {
-            assert_eq!(prompt.kept_id(), Some("A"));
-            None
-        }).is_none());
-
-        for id in ["A", "B"] {
-            let (prompt, accepted) = confirmations.ask(|prompt| {
-                assert_eq!(prompt.kept_id(), Some(id));
-                Some(true)
-            }).unwrap();
-            assert!(accepted);
-            assert_eq!(prompt.kept_id(), Some(id));
-            assert!(!confirmations.contains_kept(id));
-        }
-        assert!(confirmations.is_empty());
-    }
-
-    #[test]
-    fn cancelling_a_queued_kept_download_preserves_the_other_prompts() {
-        let mut confirmations = DownloadConfirmations::default();
-        confirmations.push(playlist("A", true, 101));
-        confirmations.push(playlist("B", true, 102));
-        confirmations.push(playlist("C", true, 103));
-        confirmations.push(playlist("A", false, 104));
-        confirmations.push(playlist("C", false, 105));
-        confirmations.cancel_kept("B");
-        confirmations.cancel_kept("C");
-
-        let (first, accepted) = confirmations.ask(|_| Some(false)).unwrap();
-        assert!(!accepted);
-        assert_eq!(first.kept_id(), Some("A"));
-        assert_eq!(first.count, 104);
-        let (next, accepted) = confirmations.ask(|_| Some(true)).unwrap();
-        assert!(accepted);
-        assert_eq!(next.title, "C");
-        assert_eq!(next.count, 105);
-        assert_eq!(next.kept_id(), None);
-        assert!(confirmations.is_empty());
-    }
-
-    fn temp(name: &str, bytes: &[u8]) -> std::path::PathBuf {
-        let path = std::env::temp_dir().join(format!("ytm-rs-import-{name}"));
-        std::fs::write(&path, bytes).unwrap();
-        path
-    }
-
-    #[test]
-    fn import_reads_utf8_and_utf16_and_says_what_it_cannot_read() {
-        let utf8 = temp("utf8.lrc", "[00:01.00]Xin chào\n[00:05.00]Thế giới\n".as_bytes());
-        assert_eq!(read_import_file(&utf8).unwrap(), "[00:01.00]Xin chào\n[00:05.00]Thế giới\n");
-
-        // A UTF-8 BOM is stripped, not left on the first line.
-        let bom = temp("bom.lrc", b"\xEF\xBB\xBF[00:01.00]one\n");
-        assert_eq!(read_import_file(&bom).unwrap(), "[00:01.00]one\n");
-
-        // UTF-16, both byte orders, by its BOM.
-        let mut le = vec![0xFF, 0xFE];
-        le.extend("[00:01.00]một\n".encode_utf16().flat_map(u16::to_le_bytes));
-        assert_eq!(read_import_file(&temp("le.lrc", &le)).unwrap(), "[00:01.00]một\n");
-        let mut be = vec![0xFE, 0xFF];
-        be.extend("[00:01.00]một\n".encode_utf16().flat_map(u16::to_be_bytes));
-        assert_eq!(read_import_file(&temp("be.lrc", &be)).unwrap(), "[00:01.00]một\n");
-
-        // Something that isn't text at all says so, instead of a raw UTF-8 error.
-        let bad = temp("bad.lrc", &[0xFF, 0x00, 0xC3, 0x28]);
-        assert_eq!(read_import_file(&bad).unwrap_err(), crate::tr!("dialog-lyrics-import-not-utf8"));
-
-        // UTF-16 that isn't whole (an odd byte over, or half a surrogate pair) says so too,
-        // instead of reading as replacement characters.
-        let mut odd = le.clone();
-        odd.push(b'a');
-        assert_eq!(read_import_file(&temp("odd.lrc", &odd)).unwrap_err(), crate::tr!("dialog-lyrics-import-not-utf8"));
-        let lone = [0xFF, 0xFE, 0x00, 0xD8, b'a', 0x00];
-        assert_eq!(read_import_file(&temp("lone.lrc", &lone)).unwrap_err(), crate::tr!("dialog-lyrics-import-not-utf8"));
-
-        // A file past the limit is refused, and one right at it is read.
-        let big = temp("big.lrc", &vec![b'a'; IMPORT_LIMIT as usize + 1]);
-        assert!(read_import_file(&big).unwrap_err().contains("2 MB"));
-        let full = temp("full.lrc", &vec![b'a'; IMPORT_LIMIT as usize]);
-        assert_eq!(read_import_file(&full).unwrap().len(), IMPORT_LIMIT as usize);
-
-        // Parsed with the file: one with no usable lines says so.
-        let blank = temp("blank.lrc", b" \n\t\n");
-        assert_eq!(super::import_lyrics(&blank, 60_000).unwrap_err(), crate::tr!("dialog-lyrics-import-empty"));
-        assert_eq!(super::import_lyrics(&utf8, 60_000).unwrap().lines.len(), 2);
-
-        for p in [utf8, bom, bad, big, full, blank, temp("odd.lrc", b""), temp("lone.lrc", b"")] {
-            let _ = std::fs::remove_file(p);
         }
     }
 }

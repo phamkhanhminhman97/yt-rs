@@ -1,6 +1,6 @@
 # yt-rs
 
-[Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs) là app viết bằng Rust, chỉ dùng được với YouTube Music. Mình muốn xem cả YouTube trong một app như vậy nên fork về, thêm phần tìm và xem video. Phần nghe nhạc cơ bản của Aeri vẫn dùng được. Mình bỏ bớt những thứ không cần cho nhẹ máy, gồm Discord, Last.fm, điều khiển từ xa, nghe chung, Chromecast với AirPlay, chuyển playlist Spotify, Recap, nhận diện bài hát, tách giọng để hát theo và tự cập nhật.
+[Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs) là app viết bằng Rust, chỉ dùng được với YouTube Music. Mình muốn xem cả YouTube trong một app như vậy nên fork về, thêm phần tìm và xem video. Phần nghe nhạc cơ bản của Aeri vẫn dùng được. Mình bỏ bớt những thứ không cần cho nhẹ máy, gồm lời bài hát, tải nhạc về máy, equalizer, Discord, Last.fm, điều khiển từ xa, nghe chung, Chromecast với AirPlay, chuyển playlist Spotify, Recap, nhận diện bài hát, tách giọng để hát theo và tự cập nhật.
 
 ![Trang xem video](docs/yt-rs/xem.jpg)
 
@@ -34,7 +34,7 @@ Trên M1 Pro build hết khoảng 6 phút. Lần sau cập nhật thì `git pull
 
 ## Chỗ còn thiếu
 
-Livestream chưa phát được, trang xem chỉ có nút mở nó bằng trình duyệt. Hình được giải mã bằng CPU nên video 1080p60 ăn gần hết một lõi M1 Pro.
+Livestream chưa phát được, trang xem chỉ có nút mở nó bằng trình duyệt. Trên Mac, hình được giải mã bằng phần cứng của máy, còn mã cho Windows và Linux vẫn giải mã bằng CPU. Video giới hạn tuổi phải đăng nhập mới có cửa xem, và phần này mình chưa thử.
 
 App lấy dữ liệu qua API nội bộ của YouTube, không phải app chính thức, nên YouTube đổi gì đó là có thể hỏng cho tới khi có bản sửa.
 

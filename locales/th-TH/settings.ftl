@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = การเล่น
-settings-lyrics = เนื้อเพลง
 settings-appearance = รูปลักษณ์
 settings-account = บัญชี
 settings-general = ทั่วไป
@@ -26,7 +18,6 @@ settings-section-text = ข้อความและขนาด
 settings-section-layout = เค้าโครง
 settings-section-motion = การเคลื่อนไหว
 settings-section-between-songs = ระหว่างเพลง
-settings-section-translation = คำแปลและการถอดเสียง
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = ผลการค้นหา
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = ใต้เพลย์ลิสต์ข�
 settings-show-podcasts = แสดงพอดแคสต์
 settings-show-podcasts-desc = รายการและตอนของพอดแคสต์: ตัวกรองพอดแคสต์ในหน้าแรก ในผลการค้นหา และรายการที่คุณบันทึกไว้ในห้องสมุด
 settings-show-comments = แสดงความคิดเห็น
-settings-show-comments-desc = แท็บความคิดเห็นที่กำลังเล่นอยู่ ข้างรายการถัดไปและเนื้อเพลง: สิ่งที่ผู้คนพูดถึงเกี่ยวกับเพลง ยอดนิยมหรือใหม่ล่าสุด พร้อมการตอบกลับ ลงชื่อเข้าใช้แล้วสามารถแสดงความคิดเห็น ตอบกลับ และกดไลค์ได้เช่นกัน
 settings-use-youtubes-restricted-mode = ใช้โหมดจำกัดของ YouTube
 settings-use-youtubes-restricted-mode-desc = เข้มงวดมากขึ้น: YouTube ยังไม่รวมสิ่งอื่นใดที่พบว่าเป็นผู้ใหญ่ ไม่ใช่แค่เพลงที่โจ่งแจ้ง ใช้กับหน้าที่โหลดต่อจากนี้ไป
 
@@ -163,52 +153,22 @@ settings-balance = ยอดคงเหลือ
 settings-balance-desc = เลื่อนเสียงไปทางหูซ้ายหรือขวา โดยภาพรวมแล้วเสียงจะดังเหมือนเดิม: ด้านที่ขยับไปทางจะดังขึ้น ขณะที่อีกข้างจะเงียบลง
 settings-centre = ตรงกลาง
 
-## Equalizer
-
-settings-equalizer = อีควอไลเซอร์
-settings-equalizer-desc = ปรับเสียงจากเสียงเบสทุ้มลึกไปจนถึงเสียงแหลม
-settings-preset = ตั้งค่าล่วงหน้า
 settings-custom = กำหนดเอง
-settings-equalizer-preset = อีควอไลเซอร์ที่ตั้งไว้ล่วงหน้า
-# The equalizer's presets.
-settings-eq-flat = ปกติ
-settings-eq-bass-boost = เพิ่มเบส
-settings-eq-treble-boost = เพิ่มเสียงแหลม
-settings-eq-vocal = เสียงร้อง
-settings-eq-rock = ร็อก
-settings-eq-pop = ป๊อป
-settings-eq-electronic = อิเล็กทรอนิกส์
-settings-eq-acoustic = อะคูสติก
-settings-eq-classical = คลาสสิก
-settings-eq-late-night = ดึก
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = อีควอไลเซอร์วงดนตรีเสียงเบสกลางความถี่เสียงแหลม
-settings-prevent-clipping = ป้องกันการตัดภาพ
-settings-prevent-clipping-desc = ลดทุกอย่างลงให้มากที่สุดเท่าที่วงดนตรีจะดังขึ้น เพลงที่ดังจึงไม่น่าจะแตก
-settings-0-db = 0 เดซิเบล
 
 ## Speed and effects
 
 settings-playback-speed = ความเร็วและเอฟเฟกต์
-settings-playback-speed-desc = เล่นเพลงให้เร็วขึ้นหรือช้าลง ในคีย์อื่น หรือพร้อมรีเวิร์บ รวมถึงจากปุ่มบนแถบเครื่องเล่น เนื้อเพลงยังคงตรงจังหวะ กลับเป็นปกติทุกครั้งที่เริ่ม Aeri
 settings-speed = ความเร็ว
 settings-keep-pitch = คงระดับเสียง
 settings-keep-pitch-desc = เร็วขึ้นหรือช้าลงโดยไม่สูงหรือต่ำลง เมื่อปิด ระดับเสียงจะเปลี่ยนตามความเร็ว เหมือนแผ่นเสียง
 settings-transpose = เปลี่ยนคีย์
 settings-transpose-desc = สูงขึ้นหรือต่ำลงเป็นครึ่งเสียงด้วยความเร็วเดิม 12 คือหนึ่งอ็อกเทฟ
-settings-reverb = รีเวิร์บ
-settings-reverb-desc = เพลงจะฟังเหมือนเล่นในห้องหรือหอประชุม มีเฉพาะคุณที่ได้ยิน: การดาวน์โหลดจะไม่รวมเอฟเฟกต์นี้
-settings-reverb-room-size = ขนาดห้อง
-settings-reverb-room = ห้อง
-settings-reverb-hall = หอประชุม
-settings-reverb-big-hall = หอประชุมใหญ่
 ## Music videos
 
 settings-music-videos = มิวสิควิดีโอ
 settings-songs-not-videos = เล่นเพลง ไม่ใช่มิวสิควิดีโอ
 settings-songs-not-videos-desc = มิวสิกวิดีโออย่างเป็นทางการจะเล่นเป็นเพลง ซึ่งเป็นการบันทึกอัลบั้ม เมื่อ YouTube Music มีอย่างใดอย่างหนึ่ง: ไม่มีอินโทร การละเล่น หรือการแก้ไขเฉพาะวิดีโอเท่านั้น รายการยังคงแสดงสิ่งที่พวกเขาถืออยู่
 settings-show-music-videos = แสดงมิวสิควิดีโอ
-settings-show-music-videos-desc = มิวสิกวิดีโอเล่นเป็นวิดีโอที่เคลื่อนไหว โดยมีเสียงของตัวเองและไม่มีเนื้อเพลง ปิดในขณะที่เล่นเพลงแทน เพลงไม่มีสวิตช์เพลงและวิดีโอในกำลังเล่น มิวสิควิดีโอเก็บไว้
 settings-video-quality = คุณภาพวิดีโอ
 settings-video-quality-desc = มิวสิควิดีโอเล่นได้คมชัดขนาดนี้ หรือใกล้เคียงด้านล่างสุดเมื่อวิดีโอมา 1080p ใช้เวลาประมาณสามเท่าของ 720p ซึ่งคอมพิวเตอร์ที่ช้ากว่าอาจตามไม่ทัน
 settings-ambient-light = แสงโดยรอบ
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = ภาพขนาดย่อแบบจอ�
 settings-widescreen-home-videos-desc = แสดงมิวสิกวิดีโอบนหน้าแรกแบบจอกว้าง 16:9 แทนการครอบเป็นสี่เหลี่ยมจัตุรัส
 settings-skip-non-music-parts = ข้ามส่วนที่ไม่ใช่เพลง
 settings-skip-non-music-parts-desc = กระโดดข้ามการพูดคุย การละเล่น และการพักสปอนเซอร์ในมิวสิกวิดีโอ ตามที่ชุมชน SponsorBlock ทำเครื่องหมายไว้ เพลงในอัลบั้มไม่มีเลย
-
-## Lyrics
-
-settings-romanization = ถอดเสียงเป็นอักษรละติน
-settings-romanization-desc = อักษรญี่ปุ่น เกาหลี จีน ซีริลลิก และอักษรอื่นๆ ที่เป็นอักษรละติน จับเวลาด้วยเนื้อเพลงเมื่อแหล่งที่มามี
-settings-roman-only = เฉพาะเนื้อเพลงที่ถอดเสียง
-settings-roman-only-desc = แสดงการถอดเสียงแทนแต่ละบรรทัด คงต้นฉบับเมื่อไม่มีการถอดเสียง
-settings-translation = คำแปล
-settings-translation-desc = ใช้คำแปลที่มากับเนื้อเพลงเมื่อมี สำหรับเพลงอื่นจะใช้ Unison หรือ Google หาก Unison แปลไม่ได้
-settings-translate-into = ภาษาที่แปล
-settings-skip-translation = ไม่แปลภาษาเหล่านี้
-settings-skip-translation-desc = คงเนื้อเพลงต้นฉบับเมื่อแหล่งระบุภาษาเหล่านี้ภาษาใดภาษาหนึ่ง การถอดเสียงยังใช้ได้
-settings-lyrics-look = รูปแบบเนื้อเพลง
-settings-lyrics-look-desc = เนื้อเพลงของธีมอื่น เช่นของ Spicy ส่วนที่เหลือของแอปยังเป็นของคุณ
-settings-text-size = ขนาดตัวอักษร
-settings-text-size-desc = ทำให้เนื้อเพลงใหญ่ขึ้นหรือเล็กลง ทำงานบนขนาดของธีมของตัวเอง
-settings-larger = ใหญ่ขึ้น
-settings-smaller = เล็กลง
-settings-line-weight = น้ำหนักตัวอักษร
-settings-line-weight-desc = เนื้อเพลงหนาแค่ไหน แทนค่าของธีม
-settings-theme-default = ตามธีม
-settings-lyrics-font = แบบอักษรเนื้อเพลง
-settings-lyrics-font-desc = สำหรับบรรทัดเนื้อเพลงเท่านั้น การถอดเสียงและคำแปลยังใช้แบบอักษรของแอป
-settings-lyrics-font-app = แบบอักษรของแอป
-settings-weight-light = บาง
-settings-weight-regular = ปกติ
-settings-weight-medium = กลาง
-settings-weight-semibold = กึ่งหนา
-settings-weight-bold = หนา
-settings-weight-extra-bold = หนามาก
-settings-translation-size = ขนาดคำแปล
-settings-translation-size-desc = ทำให้บรรทัดคำแปลและตัวโรมันใหญ่หรือเล็กข้างเนื้อเพลง 100% คือค่าของธีม
-settings-quick-line-changes = เปลี่ยนบรรทัดเร็ว
-settings-quick-line-changes-desc = บรรทัดถัดไปเข้าที่อย่างรวดเร็ว วิธี Better Lyrics ปิด แต่ละธีมจะขยับบรรทัดตามจังหวะของตัวเอง
-settings-lyrics-full-frame-rate = เนื้อเพลงตามอัตรารีเฟรชของหน้าจอ
-settings-lyrics-full-frame-rate-desc = เนื้อเพลงที่ซิงค์จะเคลื่อนไหวเร็วเท่าที่หน้าจอของคุณรีเฟรช เช่น 144 fps บนจอภาพ 144 Hz แทนที่จะเป็น 60 ราบรื่นยิ่งขึ้นบนหน้าจอที่เร็ว เพื่อการทำงานของ CPU และกราฟิกที่มากขึ้น
-
-## Lyrics timing
-
-settings-lyrics-timing = การซิงก์เนื้อเพลง
-settings-timing-offset = ชดเชยไทม์มิ่ง
-settings-timing-offset-desc = เลื่อนเนื้อเพลงทั้งหมดในภายหลัง (+) หรือก่อนหน้า (-)
-settings-word-synced-trim = การตัดแต่งที่ซิงค์กับคำ
-settings-word-synced-trim-desc = การเปลี่ยนแปลงพิเศษสำหรับเนื้อเพลงพยางค์และคำที่ประสานกัน
-settings-line-synced-trim = ตัดแต่งแบบซิงค์บรรทัด
-settings-line-synced-trim-desc = การเปลี่ยนแปลงพิเศษสำหรับเนื้อเพลงที่ซิงค์บรรทัด
-settings-later = ต่อมา
-settings-earlier = ก่อนหน้านี้
-
-## Lyrics sources
-
-settings-netease-source-desc = ค้นหาเพลงบน NetEase Cloud Music ตามชื่อ ศิลปิน และความยาว เด่นเรื่องเพลงจีน และมักมีคำแปลภาษาจีนกับคำอ่านอักษรโรมัน
-settings-lyrics-sources = แหล่งเนื้อเพลง
-settings-lyrics-sources-note = ลองตามลำดับนี้ ปิดแหล่งใดแหล่งหนึ่งเพื่อข้ามไป เมนู ⋯ ในกำลังเล่นอยู่ใช้เลือกแหล่งอื่นสำหรับเพลงเดียวได้
-settings-lower = ต่ำลง
-settings-higher = สูงขึ้น
 
 ## Appearance
 
@@ -310,7 +214,6 @@ settings-background-brightness-desc = ทำให้ปกหลังกำล
 settings-brighter = สว่างขึ้น
 settings-darker = มืดลง
 settings-animation-speed = ความเร็วแอนิเมชัน
-settings-animation-speed-desc = ความเร็วในการเคลื่อนไหวและปรากฏของหน้า เมนู และแผง เนื้อเพลงยังคงตรงจังหวะเพลง 100% คือค่าของธีม
 settings-smooth-scrolling = เลื่อนอย่างนุ่มนวล
 settings-smooth-scrolling-desc = ล้อเมาส์จะเลื่อนอย่างนุ่มนวล หากปิดไว้ แต่ละขั้นจะเลื่อนทันที ทัชแพดจะเลื่อนเหมือนกันทั้งสองแบบ
 settings-rubber-band-scrolling = การเลื่อนแบบยางยืด
@@ -327,9 +230,7 @@ settings-pulse-with-the-music-desc = พื้นหลังจะขยาย�
 settings-visualizer = วิชวลไลเซอร์
 settings-visualizer-desc = แท่งด้านล่างของกำลังเล่นขยับตามเพลง ด้วยสีเน้น
 settings-dim-bright-covers = ปกสว่างสลัว
-settings-dim-bright-covers-desc = ทำให้พื้นหลังมืดลงเมื่อปกอัลบั้มมีความสว่าง ดังนั้นเนื้อเพลงและชื่อเรื่องจึงง่ายต่อการอ่าน ปกสีเข้มก็เหลืออยู่เหมือนเดิม
 settings-font = แบบอักษร
-settings-font-desc = สำหรับทั้งแอพและเนื้อเพลง ฟอนต์ใดๆ ที่ติดตั้งบนพีซีเครื่องนี้ใช้งานได้ เช่น หนึ่งรายการที่สร้างขึ้นสำหรับภาษาของคุณ
 settings-themes = ธีมส์
 settings-zoom = ซูม
 settings-zoom-desc = ทำให้ทุกสิ่งใหญ่ขึ้นหรือเล็กลง Ctrl + plus และ Ctrl + ลบทำเช่นเดียวกัน และ Ctrl + 0 กลับไปเป็น 100%
@@ -349,16 +250,9 @@ settings-mini-player = เครื่องเล่นขนาดเล็ก
 settings-auto-mini-player = สลับเป็นเครื่องเล่นขนาดเล็กเมื่อไม่ได้โฟกัส
 settings-auto-mini-player-desc = เมื่อคุณสลับไปแอปอื่น หน้าต่างจะกลายเป็นเครื่องเล่นขนาดเล็ก การกลับมาที่ Aeri จะคืนหน้าต่างเต็ม การคลิกเครื่องเล่นขนาดเล็กจะคงไว้
 settings-pill-mini-player = เครื่องเล่นพิลมินิ
-settings-mini-autohide = ซ่อนตัวควบคุมอัตโนมัติ
 settings-mini-swipe = ปัดไปมุม
 settings-mini-swipe-desc = การปัดสองนิ้วบนทัชแพดเหนือเครื่องเล่นขนาดเล็กจะส่งไปมุมหน้าจอ แทนการเปลี่ยนระดับเสียง
-settings-mini-autohide-desc = ในโหมดเนื้อเพลง แถบบนและตัวควบคุมจะเลื่อนออก เหลือแต่เนื้อเพลง พวกมันกลับมาเมื่อคุณชี้ที่เครื่องเล่นขนาดเล็ก
-settings-mini-translation = แสดงคำแปลเนื้อเพลง
-settings-mini-translation-desc = เมื่อเปิดคำแปลในเนื้อเพลง ให้แสดงคำแปลใต้แต่ละบรรทัดบนการ์ด หรือแทนที่บรรทัดนั้นบนพิล
-settings-mini-pill-extended = เปิดพิลค้างไว้ในโหมดเนื้อเพลง
-settings-mini-pill-extended-desc = เครื่องเล่นขนาดเล็กอยู่ที่ความกว้างตอนชี้ ขณะที่เนื้อเพลงแสดงอยู่ เพื่อให้บรรทัดมีที่มากขึ้น การชี้ยังแสดงตัวควบคุม
 settings-mini-cover-bg = พื้นหลังภาพปก
-settings-mini-cover-bg-desc = ภาพปกเพลงเต็มการ์ดเครื่องเล่นขนาดเล็ก จางอยู่หลังเนื้อเพลงและตัวควบคุม
 settings-mini-cover-blur = ดัชนีเบลอภาพปก
 settings-mini-cover-opacity = ความทึบของภาพปก
 settings-mini-pill-opacity = ความทึบของพิล
@@ -417,7 +311,6 @@ settings-hidden-home-show = แสดง
 
 settings-window = หน้าต่าง
 settings-open-on = หน้าเมื่อเปิดแอป
-settings-open-on-desc = หน้าที่แอปเริ่มต้น คุณต้องลงชื่อเข้าใช้แท็บของไลบรารี ยกเว้นการดาวน์โหลด ออกจากระบบแล้ว แอปจะเปิดบนหน้าแรก
 settings-home = หน้าแรก
 settings-close-to-tray-desc-linux = เก็บไอคอนไว้ในถาด การคลิก × จะซ่อนหน้าต่างตรงนั้นและเล่นเพลงต่อไป คลิกที่ไอคอนเพื่อแสดงหรือซ่อนหน้าต่าง หรือใช้เมนูเพื่อแสดง ซ่อน หรือออก บนเดสก์ท็อปบางตัว เช่น GNOME การคลิกจะเปิดเมนู การคลิกเพลงในตัวควบคุมสื่อของระบบจะนำหน้าต่างกลับมาด้วย และ Ctrl+Q จะออก
 settings-close-to-tray-desc = เก็บไอคอนไว้ในถาด การคลิก × จะซ่อนหน้าต่างตรงนั้นและเล่นเพลงต่อไป คลิกที่ไอคอนเพื่อแสดงหรือซ่อนหน้าต่าง หรือคลิกขวาเพื่อซ่อน แสดง หรือออก
@@ -449,7 +342,6 @@ settings-renderer-restart-desc = แอปจะวาดด้วยตัว�
 settings-disable-rtss = ปิดการแสดงผลซ้อนทับของ RTSS
 settings-disable-rtss-desc = ขอให้ RivaTuner Statistics Server ไม่แสดงข้อมูล FPS และฮาร์ดแวร์ซ้อนทับบนหน้าต่างนี้
 settings-settings-file = ไฟล์การตั้งค่า
-settings-settings-file-desc = บันทึกการตั้งค่าของคุณลงไฟล์ หรือนำเข้าจากไฟล์ เช่น บนคอมพิวเตอร์เครื่องอื่น การลงชื่อเข้าใช้และบัญชีไม่อยู่ในไฟล์ รวมถึงหน้าต่าง อุปกรณ์เสียง และโฟลเดอร์ดาวน์โหลดของเครื่องนี้ การนำเข้าจะเปิดแอปใหม่
 settings-export-settings = ส่งออก…
 settings-import-settings = นำเข้า…
 settings-export-settings-title = ส่งออกการตั้งค่า
@@ -458,52 +350,16 @@ settings-rtss-restart-desc = การตั้งค่าการแสดง
 
 ## Downloads
 
-settings-downloads = ดาวน์โหลด
-settings-downloads-note = ดาวน์โหลดเพลงจากเมนูหรือทั้งอัลบั้มและเพลย์ลิสต์จากหน้าของพวกเขา พวกเขาจะถูกบันทึกด้วยคุณภาพที่ดีที่สุดที่บัญชีของคุณได้รับ ติดแท็กด้วยภาพหน้าปก และเล่นจากไฟล์ แม้กระทั่งออฟไลน์
-settings-download-folder = ดาวน์โหลดโฟลเดอร์
 settings-change = เปลี่ยน
 settings-open = เปิด
-settings-download-liked = ดาวน์โหลดเพลงที่ชอบ
-settings-download-liked-desc = เพลงที่คุณชอบจะถูกดาวน์โหลดทันที เมื่อเปิดตัวเลือกนี้ และทุกครั้งที่แอปเริ่ม เพลงที่ชอบแต่ยังไม่ได้โหลดก็จะถูกโหลดด้วย ต้องลงชื่อเข้าใช้เท่านั้น ประมาณ 4 MB ต่อเพลง
-settings-keep-downloaded-playlists = คงเพลย์ลิสต์ที่ดาวน์โหลดให้ซิงค์
-settings-keep-downloaded-playlists-desc = การดาวน์โหลดเพลย์ลิสต์จะเปิดคงไว้ที่ดาวน์โหลดด้วย เพลงที่เพิ่มทีหลังจึงถูกดาวน์โหลดด้วย ต้องลงชื่อเข้าใช้เท่านั้น
-settings-kept-cleanup = ลบเพลงที่ออกจากเพลย์ลิสต์ที่คงไว้ที่ดาวน์โหลด
-settings-kept-cleanup-desc = ลบไฟล์เพลงเมื่อเพลงออกจากเพลย์ลิสต์ที่คงไว้ที่ดาวน์โหลด หรือถูกเลิกชอบขณะเปิดดาวน์โหลดเพลงที่ชอบ เพลงที่คุณดาวน์โหลดเองหรือเพลย์ลิสต์ที่คงไว้อื่นยังมีอยู่ รวมถึงเพลงที่ดาวน์โหลดก่อนเปิดตัวเลือกนี้
-settings-folder-per-list = บันทึกแต่ละอัลบั้มและเพลย์ลิสต์ในโฟลเดอร์แยก
-settings-folder-per-list-desc = เมื่อดาวน์โหลดอัลบั้มหรือเพลย์ลิสต์จากหน้าหรือเมนูของรายการนั้น เพลงจะถูกบันทึกในโฟลเดอร์ที่ใช้ชื่อเดียวกัน เพลงที่ดาวน์โหลดแล้วจะอยู่ที่เดิม
-settings-folder-per-artist = ใส่อัลบั้มในโฟลเดอร์ของศิลปิน
-settings-folder-per-artist-desc = เมื่อเปิดการตั้งค่าด้านบน โฟลเดอร์อัลบั้มจะอยู่ในโฟลเดอร์ที่ตั้งชื่อตามศิลปิน อัลบั้มที่ไม่มีศิลปินคนเดียวกันในทุกเพลง และเพลย์ลิสต์ จะอยู่ในโฟลเดอร์ดาวน์โหลด อัลบั้มที่ดาวน์โหลดแล้วจะอยู่ที่เดิม
-settings-file-lyrics = เนื้อเพลงในไฟล์
-settings-file-lyrics-desc = เพลงที่ดาวน์โหลดมีเนื้อเพลงที่คุณเห็น สำหรับเครื่องเล่นอื่น เนื้อเพลงที่มีเวลาจะถูกบันทึกเป็น LRC
-settings-file-lyrics-synced = ซิงก์เวลา
-settings-file-lyrics-plain = เฉพาะเนื้อเพลง
-settings-file-lyrics-off = ไม่มี
-settings-file-format = รูปแบบไฟล์
-settings-file-format-desc = สำหรับเพลงที่ดาวน์โหลดต่อจากนี้ AAC เล่นได้แทบทุกที่ Opus เสียงดีกว่าเล็กน้อยในขนาดเท่ากัน แต่เครื่องเล่นและอุปกรณ์บางตัวเล่นไม่ได้
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (แปลงแล้ว)
-settings-file-format-mp3-desc = สำหรับเพลงที่ดาวน์โหลดต่อจากนี้ MP3 เล่นได้บนเครื่องเล่นและอุปกรณ์ทุกชนิด แต่แปลงจากสตรีมของ YouTube จึงเสียงด้อยกว่า AAC หรือ Opus เล็กน้อย และไฟล์ใหญ่กว่า
-settings-no-opus = เมื่อเพลงไม่มี Opus
-settings-no-opus-desc = บางเพลงมีแค่ AAC
-settings-no-opus-aac = บันทึกเป็น AAC
-settings-no-opus-skip = ข้าม
 
 ## Network
 
 settings-network = เครือข่าย
-settings-backup-stream = สตรีมสำรองเมื่อเพลงหยุด
-settings-backup-stream-desc = เมื่อเข้าสู่ระบบแล้ว หาก YouTube หยุดเพลงเพื่อตรวจสอบว่าคุณไม่ใช่บอท (อาจเกิดขึ้นเมื่อใช้ VPN) จะเล่นจากสตรีมที่มีวิดีโอรวมอยู่ด้วย จึงใช้ข้อมูลมากขึ้น
-settings-backup-stream-prompt-title = การเล่นหยุดลง
-settings-backup-stream-prompt-body = YouTube หยุดเพลงนี้เพื่อตรวจสอบว่าคุณไม่ใช่บอท ซึ่งอาจเกิดขึ้นเมื่อใช้ VPN สตรีมสำรองช่วยให้เล่นต่อได้ แต่มีวิดีโอรวมอยู่ด้วยจึงใช้ข้อมูลมากขึ้น
-settings-backup-stream-prompt-enable = เปิดใช้แล้วลองอีกครั้ง
-settings-backup-stream-prompt-settings = การตั้งค่า
-settings-backup-stream-prompt-dismiss = ไว้ภายหลัง
 settings-proxy = หนังสือมอบฉันทะ
 settings-proxy-use-system = ใช้การตั้งค่า Windows
 settings-proxy-use-system-system = ใช้การตั้งค่าระบบ
 settings-proxy-off = ไม่มีพร็อกซี
-settings-proxy-desc = ส่งทุกสิ่งที่ Aeri ดึงมาผ่านพร็อกซี: เพลง เนื้อเพลง และการลงชื่อเข้าใช้
 settings-proxy-windows-uses = Windows ถูกตั้งค่าให้ใช้ { $proxy }
 settings-proxy-windows-none = Windows ไม่ได้ตั้งค่าให้ใช้พรอกซี ดังนั้น Aeri จึงเชื่อมต่อโดยตรง
 settings-proxy-environment-sets = สภาพแวดล้อมตั้งค่า { $proxy }
@@ -547,7 +403,6 @@ settings-measuring = กำลังวัด...
 settings-cache = แคช
 settings-clear-cache = ล้างแคช
 settings-audio-cache = เก็บเพลงที่เล่นไว้ในดิสก์
-settings-audio-cache-desc = เพลงที่คุณเล่นถูกเก็บในแคช การเล่นซ้ำจึงไม่ดาวน์โหลดอีก การดาวน์โหลดยังมาก่อน เมื่อปิด เพลงที่เก็บไว้จะอยู่จนกว่าคุณจะล้างแคช
 settings-audio-cache-limit = พื้นที่สำหรับเพลงที่เล่น
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = ใช้แล้ว { $used } จาก { $limit }
@@ -570,9 +425,7 @@ settings-other-keyboard-shortcuts = แป้นพิมพ์ลัดอื�
 settings-search = ค้นหา
 settings-shortcut-find-in-list = ค้นหาในรายการเพลง
 settings-shift = เลื่อน
-settings-lyrics-and-now-playing = เนื้อเพลงและตอนนี้กำลังเล่นอยู่
 settings-shortcut-queue = แสดง / ซ่อนคิว
-settings-shortcut-full-screen = กำลังเล่นแบบเต็มหน้าจอ: เนื้อเพลงหรือวิดีโอ
 settings-shortcut-video-fill = วิดีโอแบบเต็มหน้าจอ: เต็มหน้าจอหรือปรับให้พอดี
 settings-mini-player-on-off = เปิด/ปิดเครื่องเล่นขนาดเล็ก
 settings-back-forward = ย้อนกลับ / ไปข้างหน้า
@@ -588,10 +441,6 @@ settings-shortcut-undo = เลิกทำสิ่งที่ข้อคว�
 settings-shortcut-quit = ออก แม้เปิดซ่อนไปที่ถาดระบบเมื่อปิด
 settings-esc = Esc
 
-## Updates
-
-settings-download = ดาวน์โหลด
-
 ## About
 
 settings-about-tagline = ไคลเอ็นต์ YouTube Music ที่รวดเร็วและเนทีฟ
@@ -600,7 +449,6 @@ settings-copy-version-tip = ดับเบิลคลิกเพื่อค�
 settings-version-copied = คัดลอกเวอร์ชันแล้ว
 settings-log-files = ไฟล์บันทึก
 settings-log-files-desc = aeri.log ของรอบนี้ และ aeri.prev.log ของรอบก่อนหน้า สำหรับแนบไปกับรายงานข้อผิดพลาด
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou และ Better Lyrics TTML
 settings-about-themes-credit = ดัดแปลงมาจากที่เก็บธีม Better Lyrics การ์ดแต่ละใบให้เครดิตผู้สร้าง
 settings-background = พื้นหลัง
 settings-about-background-credit = พอร์ตของ Kawarp, MIT © Better Lyrics

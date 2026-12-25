@@ -200,8 +200,6 @@ impl Default for Background {
     }
 }
 
-// ------------------------------------------------------------------ lyrics
-
 #[derive(Clone, Copy, PartialEq, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Align {
@@ -209,19 +207,6 @@ pub enum Align {
     Left,
     Center,
     Right,
-}
-
-/// Where other singers' lines go.
-#[derive(Clone, Copy, PartialEq, Default, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AgentAlign {
-    /// v2 and v3 on the right, v1000 (everyone) in the middle.
-    #[default]
-    Stock,
-    /// Everyone on `align`.
-    Same,
-    /// v1 on the left, everyone else on the right.
-    OnlyV1Left,
 }
 
 #[derive(Clone, Copy, PartialEq, Default, Deserialize)]
@@ -240,547 +225,17 @@ pub enum Weight {
     ExtraBold,
 }
 
-impl Weight {
-    /// Lightest first, as Settings › Lyrics › Line weight lists them.
-    pub const ALL: [Weight; 6] = [Weight::Light, Weight::Regular, Weight::Medium, Weight::Semibold, Weight::Bold, Weight::ExtraBold];
-
-    /// Its name in the theme files, and in the settings.
-    pub fn key(self) -> &'static str {
-        match self {
-            Weight::Light => "light",
-            Weight::Regular => "regular",
-            Weight::Medium => "medium",
-            Weight::Semibold => "semibold",
-            Weight::Bold => "bold",
-            Weight::ExtraBold => "extra_bold",
-        }
-    }
-
-    pub fn from_key(key: &str) -> Option<Weight> {
-        Weight::ALL.into_iter().find(|w| w.key() == key)
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Default, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Fill {
-    /// Soft per-character karaoke wipe on word-timed lyrics. Line-timed ones fade in whole.
-    #[default]
-    Sweep,
-    /// Each word lights fully when it starts.
-    Word,
-    /// The whole line lights at once, word timing or not (richsync off).
-    Line,
-}
-
-#[derive(Clone, Copy, PartialEq, Default, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Instrumental {
-    /// Better Lyrics' music note filling with a wave.
-    #[default]
-    Note,
-    /// Apple Music's three dots filling in turn.
-    Dots,
-    /// A ring that closes as the break passes.
-    Ring,
-    /// A note glyph, pulsing.
-    Glyph,
-    /// Nothing: the break is empty.
-    Hidden,
-}
-
-/// A transition: `frac` of the line's length plus `secs`, after `delay`.
-#[derive(Clone, Copy, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct Timing {
-    pub frac: f32,
-    pub secs: f32,
-    pub delay: f32,
-}
-
-impl Default for Timing {
-    fn default() -> Self {
-        Self { frac: 0.0, secs: 0.2, delay: 0.0 }
-    }
-}
-
-/// A word's transient bump while it's sung (`@keyframes` on `.blyrics--word`).
-#[derive(Clone, Copy, Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct WordBounce {
-    /// Peak lift in em.
-    pub lift: f32,
-    /// Peak scale.
-    pub scale: f32,
-    pub secs: f32,
-    /// Where it rests afterwards, in em above the line.
-    pub settle: f32,
-    /// Overshoots like a spring rather than easing.
-    pub spring: bool,
-    /// Longer on longer words: this much of the word's length, on top of `secs`.
-    pub dur_ratio: f32,
-    /// A sideways shift at its peak, em.
-    pub side_em: f32,
-    /// The word's lit opacity as it starts. 0: full from the start.
-    pub from_alpha: f32,
-}
-
-/// `--blyrics-letter-wave-*`.
-#[derive(Clone, Copy, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct LetterWave {
-    pub on: bool,
-    /// Crest and settle in em.
-    pub crest: f32,
-    pub settle: f32,
-    pub secs: f32,
-    /// How much held words' letters swell.
-    pub emphasis: f32,
-    /// A word held this long swells by `emphasis`.
-    pub long_secs: f32,
-    /// Only words held at least this long, and of at most this many letters (0: any), wave.
-    pub min_secs: f32,
-    pub max_letters: usize,
-    /// Letters' scale before they're sung.
-    pub rest_scale: f32,
-    /// The glow on waving words, rem, in place of `glow_rem`.
-    pub glow_rem: f32,
-}
-
-impl Default for LetterWave {
-    fn default() -> Self {
-        Self { on: true, crest: 0.05, settle: 0.02, secs: 0.9, emphasis: 1.11, long_secs: 1.5, min_secs: 0.0, max_letters: 0, rest_scale: 1.0, glow_rem: 0.0 }
-    }
-}
-
+/// What's left of a theme's lyrics look: its font, which some set the song's title in
+/// (`title_lyric_font`). The rest of it is skipped.
 #[derive(Clone, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+#[serde(default)]
 pub struct LyricStyle {
-    pub agent_align: AgentAlign,
-    pub weight: Weight,
     pub font: String,
-    /// Points per rem. Always YouTube Music's 10 unless a theme is the app's own design.
-    pub rem: f32,
-    /// `--blyrics-font-size` in rem by window width: `[[min_width_px, rem], ...]`.
-    pub font_rem: Vec<[f32; 2]>,
-    /// `clamp(min rem, vw %, max rem)`; replaces `font_rem` when set.
-    pub font_vw: Option<[f32; 3]>,
-    /// Lyrics this much bigger in full screen.
-    pub fullscreen_scale: f32,
-    pub line_height: f32,
-    pub letter_spacing_em: f32,
-    /// Space above and below each line, rem.
-    pub line_padding_rem: f32,
-    /// `.blyrics-container { padding-inline: start end }`, px.
-    pub padding_inline: [f32; 2],
-    /// Where the active line sits, a fraction down the view.
-    pub anchor: f32,
-    pub fill: Fill,
-    /// `--blyrics-lyric-inactive-color`'s alpha: unsung words, before their line's opacity.
-    pub dim_alpha: f32,
-    pub sung_color: String,
-    /// Colours per singer, v1 first; replaces `sung_color` for those who have one.
-    pub agent_colors: Vec<String>,
-    /// Unsung words in their singer's colour, not white.
-    pub dim_from_agent: bool,
-    /// Lines already sung, `[opacity, blur px]` by distance from the active line. The last
-    /// entry goes on for the rest. Empty: `[1, 0]`.
-    pub past: Vec<[f32; 2]>,
-    /// … and lines still to come.
-    pub upcoming: Vec<[f32; 2]>,
-    /// The same two for line-timed lyrics, when a theme styles them differently.
-    pub past_line_synced: Vec<[f32; 2]>,
-    pub upcoming_line_synced: Vec<[f32; 2]>,
-    /// Past lines' text alpha and colour in place of `dim_alpha` and white.
-    pub past_dim_alpha: Option<f32>,
-    pub past_color: String,
-    pub opacity_transition: Timing,
-    pub blur_transition: Timing,
-    /// The same two for lines turning past and turning active, when they differ.
-    /// Curve of line transitions, `cubic-bezier(a, b, c, d)`.
-    pub line_ease: Option<[f32; 4]>,
-    pub past_opacity_transition: Option<Timing>,
-    pub past_blur_transition: Option<Timing>,
-    pub active_opacity_transition: Option<Timing>,
-    pub active_blur_transition: Option<Timing>,
-    /// The next line goes sharp and full this long before it's sung (`.blyrics--pre-animating`).
-    pub pre_sharp_secs: f32,
-    /// The sung line's opacity on line-timed lyrics (word-timed ones are fully opaque).
-    pub active_opacity_line_synced: Option<f32>,
-    /// Line opacity while the reader scrolls.
-    pub scroll_opacity: f32,
-    /// Line scale while the reader scrolls.
-    pub scroll_scale: Option<f32>,
-    /// A hovered line's opacity; its blur stays unless `hover_reveal` is on.
-    pub hover_opacity: Option<f32>,
-    /// A box behind the hovered line: `[white alpha, radius px]`.
-    pub hover_box: Option<[f32; 2]>,
-    /// Text alpha while the reader scrolls or hovers a line, for themes whose unsung text is hidden.
-    pub reveal_dim_alpha: Option<f32>,
-    /// How long a line-timed line takes to fade in.
-    pub line_fade_secs: f32,
-    /// Hovering a line brings it to full opacity with no blur.
-    pub hover_reveal: bool,
-    /// `--blyrics-hover-scale`.
-    pub hover_scale: Option<f32>,
-    /// `--blyrics-scale` and `--blyrics-active-scale`.
-    pub rest_scale: f32,
-    pub active_scale: f32,
-    pub scale_secs: f32,
-    /// Curves of the line growing and shrinking, `cubic-bezier(a, b, c, d)`.
-    pub scale_ease: Option<[f32; 4]>,
-    pub scale_exit_ease: Option<[f32; 4]>,
-    /// A line becoming active slides in: `[rem from the side, secs]`. Other singers' from the other side.
-    pub line_enter: Option<[f32; 2]>,
-    pub letter_wave: LetterWave,
-    pub wobble: bool,
-    pub wobble_secs: f32,
-    pub word_bounce: Option<WordBounce>,
-    /// Unsung words rest this many px low and glide up as they're sung, over `word_rise_secs`.
-    pub word_rise_px: f32,
-    pub word_rise_secs: f32,
-    /// Unsung words' scale, growing to full as they're sung.
-    pub word_rest_scale: f32,
-    /// Extra space between words, em.
-    pub word_gap_em: f32,
-    /// A soft shadow under words: `[px down, alpha]`.
-    pub word_shadow: Option<[f32; 2]>,
-    /// The sung colour's alpha.
-    pub active_alpha: f32,
-    /// Sweep timing: seconds it starts early, and its length against the word's.
-    pub sweep_lead: f32,
-    pub sweep_ratio: f32,
-    /// Glow timing: its length against the word's, and its shortest, seconds.
-    pub glow_ratio: f32,
-    pub glow_min_secs: f32,
-    /// Sung words settle to this alpha after this many seconds: `[alpha, secs]`.
-    pub sung_fade: Option<[f32; 2]>,
-    pub glow_color: String,
-    /// `--blyrics-glow-color`'s alpha on words, and on held words.
-    pub glow_alpha: f32,
-    pub long_glow_alpha: f32,
-    pub glow_rem: f32,
-    /// A coloured band at the sweep's edge: stops from the edge back, band width in words.
-    pub sweep_band: Vec<String>,
-    pub sweep_band_width: f32,
-    /// Outline of sung text: `[width em]` in `stroke_color`.
-    pub stroke_em: f32,
-    pub stroke_color: String,
-    /// `.blyrics-background-lyric` font size (em).
-    pub background_em: f32,
-    /// Background vocals' opacity against the line, and their weight.
-    pub background_alpha: f32,
-    pub background_weight: Weight,
-    /// The romanized line under a line not in Latin letters: its colour, its alpha, and its
-    /// size against the usual (a third of the line's, times 1.6). Romanization timed word by
-    /// word is sung in the line's own colours.
-    pub roman_color: String,
-    pub roman_alpha: f32,
-    pub roman_scale: f32,
-    /// The translated line: the same, its usual size a third of the line's, times 2.
-    pub trans_color: String,
-    pub trans_alpha: f32,
-    pub trans_scale: f32,
-    /// Which of the two sit in a pill: filled with `pill_color` at `pill_alpha`, outlined in
-    /// `pill_line_color` at `pill_line_alpha`.
-    pub roman_pill: bool,
-    pub trans_pill: bool,
-    pub pill_color: String,
-    pub pill_alpha: f32,
-    pub pill_line_color: String,
-    pub pill_line_alpha: f32,
-    pub instrumental: Instrumental,
-    /// The break's icon, rem across.
-    pub instrumental_rem: Option<f32>,
-    /// It breathes: `[smallest, largest, secs]`.
-    pub instrumental_breathe: Option<[f32; 3]>,
-    /// In a glass chip of this white alpha.
-    pub instrumental_chip: Option<f32>,
-    /// Credits' alpha: `[at rest, focused]`. Below zero: hidden.
-    pub credits_alpha: [f32; 2],
-    /// Lines fade out at the view's edges, in fractions of it: `[top, bottom]`.
-    pub edge_fade: [f32; 2],
-    /// Wrapped lines come out about even (`text-wrap: balance`).
-    pub balance: bool,
-    /// `font_vw` by window width, `[below px, min rem, vw, max rem]`, narrowest first.
-    pub font_vw_steps: Vec<[f32; 4]>,
-    /// Space above and below lines in full screen, rem.
-    pub fullscreen_padding_rem: Option<f32>,
-    /// The light behind the active line: `[alpha, px it reaches past the line]`.
-    pub aura: Option<[f32; 2]>,
-    /// A short bar beside the active line: `[width, height, alpha, px left of it]`.
-    pub marker_px: Option<[f32; 4]>,
-    /// Sung lines slide away: `[distance rem (negative: left), secs]`.
-    pub line_exit: Option<[f32; 2]>,
-    /// Lit words fading back when their line ends: `[secs, delay]`.
-    pub exit_fade: Option<[f32; 2]>,
-    /// A glow colour per singer, v1 first.
-    pub agent_glow: Vec<String>,
-    /// Colours of the aura, side by side along the line, in place of the sung colour.
-    pub aura_colors: Vec<String>,
-    /// Colours down the marker bar, in place of the sung colour.
-    pub marker_colors: Vec<String>,
-    /// A glow around the whole sung line (`text-shadow`): `[px, alpha]`, in these colours, wider each.
-    pub active_glow: Option<[f32; 2]>,
-    pub active_glow_colors: Vec<String>,
-    /// The same on a hovered line.
-    pub hover_glow: Option<[f32; 2]>,
-    /// Soft colour behind the lyrics' column.
-    pub column_overlays: Vec<Overlay>,
-    /// Colour in lines not being sung, against full (`filter: saturate`).
-    pub rest_saturate: f32,
-    /// How long each line takes to scroll by how far it is from the sung one `i`, in ms:
-    /// `[above, above log, below, below log, below step]`, as `above + ln(i + 1) * above log`
-    /// and `below + ln(i + 1) * below log + i * below step`. Replaces `scroll_secs`.
-    pub scroll_curve: Option<[f32; 5]>,
-    /// Line-timed lyrics: each word this much after the last, seconds.
-    pub line_stagger: f32,
-    /// Songs whose lyrics are nothing but an instrumental break show as having none.
-    pub hide_instrumental_only: bool,
-    /// The sweep's soft edge, in words, and where its two ends finish.
-    pub sweep_soft: Option<f32>,
-    pub sweep_end: Option<[f32; 2]>,
-    /// Unsung text's alpha on a hovered line.
-    pub hover_dim_alpha: Option<f32>,
-    /// The hover box: white alpha of its outline, and how it pops in `[scale, secs]`.
-    pub hover_box_line: f32,
-    pub hover_box_pop: Option<[f32; 2]>,
-    /// The marker on a hovered line, this alpha.
-    pub marker_hover: f32,
-    /// The glow's curve, and it finishing over this many seconds after its line ends.
-    pub glow_ease: Option<[f32; 4]>,
-    pub glow_fade_secs: f32,
-    /// Background vocals: em above them, and their lit alpha after they're sung.
-    pub background_gap_em: f32,
-    pub background_sung_alpha: Option<f32>,
-    /// The word shadow's spread against the usual; none on words already lit.
-    pub word_shadow_blur: f32,
-    pub word_shadow_unsung: bool,
-    /// `padding-inline: clamp(min px, vw %, max px)`, in place of `padding_inline`.
-    pub padding_vw: Option<[f32; 3]>,
-    /// `padding-block: clamp(min px, vh %, max px)` on lines, in place of `line_padding_rem`.
-    pub line_padding_vh: Option<[f32; 3]>,
-    /// Space above the first line, px.
-    pub padding_top: f32,
-    /// `padding_inline` in full screen.
-    pub fullscreen_inline: Option<[f32; 2]>,
-    /// `font_vw` in full screen, in place of `fullscreen_scale`.
-    pub font_vw_full: Option<[f32; 3]>,
-    /// Credits: in the middle, how heavy, and rem above them.
-    pub credits_center: bool,
-    pub credits_weight: Weight,
-    pub credits_margin_rem: f32,
-    /// A soft glow behind the break's glyph, white alpha.
-    pub instrumental_glow: f32,
-    /// Dots' `[size, gap]`, em.
-    pub dot_em: Option<[f32; 2]>,
-    /// The ring waves as it closes.
-    pub ring_wave: bool,
-    /// The Resume Autoscroll button: `[radius px, white fill, white outline]`.
-    pub resume_look: [f32; 3],
-    /// How long lines take to change while the reader scrolls.
-    pub scroll_transition: Option<Timing>,
-    /// Opacity's own time while the reader scrolls, when it differs from `scroll_transition`.
-    pub scroll_opacity_transition: Option<Timing>,
-    /// How much of a word's length unsung words take to rise, on top of `word_rise_secs`.
-    pub word_rise_ratio: f32,
-    /// Unsung words rest this many em low.
-    pub word_rest_em: f32,
-    /// The sung line's unsung words' alpha under the pointer.
-    pub hover_unsung_alpha: Option<f32>,
-    /// `hover_glow` only on the line being sung.
-    pub hover_glow_sung_only: bool,
-    /// Hovering the panel at all reveals every line, as scrolling does.
-    pub panel_reveal: bool,
-    /// Background vocals while they're being sung, against the line's: alpha.
-    pub background_lit_alpha: Option<f32>,
-    /// A sung line leaving goes toward its own side.
-    pub line_exit_by_side: bool,
-    /// A line turning active sharpens from this blur, in place of its resting one.
-    pub active_blur_from: Option<f32>,
-    /// The bar beside other singers' lines.
-    pub marker_colors_alt: Vec<String>,
-    /// `rest_saturate` four lines away and more.
-    pub rest_saturate_far: Option<f32>,
-    /// The resume button: height, text, black fill, shadow `[px down, blur, alpha]`, moved by `[x, y]` px.
-    pub resume_height: Option<f32>,
-    pub resume_text_px: Option<f32>,
-    pub resume_black: bool,
-    pub resume_shadow: Option<[f32; 3]>,
-    /// In full screen, the Resume Autoscroll button's own spot: `[px from the lyrics' left,
-    /// fraction of their height down]`.
-    pub resume_fullscreen: Option<[f32; 2]>,
-    /// `--blyrics-scroll-*`.
-    pub scroll_secs: f32,
-    pub scroll_ease: [f32; 4],
-    pub scroll_offset: f32,
-    pub early_scroll: f32,
 }
 
 impl Default for LyricStyle {
     fn default() -> Self {
-        Self {
-            agent_align: AgentAlign::Stock,
-            weight: Weight::Bold,
-            font: "inter".into(),
-            rem: 10.0,
-            font_rem: vec![[0.0, 3.0]],
-            font_vw: None,
-            fullscreen_scale: 1.0,
-            line_height: 1.333,
-            letter_spacing_em: 0.0,
-            line_padding_rem: 2.0,
-            padding_inline: [0.0, 0.0],
-            anchor: 0.37,
-            fill: Fill::Sweep,
-            dim_alpha: 0.3,
-            sung_color: "white".into(),
-            agent_colors: Vec::new(),
-            dim_from_agent: false,
-            past: Vec::new(),
-            upcoming: Vec::new(),
-            past_line_synced: Vec::new(),
-            upcoming_line_synced: Vec::new(),
-            past_dim_alpha: None,
-            past_color: String::new(),
-            opacity_transition: Timing::default(),
-            blur_transition: Timing::default(),
-            line_ease: None,
-            past_opacity_transition: None,
-            past_blur_transition: None,
-            active_opacity_transition: None,
-            active_blur_transition: None,
-            pre_sharp_secs: 0.0,
-            active_opacity_line_synced: None,
-            scroll_opacity: 1.0,
-            scroll_scale: None,
-            hover_opacity: None,
-            hover_box: None,
-            reveal_dim_alpha: None,
-            line_fade_secs: 0.33,
-            hover_reveal: false,
-            hover_scale: None,
-            rest_scale: 0.95,
-            active_scale: 1.0,
-            scale_secs: 0.166,
-            scale_ease: None,
-            scale_exit_ease: None,
-            line_enter: None,
-            letter_wave: LetterWave::default(),
-            wobble: true,
-            wobble_secs: 1.0,
-            word_bounce: None,
-            word_rise_px: 0.0,
-            word_rise_secs: 0.4,
-            word_rest_scale: 1.0,
-            word_gap_em: 0.0,
-            word_shadow: None,
-            active_alpha: 1.0,
-            sweep_lead: 0.1,
-            sweep_ratio: 1.6,
-            glow_ratio: 1.2,
-            glow_min_secs: 1.2,
-            sung_fade: None,
-            glow_color: "white".into(),
-            glow_alpha: 0.5,
-            long_glow_alpha: 0.5,
-            glow_rem: 0.8,
-            sweep_band: Vec::new(),
-            sweep_band_width: 0.6,
-            stroke_em: 0.0,
-            stroke_color: String::new(),
-            background_em: 0.75,
-            background_alpha: 0.78,
-            background_weight: Weight::Semibold,
-            roman_color: String::new(),
-            roman_alpha: 0.6,
-            roman_scale: 1.0,
-            trans_color: String::new(),
-            trans_alpha: 0.6,
-            trans_scale: 1.0,
-            roman_pill: true,
-            trans_pill: false,
-            pill_color: "white".into(),
-            pill_alpha: 0.05,
-            pill_line_color: "white".into(),
-            pill_line_alpha: 0.1,
-            instrumental: Instrumental::Note,
-            instrumental_rem: None,
-            instrumental_breathe: None,
-            instrumental_chip: None,
-            credits_alpha: [0.2, 0.85],
-            edge_fade: [0.0, 0.0],
-            balance: false,
-            font_vw_steps: Vec::new(),
-            fullscreen_padding_rem: None,
-            aura: None,
-            marker_px: None,
-            line_exit: None,
-            exit_fade: None,
-            agent_glow: Vec::new(),
-            aura_colors: Vec::new(),
-            marker_colors: Vec::new(),
-            active_glow: None,
-            active_glow_colors: Vec::new(),
-            hover_glow: None,
-            column_overlays: Vec::new(),
-            rest_saturate: 1.0,
-            scroll_curve: None,
-            line_stagger: 0.05,
-            hide_instrumental_only: false,
-            sweep_soft: None,
-            sweep_end: None,
-            hover_dim_alpha: None,
-            hover_box_line: 0.0,
-            hover_box_pop: None,
-            marker_hover: 0.0,
-            glow_ease: None,
-            glow_fade_secs: 0.0,
-            background_gap_em: 0.1,
-            background_sung_alpha: None,
-            word_shadow_blur: 1.0,
-            word_shadow_unsung: false,
-            padding_vw: None,
-            line_padding_vh: None,
-            padding_top: 0.0,
-            fullscreen_inline: None,
-            font_vw_full: None,
-            credits_center: false,
-            credits_weight: Weight::Regular,
-            credits_margin_rem: 0.0,
-            instrumental_glow: 0.0,
-            dot_em: None,
-            ring_wave: false,
-            resume_look: [10.0, 0.10, 0.2],
-            scroll_transition: None,
-            scroll_opacity_transition: None,
-            word_rise_ratio: 0.0,
-            word_rest_em: 0.0,
-            hover_unsung_alpha: None,
-            hover_glow_sung_only: false,
-            panel_reveal: false,
-            background_lit_alpha: None,
-            line_exit_by_side: false,
-            active_blur_from: None,
-            marker_colors_alt: Vec::new(),
-            rest_saturate_far: None,
-            resume_height: None,
-            resume_text_px: None,
-            resume_black: false,
-            resume_shadow: None,
-            resume_fullscreen: None,
-            scroll_secs: 0.75,
-            scroll_ease: [0.86, 0.0, 0.2, 1.0],
-            scroll_offset: 0.5,
-            early_scroll: 0.54,
-        }
-    }
-}
-
-impl LyricStyle {
-    /// The size of unsynced lyrics: a little under the synced ones.
-    pub fn plain_size(&self) -> f32 {
-        self.font_rem.first().map_or(3.0, |s| s[1]) * self.rem * 0.66
+        Self { font: "inter".into() }
     }
 }
 
@@ -2186,18 +1641,6 @@ pub fn find(id: &str) -> Option<&'static Preset> {
     all().iter().find(|p| p.id == id).or_else(|| registry().iter().copied().find(|p| p.id == id))
 }
 
-/// The pill mini player's lyrics, in any theme: as the theme Lucid, by drago-oo, had them
-/// when it came with the app. No theme, so it's in no list.
-pub fn pill_lyrics() -> &'static LyricStyle {
-    static PILL: OnceLock<LyricStyle> = OnceLock::new();
-    PILL.get_or_init(|| {
-        serde_json::from_str(include_str!("../assets/themes/pill-lyrics.json")).unwrap_or_else(|e| {
-            log::error!("pill lyrics: {e}");
-            LyricStyle::default()
-        })
-    })
-}
-
 /// The theme in use. Null is the app's own, so nothing has to be set up before the first read.
 /// Only ever holds a built-in theme or a registered one, both of which live for good.
 static ACTIVE: AtomicPtr<Preset> = AtomicPtr::new(std::ptr::null_mut());
@@ -2419,17 +1862,6 @@ impl Fix {
             self.0 += 1;
         }
     }
-    fn opt(&mut self, v: &mut Option<f32>, lo: f32, hi: f32) {
-        if let Some(x) = v {
-            self.range(x, lo, hi, lo);
-        }
-    }
-    /// A pair used as `clamp(lo, hi)`, which panics on one the wrong way round.
-    fn span(&mut self, lo: &mut f32, hi: &mut f32, least: f32, most: f32) {
-        self.range(lo, least, most, least);
-        let from = *lo;
-        self.range(hi, from, most, most);
-    }
     /// Text shown as it is: one line, no longer than `max` characters.
     fn text(&mut self, s: &mut String, max: usize) {
         if s.chars().count() > max || s.chars().any(char::is_control) {
@@ -2471,39 +1903,6 @@ pub fn sanitize(p: &mut Preset) -> usize {
         fix.text(text, 200);
     }
 
-    let l = &mut p.lyrics;
-    fix.range(&mut l.rem, 4.0, 64.0, d.lyrics.rem);
-    l.font_rem.iter_mut().for_each(|st| fix.range(&mut st[1], 0.5, 40.0, 3.0));
-    for [lo, _, hi] in [&mut l.font_vw, &mut l.font_vw_full].into_iter().flatten() {
-        fix.span(lo, hi, 0.5, 40.0);
-    }
-    for [_, lo, _, hi] in &mut l.font_vw_steps {
-        fix.span(lo, hi, 0.5, 40.0);
-    }
-    for [lo, _, hi] in [&mut l.padding_vw, &mut l.line_padding_vh].into_iter().flatten() {
-        fix.span(lo, hi, 0.0, 4000.0);
-    }
-    fix.range(&mut l.fullscreen_scale, 0.25, 8.0, d.lyrics.fullscreen_scale);
-    fix.range(&mut l.line_height, 0.5, 4.0, d.lyrics.line_height);
-    fix.range(&mut l.line_padding_rem, 0.0, 50.0, d.lyrics.line_padding_rem);
-    fix.opt(&mut l.fullscreen_padding_rem, 0.0, 50.0);
-    fix.range(&mut l.background_em, 0.1, 4.0, d.lyrics.background_em);
-    fix.range(&mut l.roman_scale, 0.1, 4.0, d.lyrics.roman_scale);
-    fix.range(&mut l.trans_scale, 0.1, 4.0, d.lyrics.trans_scale);
-    fix.range(&mut l.rest_scale, 0.1, 4.0, d.lyrics.rest_scale);
-    fix.range(&mut l.active_scale, 0.1, 4.0, d.lyrics.active_scale);
-    fix.opt(&mut l.hover_scale, 0.1, 4.0);
-    fix.opt(&mut l.scroll_scale, 0.1, 4.0);
-    fix.opt(&mut l.instrumental_rem, 0.5, 40.0);
-    fix.opt(&mut l.resume_text_px, 1.0, 200.0);
-    fix.range(&mut l.stroke_em, 0.0, 0.5, d.lyrics.stroke_em);
-    fix.range(&mut l.glow_rem, 0.0, 20.0, d.lyrics.glow_rem);
-    fix.range(&mut l.letter_wave.glow_rem, 0.0, 20.0, d.lyrics.letter_wave.glow_rem);
-    fix.opt(&mut l.active_blur_from, 0.0, 64.0);
-    for st in [&mut l.past, &mut l.upcoming, &mut l.past_line_synced, &mut l.upcoming_line_synced].into_iter().flatten() {
-        fix.range(&mut st[1], 0.0, 64.0, 0.0);
-    }
-
     let n = &mut p.now_playing;
     fix.range(&mut n.title_px, 1.0, 400.0, d.now_playing.title_px);
     fix.range(&mut n.artist_px, 1.0, 400.0, d.now_playing.artist_px);
@@ -2533,7 +1932,7 @@ pub fn sanitize(p: &mut Preset) -> usize {
 mod tests {
     use super::*;
 
-    /// Every theme file parses (unknown fields are refused), is named after its id and
+    /// Every theme file parses (unknown fields are refused, but for the lyrics'), is named after its id and
     /// says what it comes from.
     #[test]
     fn themes_are_complete() {
@@ -2547,10 +1946,7 @@ mod tests {
             for c in [&p.background.solid, &p.app.text_dim] {
                 assert!(hex(c).is_some(), "{file}: bad colour {c}");
             }
-            let l = &p.lyrics;
-            assert!(l.font_rem.windows(2).all(|w| w[0][0] < w[1][0]), "{file}: font_rem out of order");
-            assert!(!l.font_rem.is_empty() || l.font_vw.is_some(), "{file}: no lyric size");
-            assert!(p.cover.spin_secs > 0.0 && l.rem > 0.0, "{file}: zero rem or spin");
+            assert!(p.cover.spin_secs > 0.0, "{file}: zero spin");
         }
         assert_eq!(all().len(), FILES.len());
         assert_eq!(get("nope").id, DEFAULT_ID);
@@ -2601,17 +1997,6 @@ mod tests {
         assert!(["aeri", "classic", "ytm-rs", "midnight-drive", ""].iter().all(|id| !is_retired(id)));
     }
 
-    /// The pill's lyrics are read from their file, and are no theme's.
-    #[test]
-    fn the_pill_has_its_own_lyrics() {
-        let style: Result<LyricStyle, _> = serde_json::from_str(include_str!("../assets/themes/pill-lyrics.json"));
-        assert!(style.is_ok(), "{:?}", style.err());
-        let l = pill_lyrics();
-        assert_eq!((l.font.as_str(), l.dim_alpha, l.rest_scale, l.long_glow_alpha, l.early_scroll), ("SF Pro Display", 0.2, 0.95, 1.0, 0.67));
-        assert_eq!(l.upcoming.len(), 6);
-        assert!(find("lucid").is_none() && !is_builtin("lucid"));
-    }
-
     /// No theme gets a feature by name: nothing outside this file's tests looks at an id.
     #[test]
     fn nothing_branches_on_a_theme() {
@@ -2632,16 +2017,6 @@ mod tests {
                 }
             }
         }
-    }
-
-    /// A weight's settings key reads back as the same weight, and as the theme files spell it.
-    #[test]
-    fn weight_keys_round_trip() {
-        for w in Weight::ALL {
-            assert!(Weight::from_key(w.key()) == Some(w));
-            assert!(serde_json::from_str::<Weight>(&format!("\"{}\"", w.key())).ok() == Some(w));
-        }
-        assert!(Weight::from_key("").is_none());
     }
 
     #[test]
@@ -2799,13 +2174,20 @@ mod tests {
         let dir = theme_dir("newer");
         let err = |json: &str| install(&dir, json).err();
         assert_eq!(err(r#"{"id": "test-newer", "from_the_future": 1}"#), Some(InstallError::NewerFormat));
-        assert_eq!(err(r#"{"id": "test-newer", "lyrics": {"from_the_future": 1}}"#), Some(InstallError::NewerFormat));
-        assert_eq!(err(r#"{"id": "test-newer", "lyrics": {"fill": "from_the_future"}}"#), Some(InstallError::NewerFormat));
-        assert!(matches!(err(r#"{"id": "test-newer", "lyrics": {"rem": "ten"}}"#), Some(InstallError::Invalid(_))));
+        assert_eq!(err(r#"{"id": "test-newer", "app": {"from_the_future": 1}}"#), Some(InstallError::NewerFormat));
+        assert_eq!(err(r#"{"id": "test-newer", "cover": {"shape": "from_the_future"}}"#), Some(InstallError::NewerFormat));
+        assert!(matches!(err(r#"{"id": "test-newer", "cover": {"radius": "ten"}}"#), Some(InstallError::Invalid(_))));
         assert!(matches!(err(r#"{"id": "test-newer""#), Some(InstallError::Invalid(_))));
         assert!(matches!(err("[]"), Some(InstallError::Invalid(_))));
         assert!(matches!(err(""), Some(InstallError::Invalid(_))));
         assert!(!dir.exists() && !is_installed("test-newer"));
+    }
+
+    /// A theme made with a lyrics look still installs: of it, only the font is read.
+    #[test]
+    fn a_lyrics_look_is_skipped() {
+        let p = parse(r#"{"id": "test-lyrics", "lyrics": {"font": "Figtree", "rem": 12, "fill": "word", "letter_wave": {"on": false}}}"#).unwrap();
+        assert_eq!(p.lyrics.font, "Figtree");
     }
 
     /// A file over the size themes are shared at, or with a value past what they hold, is
@@ -2830,38 +2212,15 @@ mod tests {
     /// as ones the app can draw with.
     #[test]
     fn hostile_numbers_come_out_safe() {
-        let parsed = |lyrics: &str, rest: &str| parse(&format!(r#"{{"id": "test-hostile", "lyrics": {lyrics}{rest}}}"#)).unwrap();
         for v in ["0", "-1000000", "1000000"] {
-            let p = parsed(
-                &format!(
-                    r#"{{"rem": {v}, "font_rem": [[0, {v}]], "fullscreen_scale": {v}, "line_height": {v}, "background_em": {v}, "roman_scale": {v}, "trans_scale": {v},
-                    "rest_scale": {v}, "active_scale": {v}, "hover_scale": {v}, "glow_rem": {v}, "stroke_em": {v}, "instrumental_rem": {v}, "line_padding_rem": {v},
-                    "past": [[0.5, {v}]], "upcoming": [[0.5, {v}]], "letter_wave": {{"glow_rem": {v}}}}}"#
-                ),
-                &format!(r#", "now_playing": {{"title_px": {v}, "artist_px": {v}, "fullscreen_text_px": [{v}, {v}], "no_lyrics": {{"rem": {v}}}}}, "chrome": {{"bar_title_px": {v}, "icon_scale": {v}}}, "app": {{"heading_px": {v}, "row_look": {{"height": {v}}}, "card_look": {{"title_px": {v}}}}}"#),
-            );
-            let l = &p.lyrics;
-            assert!((4.0..=64.0).contains(&l.rem) && (0.5..=40.0).contains(&l.font_rem[0][1]), "{v}");
-            for (what, scale) in [("fullscreen", l.fullscreen_scale), ("line height", l.line_height), ("background", l.background_em), ("roman", l.roman_scale), ("trans", l.trans_scale), ("rest", l.rest_scale), ("active", l.active_scale), ("hover", l.hover_scale.unwrap())] {
-                assert!((0.1..=8.0).contains(&scale), "{what} {scale} from {v}");
-            }
-            for (what, blur) in [("glow", l.glow_rem), ("wave glow", l.letter_wave.glow_rem), ("past", l.past[0][1]), ("upcoming", l.upcoming[0][1])] {
-                assert!((0.0..=64.0).contains(&blur), "{what} {blur} from {v}");
-            }
-            assert!((0.0..=0.5).contains(&l.stroke_em) && (0.5..=40.0).contains(&l.instrumental_rem.unwrap()) && (0.0..=50.0).contains(&l.line_padding_rem));
+            let p = parse(&format!(
+                r#"{{"id": "test-hostile", "now_playing": {{"title_px": {v}, "artist_px": {v}, "fullscreen_text_px": [{v}, {v}], "no_lyrics": {{"rem": {v}}}}}, "chrome": {{"bar_title_px": {v}, "icon_scale": {v}}}, "app": {{"heading_px": {v}, "row_look": {{"height": {v}}}, "card_look": {{"title_px": {v}}}}}}}"#
+            ))
+            .unwrap();
             let px = [p.now_playing.title_px, p.now_playing.artist_px, p.now_playing.fullscreen_text_px.unwrap()[0], p.now_playing.fullscreen_text_px.unwrap()[1], p.chrome.bar_title_px, p.app.heading_px, p.app.card_look.title_px];
             assert!(px.iter().all(|px| (1.0..=400.0).contains(px)), "{px:?} from {v}");
             assert!((0.1..=40.0).contains(&p.now_playing.no_lyrics.rem) && (0.1..=8.0).contains(&p.chrome.icon_scale) && (8.0..=1000.0).contains(&p.app.row_look.height));
         }
-
-        // Sizes given as least, share of the window, most: `clamp` panics on least above most.
-        let p = parsed(r#"{"font_vw": [9, 3, 2], "font_vw_full": [-5, 3, 1000000], "font_vw_steps": [[900, 30, 3, 0]], "padding_vw": [58, 3, 34], "line_padding_vh": [21, 1.5, -14]}"#, "");
-        let l = &p.lyrics;
-        for [lo, _, hi] in [l.font_vw.unwrap(), l.font_vw_full.unwrap(), l.padding_vw.unwrap(), l.line_padding_vh.unwrap(), [l.font_vw_steps[0][1], 0.0, l.font_vw_steps[0][3]]] {
-            assert!(lo <= hi && lo >= 0.0 && hi <= 4000.0, "{lo} {hi}");
-            let _ = 5.0f32.clamp(lo, hi);
-        }
-        assert!(l.font_vw.unwrap()[2] <= 40.0 && l.font_vw_full.unwrap()[0] >= 0.5 && l.font_vw_full.unwrap()[2] <= 40.0);
 
         // What the card shows: a name at least, on one line, of a length that fits.
         let p = parse(&format!(r#"{{"id": "test-hostile", "name": " ", "blurb": "{}", "creators": ["a\tb", "{}"]}}"#, "b".repeat(700), "c".repeat(300))).unwrap();
@@ -2870,7 +2229,7 @@ mod tests {
         // between characters; a colour of any length is just not a colour.
         let (long, wide) = ("x".repeat(20_000), "é".repeat(300));
         let p = parse(&format!(
-            r#"{{"id": "test-hostile", "accent": "{long}", "lyrics": {{"font": "{long}", "sung_color": "{long}"}}, "now_playing": {{"no_lyrics_text": "{wide}"}},
+            r#"{{"id": "test-hostile", "accent": "{long}", "lyrics": {{"font": "{long}"}}, "now_playing": {{"no_lyrics_text": "{wide}"}},
             "app": {{"font": "{long}", "text_color": "{long}", "nav_item": {{"playlists_label": "{long}"}}, "top_bar": {{"logo_text": "{long}"}}}}}}"#
         ))
         .unwrap();
@@ -2878,14 +2237,13 @@ mod tests {
             assert_eq!(text.chars().count(), 200);
         }
         assert_eq!(p.now_playing.no_lyrics_text.len(), 400);
-        assert_eq!((p.lyrics.sung_color.len(), hex(&p.lyrics.sung_color), paint(&p.lyrics.sung_color, Color32::RED), colour(&p.app.text_color)), (20_000, None, Color32::WHITE, None));
+        assert_eq!((p.app.text_color.len(), hex(&p.app.text_color), paint(&p.app.text_color, Color32::RED), colour(&p.app.text_color)), (20_000, None, Color32::WHITE, None));
         // Not a number at all, which no file can say but a sum could: the default.
         let mut p = Preset::default();
-        p.lyrics.rem = f32::NAN;
-        p.lyrics.roman_scale = f32::INFINITY;
-        p.lyrics.hover_scale = Some(f32::NAN);
-        assert_eq!(sanitize(&mut p), 4, "three numbers and the missing name");
-        assert_eq!((p.lyrics.rem, p.lyrics.roman_scale, p.lyrics.hover_scale), (LyricStyle::default().rem, 1.0, Some(0.1)));
+        p.app.heading_px = f32::NAN;
+        p.chrome.icon_scale = f32::INFINITY;
+        assert_eq!(sanitize(&mut p), 3, "two numbers and the missing name");
+        assert_eq!((p.app.heading_px, p.chrome.icon_scale), (AppStyle::default().heading_px, Chrome::default().icon_scale));
     }
 
     /// Nothing a built-in theme says is out of the range an installed one is kept to: an

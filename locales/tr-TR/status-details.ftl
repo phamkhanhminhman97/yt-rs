@@ -38,14 +38,6 @@ status-like-success = Beğeniler eklendi: { $count }
 status-like-refused = YouTube Music değişikliği kabul etmedi. Bir süre sonra tekrar deneyin.
 status-refused-count = YouTube Music reddedildi: { $count }
 status-removed-liked = Beğenilen şarkılardan kaldırıldı
-status-download-batch = Parçalar indiriliyor: { $count }
-status-download-collection = “{ $title }”den indiriliyor: { $count }
-status-download-stopped = İndirme durduruldu{ $name }: { $songs } kaydedildi
-status-download-already = Zaten indirildi
-status-download-name-already = “{ $title }” zaten indirildi
-status-download-done = İndirildi{ $name }: { $songs }
-status-download-already-count = { $count } zaten orada
-status-download-fail-count = { $count } indirilemedi ({ $details })
 status-play-premium = “{ $title }” için YouTube Music Premium gerekiyor
 status-play-sign-in = “{ $title }” oynamak için oturum açın
 status-age-restricted = yaş sınırlaması var
@@ -65,13 +57,6 @@ status-monthly-audience = { $count ->
     [one] { $shown } aylık dinleyici
    *[other] { $shown } aylık dinleyici
     }
-status-download-quoted-title = “{ $title }”
-status-kept-downloaded = İndirilmiş tut: bu çalma listesine eklenen şarkılar da indirilir
-status-not-kept-downloaded = Artık indirilmiş tutulmuyor. İndirilmiş şarkılar durur
-status-kept-cleaned-up = { $count ->
-    [one] Tutulan bir çalma listesinden çıkan 1 şarkı silindi
-   *[other] Tutulan çalma listelerinden çıkan { $count } şarkı silindi
-    }
 status-resumed-at = Kaldığınız yerden, { $time } konumundan
 status-settings-exported = Ayarlar dışa aktarıldı
 status-settings-export-failed = Ayarlar dışa aktarılamadı: { $error }
@@ -81,10 +66,3 @@ status-settings-from-newer-app = Bu ayarlar uygulamanın daha yeni bir sürümü
 status-settings-file-empty = Bu ayar dosyasında ayar yok. Hiçbir şey değiştirilmedi.
 status-settings-file-unreadable = Bu dosya okunamadı. Hiçbir şey değiştirilmedi.
 status-settings-bad-value = Bu ayar dosyasında uygulamanın “{ $setting }” için kullanamayacağı bir değer var. Hiçbir şey değiştirilmedi.
-
-status-downloads-moved = Müzikleriniz artık Aeri klasöründe
-status-downloads-moved-but = { $count ->
-    [one] { $count } dosya taşınamadı ve hâlâ eski klasörde
-   *[other] { $count } dosya taşınamadı ve hâlâ eski klasörde
-}
-status-downloads-not-moved = Müzikleriniz taşınamadı. Hâlâ eski klasörde.

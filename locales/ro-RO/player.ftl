@@ -21,35 +21,6 @@ player-related = Similare
 player-loading-related = Se încarcă muzica similară…
 player-no-related = Nu există muzică similară pentru această piesă
 player-related-load-failed = Nu s-a putut încărca muzica similară
-player-no-lyrics = Nu sunt disponibile versuri pentru această piesă
-player-video-lyrics = Versurile sunt sincronizate cu piesa. Treci la „Piesă”
-player-loading-lyrics = Se încarcă versurile…
-player-resume-autoscroll = Reia derularea automată
-player-lyrics-unsynced = Aceste versuri nu sunt sincronizate
-# A lyric line's right-click menu, and the notices after.
-player-copy-lyric-line = Copiază versul
-player-copy-lyrics = Copiază versurile
-player-lyric-line-copied = Vers copiat
-player-lyrics-copied = Versuri copiate
-player-sync-syllable = Sincronizare pe silabe
-player-sync-word = Sincronizare pe cuvinte
-player-sync-line = Sincronizare pe versuri
-player-sync-none = Fără sincronizare
-player-lyrics-source = Sursa versurilor
-player-only-lyrics-source = Sursa versurilor · o singură sursă găsită
-player-lyrics-source-name = Sursa versurilor: { $name }
-player-lyrics-original-retimed = Sincronizare după original
-player-lyrics-from-unison = Versuri de pe Unison
-player-lyrics-submitted-by = trimise de { $name }
-# Under the lyrics, who wrote the song.
-player-lyrics-written-by = Versuri de { $name }
-# { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = Versuri de { $names } și { $last }
-player-timing = Sincronizare
-player-lyrics-later = Versuri mai târziu (+0,1 s)
-player-lyrics-earlier = Versuri mai devreme (−0,1 s)
-player-timing-reset = Sincronizarea versurilor pentru această piesă. Dublu clic pentru resetare.
-player-translation-language = Traducere · { $language }
 player-nothing-playing = Nu se redă nimic
 player-full-window = Fereastră întreagă
 player-more = Mai mult
@@ -61,7 +32,6 @@ player-pitch-semitones = { RO_PLURAL($count) ->
     [few] { $pitch } semitonuri
    *[other] { $pitch } de semitonuri
 }
-player-reverb-amount = Reverberație { $percent }%
 player-playing-playlist = Se redă din playlist
 player-playing-album = Se redă de pe album
 player-playing-artist = Se redă de la artist
@@ -85,5 +55,3 @@ player-sleep-timer = Temporizator de oprire
 player-sleep-off = Dezactivat
 player-sleep-minutes = { $minutes } min
 player-sleep-song-end = La sfârșitul piesei
-player-search-lyrics = Caută versuri…
-player-reset-lyrics = Revino la versurile alese automat

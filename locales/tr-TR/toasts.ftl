@@ -2,6 +2,3 @@
 
 # After unliking several songs at once; Undo sits beside it.
 likes-removed = { $count } beğeni kaldırıldı
-
-toast-lyrics-saved = Şarkı sözleri kaydedildi
-toast-lyrics-reset-failed = Şarkı sözleri sıfırlanamadı

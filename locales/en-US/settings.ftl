@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = Playback
-settings-lyrics = Lyrics
 settings-appearance = Appearance
 settings-account = Account
 settings-general = General
@@ -22,12 +14,11 @@ settings-group-look = Look
 settings-group-accounts = Accounts
 settings-group-app = App
 settings-group-more = More
-# The headings inside a category: Appearance has the first three, Playback and Lyrics one each.
+# The headings inside a category: Appearance has the first three, Playback one.
 settings-section-text = Text and size
 settings-section-layout = Layout
 settings-section-motion = Motion
 settings-section-between-songs = Between songs
-settings-section-translation = Translation and romanization
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = Search results
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -105,7 +96,7 @@ settings-playlist-suggestions-desc = Under your own playlists, songs YouTube Mus
 settings-show-podcasts = Show podcasts
 settings-show-podcasts-desc = Podcast shows and episodes: a Podcasts filter on Home, in search results, and the ones you've saved in your library.
 settings-show-comments = Show comments
-settings-show-comments-desc = A Comments tab in now playing, beside Up next and Lyrics: what people say about the song, Top or Newest, with replies. Signed in, you can comment, reply and like too.
+settings-show-comments-desc = A Comments tab in now playing, beside Up next: what people say about the song, Top or Newest, with replies. Signed in, you can comment, reply and like too.
 settings-use-youtubes-restricted-mode = Use YouTube's Restricted Mode
 settings-use-youtubes-restricted-mode-desc = Stricter: YouTube also leaves out whatever else it finds mature, not just explicit songs. Applies to pages loaded from now on.
 
@@ -170,34 +161,12 @@ settings-balance = Balance
 settings-balance-desc = Move the sound toward the left or right ear. It stays as loud overall: the side it moves toward gets louder as the other gets quieter.
 settings-centre = Center
 
-## Equalizer
-
-settings-equalizer = Equalizer
-settings-equalizer-desc = Shape the sound from deep bass to treble. Only what you hear changes: not downloads.
-settings-preset = Preset
 settings-custom = Custom
-settings-equalizer-preset = Equalizer preset
-# The equalizer's presets.
-settings-eq-flat = Flat
-settings-eq-bass-boost = Bass boost
-settings-eq-treble-boost = Treble boost
-settings-eq-vocal = Vocal
-settings-eq-rock = Rock
-settings-eq-pop = Pop
-settings-eq-electronic = Electronic
-settings-eq-acoustic = Acoustic
-settings-eq-classical = Classical
-settings-eq-late-night = Late night
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = Equalizer bands bass mids treble frequency
-settings-prevent-clipping = Prevent clipping
-settings-prevent-clipping-desc = Turn everything down by as much as the bands boost, so loud songs are less likely to crackle.
-settings-0-db = 0 dB
 
-## Speed and effects
+## Speed and pitch
 
-settings-playback-speed = Speed and effects
-settings-playback-speed-desc = Play songs faster or slower, in another key or with reverb, also from a button in the player bar. Lyrics stay in time. Back to normal each time Aeri starts, except for songs you had it remember.
+settings-playback-speed = Speed and pitch
+settings-playback-speed-desc = Play songs faster or slower, or in another key, also from a button in the player bar. Back to normal each time Aeri starts, except for songs you had it remember.
 settings-speed = Speed
 settings-podcast-speed = Podcast speed
 settings-podcast-speed-desc = Podcast episodes play at this speed instead, and it stays set when Aeri starts again. The player bar's speed changes it while an episode plays.
@@ -205,17 +174,9 @@ settings-keep-pitch = Keep the pitch
 settings-keep-pitch-desc = Faster or slower without sounding higher or lower. Off, the pitch changes with the speed, like a record.
 settings-transpose = Transpose
 settings-transpose-desc = Higher or lower by semitones, at the same speed. 12 is an octave.
-settings-reverb = Reverb
-settings-reverb-desc = Songs sound as if played in a room or a hall. Only you hear it: downloads don't get it.
-settings-reverb-room-size = Room size
-settings-reverb-room = Room
-settings-reverb-hall = Hall
-settings-reverb-big-hall = Big hall
-## Remembered songs: those with an equalizer, speed and effects of their own.
+## Remembered songs: those with a speed and pitch of their own.
 
 settings-remembered-songs = Remembered songs
-# In a song's list of settings, after its speed: { $preset } is an equalizer preset, "Custom" or "Off".
-settings-remembered-eq = Equalizer: { $preset }
 settings-remembered-forget = Forget
 settings-remembered-forget-all = Forget all
 settings-remembered-count =
@@ -230,7 +191,7 @@ settings-music-videos = Music videos
 settings-songs-not-videos = Play songs, not music videos
 settings-songs-not-videos-desc = An official music video plays as its song, the album recording, when YouTube Music has one: no intros, skits or video-only edits. Lists still show what they hold.
 settings-show-music-videos = Show music videos
-settings-show-music-videos-desc = Music videos play as moving video, with their own sound and no lyrics. Turned off while songs play in their place, songs have no Song and Video switch in Now playing; music videos keep theirs.
+settings-show-music-videos-desc = Music videos play as moving video, with their own sound. Turned off while songs play in their place, songs have no Song and Video switch in Now playing; music videos keep theirs.
 settings-video-quality = Video quality
 settings-video-quality-desc = Music videos play this sharp, or as close below it as the video comes. 1080p takes about three times the work of 720p, which a slower computer may not keep up with.
 settings-ambient-light = Ambient light
@@ -245,65 +206,6 @@ settings-widescreen-home-videos = Widescreen thumbnails on Home
 settings-widescreen-home-videos-desc = Show music videos on Home in 16:9 widescreen instead of cropping them into squares.
 settings-skip-non-music-parts = Skip non-music parts
 settings-skip-non-music-parts-desc = Jump over talking, skits and sponsor breaks in music videos, as marked by the SponsorBlock community. Album songs don't have any.
-
-## Lyrics
-
-settings-romanization = Romanization
-settings-romanization-desc = Japanese, Korean, Chinese, Cyrillic and other scripts in Latin letters. Timed with the lyrics when the source has it.
-settings-roman-only = Romanized lyrics only
-settings-roman-only-desc = Show the romanization in place of each line. Keep the original where no romanization is available.
-settings-translation = Translation
-settings-translation-desc = Translated by Unison, or Google when it can't. Lyrics that ship their own translation use it.
-settings-translate-into = Translate into
-settings-translate-fallback = Fallback translation language
-settings-translate-fallback-desc = Used when the song's lyrics are already in the main translation language.
-settings-translate-fallback-none = None
-settings-skip-translation = Don't translate these languages
-settings-skip-translation-desc = Keep the original lyrics when the source identifies one of these languages. Romanization still works.
-settings-lyrics-look = Lyrics style
-settings-lyrics-look-desc = Another installed theme's lyrics, while the rest of the app keeps yours.
-settings-text-size = Text size
-settings-text-size-desc = Make the lyrics larger or smaller. Works on top of the theme's own size.
-settings-larger = Larger
-settings-smaller = Smaller
-settings-line-weight = Line weight
-settings-line-weight-desc = How bold the lyrics are, in place of the theme's own.
-settings-theme-default = Theme default
-settings-lyrics-font = Lyrics font
-settings-lyrics-font-desc = For the lyric lines only. Romanization and translation keep the app's font.
-settings-lyrics-font-app = App's font
-settings-weight-light = Light
-settings-weight-regular = Regular
-settings-weight-medium = Medium
-settings-weight-semibold = Semibold
-settings-weight-bold = Bold
-settings-weight-extra-bold = Extra bold
-settings-translation-size = Translation size
-settings-translation-size-desc = Make translated and romanized lines larger or smaller next to the lyrics. 100% is the theme's own.
-settings-quick-line-changes = Quick line changes
-settings-quick-line-changes-desc = The next line snaps into place quickly, the Better Lyrics way. Off, each theme moves its lines at its own pace.
-settings-lyrics-full-frame-rate = Lyrics at the screen's refresh rate
-settings-lyrics-full-frame-rate-desc = Synced lyrics animate as fast as your screen refreshes, such as 144 fps on a 144 Hz monitor, instead of 60. Smoother on fast screens, for more CPU and graphics work.
-
-## Lyrics timing
-
-settings-lyrics-timing = Lyrics timing
-settings-timing-offset = Timing offset
-settings-timing-offset-desc = Shift all lyrics later (+) or earlier (−).
-settings-word-synced-trim = Word-synced trim
-settings-word-synced-trim-desc = Extra shift for syllable and word-synced lyrics.
-settings-line-synced-trim = Line-synced trim
-settings-line-synced-trim-desc = Extra shift for line-synced lyrics.
-settings-later = Later
-settings-earlier = Earlier
-
-## Lyrics sources
-
-settings-netease-source-desc = Finds the song on NetEase Cloud Music by its title, artist and length. Strong on Chinese songs, and often has a Chinese translation and romanization.
-settings-lyrics-sources = Lyrics sources
-settings-lyrics-sources-note = Tried in this order. Switch one off to skip it; the ⋯ menu in Now playing picks a different one for a single song.
-settings-lower = Lower
-settings-higher = Higher
 
 ## Appearance
 
@@ -339,7 +241,7 @@ settings-background-brightness-desc = Make the album art behind Now playing and 
 settings-brighter = Brighter
 settings-darker = Darker
 settings-animation-speed = Animation speed
-settings-animation-speed-desc = How fast pages, menus and panels move and fade in. Lyrics keep time with the song. 100% is the theme's own.
+settings-animation-speed-desc = How fast pages, menus and panels move and fade in. 100% is the theme's own.
 settings-smooth-scrolling = Smooth scrolling
 settings-smooth-scrolling-desc = A mouse wheel's notches glide. Off, each one scrolls at once. Touchpads scroll the same either way.
 settings-rubber-band-scrolling = Rubber band scrolling
@@ -356,11 +258,11 @@ settings-pulse-with-the-music-desc = The background swells with the beat, in the
 settings-visualizer = Visualizer
 settings-visualizer-desc = Bars along the bottom of Now playing move with the music, in the accent color.
 settings-dim-bright-covers = Dim bright covers
-settings-dim-bright-covers-desc = Darkens the background when the album art is bright, so the lyrics and titles over it stay easy to read. Dark covers are left as they are.
+settings-dim-bright-covers-desc = Darkens the background when the album art is bright, so the titles over it stay easy to read. Dark covers are left as they are.
 settings-font = Font
-settings-font-desc = For the whole app and the lyrics. Any font installed on this PC works, e.g. one made for your language.
+settings-font-desc = For the whole app. Any font installed on this computer works, e.g. one made for your language.
 settings-themes = Themes
-settings-themes-included-note = Each theme restyles the background, lyrics, cover, player bar and the rest of the app, and every setting above works in all of them. Aeri comes with these two, and you can install more below.
+settings-themes-included-note = Each theme restyles the background, cover, player bar and the rest of the app, and every setting above works in all of them. Aeri comes with these two, and you can install more below.
 settings-zoom = Zoom
 settings-zoom-desc = Makes everything bigger or smaller. Ctrl + plus and Ctrl + minus do the same, and Ctrl + 0 goes back to 100%.
 settings-window-material-desc = Windows 11's material behind the pages, in place of the theme's background.
@@ -379,20 +281,12 @@ settings-mini-player = Mini player
 settings-auto-mini-player = Switch to mini player when unfocused
 settings-auto-mini-player-desc = When you switch to another app, the window becomes the mini player. Coming back to Aeri brings back the full window; clicking the mini player keeps it.
 settings-pill-mini-player = Pill mini player
-settings-mini-autohide = Auto-hide controls
 settings-mini-swipe = Swipe to a corner
 settings-mini-swipe-desc = A two-finger touchpad swipe over the mini player sends it to a screen corner, instead of changing the volume.
-settings-mini-autohide-desc = In lyrics mode, the top bar and player controls slide away, leaving only the lyrics. They come back while you point at the mini player.
-settings-mini-next-line = Show the next lyric line
-settings-mini-next-line-desc = Show the next line below the current one in a dimmer color when both lines fit.
-settings-mini-translation = Show lyric translations
-settings-mini-translation-desc = When translation is on in Lyrics, show the translation below each line on the card or in its place on the pill.
-settings-mini-pill-extended = Keep the pill extended in lyrics mode
-settings-mini-pill-extended-desc = The mini player stays at its hovered width while lyrics are showing, giving the line more room. Pointing at it still shows the controls.
 settings-mini-pill-snap = Snap into place after a drag
 settings-mini-pill-snap-desc = A pill you drop near a corner of the screen, or near the middle of its top or bottom edge, slides into that spot. Dropped anywhere else, it stays where you put it.
 settings-mini-cover-bg = Cover art background
-settings-mini-cover-bg-desc = The song's cover art fills the mini player card, dimmed behind the lyrics and controls.
+settings-mini-cover-bg-desc = The song's cover art fills the mini player card, dimmed behind the controls.
 settings-mini-cover-blur = Cover blur index
 settings-mini-cover-opacity = Cover opacity
 settings-mini-pill-opacity = Pill opacity
@@ -454,7 +348,7 @@ settings-hidden-home-show = Show
 
 settings-window = Window
 settings-open-on = Open on
-settings-open-on-desc = The page the app starts on. The Library's own tabs need you signed in, except Downloads; signed out, the app opens on Home.
+settings-open-on-desc = The page the app starts on. The Library's own tabs need you signed in; signed out, the app opens on Home.
 settings-home = Home
 settings-close-to-tray-desc-linux = Keeps an icon in the tray. Clicking × hides the window there and keeps the music playing. Click the icon to show or hide it, or use its menu to show, hide or quit. On some desktops, such as GNOME, a click opens the menu. Clicking the song in the system's media controls brings it back too, and Ctrl+Q quits.
 settings-close-to-tray-desc = Keeps an icon in the tray. Clicking × hides the window there and keeps the music playing. Click the icon to show or hide it, or right-click it to hide, show or quit.
@@ -486,7 +380,7 @@ settings-renderer-restart-desc = The app draws with the new renderer from the ne
 settings-disable-rtss = Disable RTSS overlay
 settings-disable-rtss-desc = Ask RivaTuner Statistics Server not to show its FPS and hardware overlay over this window.
 settings-settings-file = Settings file
-settings-settings-file-desc = Save your preferences to a file, or bring them in from one, e.g. on another computer. Your sign-in and account aren't in it, nor this computer's window, audio device and download folder. Importing restarts the app.
+settings-settings-file-desc = Save your preferences to a file, or bring them in from one, e.g. on another computer. Your sign-in and account aren't in it, nor this computer's window and audio device. Importing restarts the app.
 settings-export-settings = Export…
 settings-import-settings = Import…
 settings-export-settings-title = Export settings
@@ -495,52 +389,17 @@ settings-rtss-restart-desc = The RTSS overlay setting takes effect from the next
 
 ## Downloads
 
-settings-downloads = Downloads
-settings-downloads-note = Download songs from their menu, or whole albums and playlists from their page. They're saved at the best quality your account gets, tagged with their cover art, and play from the file, even offline.
-settings-download-folder = Download folder
 settings-change = Change
 settings-open = Open
-settings-download-liked = Download liked songs
-settings-download-liked-desc = Songs you like are downloaded right away. When this is switched on, and each time the app starts, the liked songs not downloaded yet are too. Signed in only; about 4 MB a song.
-settings-keep-downloaded-playlists = Keep downloaded playlists synced
-settings-keep-downloaded-playlists-desc = Downloading a playlist also turns on Keep downloaded, so songs added to it later are downloaded too. Signed in only.
-settings-kept-cleanup = Delete songs that leave kept playlists
-settings-kept-cleanup-desc = Deletes a song's file when it leaves a playlist kept downloaded, or is unliked with Download liked songs on. Songs you downloaded yourself or another kept playlist has stay, as do songs downloaded before this was on.
-settings-folder-per-list = Put albums and playlists in their own folder
-settings-folder-per-list-desc = Downloading an album or playlist from its page or menu saves its songs in a folder named after it. Songs downloaded already stay where they are.
-settings-folder-per-artist = Put albums in a folder for their artist
-settings-folder-per-artist-desc = With the setting above on, an album's folder goes inside one named after its artist. Albums with no one artist on every song, and playlists, stay in the downloads folder. Albums downloaded already stay where they are.
-settings-file-lyrics = Lyrics in the file
-settings-file-lyrics-desc = Downloaded songs carry the lyrics you see for them, for other music players. Timed lyrics are saved as LRC.
-settings-file-lyrics-synced = Timed
-settings-file-lyrics-plain = Words only
-settings-file-lyrics-off = None
-settings-file-format = File format
-settings-file-format-desc = For songs downloaded from now on. AAC plays almost everywhere. Opus sounds a little better at the same size, but some players and devices don't play it.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (converted)
-settings-file-format-mp3-desc = For songs downloaded from now on. MP3 plays on every player and device, but it's converted from YouTube's stream, so it sounds a little worse than AAC or Opus and the files are larger.
-settings-no-opus = When a song has no Opus
-settings-no-opus-desc = A few songs only come as AAC.
-settings-no-opus-aac = Save it as AAC
-settings-no-opus-skip = Skip it
 
 ## Network
 
 settings-network = Network
-settings-backup-stream = Backup stream when songs stop
-settings-backup-stream-desc = Signed in, when YouTube stops a song with a bot check (this can happen on a VPN), play it from a stream that comes with the video. Uses more data.
-settings-backup-stream-prompt-title = Playback stopped
-settings-backup-stream-prompt-body = YouTube stopped this song with a bot check, which can happen on a VPN. A backup stream can play it instead. It comes with the video, so it uses more data.
-settings-backup-stream-prompt-enable = Turn on and retry
-settings-backup-stream-prompt-settings = Settings
-settings-backup-stream-prompt-dismiss = Not now
 settings-proxy = Proxy
 settings-proxy-use-system = Use Windows settings
 settings-proxy-use-system-system = Use system settings
 settings-proxy-off = No proxy
-settings-proxy-desc = Send everything Aeri fetches through a proxy: songs, lyrics and sign-in.
+settings-proxy-desc = Send everything Aeri fetches through a proxy: songs, videos and sign-in.
 settings-proxy-windows-uses = Windows is set to use { $proxy }.
 settings-proxy-windows-none = Windows isn't set to use a proxy, so Aeri connects directly.
 settings-proxy-environment-sets = The environment sets { $proxy }.
@@ -584,7 +443,7 @@ settings-measuring = Measuring…
 settings-cache = Cache
 settings-clear-cache = Clear cache
 settings-audio-cache = Keep played songs on disk
-settings-audio-cache-desc = Songs you play are kept in the cache, so playing one again doesn't download it again. Downloads still come first. Turned off, the songs kept stay until you clear the cache.
+settings-audio-cache-desc = Songs you play are kept in the cache, so playing one again doesn't download it again. Turned off, the songs kept stay until you clear the cache.
 settings-audio-cache-limit = Space for played songs
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } of { $limit } used
@@ -607,9 +466,8 @@ settings-other-keyboard-shortcuts = Other in-app keyboard shortcuts
 settings-search = Search
 settings-shortcut-find-in-list = Find in a song list
 settings-shift = Shift
-settings-lyrics-and-now-playing = Lyrics and now playing
 settings-shortcut-queue = Show / hide the queue
-settings-shortcut-full-screen = Full screen in now playing: the lyrics, or a video
+settings-shortcut-full-screen = Full screen in now playing
 settings-shortcut-video-fill = A full screen video: fill the screen, or fit it
 settings-mini-player-on-off = Mini player on / off
 settings-back-forward = Back / forward
@@ -625,10 +483,6 @@ settings-shortcut-undo = Undo what the last message offers to undo
 settings-shortcut-quit = Quit, even with Close to tray on
 settings-esc = Esc
 
-## Updates
-
-settings-download = Download
-
 ## About
 
 settings-about-tagline = A fast, native YouTube Music client.
@@ -637,7 +491,6 @@ settings-copy-version-tip = Double-click to copy the version
 settings-version-copied = Version copied
 settings-log-files = Log files
 settings-log-files-desc = This run's aeri.log and the last run's aeri.prev.log, to attach to a bug report.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou and Better Lyrics TTML
 settings-about-themes-credit = Made by the community, many adapted from the Better Lyrics theme store; each card credits its creators
 settings-background = Background
 settings-about-background-credit = A port of Kawarp, MIT © Better Lyrics

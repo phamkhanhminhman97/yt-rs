@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = הפעלה
-settings-lyrics = מילים
 settings-appearance = מראה
 settings-account = חשבון
 settings-general = כללי
@@ -26,7 +18,6 @@ settings-section-text = טקסט וגודל
 settings-section-layout = פריסה
 settings-section-motion = תנועה
 settings-section-between-songs = בין שירים
-settings-section-translation = תרגום ותעתיק לטיני
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = תוצאות חיפוש
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = מתחת לפלייליסטים שלכם, �
 settings-show-podcasts = הצגת פודקאסטים
 settings-show-podcasts-desc = תוכניות ופרקי פודקאסט: מסנן פודקאסטים בדף הבית, בתוצאות החיפוש, וגם אלה ששמרת בספרייה.
 settings-show-comments = הצגת תגובות
-settings-show-comments-desc = לשונית תגובות במסך מתנגן עכשיו, לצד הבא בתור ומילים: מה אנשים אומרים על השיר, המובילות או החדשות, עם תשובות. כשמחוברים אפשר גם להגיב, להשיב ולתת לייק.
 settings-use-youtubes-restricted-mode = שימוש במצב מוגבל של YouTube
 settings-use-youtubes-restricted-mode-desc = מחמיר יותר: YouTube מסתיר גם תוכן אחר שנחשב למבוגרים, לא רק שירים עם תוכן בוטה. חל על דפים שנטענים מעתה.
 
@@ -163,52 +153,22 @@ settings-balance = איזון
 settings-balance-desc = מזיז את הצליל לכיוון האוזן השמאלית או הימנית. העוצמה הכללית נשארת זהה: הצד שאליו הצליל זז מתחזק ככל שהצד השני נחלש.
 settings-centre = מרכז
 
-## Equalizer
-
-settings-equalizer = אקולייזר
-settings-equalizer-desc = עיצוב הצליל מבס עמוק ועד גבהים.
-settings-preset = הגדרה מוכנה
 settings-custom = מותאם אישית
-settings-equalizer-preset = הגדרה מוכנה לאקולייזר
-# The equalizer's presets.
-settings-eq-flat = שטוח
-settings-eq-bass-boost = הגברת בס
-settings-eq-treble-boost = הגברת גבהים
-settings-eq-vocal = קול
-settings-eq-rock = רוק
-settings-eq-pop = פופ
-settings-eq-electronic = אלקטרוני
-settings-eq-acoustic = אקוסטי
-settings-eq-classical = קלאסי
-settings-eq-late-night = לילה מאוחר
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = אקולייזר Equalizer להקות bands בס bass אמצעיים mids גבהים treble תדר frequency
-settings-prevent-clipping = מניעת עיוות
-settings-prevent-clipping-desc = מנמיך הכול בכמות ההגברה של הלהקות, כך שפחות סביר ששירים חזקים יחרקו.
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = מהירות ואפקטים
-settings-playback-speed-desc = משמיע שירים מהר או לאט יותר, בטונליות אחרת או עם הדהוד, וגם מכפתור בסרגל הנגן. המילים נשארות מסונכרנות. חוזר לרגיל בכל הפעלה של Aeri.
 settings-speed = מהירות
 settings-keep-pitch = שמירה על גובה הצליל
 settings-keep-pitch-desc = מהר או לאט יותר בלי להישמע גבוה או נמוך יותר. כשהאפשרות כבויה, גובה הצליל משתנה עם המהירות, כמו באקדח תקליטים.
 settings-transpose = שינוי טונליות
 settings-transpose-desc = גבוה או נמוך יותר בחצאי טון, באותה מהירות. 12 הוא אוקטבה.
-settings-reverb = הדהוד
-settings-reverb-desc = שירים נשמעים כאילו מנוגנים בחדר או באולם. זה נשמע כך רק אצלך: הורדות לא כוללות אותו.
-settings-reverb-room-size = גודל החדר
-settings-reverb-room = חדר
-settings-reverb-hall = אולם
-settings-reverb-big-hall = אולם גדול
 ## Music videos
 
 settings-music-videos = קליפים
 settings-songs-not-videos = הפעלת שירים, לא קליפים
 settings-songs-not-videos-desc = קליפ רשמי מתנגן כשיר שלו, הקלטת האלבום, כש-YouTube Music מכיל אותה: בלי פתיחים, סקיצות או עריכות שקיימות רק בסרטון. הרשימות עדיין מציגות את מה שיש בהן.
 settings-show-music-videos = הצגת קליפים
-settings-show-music-videos-desc = קליפים מתנגנים כווידאו נע, עם השמע שלהם וללא מילים. כשהאפשרות כבויה והשירים מתנגנים במקומם, לשירים אין מתג שיר וסרטון במסך מתנגן עכשיו; לקליפים המתג נשאר.
 settings-video-quality = איכות וידאו
 settings-video-quality-desc = קליפים מתנגנים בחדות הזו, או הקרובה לה מלמטה שהסרטון מציע. 1080p דורש בערך פי שלושה עבודה מ-720p, ומחשב איטי יותר עלול לא לעמוד בזה.
 settings-ambient-light = תאורת אווירה
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = תמונות ממוזערות רחבות בד�
 settings-widescreen-home-videos-desc = להציג קליפים בדף הבית ביחס 16:9 במקום לחתוך אותם לריבועים.
 settings-skip-non-music-parts = דילוג על חלקים שאינם מוזיקה
 settings-skip-non-music-parts-desc = מדלג על דיבור, סקיצות והפסקות חסויות בקליפים, לפי סימון קהילת SponsorBlock. בשירי אלבום אין כאלה.
-
-## Lyrics
-
-settings-romanization = תעתיק לטינית
-settings-romanization-desc = יפנית, קוריאנית, סינית, קירילית וכתבים אחרים באותיות לטיניות. מסונכרן עם המילים כשהמקור כולל זאת.
-settings-roman-only = מילים בתעתיק לטיני בלבד
-settings-roman-only-desc = להציג את התעתיק במקום כל שורה. להשאיר את המקור כשאין תעתיק.
-settings-translation = תרגום
-settings-translation-desc = מתורגם על ידי Unison, או Google כשזה לא אפשרי. מילים שמגיעות עם תרגום משלהן משתמשות בו.
-settings-translate-into = תרגום ל
-settings-skip-translation = לא לתרגם את השפות האלה
-settings-skip-translation-desc = להשאיר את המילים המקוריות כשהמקור מזהה אחת מהשפות האלה. התעתיק עדיין עובד.
-settings-lyrics-look = סגנון מילים
-settings-lyrics-look-desc = המילים של ערכת נושא אחרת, כמו של Spicy, בזמן שהשאר באפליקציה נשאר בערכה שלך.
-settings-text-size = גודל טקסט
-settings-text-size-desc = הגדלה או הקטנה של המילים. פועל מעל הגודל של ערכת הנושא.
-settings-larger = גדול יותר
-settings-smaller = קטן יותר
-settings-line-weight = עובי שורה
-settings-line-weight-desc = כמה מודגשות המילים, במקום העובי של ערכת הנושא.
-settings-theme-default = ברירת מחדל של הערכה
-settings-lyrics-font = גופן המילים
-settings-lyrics-font-desc = רק לשורות המילים. התעתיק והתרגום נשארים בגופן של האפליקציה.
-settings-lyrics-font-app = הגופן של האפליקציה
-settings-weight-light = דק
-settings-weight-regular = רגיל
-settings-weight-medium = בינוני
-settings-weight-semibold = חצי מודגש
-settings-weight-bold = מודגש
-settings-weight-extra-bold = מודגש מאוד
-settings-translation-size = גודל תרגום
-settings-translation-size-desc = הגדלה או הקטנה של שורות התרגום והתעתיק לצד המילים. 100% הוא הגודל של ערכת הנושא.
-settings-quick-line-changes = מעבר מהיר בין שורות
-settings-quick-line-changes-desc = השורה הבאה קופצת למקומה במהירות, בסגנון Better Lyrics. כשהאפשרות כבויה, כל ערכת נושא מזיזה את השורות בקצב שלה.
-settings-lyrics-full-frame-rate = מילים בקצב הרענון של המסך
-settings-lyrics-full-frame-rate-desc = מילים מסונכרנות מונפשות במהירות שבה המסך מתרענן, כמו 144 fps במסך 144 Hz, במקום 60. חלק יותר במסכים מהירים, תמורת עומס גדול יותר על המעבד והכרטיס הגרפי.
-
-## Lyrics timing
-
-settings-lyrics-timing = תזמון מילים
-settings-timing-offset = היסט תזמון
-settings-timing-offset-desc = הזזת כל המילים מאוחר יותר (+) או מוקדם יותר (−).
-settings-word-synced-trim = כוונון סנכרון מילה
-settings-word-synced-trim-desc = הזזה נוספת למילים מסונכרנות לפי הברה ומילה.
-settings-line-synced-trim = כוונון סנכרון שורה
-settings-line-synced-trim-desc = הזזה נוספת למילים מסונכרנות לפי שורה.
-settings-later = מאוחר יותר
-settings-earlier = מוקדם יותר
-
-## Lyrics sources
-
-settings-netease-source-desc = מוצא את השיר ב-NetEase Cloud Music לפי השם, האומן והאורך. חזק בשירים סיניים, ולרוב כולל תרגום לסינית ותעתיק.
-settings-lyrics-sources = מקורות מילים
-settings-lyrics-sources-note = נבדקים בסדר הזה. אפשר לכבות מקור כדי לדלג עליו; בתפריט ⋯ של מתנגן עכשיו אפשר לבחור מקור אחר לשיר בודד.
-settings-lower = נמוך יותר
-settings-higher = גבוה יותר
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = הבהרה או החשכה של עטיפת
 settings-brighter = בהיר יותר
 settings-darker = כהה יותר
 settings-animation-speed = מהירות אנימציה
-settings-animation-speed-desc = כמה מהר דפים, תפריטים ופאנלים זזים ומופיעים. המילים נשארות מסונכרנות עם השיר. 100% הוא הערך של ערכת הנושא.
+settings-animation-speed-desc = כמה מהר דפים, תפריטים ופאנלים זזים ומופיעים. 100% הוא הערך של ערכת הנושא.
 settings-smooth-scrolling = גלילה חלקה
 settings-smooth-scrolling-desc = כל שלב בגלגל העכבר גולל בהחלקה. כשהאפשרות כבויה, כל שלב גולל מיד. משטחי מגע גוללים אותו דבר בשני המצבים.
 settings-rubber-band-scrolling = גלילה עם קפיצה חזרה
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = הרקע מתנפח עם הקצב, בערכ
 settings-visualizer = ויזואליזציה
 settings-visualizer-desc = פסים לאורך תחתית מתנגן עכשיו נעים עם המוזיקה, בצבע ההדגשה.
 settings-dim-bright-covers = עמעום עטיפות בהירות
-settings-dim-bright-covers-desc = מחשיך את הרקע כשעטיפת האלבום בהירה, כך שהמילים והכותרות מעליה נשארות קלות לקריאה. עטיפות כהות נשארות כפי שהן.
 settings-font = גופן
-settings-font-desc = לכל האפליקציה ולמילים. כל גופן שמותקן במחשב הזה יעבוד, למשל כזה שנועד לשפה שלך.
 settings-themes = ערכות נושא
 settings-zoom = זום
 settings-zoom-desc = מגדיל או מקטין הכול. Ctrl + plus ו-Ctrl + minus עושים אותו דבר, ו-Ctrl + 0 חוזר ל-100%.
@@ -349,16 +251,9 @@ settings-mini-player = נגן מוקטן
 settings-auto-mini-player = מעבר לנגן מוקטן כשהחלון לא בפוקוס
 settings-auto-mini-player-desc = כשעוברים לאפליקציה אחרת, החלון הופך לנגן המוקטן. חזרה ל-Aeri מחזירה את החלון המלא; לחיצה על הנגן המוקטן משאירה אותו.
 settings-pill-mini-player = נגן מוקטן בצורת כמוסה
-settings-mini-autohide = הסתרת בקרים אוטומטית
 settings-mini-swipe = החלקה לפינה
 settings-mini-swipe-desc = החלקה בשתי אצבעות על משטח המגע מעל הנגן המוקטן שולחת אותו לפינת המסך, במקום לשנות את עוצמת השמע.
-settings-mini-autohide-desc = במצב מילים, הסרגל העליון ובקרי הנגן מחליקים החוצה ונשארות רק המילים. הם חוזרים כשמצביעים על הנגן המוקטן.
-settings-mini-translation = הצגת תרגומי מילים
-settings-mini-translation-desc = כשהתרגום פועל במילים, להציג את התרגום מתחת לכל שורה בכרטיס או במקומה בכמוסה.
-settings-mini-pill-extended = השארת הכמוסה מורחבת במצב מילים
-settings-mini-pill-extended-desc = הנגן המוקטן נשאר ברוחב של מעבר עכבר בזמן שמוצגות מילים, ונותן לשורה יותר מקום. הצבעה עליו עדיין מציגה את הבקרים.
 settings-mini-cover-bg = רקע מעטיפת האלבום
-settings-mini-cover-bg-desc = עטיפת השיר ממלאת את כרטיס הנגן המוקטן, מעומעמת מאחורי המילים והבקרים.
 settings-mini-cover-blur = רמת טשטוש העטיפה
 settings-mini-cover-opacity = אטימות העטיפה
 settings-mini-pill-opacity = אטימות הכמוסה
@@ -420,7 +315,6 @@ settings-hidden-home-show = הצגה
 
 settings-window = חלון
 settings-open-on = פתיחה ב
-settings-open-on-desc = הדף שבו האפליקציה מתחילה. הלשוניות של הספרייה דורשות התחברות, חוץ מהורדות; בלי התחברות האפליקציה נפתחת בדף הבית.
 settings-home = דף הבית
 settings-close-to-tray-desc-linux = משאיר סמל במגש המערכת. לחיצה על × מסתירה את החלון שם ומשאירה את המוזיקה מתנגנת. לחיצה על הסמל מציגה או מסתירה את החלון, או משתמשים בתפריט כדי להציג, להסתיר או לסגור. בחלק משולחנות העבודה, כמו GNOME, לחיצה פותחת את התפריט. לחיצה על השיר בבקרי המדיה של המערכת מחזירה את החלון גם כן, ו-Ctrl+Q סוגר.
 settings-close-to-tray-desc = משאיר סמל במגש המערכת. לחיצה על × מסתירה את החלון שם ומשאירה את המוזיקה מתנגנת. לחיצה על הסמל מציגה או מסתירה את החלון, ולחיצה ימנית מאפשרת להסתיר, להציג או לסגור.
@@ -452,7 +346,6 @@ settings-renderer-restart-desc = האפליקציה תצייר עם מנוע ה�
 settings-disable-rtss = השבתת שכבת RTSS
 settings-disable-rtss-desc = מבקש מ-RivaTuner Statistics Server לא להציג מעל החלון הזה את שכבת ה-FPS והחומרה שלו.
 settings-settings-file = קובץ הגדרות
-settings-settings-file-desc = אפשר לשמור את ההעדפות לקובץ, או לייבא אותן מקובץ, למשל במחשב אחר. ההתחברות והחשבון לא נמצאים בו, וגם לא החלון, התקן השמע ותיקיית ההורדות של המחשב הזה. ייבוא מפעיל מחדש את האפליקציה.
 settings-export-settings = ייצוא…
 settings-import-settings = ייבוא…
 settings-export-settings-title = ייצוא הגדרות
@@ -461,52 +354,16 @@ settings-rtss-restart-desc = הגדרת שכבת RTSS תיכנס לתוקף מה
 
 ## Downloads
 
-settings-downloads = הורדות
-settings-downloads-note = אפשר להוריד שירים מהתפריט שלהם, או אלבומים ופלייליסטים שלמים מהדף שלהם. הם נשמרים באיכות הטובה ביותר שהחשבון שלך מקבל, מתויגים עם העטיפה, ומתנגנים מהקובץ, גם באופליין.
-settings-download-folder = תיקיית הורדות
 settings-change = שינוי
 settings-open = פתיחה
-settings-download-liked = הורדת שירים שאהבתי
-settings-download-liked-desc = שירים שנתת להם לייק יורדים מיד. כשהאפשרות פועלת, ובכל הפעלה של האפליקציה, גם שירים שאהבת ועוד לא ירדו יורדים. רק בהתחברות; בערך 4 MB לשיר.
-settings-keep-downloaded-playlists = סנכרון פלייליסטים שהורדו
-settings-keep-downloaded-playlists-desc = הורדת פלייליסט מפעילה גם השארה כהורד, כך ששירים שנוספים אליו אחר כך יורדים גם הם. רק בהתחברות.
-settings-kept-cleanup = מחיקת שירים שיוצאים מפלייליסטים שנשמרו
-settings-kept-cleanup-desc = מוחק את הקובץ של שיר כשהוא יוצא מפלייליסט שנשמר כהורד, או כשמסירים ממנו לייק כשהורדת שירים שאהבתי פועלת. שירים שהורדתם בעצמכם או שפלייליסט שמור אחר כולל נשארים, וכך גם שירים שהורדו לפני שהאפשרות הופעלה.
-settings-folder-per-list = שמירת אלבומים ופלייליסטים בתיקייה משלהם
-settings-folder-per-list-desc = הורדת אלבום או פלייליסט מהדף או מהתפריט שלו שומרת את השירים בתיקייה בשמו. שירים שכבר ירדו נשארים במקומם.
-settings-folder-per-artist = שמירת אלבומים בתיקייה של האומן
-settings-folder-per-artist-desc = כשההגדרה למעלה פועלת, תיקיית האלבום נכנסת לתיקייה בשם האומן שלו. אלבומים בלי אומן אחד בכל שיר, ופלייליסטים, נשארים בתיקיית ההורדות. אלבומים שכבר הורדו נשארים במקומם.
-settings-file-lyrics = מילים בקובץ
-settings-file-lyrics-desc = שירים שהורדו כוללים את המילים שמוצגות להם, לנגנים אחרים. מילים מתוזמנות נשמרות כ-LRC.
-settings-file-lyrics-synced = מתוזמנות
-settings-file-lyrics-plain = מילים בלבד
-settings-file-lyrics-off = ללא
-settings-file-format = פורמט קובץ
-settings-file-format-desc = לשירים שיורדו מעתה. AAC מתנגן כמעט בכל מקום. Opus נשמע מעט טוב יותר באותו גודל, אבל חלק מהנגנים והמכשירים לא מנגנים אותו.
-settings-file-format-aac = AAC (.m4a)
-settings-file-format-opus = Opus (.opus)
-settings-file-format-mp3 = MP3 (מומר)
-settings-file-format-mp3-desc = לשירים שיורדים מעכשיו. MP3 מתנגן בכל נגן והתקן, אבל הוא מומר מההזרמה של YouTube, ולכן נשמע קצת פחות טוב מ-AAC או Opus והקבצים גדולים יותר.
-settings-no-opus = כששיר אינו זמין ב-Opus
-settings-no-opus-desc = כמה שירים מגיעים רק ב-AAC.
-settings-no-opus-aac = שמירה כ-AAC
-settings-no-opus-skip = דילוג
 
 ## Network
 
 settings-network = רשת
-settings-backup-stream = זרם גיבוי כשהשירים נעצרים
-settings-backup-stream-desc = בהתחברות, כש-YouTube עוצר שיר בבדיקת בוטים (זה יכול לקרות ב-VPN), משמיע אותו מזרם שמגיע עם הסרטון. צורך יותר נתונים.
-settings-backup-stream-prompt-title = ההשמעה נעצרה
-settings-backup-stream-prompt-body = YouTube עצר את השיר הזה בבדיקת בוטים, מה שיכול לקרות ב-VPN. זרם גיבוי יכול להשמיע אותו במקום. הוא מגיע עם הסרטון, ולכן צורך יותר נתונים.
-settings-backup-stream-prompt-enable = הפעלה וניסיון חוזר
-settings-backup-stream-prompt-settings = הגדרות
-settings-backup-stream-prompt-dismiss = לא עכשיו
 settings-proxy = פרוקסי
 settings-proxy-use-system = שימוש בהגדרות Windows
 settings-proxy-use-system-system = שימוש בהגדרות המערכת
 settings-proxy-off = ללא פרוקסי
-settings-proxy-desc = שליחת כל מה ש-Aeri מביא דרך פרוקסי: שירים, מילים והתחברות.
 settings-proxy-windows-uses = Windows מוגדר להשתמש ב-{ $proxy }.
 settings-proxy-windows-none = Windows לא מוגדר להשתמש בפרוקסי, ולכן Aeri מתחבר ישירות.
 settings-proxy-environment-sets = הסביבה מגדירה את { $proxy }.
@@ -550,7 +407,7 @@ settings-measuring = מודד…
 settings-cache = מטמון
 settings-clear-cache = ניקוי מטמון
 settings-audio-cache = שמירת שירים שהושמעו בדיסק
-settings-audio-cache-desc = שירים שאתם מפעילים נשמרים במטמון, כך שהפעלה חוזרת לא מורידה אותם שוב. הורדות עדיין קודמות. כשהאפשרות כבויה, השירים שנשמרו נשארים עד שמנקים את המטמון.
+settings-audio-cache-desc = שירים שאתם מפעילים נשמרים במטמון, כך שהפעלה חוזרת לא מורידה אותם שוב. כשהאפשרות כבויה, השירים שנשמרו נשארים עד שמנקים את המטמון.
 settings-audio-cache-limit = מקום לשירים שהושמעו
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = { $used } מתוך { $limit } בשימוש
@@ -573,9 +430,7 @@ settings-other-keyboard-shortcuts = קיצורי מקשים נוספים באפ�
 settings-search = חיפוש
 settings-shortcut-find-in-list = חיפוש ברשימת שירים
 settings-shift = Shift
-settings-lyrics-and-now-playing = מילים ומתנגן עכשיו
 settings-shortcut-queue = הצגה / הסתרה של התור
-settings-shortcut-full-screen = מסך מלא במתנגן עכשיו: המילים, או סרטון
 settings-shortcut-video-fill = סרטון במסך מלא: מילוי המסך, או התאמה אליו
 settings-mini-player-on-off = נגן מוקטן פועל / כבוי
 settings-back-forward = אחורה / קדימה
@@ -591,10 +446,6 @@ settings-shortcut-undo = ביטול מה שההודעה האחרונה מציע�
 settings-shortcut-quit = יציאה, גם כשסגירה למגש המערכת פועלת
 settings-esc = Esc
 
-## Updates
-
-settings-download = הורדה
-
 ## About
 
 settings-about-tagline = לקוח YouTube Music מהיר ונייטיב.
@@ -603,7 +454,6 @@ settings-copy-version-tip = לחיצה כפולה להעתקת הגרסה
 settings-version-copied = הגרסה הועתקה
 settings-log-files = קובצי יומן
 settings-log-files-desc = aeri.log של ההפעלה הזו ו-aeri.prev.log של ההפעלה הקודמת, לצירוף לדיווח על באג.
-settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou ו-Better Lyrics TTML
 settings-about-themes-credit = הותאם מחנות ערכות הנושא של Better Lyrics; כל כרטיס נותן קרדיט ליוצריו
 settings-background = רקע
 settings-about-background-credit = פורט של Kawarp, MIT © Better Lyrics

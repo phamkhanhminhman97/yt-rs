@@ -1,14 +1,6 @@
-### Settings: the page's categories, sections, rows and their descriptions.
-###
-### Each line is a message: its id, then `=`, then the text. Translate the text only.
-### Keep { $name }-style variables as they are; they can go anywhere in the sentence.
-### The descriptions under a setting say what it does in a sentence or two; buttons and
-### row titles have less room, so keep those short.
-
 ## The page and its categories
 
 settings-playback = 播放
-settings-lyrics = 歌詞
 settings-appearance = 外觀
 settings-account = 帳戶
 settings-general = 一般
@@ -26,7 +18,6 @@ settings-section-text = 文字與大小
 settings-section-layout = 版面配置
 settings-section-motion = 動態效果
 settings-section-between-songs = 歌曲之間
-settings-section-translation = 翻譯與羅馬拼音
 # Above the settings a search finds, where a category's name goes otherwise.
 settings-search-results = 搜尋結果
 # Sections: what's shown (Content & ratings), and light or dark and the accent (Themes).
@@ -98,7 +89,6 @@ settings-playlist-suggestions-desc = 在你自己的播放清單下面，顯示 
 settings-show-podcasts = 顯示 Podcast
 settings-show-podcasts-desc = Podcast 節目和單集：首頁的 Podcast 篩選、搜尋結果，還有你存在媒體庫裡的。
 settings-show-comments = 顯示留言
-settings-show-comments-desc = 正在播放裡「接下來」和「歌詞」旁邊的「留言」分頁：大家對這首歌說了什麼，有熱門和最新留言，還有回覆。登入後你也可以留言、回覆和喜歡。
 settings-use-youtubes-restricted-mode = 使用 YouTube 受限模式
 settings-use-youtubes-restricted-mode-desc = 更嚴格：YouTube 還會拿掉它覺得成熟的其他內容，不只兒童不宜歌曲。只對之後載入的頁面有效。
 
@@ -163,52 +153,22 @@ settings-balance = 左右平衡
 settings-balance-desc = 把聲音往左耳或右耳移。整體一樣大聲：移過去那邊變大聲，另一邊變小聲。
 settings-centre = 置中
 
-## Equalizer
-
-settings-equalizer = 等化器
-settings-equalizer-desc = 從低音到高音調整音色。
-settings-preset = 預設
 settings-custom = 自訂
-settings-equalizer-preset = 等化器預設
-# The equalizer's presets.
-settings-eq-flat = 平坦
-settings-eq-bass-boost = 低音加強
-settings-eq-treble-boost = 高音加強
-settings-eq-vocal = 人聲
-settings-eq-rock = 搖滾
-settings-eq-pop = 流行
-settings-eq-electronic = 電子
-settings-eq-acoustic = 不插電
-settings-eq-classical = 古典
-settings-eq-late-night = 深夜
-# Not shown: words a search in Settings finds the equalizer by.
-settings-equalizer-search-words = 等化器 頻段 低音 中音 高音 頻率
-settings-prevent-clipping = 防止破音
-settings-prevent-clipping-desc = 照推高的量把整體先轉小，大聲的歌比較不會滋滋叫。
-settings-0-db = 0 dB
 
 ## Speed and effects
 
 settings-playback-speed = 速度與效果
-settings-playback-speed-desc = 歌可以播快播慢、升降調、加殘響，也能從播放器列上的按鈕調。歌詞會跟著走。每次重開 Aeri 就回到正常。
 settings-speed = 速度
 settings-keep-pitch = 保持音高
 settings-keep-pitch-desc = 播快播慢不變高變低。關掉的話，音高跟著速度變，像黑膠唱片一樣。
 settings-transpose = 移調
 settings-transpose-desc = 速度不變，音高升降幾個半音。12 就是一個八度。
-settings-reverb = 殘響
-settings-reverb-desc = 讓歌聽起來像在房間或大廳裡播。只有你聽得到：下載的不會有。
-settings-reverb-room-size = 房間大小
-settings-reverb-room = 房間
-settings-reverb-hall = 大廳
-settings-reverb-big-hall = 大禮堂
 ## Music videos
 
 settings-music-videos = 音樂影片
 settings-songs-not-videos = 播歌曲，不要播音樂影片
 settings-songs-not-videos-desc = 官方 MV 只播它的歌（專輯錄音）：沒有前奏口白、小短劇和影片限定版。清單還是照它原本收的顯示。
 settings-show-music-videos = 顯示音樂影片
-settings-show-music-videos-desc = 音樂影片用會動的畫面播，有自己的聲音、沒有歌詞。用歌曲代替播放時關掉的話，歌曲在正在播放裡就沒有歌曲/影片切換；音樂影片保有自己的切換。
 settings-video-quality = 影片畫質
 settings-video-quality-desc = 音樂影片最高播到這個畫質，沒有就播最接近的低一點的。1080p 的工作量大約是 720p 的三倍，慢一點的電腦可能跟不上。
 settings-ambient-light = 環境光
@@ -223,62 +183,6 @@ settings-widescreen-home-videos = 首頁用寬螢幕縮圖
 settings-widescreen-home-videos-desc = 首頁的音樂影片用 16:9 寬螢幕顯示，不要裁成正方形。
 settings-skip-non-music-parts = 略過非音樂段落
 settings-skip-non-music-parts-desc = 照 SponsorBlock 社群標的，把音樂影片裡的聊天、短劇和業配跳掉。專輯裡的歌本來就沒有。
-
-## Lyrics
-
-settings-romanization = 羅馬拼音
-settings-romanization-desc = 日文、韓文、中文、西里爾字母等轉成拉丁字母。有來源的話會跟歌詞對時。
-settings-roman-only = 只顯示拼音歌詞
-settings-roman-only-desc = 用拼音取代每一行。沒有拼音的地方留原文。
-settings-translation = 翻譯
-settings-translation-desc = 有自帶譯文的歌詞優先用它。其餘由 Unison 翻，失敗改用 Google。
-settings-translate-into = 翻成
-settings-skip-translation = 這些語言不要翻譯
-settings-skip-translation-desc = 來源判定是這些語言之一時，留下原歌詞。拼音還是能用。
-settings-lyrics-look = 歌詞樣式
-settings-lyrics-look-desc = 用別的主題的歌詞，例如 Spicy 的，應用程式其他部分還是用你的主題。
-settings-text-size = 文字大小
-settings-text-size-desc = 把歌詞放大或縮小。在主題自己的大小上面再調。
-settings-larger = 更大
-settings-smaller = 更小
-settings-line-weight = 字重
-settings-line-weight-desc = 歌詞有多粗，取代主題自己的字重。
-settings-theme-default = 主題預設
-settings-lyrics-font = 歌詞字型
-settings-lyrics-font-desc = 只套在歌詞行。拼音和翻譯還是用應用程式的字型。
-settings-lyrics-font-app = 應用程式字型
-settings-weight-light = 細
-settings-weight-regular = 標準
-settings-weight-medium = 中等
-settings-weight-semibold = 半粗
-settings-weight-bold = 粗體
-settings-weight-extra-bold = 特粗
-settings-translation-size = 譯文大小
-settings-translation-size-desc = 把歌詞旁的譯文和拼音放大或縮小。100% 就是主題自己的大小。
-settings-quick-line-changes = 快速切行
-settings-quick-line-changes-desc = 下一行啪一聲直接卡到位，Better Lyrics 方式。關掉的話，每個主題照自己的步調走。
-settings-lyrics-full-frame-rate = 用螢幕更新率播歌詞
-settings-lyrics-full-frame-rate-desc = 對好時的歌詞動畫跟螢幕一樣快，例如 144 Hz 螢幕就跑 144 fps，而不是 60。在高更新率螢幕上比較順，會多用一點 CPU 和顯示資源。
-
-## Lyrics timing
-
-settings-lyrics-timing = 歌詞時間
-settings-timing-offset = 時間偏移
-settings-timing-offset-desc = 把全部歌詞往後移（+）或往前移（−）。
-settings-word-synced-trim = 逐字對時微調
-settings-word-synced-trim-desc = 按音節和按字對的歌詞再多移一點。
-settings-line-synced-trim = 逐行對時微調
-settings-line-synced-trim-desc = 按行對的歌詞再多移一點。
-settings-later = 晚一點
-settings-earlier = 早一點
-
-## Lyrics sources
-
-settings-netease-source-desc = 用歌名、藝人和長度去網易雲音樂找。中文歌很齊，常有中文翻譯和拼音。
-settings-lyrics-sources = 歌詞來源
-settings-lyrics-sources-note = 照這個順序試。關掉一個就跳過它；在正在播放的 ⋯ 選單裡可以幫單首歌換來源。
-settings-lower = 往下
-settings-higher = 往上
 
 ## Appearance
 
@@ -310,7 +214,7 @@ settings-background-brightness-desc = 把正在播放和各頁面後面的封面
 settings-brighter = 更亮
 settings-darker = 更暗
 settings-animation-speed = 動畫速度
-settings-animation-speed-desc = 頁面、選單和面板淡入滑入多快。歌詞還是跟著歌走。100% 就是主題自己的速度。
+settings-animation-speed-desc = 頁面、選單和面板淡入滑入多快。100% 就是主題自己的速度。
 settings-smooth-scrolling = 平滑捲動
 settings-smooth-scrolling-desc = 滑鼠滾輪一格一格滑順過去。關掉就一格跳一格。觸控板兩種一樣。
 settings-rubber-band-scrolling = 橡皮筋捲動
@@ -327,9 +231,7 @@ settings-pulse-with-the-music-desc = 背景跟著節拍脹大，背景會動的�
 settings-visualizer = 視覺化
 settings-visualizer-desc = 正在播放底部的長條跟著音樂跳，用強調色。
 settings-dim-bright-covers = 壓暗太亮的封面
-settings-dim-bright-covers-desc = 專輯封面太亮就把背景壓暗，歌詞和標題才看得清楚。深色封面不動。
 settings-font = 字型
-settings-font-desc = 整個應用程式和歌詞都用它。這部電腦上裝的字型都能用，例如為你的語言做的字型。
 settings-themes = 主題
 settings-zoom = 縮放
 settings-zoom-desc = 把全部東西放大或縮小。Ctrl + 加號和 Ctrl + 減號一樣，Ctrl + 0 回到 100%。
@@ -349,16 +251,9 @@ settings-mini-player = 迷你播放器
 settings-auto-mini-player = 沒在前景時切到迷你播放器
 settings-auto-mini-player-desc = 切到別的應用程式時，視窗會變成迷你播放器。回到 Aeri 會變回完整視窗；按迷你播放器就維持迷你播放器。
 settings-pill-mini-player = 膠囊迷你播放器
-settings-mini-autohide = 自動隱藏控制項
 settings-mini-swipe = 滑到角落
 settings-mini-swipe-desc = 在迷你播放器上用觸控板兩指滑，會把它送到螢幕角落，而不是調音量。
-settings-mini-autohide-desc = 歌詞模式下，頂端列和播放控制項滑開，只留歌詞。停在迷你播放器上它們就回來。
-settings-mini-translation = 顯示歌詞譯文
-settings-mini-translation-desc = 歌詞裡打開翻譯後，卡片上會在每行下面顯示譯文，膠囊上則用譯文取代那一行。
-settings-mini-pill-extended = 歌詞模式下保持膠囊展開
-settings-mini-pill-extended-desc = 顯示歌詞時，迷你播放器保持停在上面時的寬度，一行比較多字。停在上面還是會顯示控制項。
 settings-mini-cover-bg = 封面背景
-settings-mini-cover-bg-desc = 歌曲封面鋪滿迷你播放器卡片，在歌詞和控制項後面調暗。
 settings-mini-cover-blur = 封面模糊程度
 settings-mini-cover-opacity = 封面不透明度
 settings-mini-pill-opacity = 膠囊不透明度
@@ -417,7 +312,6 @@ settings-hidden-home-show = 顯示
 
 settings-window = 視窗
 settings-open-on = 啟動頁面
-settings-open-on-desc = 應用程式開啟時停哪一頁。媒體庫的分頁要登入才進得去（下載除外）；沒登入就停在首頁。
 settings-home = 首頁
 settings-close-to-tray-desc-linux = 在系統匣留一個圖示。按 × 把視窗收到那裡，音樂繼續播。按一下圖示可顯示或隱藏視窗，或用選單顯示、隱藏或結束。在 GNOME 等部分桌面上，按一下會打開選單。點系統媒體控制裡的歌也可以叫回視窗，Ctrl+Q 直接結束。
 settings-close-to-tray-desc = 在系統匣留一個圖示。按 × 把視窗收到那裡，音樂繼續播。按一下圖示可顯示或隱藏視窗，右鍵可以隱藏、顯示或結束。
@@ -449,7 +343,6 @@ settings-renderer-restart-desc = 下次啟動時應用程式才換新的畫法�
 settings-disable-rtss = 停用 RTSS 懸浮窗
 settings-disable-rtss-desc = 請 RivaTuner Statistics Server 不要在這個視窗上顯示 FPS 和硬體監控懸浮窗。
 settings-settings-file = 設定檔
-settings-settings-file-desc = 把偏好設定存成檔案，或從檔案匯入，例如換到另一部電腦時。登入和帳戶不在裡面，這部電腦的視窗、音訊裝置和下載資料夾也不在。匯入後應用程式會重新啟動。
 settings-export-settings = 匯出…
 settings-import-settings = 匯入…
 settings-export-settings-title = 匯出設定
@@ -458,52 +351,16 @@ settings-rtss-restart-desc = 下次啟動時 RTSS 懸浮窗設定才生效。
 
 ## Downloads
 
-settings-downloads = 下載
-settings-downloads-note = 從歌曲選單下一首，整張專輯和播放清單從它的頁面下。用你帳戶能拿到的最好音質存，帶封面，直接從檔案播，離線也能聽。
-settings-download-folder = 下載資料夾
 settings-change = 變更
 settings-open = 開啟
-settings-download-liked = 下載喜歡的歌
-settings-download-liked-desc = 你標為喜歡的歌馬上就下。開啟時，以及每次啟動應用程式時，還沒下的喜歡歌曲也會補下。只有登入才有；一首大約 4 MB。
-settings-keep-downloaded-playlists = 讓已下載的播放清單保持同步
-settings-keep-downloaded-playlists-desc = 下載播放清單時也會打開「保留已下載項目」，之後加進去的歌也會下載。只有登入才有。
-settings-kept-cleanup = 刪除離開保留播放清單的歌
-settings-kept-cleanup-desc = 歌離開保留下載的播放清單，或在打開「下載喜歡的歌」時取消喜歡，就會刪那首歌的檔。你自己下的歌、其他保留播放清單裡的歌，以及打開這項之前下的歌都會留著。
-settings-folder-per-list = 專輯和播放清單各存一個資料夾
-settings-folder-per-list-desc = 從專輯或播放清單的頁面、選單下載時，存在以它命名的資料夾裡。已經下好的歌留在原地。
-settings-folder-per-artist = 把專輯放進以藝人命名的資料夾
-settings-folder-per-artist-desc = 打開上面那項後，專輯資料夾會放進以它的藝人命名的資料夾。每首歌沒有同一位藝人的專輯，還有播放清單，仍留在下載資料夾。已經下好的專輯留在原地。
-settings-file-lyrics = 歌詞寫進檔案
-settings-file-lyrics-desc = 下載的歌帶上你看到的歌詞，給別的播放器用。對好時的歌詞存成 LRC。
-settings-file-lyrics-synced = 含時間
-settings-file-lyrics-plain = 只有字
-settings-file-lyrics-off = 不要
-settings-file-format = 檔案格式
-settings-file-format-desc = 只對之後下的歌有效。AAC 幾乎哪裡都能播。Opus 同樣大小好聽一點，但有些播放器和裝置播不出來。
-settings-file-format-aac = AAC（.m4a）
-settings-file-format-opus = Opus（.opus）
-settings-file-format-mp3 = MP3（已轉換）
-settings-file-format-mp3-desc = 只對之後下的歌有效。MP3 幾乎哪裡都能播，但它是從 YouTube 的串流轉出來的，所以聽起來比 AAC 或 Opus 差一點，檔也比較大。
-settings-no-opus = 歌沒有 Opus 時
-settings-no-opus-desc = 少數歌只有 AAC。
-settings-no-opus-aac = 存成 AAC
-settings-no-opus-skip = 略過
 
 ## Network
 
 settings-network = 網路
-settings-backup-stream = 歌被卡住時用備用串流
-settings-backup-stream-desc = 登入後，YouTube 用驗證把歌卡掉時（用 VPN 可能會遇到），改播影片帶的那個串流。會多用一點流量。
-settings-backup-stream-prompt-title = 播放停止了
-settings-backup-stream-prompt-body = YouTube 用驗證把這首歌卡掉了，用 VPN 時可能遇到。備用串流可以接著播，它帶著影片，會多用一點流量。
-settings-backup-stream-prompt-enable = 開啟並重試
-settings-backup-stream-prompt-settings = 設定
-settings-backup-stream-prompt-dismiss = 先不要
 settings-proxy = Proxy
 settings-proxy-use-system = 使用 Windows 設定
 settings-proxy-use-system-system = 使用系統設定
 settings-proxy-off = 不用 Proxy
-settings-proxy-desc = Aeri 抓的所有東西都走 Proxy：歌曲、歌詞和登入。
 settings-proxy-windows-uses = Windows 設了用 { $proxy }。
 settings-proxy-windows-none = Windows 沒設 Proxy，Aeri 直接連。
 settings-proxy-environment-sets = 環境變數設了 { $proxy }。
@@ -547,7 +404,7 @@ settings-measuring = 正在測量…
 settings-cache = 快取
 settings-clear-cache = 清除快取
 settings-audio-cache = 把播過的歌留在磁碟上
-settings-audio-cache-desc = 你播過的歌會留在快取裡，再播一次就不用重下。已經下載的歌還是優先。關掉後，留下來的歌會一直在，直到你清快取。
+settings-audio-cache-desc = 你播過的歌會留在快取裡，再播一次就不用重下。關掉後，留下來的歌會一直在，直到你清快取。
 settings-audio-cache-limit = 播過的歌可用空間
 # How much the songs kept on disk take up, of the most they may. { $used } and { $limit } are sizes, such as 312 MB and 2 GB.
 settings-audio-cache-used = 已用 { $used } / { $limit }
@@ -570,9 +427,7 @@ settings-other-keyboard-shortcuts = 應用程式裡的其他鍵盤快速鍵
 settings-search = 搜尋
 settings-shortcut-find-in-list = 在歌曲清單裡找
 settings-shift = Shift
-settings-lyrics-and-now-playing = 歌詞和正在播放
 settings-shortcut-queue = 顯示 / 隱藏待播清單
-settings-shortcut-full-screen = 正在播放全螢幕：歌詞或影片
 settings-shortcut-video-fill = 全螢幕影片：填滿螢幕或符合大小
 settings-mini-player-on-off = 迷你播放器開 / 關
 settings-back-forward = 上一頁 / 下一頁
@@ -588,10 +443,6 @@ settings-shortcut-undo = 復原上一則訊息提供的復原
 settings-shortcut-quit = 就算打開關閉時收到系統匣也結束
 settings-esc = Esc
 
-## Updates
-
-settings-download = 下載
-
 ## About
 
 settings-about-tagline = 又快又原生的 YouTube Music 客戶端。
@@ -600,7 +451,6 @@ settings-copy-version-tip = 按兩下複製版本
 settings-version-copied = 已複製版本
 settings-log-files = 記錄檔
 settings-log-files-desc = 這次跑的 aeri.log 和上次跑的 aeri.prev.log，回報問題時可以附上。
-settings-about-lyrics-sources = Better Lyrics API：LRCLIB、QQ、酷狗和 Better Lyrics TTML
 settings-about-themes-credit = 改編自 Better Lyrics 主題商店；每張卡都有標原作者
 settings-background = 背景
 settings-about-background-credit = 移植 Kawarp，MIT © Better Lyrics

@@ -100,11 +100,6 @@ impl App {
                 self.queue_list = self.page_queue_list();
                 self.play_list(tracks, i);
             }
-            Action::PlayOffline(tracks, i) => {
-                self.queue_source = None;
-                self.queue_list = self.page_queue_list();
-                self.play_offline_list(tracks, i);
-            }
             Action::PlayAll(tracks) => {
                 self.queue_source = None;
                 self.queue_list = None;
@@ -276,7 +271,6 @@ impl App {
             }
             Action::Seek(secs) => {
                 self.seek_to(Duration::from_secs_f32(secs.max(0.0)));
-                self.lyric_view.resume();
             }
             Action::LoopStart(_) | Action::LoopEnd(_) | Action::LoopClear => {
                 match a {
@@ -364,33 +358,7 @@ impl App {
                     self.toast(crate::tr!("status-hidden-from-sidebar"));
                 }
             }
-            Action::Download(track) => {
-                self.toast(crate::tr!("status-downloading", title = track.title.as_str()));
-                // The song version playing for a music video: that video plays the file too.
-                let for_video = if self.playing_as().is_some_and(|s| s.id == track.id && !s.has_video()) { self.current_id().map(str::to_owned) } else { None };
-                self.backend.request(Req::Download { track, for_video });
-            }
-            Action::DownloadMany(target, title, tracks) => {
-                if self.keep_downloaded_playlists
-                    && self.logged_in
-                    && let Some(Target::Playlist(id)) = &target
-                    && !self.wants_downloaded(id)
-                {
-                    self.keep_downloaded(id, true);
-                } else {
-                    self.backend.request(Req::DownloadMany { target, title, tracks, confirmed: false, kept: None });
-                }
-            }
             Action::ExportPlaylist { id, title, format } => self.backend.request(Req::ExportPlaylist { id, title, format }),
-            Action::DeleteDownload(t) => self.backend.request(Req::Delete { track: t }),
-            Action::CancelDownload(key) => {
-                // Kept downloaded, it would start again at the next launch.
-                if self.wants_downloaded(&key) {
-                    self.keep_downloaded(&key, false);
-                }
-                self.backend.cancel_downloads(&key);
-            }
-            Action::KeepDownloaded(id, on) => self.keep_downloaded(&id, on),
             Action::AddToPlaylist(tracks) => {
                 if !self.logged_in { return self.toast(crate::tr!("status-sign-in-edit")); }
                 self.pick_playlist(tracks, None);
@@ -583,10 +551,6 @@ impl App {
         match &self.page {
             Page::Library(LibTab::History) => Some(QueueList::History),
             Page::Library(LibTab::Uploads) => Some(QueueList::Uploads),
-            Page::Library(LibTab::Downloads) => Some(match &self.offline_playlist {
-                Some(id) => QueueList::Offline(id.clone()),
-                None => QueueList::Downloads,
-            }),
             _ => self.page_source().as_ref().and_then(QueueList::of),
         }
     }
@@ -679,7 +643,7 @@ impl App {
     /// would leave blank.
     fn queued(&self, mut track: Track) -> super::queue::Entry {
         if track.duration.is_none() {
-            track.duration = crate::downloads::duration(&track.id).or_else(|| self.queue.duration(&track.id)).or_else(|| self.lists.duration(&track.id));
+            track.duration = self.queue.duration(&track.id).or_else(|| self.lists.duration(&track.id));
         }
         track.into()
     }
@@ -718,10 +682,9 @@ impl App {
         if self.hotkeys.capturing() {
             return;
         }
-        let dialog_open = self.dialog.is_some() || !self.download_confirmations.is_empty();
-        let backup_prompt_open = self.backup_prompt == super::BackupPrompt::Open && !dialog_open;
+        let dialog_open = self.dialog.is_some();
         let modal_open = dialog_open || egui::Popup::is_any_open(ctx) || ctx.memory(|m| m.top_modal_layer()).is_some();
-        if !modal_open && !backup_prompt_open && !self.palette.is_open() && self.hotkeys.take_open_settings(ctx) {
+        if !modal_open && !self.palette.is_open() && self.hotkeys.take_open_settings(ctx) {
             if self.mini.target() {
                 self.mini.request(false);
             }
@@ -735,7 +698,6 @@ impl App {
         // A link pasted outside a text box opens, as one pasted in the search box does with Enter.
         if !typing
             && !modal_open
-            && !backup_prompt_open
             && let Some(link) = ctx.input(|i| crate::link::pasted(&i.events))
         {
             self.actions.push(Action::OpenLink(link, false));
@@ -753,13 +715,12 @@ impl App {
             let shift = |key| k(key) && i.modifiers.shift;
             (
                 k(egui::Key::Space),
-                (!backup_prompt_open && i.pointer.button_pressed(egui::PointerButton::Extra1))
+                i.pointer.button_pressed(egui::PointerButton::Extra1)
                     || (i.modifiers.alt && i.key_pressed(egui::Key::ArrowLeft)),
-                (!backup_prompt_open && i.pointer.button_pressed(egui::PointerButton::Extra2))
+                i.pointer.button_pressed(egui::PointerButton::Extra2)
                     || (i.modifiers.alt && i.key_pressed(egui::Key::ArrowRight)),
                 ctrl(egui::Key::ArrowRight) || shift(egui::Key::N),
                 ctrl(egui::Key::ArrowLeft) || shift(egui::Key::P),
-                k(egui::Key::L),
                 k(egui::Key::Q),
                 k(egui::Key::Plus),
                 k(egui::Key::F) || k(egui::Key::F11),
@@ -779,12 +740,11 @@ impl App {
                 !editing && i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::Z),
             )
         });
-        let (space, back, fwd, next, prev, lyr, queue, like, full, esc, vol_up, vol_down, mini, refresh, quit, undo) = i;
+        let (space, back, fwd, next, prev, queue, like, full, esc, vol_up, vol_down, mini, refresh, quit, undo) = i;
         // ← and → seek, unless something on screen has them: a focused widget moves the
         // focus with them (or its cursor, in a text box), and a menu, a dialog or the
-        // palette is in front of the player. The backup-stream prompt counts from the frame
-        // it opens, before egui has its modal layer.
-        let covered = player_covered(self.palette.is_open(), modal_open, backup_prompt_open);
+        // palette is in front of the player.
+        let covered = player_covered(self.palette.is_open(), modal_open);
         if !typing && !covered {
             let seeks: Vec<(bool, bool)> = ctx.input(|i| {
                 i.events
@@ -816,8 +776,8 @@ impl App {
         }
         // The mini player has no pages or now playing to go to, nor does a window on
         // its way back until it's there.
-        let (back, fwd, lyr, queue, full, esc, refresh) =
-            if self.mini.busy() { (false, false, false, false, false, false, false) } else { (back, fwd, lyr, queue, full, esc, refresh) };
+        let (back, fwd, queue, full, esc, refresh) =
+            if self.mini.busy() { (false, false, false, false, false, false) } else { (back, fwd, queue, full, esc, refresh) };
         if refresh {
             self.refresh();
         }
@@ -837,10 +797,7 @@ impl App {
             self.prev();
         }
         // yt-rs: on the watch page J, K, L and C are YouTube's.
-        let theirs = super::tube::keys(self, ctx, typing, covered);
-        if lyr && !theirs {
-            self.toggle_lyrics();
-        }
+        super::tube::keys(self, ctx, typing, covered);
         if bare.now_playing && !self.mini.busy() {
             self.toggle_now_playing();
         }
@@ -911,20 +868,6 @@ impl App {
             Ok(name) => crate::tr!("settings-playing-on", name = name.as_str()),
             Err(missing) => missing,
         });
-    }
-
-    /// Now playing on its lyrics, or, on them already, on its art (L and the lyrics button).
-    /// It stays open, as for Q, so full screen stays too.
-    pub(super) fn toggle_lyrics(&mut self) {
-        if self.current().is_none() {
-            return;
-        }
-        // Not on for a song without lyrics: now playing shows its artwork instead.
-        if self.np_open && self.np_tab == NpTab::Lyrics && !self.no_lyrics() {
-            self.np_tab = NpTab::Art;
-        } else {
-            (self.np_open, self.np_tab) = (true, NpTab::Lyrics);
-        }
     }
 
     /// Open or close now playing, carrying the queue drawer's open state into Up next (#1075).
@@ -1121,10 +1064,9 @@ pub(super) struct BareKeys {
     pub tenth: Option<u8>,
 }
 
-/// Whether something is in front of the player: the palette, a menu or dialog, or the
-/// backup-stream prompt (counted from its first frame, before egui has its modal layer).
-pub(super) fn player_covered(palette_open: bool, modal_open: bool, backup_prompt_open: bool) -> bool {
-    palette_open || modal_open || backup_prompt_open
+/// Whether something is in front of the player: the palette, a menu or dialog.
+pub(super) fn player_covered(palette_open: bool, modal_open: bool) -> bool {
+    palette_open || modal_open
 }
 
 /// The bare N and digit presses in `events`: none with Ctrl, Alt, Shift or Cmd (Shift+N is
@@ -1231,7 +1173,7 @@ mod bare_key_tests {
 
     #[test]
     fn now_playing_keeps_its_panel() {
-        for tab in [NpTab::Lyrics, NpTab::UpNext, NpTab::Related, NpTab::Comments, NpTab::Art] {
+        for tab in [NpTab::UpNext, NpTab::Related, NpTab::Comments, NpTab::Art] {
             let (open, kept) = now_playing_toggled(false, tab, true);
             assert!(open);
             assert!(kept == tab);
@@ -1247,19 +1189,19 @@ mod bare_key_tests {
     #[test]
     fn queue_open_state_is_shared_between_drawer_and_now_playing() {
         // Opening now playing with the queue drawer open selects Up next regardless of prior tab.
-        for tab in [NpTab::Lyrics, NpTab::UpNext, NpTab::Related, NpTab::Comments, NpTab::Art] {
+        for tab in [NpTab::UpNext, NpTab::Related, NpTab::Comments, NpTab::Art] {
             assert!(np_tab_on_open(tab, true) == NpTab::UpNext);
         }
         // Opening now playing with the queue drawer closed leaves Up next, but keeps other panels.
         assert!(np_tab_on_open(NpTab::UpNext, false) == NpTab::Art);
-        for tab in [NpTab::Lyrics, NpTab::Related, NpTab::Comments, NpTab::Art] {
+        for tab in [NpTab::Related, NpTab::Comments, NpTab::Art] {
             assert!(np_tab_on_open(tab, false) == tab);
         }
         // Toggling the queue inside now playing updates `queue_open` too.
-        assert!(queue_toggled(true, NpTab::Lyrics, false) == (NpTab::UpNext, true));
+        assert!(queue_toggled(true, NpTab::Related, false) == (NpTab::UpNext, true));
         assert!(queue_toggled(true, NpTab::UpNext, true) == (NpTab::Art, false));
         // Toggling the queue outside now playing flips `queue_open` without altering `np_tab`.
-        assert!(queue_toggled(false, NpTab::Lyrics, false) == (NpTab::Lyrics, true));
+        assert!(queue_toggled(false, NpTab::Related, false) == (NpTab::Related, true));
         assert!(queue_toggled(false, NpTab::UpNext, true) == (NpTab::UpNext, false));
     }
 
@@ -1303,16 +1245,13 @@ mod bare_key_tests {
         assert_eq!(bare_keys(&events, true, true), BareKeys::default());
     }
 
-    /// The backup-stream prompt covers the player on its own, before egui has a modal layer.
     #[test]
-    fn backup_prompt_covers_the_player() {
+    fn the_palette_and_dialogs_cover_the_player() {
         let events = [bare(Key::N), bare(Key::Num0), bare(Key::Num9)];
-        assert!(!player_covered(false, false, false));
-        assert_ne!(bare_keys(&events, false, player_covered(false, false, false)), BareKeys::default());
-        assert!(player_covered(false, false, true));
-        assert_eq!(bare_keys(&events, false, player_covered(false, false, true)), BareKeys::default());
-        assert!(player_covered(true, false, false));
-        assert!(player_covered(false, true, false));
+        assert!(!player_covered(false, false));
+        assert_ne!(bare_keys(&events, false, player_covered(false, false)), BareKeys::default());
+        assert_eq!(bare_keys(&events, false, player_covered(false, true)), BareKeys::default());
+        assert!(player_covered(true, false) && player_covered(false, true));
     }
 
     /// The guards as `shortcuts` takes them from egui: a focused text box is typing, and
