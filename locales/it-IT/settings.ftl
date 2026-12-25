@@ -277,7 +277,6 @@ settings-preview = Anteprima
 settings-preview-desc = Aspetto sulla barra delle applicazioni e nell’area di notifica.
 settings-app-icon-named = Icona dell’app: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Classica
 settings-app-icon-smile-ring = Anello sorridente
 settings-app-icon-rust-gear = Ingranaggio Rust
 settings-app-icon-waveform = Forma d’onda

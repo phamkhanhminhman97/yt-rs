@@ -277,7 +277,6 @@ settings-preview = Pratinjau
 settings-preview-desc = Tampilannya di taskbar dan di tray.
 settings-app-icon-named = Ikon aplikasi: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Klasik
 settings-app-icon-smile-ring = Cincin senyum
 settings-app-icon-rust-gear = Roda gigi Rust
 settings-app-icon-waveform = Bentuk gelombang

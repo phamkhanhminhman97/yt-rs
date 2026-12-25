@@ -49,5 +49,20 @@ tube-subscribe-failed = Couldn't change the subscription
 tube-captions = Subtitles
 tube-captions-off = Off
 tube-captions-none = This video has no subtitles
+tube-captions-failed = Couldn't load the subtitles
 # Heading over the second language shown under the first.
 tube-captions-second = Second language
+# On the bar over the video: the switch that plays a related video next.
+tube-autoplay-on = Autoplay is on
+tube-autoplay-off = Autoplay is off
+# The video as wide as the page, and back.
+tube-theater = Theater mode
+tube-default-view = Default view
+# The rows of the video's settings (the gear), each opening a list.
+tube-audio-track = Audio track
+tube-sleep = Sleep timer
+tube-sleep-end = End of video
+tube-speed = Playback speed
+# The speed a video plays at unless another is picked.
+tube-speed-normal = Normal
+tube-quality = Quality

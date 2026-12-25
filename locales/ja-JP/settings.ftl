@@ -279,7 +279,6 @@ settings-preview = プレビュー
 settings-preview-desc = タスクバーと通知領域での表示です。
 settings-app-icon-named = アプリアイコン：{ $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = クラシック
 settings-app-icon-smile-ring = スマイルリング
 settings-app-icon-rust-gear = Rust ギア
 settings-app-icon-waveform = 波形

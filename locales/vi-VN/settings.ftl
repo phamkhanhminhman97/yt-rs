@@ -283,7 +283,6 @@ settings-preview = Xem trước
 settings-preview-desc = Nó trông như thế nào trên thanh tác vụ và trong khay.
 settings-app-icon-named = Biểu tượng ứng dụng: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Cổ điển
 settings-app-icon-smile-ring = Vòng cười
 settings-app-icon-rust-gear = Bánh răng Rust
 settings-app-icon-waveform = Dạng sóng

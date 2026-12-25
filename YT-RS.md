@@ -25,9 +25,10 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 | Kênh | Banner, ảnh đại diện, nút Đăng ký, các tab Video, Shorts, Trực tiếp, Danh sách phát |
 | Playlist | Phát tất cả, Trộn bài |
 | Trang xem | Video ngay trong trang, tiêu đề, kênh, lượt thích, chép link, mô tả có link và mốc thời gian bấm được, tab Liên quan và Bình luận |
-| Điều khiển video | Chất lượng tới 1080p, phụ đề (nút CC) kèm ngôn ngữ thứ hai, toàn màn hình bằng nút, bấm đúp hoặc phím F, Esc để quay lại, nút PiP đưa video ra cửa sổ nổi |
+| Thanh điều khiển video | Xếp như youtube.com, dùng chung cho trang xem và toàn màn hình. Trái là phát, âm lượng (rê chuột thì mở thanh trượt), thời gian. Phải là tự động phát, phụ đề, bánh răng, PiP, chế độ rạp, toàn màn hình. Cửa sổ hẹp thì bỏ bớt nút từ PiP trở đi. Đường tua có khe ở mỗi chương |
+| Menu bánh răng | Bản âm thanh (khi video có lồng tiếng), phụ đề kèm ngôn ngữ thứ hai, hẹn giờ ngủ, tốc độ 0,5 tới 2, chất lượng tới 1080p kèm số khung mỗi giây |
 | Dưới và cạnh video | Nút thích, nút lưu vào Xem sau, tab Chương khi video có chương |
-| Phím ở trang xem | J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề, F toàn màn hình. Ở các trang khác L không còn làm gì |
+| Phím ở trang xem | J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề, M tắt tiếng, T chế độ rạp, F toàn màn hình. Ở các trang khác L không còn làm gì |
 | Tự phát tiếp | Hết video thì phát video YouTube gợi ý |
 | Dán link | Dán link video, kênh hoặc playlist vào ô tìm kiếm ở trang YouTube sẽ mở trang tương ứng |
 | Thanh phát | Bấm vào tên video đang phát sẽ mở trang xem |
@@ -105,6 +106,8 @@ File mới.
 | `src/fork.rs` | Các hằng tách fork khỏi Aeri. Tên thư mục dữ liệu và Keychain, tên cửa sổ, launch agent, chất lượng video mặc định 1080 |
 | `src/tube.rs` | Gọi InnerTube của youtube.com bằng client WEB (`search`, `browse`, `next`), đọc video, kênh, playlist, trang xem, phụ đề. Có test đơn vị và một test gọi mạng thật tên `live`, mặc định bỏ qua |
 | `src/ui/tube.rs` | Trạng thái các trang YouTube, lưới thẻ, đầu trang kênh và playlist, trang xem, phụ đề, các hàm móc mà mã upstream gọi |
+| `src/ui/video_bar.rs` | Thanh điều khiển trên video và menu bánh răng, lúc nào thì hiện, biểu tượng loé khi phát hoặc dừng |
+| `assets/icon/icon.svg`, `icon-small.svg` | Icon của app, bản sau dùng cho cỡ 16 và 24 px. Các file `icon.ico`, `icon.png`, `icon-macos.png`, `icon-macos-16.png` đều dựng từ hai file này |
 | `locales/en-US/tube.ftl`, `locales/vi-VN/tube.ftl` | Chữ của phần YouTube. Ngôn ngữ khác rơi về tiếng Anh. Mười câu mô tả trong Cài đặt từng nhắc tới lời hay tải nhạc cũng vậy, vì chỉ viết lại cho tiếng Anh và tiếng Việt |
 | `src/video/hard.rs` | Giải mã H.264 bằng VideoToolbox trên macOS. Khung ra là NV12 nằm trong IOSurface, và được xếp lại theo thứ tự hiển thị |
 | `src/video/screen.rs` | Đưa IOSurface vào texture OpenGL và đổi YUV sang RGB bằng shader, không chép khung hình qua RAM của app |
@@ -118,13 +121,15 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 |---|---|
 | `src/main.rs` | Khai báo hai module `fork` và `tube`, tên cửa sổ, thư mục dữ liệu |
 | `src/vault.rs`, `src/autostart.rs` | Tên Keychain, tên launch agent |
-| `src/innertube.rs` | Thêm `player_response` để đọc danh sách phụ đề |
+| `src/innertube.rs` | Thêm `player_response` để đọc phụ đề, bản âm thanh và các mức chất lượng. Chọn được bản âm thanh theo id. Video dọc tính chất lượng theo cạnh ngắn, nên 1080x1920 là 1080p như trên YouTube |
+| `src/backend.rs` | `set_audio_track` nhớ bản âm thanh đã chọn cho video đang xem. Khi đã chọn thì hỏi client visionOS trước và không dùng bản lưu trên đĩa |
+| `src/appicon.rs`, `macos/bundle.sh` | Icon mặc định là của yt-rs thay cho con ma của Aeri, file icns có thêm cỡ 512 và 1024 |
 | `src/ui/mod.rs` | `Page::Tube`, `App.tube`, `START_PAGES` thêm `youtube` và là mặc định, `go()` mở trang kênh, `refresh`, ô tìm kiếm, gọi `tube::pump` mỗi khung hình, giữ video khi đang ở trang xem, lưu cài đặt phụ đề, dev hook `YTM_PAGE` |
 | `src/ui/pages.rs` | Trang xem tự dàn trong cả vùng trang, nhánh `Page::Tube` |
 | `src/ui/shell.rs` | Ba mục thanh bên và vạch chia, chữ logo, gợi ý ô tìm kiếm, gửi tìm kiếm và link dán sang phần YouTube |
-| `src/ui/playback.rs` | `shown_video` luôn đúng ở trang xem, `top_up` nhường cho `tube::top_up` |
+| `src/ui/playback.rs` | `shown_video` luôn đúng ở trang xem, `top_up` nhường cho `tube::top_up`, `reopen` mở lại luồng đúng chỗ đang xem khi đổi bản âm thanh |
 | `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
-| `src/ui/nowplaying.rs` | `corner_button` và `quality_button` thành `pub(super)`, vẽ phụ đề ở toàn màn hình |
+| `src/ui/nowplaying.rs` | Toàn màn hình dùng `video_bar`, `seek_line` vẽ khe chương và tên chương, vẽ phụ đề ở toàn màn hình |
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
 | `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
@@ -163,7 +168,7 @@ Lệnh thứ ba gọi youtube.com thật, không đăng nhập. Chạy nó sau k
 
 Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live`. Test này tải video thật và so từng khung giữa VideoToolbox với OpenH264.
 
-Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1320 test qua, 22 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Hai test gọi mạng thật đều qua.
+Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1324 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Hai test gọi mạng thật đều qua lúc 22:00. Từ 22:21 YouTube đòi đăng nhập với phiên ẩn danh trên máy này, nên test `live` dừng ở bước hỏi player và cần chạy lại.
 
 ## 7. Kéo bản vá từ upstream
 
@@ -232,8 +237,12 @@ Kiểm lại sau khi bỏ chức năng, cũng ở chế độ nền và không �
 
 Kiểm lại sau khi chuyển sang giải mã phần cứng và bỏ đợt hai, bằng bản release, chế độ nền, không đăng nhập. Trang YouTube, tìm kiếm, trang xem 1080p60 và 25 khung mỗi giây, tua, đổi xuống 720p, toàn màn hình, cửa sổ nổi, tìm và phát nhạc, Now playing, hàng đợi, mini player, thẻ tốc độ, các tab Cài đặt, giao diện tiếng Việt.
 
+Kiểm thanh điều khiển và menu bánh răng tối 25/12/2026, chế độ nền, không đăng nhập. Lúc đó YouTube trả `LOGIN_REQUIRED` ("Sign in to confirm you're not a bot") cho phiên ẩn danh, cả với bản cài trước đó. Phần phát vì vậy được thử bằng một bản build tạm hỏi player ở máy chủ giả trên máy này, với video, tiếng và phụ đề tự tạo. Đã thử đổi bản âm thanh, tốc độ, chất lượng, phụ đề hai ngôn ngữ, chương trên thanh tua, toàn màn hình, chế độ rạp, cửa sổ hẹp, giao diện sáng. Ảnh `docs/yt-rs/xem.jpg` cũng chụp bằng bản tạm đó.
+
 Chưa kiểm.
 
+- Danh sách bản âm thanh, chất lượng và việc đổi bản âm thanh với câu trả lời thật của YouTube.
+- Hẹn giờ ngủ chạy tới lúc dừng, và video dọc.
 - Phát video bằng đường của tài khoản đã đăng nhập (video giới hạn tuổi, chất lượng Premium) sau khi bỏ yt-dlp.
 - Renderer Metal (wgpu) với giải mã phần cứng.
 - Mã riêng của Windows và Linux sau khi bỏ chức năng. Máy này không biên dịch được hai hệ đó. Các script đóng gói trong `linux/`, `installer/` và `.github/` vẫn là của Aeri, có chỗ còn nhắc tới phần đã bỏ.
@@ -244,6 +253,7 @@ Giới hạn đã biết.
 
 - Chỉ giải mã H.264, cao nhất 1080p. Trên macOS dùng phần cứng, hệ khác dùng CPU. Video không có bản H.264 sẽ không có hình.
 - Livestream chưa phát được. Với video đang phát trực tiếp, client visionOS không trả file âm thanh hay H.264 nào dùng được, và phần HLS của upstream chỉ đọc danh sách đoạn cố định của video đã xong. Muốn có thì phải làm thêm phần đọc danh sách HLS tự dài ra cho cả tiếng và hình.
+- Khi YouTube đòi đăng nhập với client visionOS thì menu bánh răng không đọc được phụ đề, bản âm thanh và số khung mỗi giây, kể cả khi đã đăng nhập, vì phần này chỉ hỏi client đó. Mở lại bánh răng thì app hỏi lại.
 - Ngôn ngữ thứ hai của phụ đề chỉ chọn được trong các phụ đề video có sẵn. Bản dịch tự động của YouTube bị từ chối với mã 429 nên không dùng.
 - Phiên đăng nhập của Aeri không chuyển sang. Phải đăng nhập lại trong yt-rs.
 

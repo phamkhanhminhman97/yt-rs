@@ -277,7 +277,6 @@ settings-preview = 預覽
 settings-preview-desc = 在工作列和系統匣裡長這樣。
 settings-app-icon-named = 應用程式圖示：{ $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = 經典
 settings-app-icon-smile-ring = 微笑圈
 settings-app-icon-rust-gear = 鏽齒輪
 settings-app-icon-waveform = 波形

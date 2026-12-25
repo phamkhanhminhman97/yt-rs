@@ -277,7 +277,6 @@ settings-preview = Vista previa
 settings-preview-desc = Cómo se ve en la barra de tareas y en la bandeja.
 settings-app-icon-named = Icono de la app: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Clásico
 settings-app-icon-smile-ring = Anillo sonriente
 settings-app-icon-rust-gear = Engranaje Rust
 settings-app-icon-waveform = Forma de onda

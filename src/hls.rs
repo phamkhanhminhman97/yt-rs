@@ -353,7 +353,7 @@ mod tests {
         let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-hls-test"));
         let vd = api.visitor_data(false).await.unwrap();
         let http = reqwest::Client::new();
-        let s = crate::innertube::hls_audio(&http, "4RzTAS6njw4", &vd).await.unwrap();
+        let s = crate::innertube::hls_audio(&http, "4RzTAS6njw4", &vd, None).await.unwrap();
         let (starts, urls): (Vec<f64>, Vec<String>) = s.segments.into_iter().unzip();
         let shared = crate::stream::Shared::segmented(starts, s.duration_ms, s.loudness_db, false);
         let t = std::time::Instant::now();

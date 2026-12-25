@@ -28,7 +28,7 @@ macro_rules! variant {
 pub const CLASSIC: &str = "classic";
 
 pub static ALL: &[Variant] = &[
-    Variant { id: CLASSIC, label: || crate::tr!("settings-app-icon-classic"), ico: include_bytes!("../assets/icon/icon.ico") },
+    Variant { id: CLASSIC, label: || "yt-rs", ico: include_bytes!("../assets/icon/icon.ico") },
     variant!("official", || "YT Music"),
     variant!("smilering", || crate::tr!("settings-app-icon-smile-ring")),
     variant!("gear", || crate::tr!("settings-app-icon-rust-gear")),
@@ -112,25 +112,17 @@ impl Variant {
     /// so the artwork is shrunk to match the icons around it.
     pub fn icon_data(&self) -> Option<egui::IconData> {
         let img = self.rgba(ICON_CANVAS)?;
-        let img = if cfg!(target_os = "macos") { inset(&img, self.dock_body()) } else { img };
+        let img = if cfg!(target_os = "macos") { inset(&img, DOCK_BODY) } else { img };
         Some(egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() })
-    }
-
-    /// Side, in px of the 256 px canvas, of the square the artwork is shrunk to for the Dock.
-    fn dock_body(&self) -> u32 {
-        if self.id == CLASSIC { CLASSIC_BODY } else { DOCK_BODY }
     }
 }
 
 const ICON_CANVAS: u32 = 256;
 /// How a PNG entry starts.
 const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
-/// Apple's icon grid puts the body at about 80% of the canvas (824 of 1024 px); the other icons
-/// are full-bleed squares, so they shrink to this.
+/// Apple's icon grid puts the body at about 80% of the canvas (824 of 1024 px); the icons are
+/// full-bleed squares, so they shrink to this.
 const DOCK_BODY: u32 = 208;
-/// The classic icon's ghost is already padded inside its canvas (about 242 px of 256 wide), so it
-/// shrinks by 0.85 to land at the same visible width as the others.
-const CLASSIC_BODY: u32 = 218;
 
 /// `img` shrunk to `body` px square and centered on a transparent canvas of its own size.
 fn inset(img: &image::RgbaImage, body: u32) -> image::RgbaImage {
@@ -1499,37 +1491,19 @@ mod tests {
         assert_eq!(visible_width(&out), DOCK_BODY);
     }
 
+    /// The app bundle's icon (macos/bundle.sh), drawn from `assets/icon/icon.svg` at 1024 px with
+    /// the Dock's room around it already: `sips` can't be trusted to pad with transparency.
     #[test]
-    fn classic_and_the_others_are_about_as_wide_in_the_dock() {
-        let width = |id| visible_width(&inset(&get(id).rgba(256).unwrap(), get(id).dock_body()));
-        let (classic, official) = (width(CLASSIC), width("official"));
-        assert!(classic.abs_diff(official) <= 8, "classic {classic}, official {official}");
-    }
-
-    const MACOS_ICON: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/icon/icon-macos.png");
-
-    fn macos_icon() -> image::RgbaImage {
-        inset(&get(CLASSIC).rgba(ICON_CANVAS).unwrap(), CLASSIC_BODY)
-    }
-
-    /// The app bundle's icon (macos/bundle.sh) is the classic icon shrunk for the Dock, drawn
-    /// ahead of time because `sips` can't be trusted to pad with transparency.
-    #[test]
-    fn the_bundle_icon_is_the_classic_icon_inset_for_the_dock() {
-        const REGENERATE: &str = "run `cargo test --locked -- --ignored regenerate_the_bundle_icon`";
-        let made = image::open(MACOS_ICON).unwrap_or_else(|e| panic!("assets/icon/icon-macos.png: {e}; {REGENERATE}")).into_rgba8();
-        let want = macos_icon();
-        assert_eq!(made.dimensions(), want.dimensions(), "assets/icon/icon-macos.png is out of date; {REGENERATE}");
-        // Off by one at most: the resize's sine comes from the platform's libm, which can differ by an ulp.
-        let off = made.enumerate_pixels().zip(want.pixels()).find(|((_, _, a), b)| a.0.iter().zip(b.0).any(|(a, b)| a.abs_diff(b) > 1));
-        if let Some(((x, y, a), b)) = off {
-            panic!("assets/icon/icon-macos.png is out of date at ({x}, {y}): {:?} against {:?}; {REGENERATE}", a.0, b.0);
-        }
+    fn the_bundle_icon_is_as_wide_in_the_dock_as_the_one_drawn_here() {
+        let made = image::open(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/icon/icon-macos.png")).unwrap().into_rgba8();
+        assert_eq!(made.dimensions(), (1024, 1024));
+        let drawn = visible_width(&inset(&get(CLASSIC).rgba(ICON_CANVAS).unwrap(), DOCK_BODY));
+        assert!((visible_width(&made) / 4).abs_diff(drawn) <= 2, "{} against {drawn}", visible_width(&made) / 4);
     }
 
     /// The same icon at 16 px, which macos/bundle.sh copies instead of shrinking icon-macos.png.
     #[test]
-    fn the_small_bundle_icon_is_clear_around_the_ghost() {
+    fn the_small_bundle_icon_is_clear_in_its_corners() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/icon/icon-macos-16.png");
         let img = image::open(path).unwrap_or_else(|e| panic!("assets/icon/icon-macos-16.png: {e}")).into_rgba8();
         assert_eq!(img.dimensions(), (16, 16));
@@ -1538,11 +1512,5 @@ mod tests {
         }
         // Like the other red icons (see `the_red_icons_have_no_zero_green_or_blue`).
         assert!(img.pixels().all(|p| p[1] >= 1 && p[2] >= 1));
-    }
-
-    #[test]
-    #[ignore = "rewrites assets/icon/icon-macos.png"]
-    fn regenerate_the_bundle_icon() {
-        macos_icon().save(MACOS_ICON).unwrap();
     }
 }

@@ -112,7 +112,7 @@ enum Answer {
     Subscribed { channel: String, on: bool, ok: bool },
     /// A video went into Watch later, or didn't.
     Later { ok: bool },
-    Captions { id: String, got: Result<Vec<tube::CaptionTrack>, String> },
+    Choices { id: String, got: Result<tube::Choices, String> },
     /// A track's lines (`second`: its translation), by their `caption_key`.
     Cues { id: String, key: String, second: bool, got: Result<Vec<Cue>, String> },
 }
@@ -145,20 +145,24 @@ const CARD_MIN: f32 = 250.0;
 const CARD_TEXT: f32 = 92.0;
 const WHOLE: Rect = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
 
-/// The subtitles over the video.
+/// The subtitles over the video, and the rest there is to pick from for it.
 #[derive(Default)]
-struct Captions {
-    on: bool,
+pub(super) struct Captions {
+    pub on: bool,
     /// The language picked last: the next video's show in it when it has it.
-    lang: String,
+    pub lang: String,
     /// A second language under the first, where the video has it too. Empty: none.
-    into: String,
-    /// Their menu is open: what the video has is asked for though they're off.
-    listed: bool,
-    /// The video `tracks` are of.
+    pub into: String,
+    /// The video's settings are open: what it has is asked for though subtitles are off.
+    pub listed: bool,
+    /// Turned on just now: that the video has none is said.
+    pub told: bool,
+    /// The video `choices` are of.
     video: Option<String>,
     /// `None` while they're asked for.
-    tracks: Option<Vec<tube::CaptionTrack>>,
+    pub choices: Option<tube::Choices>,
+    /// They couldn't be read: asked for again once they're wanted again (`ask_again`).
+    pub failed: bool,
     /// The lines on show and their translation, each with what it is of (`caption_key`).
     lines: Option<(String, Vec<Cue>)>,
     second: Option<(String, Vec<Cue>)>,
@@ -167,7 +171,7 @@ struct Captions {
 }
 
 /// Which lines these are: of what track.
-fn caption_key(track: &tube::CaptionTrack) -> String {
+pub(super) fn caption_key(track: &tube::CaptionTrack) -> String {
     format!("{}|{}", track.lang, track.auto)
 }
 
@@ -188,7 +192,11 @@ pub struct State {
     /// What another part of the app asked of these pages, done at the next frame's start.
     todo: Vec<Do>,
     side: Side,
-    captions: Captions,
+    pub(super) captions: Captions,
+    /// The watch page's video takes the page's width, what's related under it.
+    pub(super) theater: bool,
+    /// The page is wide enough for what's related beside the video, so `theater` matters.
+    pub(super) roomy: bool,
     description_open: bool,
     /// Full screen was entered from the watch page: leaving it comes back there.
     full: bool,
@@ -199,7 +207,7 @@ pub struct State {
 impl Default for State {
     fn default() -> Self {
         let (tx, rx) = unbounded();
-        Self { tx, rx, asks: 0, epoch: 0, lists: Vec::new(), watch: None, played: HashSet::new(), channels: HashSet::new(), todo: Vec::new(), side: Side::default(), captions: Captions::default(), description_open: false, full: false, subscribing: None }
+        Self { tx, rx, asks: 0, epoch: 0, lists: Vec::new(), watch: None, played: HashSet::new(), channels: HashSet::new(), todo: Vec::new(), side: Side::default(), captions: Captions::default(), theater: false, roomy: false, description_open: false, full: false, subscribing: None }
     }
 }
 
@@ -209,6 +217,7 @@ impl State {
         let mut state = Self::default();
         let c = &mut state.captions;
         (c.on, c.lang, c.into) = (get("tube_captions").is_some_and(|v| v == "1"), get("tube_caption_lang").unwrap_or_default(), get("tube_caption_into").unwrap_or_default());
+        state.theater = get("tube_theater").is_some_and(|v| v == "1");
         state
     }
 
@@ -217,6 +226,7 @@ impl State {
         storage.set_string("tube_captions", if c.on { "1" } else { "0" }.to_owned());
         storage.set_string("tube_caption_lang", c.lang.clone());
         storage.set_string("tube_caption_into", c.into.clone());
+        storage.set_string("tube_theater", if self.theater { "1" } else { "0" }.to_owned());
     }
 }
 
@@ -448,11 +458,12 @@ fn took(app: &mut App, answer: Answer) {
                 app.tube.lists.retain(|(p, _)| *p != TubePage::watch_later());
             }
         }
-        Answer::Captions { id, got } => {
+        Answer::Choices { id, got } => {
             let c = &mut app.tube.captions;
             if c.video.as_deref() == Some(id.as_str()) {
-                // None to be had (or none to be read) is none: its menu says so.
-                c.tracks = Some(got.inspect_err(|why| log::warn!("tube: subtitles of {id}: {why}")).unwrap_or_default());
+                c.failed = got.is_err();
+                c.choices = Some(got.inspect_err(|why| log::warn!("tube: what {id} has: {why}")).unwrap_or_default());
+                say_no_captions(app);
             }
         }
         Answer::Cues { id, key, second, got } => {
@@ -531,18 +542,19 @@ fn follow_captions(app: &mut App) {
         return;
     }
     if c.video.as_deref() != Some(id.as_str()) {
-        (c.video, c.tracks, c.lines, c.second) = (Some(id.clone()), None, None, None);
+        (c.video, c.choices, c.lines, c.second, c.failed) = (Some(id.clone()), None, None, None, false);
         c.asked.clear();
         let api = app.backend.api();
         send(app, async move {
-            let got = tube::caption_tracks(&api, &id).await.map_err(|e| format!("{e:#}"));
-            Answer::Captions { id, got }
+            let got = tube::choices(&api, &id, names_in(&crate::i18n::current())).await.map_err(|e| format!("{e:#}"));
+            Answer::Choices { id, got }
         });
         return;
     }
-    let Some(track) = c.tracks.as_deref().filter(|_| c.on).and_then(|t| tube::pick_track(t, &c.lang)).cloned() else { return };
+    let tracks = c.choices.as_ref().map(|c| c.captions.as_slice());
+    let Some(track) = tracks.filter(|_| c.on).and_then(|t| tube::pick_track(t, &c.lang)).cloned() else { return };
     // The second language, where the video has it and it isn't the first.
-    let under = c.tracks.as_deref().and_then(|t| t.iter().filter(|t| t.lang == c.into && t.lang != track.lang).min_by_key(|t| t.auto)).cloned();
+    let under = tracks.and_then(|t| t.iter().filter(|t| t.lang == c.into && t.lang != track.lang).min_by_key(|t| t.auto)).cloned();
     if under.is_none() {
         c.second = None;
     }
@@ -565,8 +577,67 @@ fn follow_captions(app: &mut App) {
     }
 }
 
+/// The app's language as YouTube has it: "vi", "pt-PT", "zh-TW".
+fn names_in(locale: &str) -> &str {
+    match locale {
+        "he-IL" => "iw",
+        "pt-PT" | "zh-CN" | "zh-TW" => locale,
+        _ => locale.split('-').next().unwrap_or("en"),
+    }
+}
+
+/// What the playing video has to pick from, once it's known.
+pub(super) fn choices(app: &App) -> Option<&tube::Choices> {
+    let c = &app.tube.captions;
+    c.choices.as_ref().filter(|_| c.video.as_deref() == app.current_id())
+}
+
+/// The CC button, and C: subtitles on or off.
+pub(super) fn toggle_captions(app: &mut App) {
+    let c = &mut app.tube.captions;
+    c.on = !c.on;
+    c.told = c.on;
+    if c.on {
+        ask_again(app);
+    }
+    if choices(app).is_some() {
+        say_no_captions(app);
+    }
+}
+
+/// What the video has is wanted again: read afresh if it couldn't be before.
+pub(super) fn ask_again(app: &mut App) {
+    let c = &mut app.tube.captions;
+    if c.failed {
+        c.video = None;
+    }
+}
+
+/// Why there are no subtitles to pick: the video has none, or they couldn't be read.
+pub(super) fn no_captions(app: &App) -> &'static str {
+    if app.tube.captions.failed { crate::tr!("tube-captions-failed") } else { crate::tr!("tube-captions-none") }
+}
+
+/// Subtitles turned on for a video without any: says so, once.
+fn say_no_captions(app: &mut App) {
+    if std::mem::take(&mut app.tube.captions.told) && choices(app).is_some_and(|c| c.captions.is_empty()) {
+        app.toast(no_captions(app));
+    }
+}
+
+/// The chapters of the video `id`, for its seek bar.
+pub(super) fn chapters(app: &App, id: &str) -> Vec<tube::Chapter> {
+    app.tube.watch.as_ref().filter(|w| w.id == id).map(|w| w.info.chapters.clone()).unwrap_or_default()
+}
+
+/// Whether `id` is a video of these pages, which YouTube is asked about.
+pub(super) fn is_ours(app: &App, id: &str) -> bool {
+    app.tube.played.contains(id) || watching(app)
+}
+
 /// The subtitles' lines for now over `picture`: the watch page's, and full screen's.
-pub(super) fn paint_captions(app: &App, ui: &Ui, picture: Rect) {
+/// `above`: they stay over this, the controls' top while they show.
+pub(super) fn paint_captions(app: &App, ui: &Ui, picture: Rect, above: f32) {
     let c = &app.tube.captions;
     if !c.on || c.video.as_deref() != app.current_id() {
         return;
@@ -577,7 +648,7 @@ pub(super) fn paint_captions(app: &App, ui: &Ui, picture: Rect) {
     let lines: Vec<(&str, bool)> = first.chain(second).collect();
     let px = (picture.height() * 0.044).clamp(13.0, 34.0);
     // From the bottom up, each line on a dark plate of its own.
-    let mut y = picture.bottom() - picture.height() * 0.07;
+    let mut y = (picture.bottom() - picture.height() * 0.07).min(above);
     for (line, under) in lines.into_iter().rev() {
         let (font, color) = if under { (theme::regular(px * 0.88), Color32::from_rgb(255, 230, 140)) } else { (theme::semibold(px), Color32::WHITE) };
         let g = widgets::galley_wrapped(ui, line, font, color, picture.width() * 0.84, 3);
@@ -585,65 +656,6 @@ pub(super) fn paint_captions(app: &App, ui: &Ui, picture: Rect) {
         ui.painter().rect_filled(plate, 6.0, Color32::from_black_alpha(185));
         ui.painter().galley(plate.min + vec2(8.0, 3.0), g, color);
         y = plate.top() - 3.0;
-    }
-}
-
-/// The subtitles' menu: off, each language the video has, and a second language under it.
-fn captions_menu(app: &mut App, ui: &mut Ui) {
-    widgets::menu_body(ui, 230.0);
-    let c = &mut app.tube.captions;
-    c.listed = true;
-    if widgets::menu_choice(ui, crate::tr!("tube-captions-off"), !c.on) {
-        c.on = false;
-    }
-    let note = |ui: &mut Ui, text: &str| {
-        ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.add_space(12.0);
-            ui.label(RichText::new(text).font(theme::regular(13.0)).color(theme::text_dim()));
-        });
-        ui.add_space(4.0);
-    };
-    match &c.tracks {
-        None => {
-            note(ui, crate::tr!("ui-loading"));
-            ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
-        }
-        Some(tracks) if tracks.is_empty() => note(ui, crate::tr!("tube-captions-none")),
-        Some(tracks) => {
-            let first = tube::pick_track(tracks, &c.lang).cloned();
-            let shown = first.as_ref().filter(|_| c.on).map(caption_key);
-            let (mut picked, mut under) = (None, None);
-            // A talk may come in a hundred languages: each list scrolls.
-            egui::ScrollArea::vertical().id_salt("tube-captions-first").max_height(230.0).auto_shrink([false, true]).show(ui, |ui| {
-                for t in tracks {
-                    if widgets::menu_choice(ui, &t.name, shown.as_deref() == Some(caption_key(t).as_str())) {
-                        picked = Some(t.lang.clone());
-                    }
-                }
-            });
-            let others: Vec<&tube::CaptionTrack> = tracks.iter().filter(|t| first.as_ref().is_some_and(|f| f.lang != t.lang)).collect();
-            if !others.is_empty() {
-                widgets::menu_divider(ui);
-                super::nowplaying::menu_caption(ui, crate::tr!("tube-captions-second"));
-                if widgets::menu_choice(ui, crate::tr!("tube-captions-off"), !others.iter().any(|t| t.lang == c.into)) {
-                    under = Some(String::new());
-                }
-                egui::ScrollArea::vertical().id_salt("tube-captions-second").max_height(170.0).auto_shrink([false, true]).show(ui, |ui| {
-                    for t in others {
-                        if widgets::menu_choice(ui, &t.name, c.into == t.lang) {
-                            under = Some(t.lang.clone());
-                        }
-                    }
-                });
-            }
-            if let Some(lang) = picked {
-                (c.on, c.lang) = (true, lang);
-            }
-            if let Some(lang) = under {
-                c.into = lang;
-            }
-        }
     }
 }
 
@@ -697,8 +709,9 @@ pub(super) fn fullscreen(app: &mut App, ctx: &egui::Context) {
 }
 
 /// The watch page's own keys, as on youtube.com: J and L go back and on 10 seconds, K
-/// plays or pauses, C turns the subtitles on or off. Only with the video in view, in the
-/// page or in full screen: elsewhere these keys are the app's. True when they're these.
+/// plays or pauses, C turns the subtitles on or off, M the sound, and T makes the video as
+/// wide as the page. Only with the video in view, in the page or in full screen: elsewhere
+/// these keys are the app's. True when they're these.
 pub(super) fn keys(app: &mut App, ctx: &egui::Context, typing: bool, covered: bool) -> bool {
     if !(app.tube.full || watching(app) && !app.np_open) || app.mini.busy() {
         return false;
@@ -724,7 +737,9 @@ pub(super) fn keys(app: &mut App, ctx: &egui::Context, typing: bool, covered: bo
                 }
             }
             egui::Key::K if !repeat => app.toggle(),
-            egui::Key::C if !repeat => app.tube.captions.on = !app.tube.captions.on,
+            egui::Key::C if !repeat => toggle_captions(app),
+            egui::Key::M if !repeat => super::mini::toggle_mute(app, ctx),
+            egui::Key::T if !repeat && !app.tube.full => app.tube.theater = !app.tube.theater,
             _ => {}
         }
     }
@@ -1370,7 +1385,8 @@ pub fn watch(app: &mut App, ui: &mut Ui) {
     };
     let insets = app.page_insets;
     let room = Rect::from_min_max(pos2(area.left(), area.top() + insets[0] + 4.0), pos2(area.right() - 8.0, area.bottom() - insets[1]));
-    let wide = room.width() >= 940.0;
+    app.tube.roomy = room.width() >= 940.0;
+    let wide = app.tube.roomy && !app.tube.theater;
     let side_w = if wide { (room.width() * 0.32).clamp(330.0, 430.0) } else { 0.0 };
     let left = room.with_max_x(room.right() - if wide { side_w + 20.0 } else { 0.0 });
     // Lent out for the frame, as a list is.
@@ -1432,49 +1448,20 @@ fn stage(app: &mut App, ui: &mut Ui, track: &Track, page: Option<&Watching>, roo
         live_notice(ui, stage, radius, &track.id, todo);
         return;
     }
-    paint_captions(app, ui, picture);
     let playing = app.playing() || app.buffering;
     let resp = named(ui.interact(stage, egui::Id::unique("tube-stage"), Sense::click()), if playing { crate::tr!("ui-pause") } else { crate::tr!("ui-play") });
-    // A menu open from its controls keeps them up while the pointer's in the menu.
-    let over = ui.rect_contains_pointer(stage) || egui::Popup::is_any_open(ui.ctx());
-    let hover = theme::anim_bool(ui.ctx(), "tube-stage-hover", over, 0.16);
-    // Paused, the button stays: it says why nothing moves.
-    let shown = if playing { hover } else { 1.0 };
+    // A click beside an open menu only closes it.
+    let menu = egui::Popup::is_any_open(ui.ctx());
+    let shown = super::video_bar::shown(app, ui, stage);
+    paint_captions(app, ui, picture, stage.bottom() - super::video_bar::HEIGHT * shown);
+    super::video_bar::flash(ui, stage.center(), &track.id, playing);
     if shown > 0.0 {
-        ui.painter().circle_filled(stage.center(), 36.0, theme::shade(0.55 * shown));
-        widgets::icon_at(ui, stage.center(), if playing { icon::PAUSE } else { icon::PLAY }, 34.0, theme::with_alpha(Color32::WHITE, shown));
-    }
-    let mut corner_hit = false;
-    if over || hover > 0.0 {
-        let pip = super::nowplaying::corner_button(ui, pos2(stage.right() - 30.0, stage.top() + 30.0), icon::PICTURE_IN_PICTURE, crate::tr!("player-pip"), hover);
-        if pip.clicked() {
-            app.actions.push(Action::Mini(true));
-        }
-        let full = super::nowplaying::corner_button(ui, pos2(stage.right() - 30.0, stage.bottom() - 30.0), icon::EXPAND, crate::tr!("player-full-screen"), hover);
-        if full.clicked() {
+        let chapters = page.map(|p| p.info.chapters.as_slice()).unwrap_or_default();
+        if super::video_bar::show(app, ui, stage, track, chapters, shown, false) {
             todo.push(Do::Fullscreen);
         }
-        corner_hit = pip.clicked() || full.clicked();
-        // What it plays at, and the other heights.
-        let at = Rect::from_min_size(pos2(stage.left() + 14.0, stage.bottom() - 46.0), vec2(90.0, 32.0));
-        let mut low = ui.new_child(egui::UiBuilder::new().max_rect(at).layout(egui::Layout::left_to_right(egui::Align::Center)));
-        low.multiply_opacity(hover.max(if over { 1.0 } else { 0.0 }));
-        let playing_at = app.video.as_ref().and_then(|(_, p, _)| p.as_ref()).map(crate::video::Player::height).filter(|&h| h > 0);
-        let dot = at.left_center() + vec2(45.0, 0.0);
-        low.painter().rect_filled(Rect::from_center_size(dot, vec2(70.0, 28.0)), 14.0, theme::shade(0.5));
-        super::nowplaying::quality_button(app, &mut low, playing_at);
-        // Subtitles, beside it: lit while they're on.
-        let on = app.tube.captions.on;
-        let pill = Rect::from_center_size(pos2(stage.left() + 132.0, at.center().y), vec2(42.0, 28.0));
-        let cc = named(ui.interact(pill, egui::Id::unique("tube-captions"), Sense::click()), crate::tr!("tube-captions")).on_hover_text(crate::tr!("tube-captions")).on_hover_cursor(egui::CursorIcon::PointingHand);
-        let shown = hover.max(if over { 1.0 } else { 0.0 });
-        ui.painter().rect_filled(pill, 14.0, if on { theme::with_alpha(Color32::WHITE, 0.92 * shown) } else { theme::shade(if cc.hovered() { 0.7 } else { 0.5 } * shown) });
-        let label = widgets::galley(ui, "CC", theme::bold(12.5), Color32::WHITE, 40.0);
-        ui.painter().galley(pill.center() - label.size() / 2.0, label, theme::with_alpha(if on { Color32::BLACK } else { Color32::WHITE }, shown));
-        widgets::menu_popup(&cc).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| captions_menu(app, ui));
-        corner_hit |= cc.clicked();
     }
-    if corner_hit {
+    if menu {
         return;
     }
     if resp.double_clicked() {

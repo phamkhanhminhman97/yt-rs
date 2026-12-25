@@ -277,7 +277,6 @@ settings-preview = Попередній перегляд
 settings-preview-desc = Вигляд піктограми на панелі завдань і в області сповіщень.
 settings-app-icon-named = Піктограма застосунку: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Класична
 settings-app-icon-smile-ring = Кільце-усмішка
 settings-app-icon-rust-gear = Шестірня Rust
 settings-app-icon-waveform = Звукова хвиля

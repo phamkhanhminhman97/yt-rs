@@ -277,7 +277,6 @@ settings-preview = Предпросмотр
 settings-preview-desc = Как значок выглядит на панели задач и в области уведомлений.
 settings-app-icon-named = Значок приложения: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Классическая
 settings-app-icon-smile-ring = Кольцо-улыбка
 settings-app-icon-rust-gear = Шестерёнка Rust
 settings-app-icon-waveform = Звуковая волна

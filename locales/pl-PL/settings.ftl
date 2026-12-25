@@ -277,7 +277,6 @@ settings-preview = Podgląd
 settings-preview-desc = Tak wygląda ikona na pasku zadań i w zasobniku.
 settings-app-icon-named = Ikona aplikacji: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Klasyczna
 settings-app-icon-smile-ring = Pierścień uśmiechu
 settings-app-icon-rust-gear = Zębatka Rust
 settings-app-icon-waveform = Fala dźwiękowa

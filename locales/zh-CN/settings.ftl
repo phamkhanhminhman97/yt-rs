@@ -277,7 +277,6 @@ settings-preview = 预览
 settings-preview-desc = 它在任务栏和托盘中的外观。
 settings-app-icon-named = 应用程序图标：{ $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = 经典
 settings-app-icon-smile-ring = 微笑圆环
 settings-app-icon-rust-gear = Rust 齿轮
 settings-app-icon-waveform = 波形

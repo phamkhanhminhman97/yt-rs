@@ -277,7 +277,6 @@ settings-preview = 시사
 settings-preview-desc = 작업 표시줄과 트레이에 표시되는 모습입니다.
 settings-app-icon-named = 앱 아이콘: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = 클래식
 settings-app-icon-smile-ring = 스마일 링
 settings-app-icon-rust-gear = Rust 기어
 settings-app-icon-waveform = 파형

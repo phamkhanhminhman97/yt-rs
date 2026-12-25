@@ -1672,7 +1672,7 @@ pub fn strip(app: &mut App, ui: &mut Ui, now: f64) {
         }
     }
     if vresp.clicked() {
-        toggle_mute(app, ui);
+        toggle_mute(app, ui.ctx());
     }
 
     seek_line(app, ui, r, track.as_ref());
@@ -2180,7 +2180,7 @@ fn card_body(app: &mut App, ui: &mut Ui, cr: Rect, now: f64) {
     let vol = app.audio.volume();
     let vglyph = if vol == 0.0 { icon::VOLUME_X } else if vol < 0.5 { icon::VOLUME_1 } else { icon::VOLUME_2 };
     if button(ui, pos2(l + 6.0, vy), vglyph, 16.0, if vol == 0.0 { crate::tr!("ui-unmute") } else { crate::tr!("ui-mute") }, false) {
-        toggle_mute(app, ui);
+        toggle_mute(app, ui.ctx());
     }
     super::shell::volume_slider(app, ui, Rect::from_min_max(pos2(l + 30.0, vy - 10.0), pos2(rt, vy + 10.0)), "card-vol");
 }
@@ -2394,14 +2394,14 @@ fn card_right_click(app: &App, ui: &Ui, card: Rect) {
 }
 
 /// Mute, keeping the volume to go back to, or go back to it.
-pub(super) fn toggle_mute(app: &mut App, ui: &Ui) {
+pub(super) fn toggle_mute(app: &mut App, ctx: &egui::Context) {
     let vol = app.audio.volume();
     let stash = super::shell::unmute_id();
     if vol > 0.0 {
-        ui.data_mut(|d| d.insert_temp(stash, vol));
+        ctx.data_mut(|d| d.insert_temp(stash, vol));
         app.audio.set_volume(0.0);
     } else {
-        app.audio.set_volume(ui.data(|d| d.get_temp::<f32>(stash)).unwrap_or(0.6));
+        app.audio.set_volume(ctx.data(|d| d.get_temp::<f32>(stash)).unwrap_or(0.6));
     }
 }
 

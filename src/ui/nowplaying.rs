@@ -1235,7 +1235,7 @@ fn cover_player(app: &mut App, ui: &mut Ui, track: &crate::model::Track, art: Re
     }
     // Taking over from the rising hairline once it's arrived, in the same place and size.
     if !morphing {
-        seek_line(app, ui, seek_hit, ui.scope_id().with("np-cover-seek"), times, Color32::WHITE);
+        seek_line(app, ui, seek_hit, ui.scope_id().with("np-cover-seek"), times, Color32::WHITE, &[]);
     }
 
     let at = |k: f32| pos2(c.x + gap * k, row_y);
@@ -1284,7 +1284,7 @@ fn cover_player(app: &mut App, ui: &mut Ui, track: &crate::model::Track, art: Re
     let vglyph = if vol == 0.0 { icon::VOLUME_X } else if vol < 0.5 { icon::VOLUME_1 } else { icon::VOLUME_2 };
     let mute = cover_glyph(ui, mute_at, vglyph, 17.0 * s, "mute", if vol > 0.0 { crate::tr!("ui-mute") } else { crate::tr!("ui-unmute") }, true);
     if mute.clicked() {
-        super::mini::toggle_mute(app, ui);
+        super::mini::toggle_mute(app, ui.ctx());
     }
     if vresp.hovered() || mute.hovered() {
         let scroll = super::autoscroll::wheel_y(ui);
@@ -1748,15 +1748,23 @@ pub(super) fn wake_video_controls(ctx: &egui::Context) {
 }
 
 /// How far into `track` it's playing, a seek being dragged counted, and its length, in seconds.
-fn song_times(app: &App, track: &crate::model::Track) -> (f32, f32) {
+pub(super) fn song_times(app: &App, track: &crate::model::Track) -> (f32, f32) {
     let status = app.audio.status.clone();
     let total = status.duration().map(|d| d.as_secs_f32()).or(track.duration.map(|d| d as f32)).unwrap_or(0.0);
     (app.seek_drag.unwrap_or(status.position_smooth().as_secs_f32()).min(total.max(0.0)), total)
 }
 
+/// Where a seek bar's parts begin and end, from 0 to 1: one for each chapter, or the whole.
+fn chapter_parts(chapters: &[crate::tube::Chapter], total: f32) -> Vec<(f32, f32)> {
+    let mut starts: Vec<f32> = chapters.iter().map(|c| c.start as f32 / total).filter(|&at| at > 0.0 && at < 1.0).collect();
+    starts.insert(0, 0.0);
+    let ends = starts[1..].iter().copied().chain([1.0]);
+    starts.iter().copied().zip(ends).collect()
+}
+
 /// A seek bar on dark, its line through the middle of `hit`, filled in `fill`, thickening
 /// with a knob and the time under the pointer above it while pointed at or dragged.
-fn seek_line(app: &mut App, ui: &mut Ui, hit: Rect, id: egui::Id, (pos, total): (f32, f32), fill: Color32) -> egui::Response {
+pub(super) fn seek_line(app: &mut App, ui: &mut Ui, hit: Rect, id: egui::Id, (pos, total): (f32, f32), fill: Color32, chapters: &[crate::tube::Chapter]) -> egui::Response {
     let line_y = hit.center().y;
     let seek = ui.interact(hit, id, Sense::click_and_drag());
     let seek = if total > 0.0 { seek.on_hover_cursor(egui::CursorIcon::PointingHand) } else { seek };
@@ -1765,10 +1773,16 @@ fn seek_line(app: &mut App, ui: &mut Ui, hit: Rect, id: egui::Id, (pos, total): 
     let lit = theme::anim_bool(ui.ctx(), id.with("h"), seek.hovered() || seek.dragged(), 0.15);
     let thick = 3.0 + 2.0 * lit;
     let track_r = Rect::from_center_size(pos2(hit.center().x, line_y), vec2(hit.width(), thick));
-    ui.painter().rect_filled(track_r, thick / 2.0, theme::with_alpha(Color32::WHITE, 0.25));
     let frac = if total > 0.0 { pos / total } else { 0.0 };
     let filled = Rect::from_min_size(track_r.min, vec2(track_r.width() * frac, thick));
-    ui.painter().rect_filled(filled, thick / 2.0, fill);
+    // yt-rs: a gap where each chapter starts, as on YouTube.
+    for (a, b) in chapter_parts(chapters, total) {
+        let part = Rect::from_x_y_ranges(egui::lerp(track_r.x_range(), a)..=egui::lerp(track_r.x_range(), b) - if b < 1.0 { 3.0 } else { 0.0 }, track_r.y_range());
+        ui.painter().rect_filled(part, thick / 2.0, theme::with_alpha(Color32::WHITE, 0.25));
+        if filled.right() > part.left() {
+            ui.painter().rect_filled(part.with_max_x(part.right().min(filled.right())), thick / 2.0, fill);
+        }
+    }
     super::ab_loop::paint_loop(app, ui, track_r, total, pos, thick / 2.0, Color32::WHITE);
     super::ab_loop::loop_menu(app, ui, &seek, track_r, total, pos);
     if lit > 0.0 && total > 0.0 {
@@ -1779,6 +1793,12 @@ fn seek_line(app: &mut App, ui: &mut Ui, hit: Rect, id: egui::Id, (pos, total): 
             let tip = widgets::keep_in_window(ui, Rect::from_center_size(pos2(p.x, line_y - 22.0), g.size() + vec2(12.0, 6.0)));
             ui.painter().rect_filled(tip, theme::menu_radius() as f32, theme::shade(0.75));
             ui.painter().galley(tip.min + vec2(6.0, 3.0), g, Color32::WHITE);
+            if let Some(chapter) = chapters.iter().rev().find(|c| c.start as f32 <= t) {
+                let g = widgets::galley(ui, &chapter.title, theme::semibold(12.5), Color32::WHITE, 320.0);
+                let over = widgets::keep_in_window(ui, Rect::from_center_size(pos2(p.x, tip.top() - 14.0), g.size() + vec2(14.0, 6.0)));
+                ui.painter().rect_filled(over, theme::menu_radius() as f32, theme::shade(0.75));
+                ui.painter().galley(over.min + vec2(7.0, 3.0), g, Color32::WHITE);
+            }
         }
     }
     if total > 0.0
@@ -1821,15 +1841,14 @@ fn video_fullscreen(app: &mut App, ui: &mut Ui, rect: Rect, track: &crate::model
         }
         None => video_placeholder(ui, picture, track, 0.0),
     }
-    // yt-rs: the subtitles the watch page has on.
-    super::tube::paint_captions(app, ui, picture);
     let stage = named(ui.interact(rect, ui.scope_id().with("video-full-stage"), Sense::click()), if app.playing() { crate::tr!("ui-pause") } else { crate::tr!("ui-play") });
     if stage.double_clicked() {
         // The first of the two clicks paused it, or played it: back as it was.
         app.actions.push(Action::TogglePlay);
         app.set_fullscreen(&ctx, false);
         return;
-    } else if stage.clicked() {
+    } else if stage.clicked() && !egui::Popup::is_any_open(&ctx) {
+        // Beside an open menu it only closes that.
         app.actions.push(Action::TogglePlay);
     }
     let bar_h = 104.0;
@@ -1857,14 +1876,19 @@ fn video_fullscreen(app: &mut App, ui: &mut Ui, rect: Rect, track: &crate::model
     if on_controls {
         super::pointer_hide::keep(&ctx);
     }
+    if shown > 0.02 {
+        let painter = ui.painter();
+        let top = Rect::from_min_size(rect.min, vec2(rect.width(), 120.0));
+        super::shell::vgradient(painter, top, theme::shade(0.6 * shown), Color32::TRANSPARENT);
+        let bottom = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 160.0), rect.max);
+        super::shell::vgradient(painter, bottom, Color32::TRANSPARENT, theme::shade(0.75 * shown));
+    }
+    // yt-rs: the subtitles the watch page has on, over the shade.
+    super::tube::paint_captions(app, ui, picture, rect.bottom() - super::video_bar::HEIGHT * shown);
+    super::video_bar::flash(ui, rect.center(), &track.id, app.playing() || app.buffering);
     if shown <= 0.02 {
         return;
     }
-    let painter = ui.painter();
-    let top = Rect::from_min_size(rect.min, vec2(rect.width(), 120.0));
-    super::shell::vgradient(painter, top, theme::shade(0.6 * shown), Color32::TRANSPARENT);
-    let bottom = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 160.0), rect.max);
-    super::shell::vgradient(painter, bottom, Color32::TRANSPARENT, theme::shade(0.75 * shown));
     let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(rect));
     cui.multiply_opacity(shown);
     let ui = &mut cui;
@@ -1873,84 +1897,17 @@ fn video_fullscreen(app: &mut App, ui: &mut Ui, rect: Rect, track: &crate::model
     let line = track.artist_line();
     widgets::linked_text(ui, pos2(rect.left() + 28.0, rect.top() + 50.0), &line, &track.artists, theme::regular(15.0), theme::text_dim(), text_w, &mut app.actions);
 
-    let (pos, total) = song_times(app, track);
-    let line_y = rect.bottom() - 66.0;
-    let hit = Rect::from_min_max(pos2(rect.left() + 20.0, line_y - 8.0), pos2(rect.right() - 20.0, line_y + 8.0));
-    let accent = app.accent_color();
-    seek_line(app, ui, hit, ui.scope_id().with("video-full-seek"), (pos, total), accent);
-
-    // The buttons under it: playing and the volume on the left, the rest on the right.
-    let row = Rect::from_min_max(pos2(rect.left() + 12.0, line_y + 10.0), pos2(rect.right() - 12.0, rect.bottom() - 6.0));
-    let mut left = ui.new_child(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::left_to_right(egui::Align::Center)));
-    left.spacing_mut().item_spacing.x = 2.0;
-    if icon_button(&mut left, icon::SKIP_BACK, 20.0, crate::tr!("ui-previous"), false).clicked() {
-        app.prev();
-    }
-    let playing = app.playing() || app.buffering;
-    if icon_button(&mut left, if playing { icon::PAUSE } else { icon::PLAY }, 24.0, if playing { crate::tr!("ui-pause") } else { crate::tr!("ui-play") }, false).clicked() {
-        app.actions.push(Action::TogglePlay);
-    }
-    if icon_button(&mut left, icon::SKIP_FORWARD, 20.0, crate::tr!("ui-next"), false).clicked() {
-        app.next();
-    }
-    let vol = app.audio.volume();
-    let vglyph = if vol == 0.0 { icon::VOLUME_X } else if vol < 0.5 { icon::VOLUME_1 } else { icon::VOLUME_2 };
-    if icon_button(&mut left, vglyph, 19.0, if vol > 0.0 { crate::tr!("ui-mute") } else { crate::tr!("ui-unmute") }, false).clicked() {
-        super::mini::toggle_mute(app, &left);
-    }
-    let (slider, _) = left.allocate_exact_size(vec2(90.0, 20.0), Sense::hover());
-    super::shell::volume_slider(app, &mut left, slider, "video-full-vol");
-    left.add_space(14.0);
-    if total > 0.0 {
-        let g = widgets::time_galley(&left, &super::fmt_running(pos, total, app.time_left), theme::regular(13.5), Color32::WHITE);
-        // Room for the widest it gets (all the time left), so a second click doesn't land on
-        // the video (pause).
-        let w = widgets::time_galley(&left, &super::fmt_running(0.0, total, true), theme::regular(13.5), Color32::WHITE).size().x;
-        let (r, _) = left.allocate_exact_size(vec2(w, g.size().y), Sense::hover());
-        widgets::time_toggle(&left, r, r.min, g, [Color32::WHITE; 2], &mut app.time_left);
-    }
-    let mut right = ui.new_child(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::right_to_left(egui::Align::Center)));
-    right.spacing_mut().item_spacing.x = 2.0;
-    if icon_button(&mut right, icon::SHRINK, 20.0, &crate::tr!("player-with-shortcut", action = crate::tr!("player-exit-full-screen"), key = crate::tr!("settings-esc")), false).clicked() {
+    let chapters = super::tube::chapters(app, &track.id);
+    if super::video_bar::show(app, ui, rect, track, &chapters, 1.0, true) {
         app.set_fullscreen(&ctx, false);
     }
-    if icon_button(&mut right, icon::PICTURE_IN_PICTURE, 19.0, &crate::tr!("player-with-shortcut", action = crate::tr!("player-pip"), key = "Ctrl+M"), false).clicked() {
-        app.actions.push(Action::Mini(true));
-    }
-    let fill_action = if app.video_fill { crate::tr!("player-fit-video") } else { crate::tr!("player-fill-video") };
-    let fill_tip = crate::tr!("player-with-shortcut", action = fill_action, key = "Z");
-    if icon_button(&mut right, icon::MAXIMIZE_2, 18.0, &fill_tip, app.video_fill).clicked() {
-        set_video_fill(app, !app.video_fill);
-    }
-    right.add_space(6.0);
-    // What it plays at: a video may not come as sharp as asked.
-    let playing_at = app.video.as_ref().and_then(|(_, p, _)| p.as_ref()).map(crate::video::Player::height).filter(|&h| h > 0);
-    quality_button(app, &mut right, playing_at);
 }
 
 /// Full screen fills the screen with the video, or fits it whole. Looks for its bars afresh.
-fn set_video_fill(app: &mut App, on: bool) {
+pub(super) fn set_video_fill(app: &mut App, on: bool) {
     app.video_fill = on;
     app.video_content = None;
     app.video_content_at = 0.0;
-}
-
-/// The video's quality, a menu of the others above it.
-pub(super) fn quality_button(app: &mut App, ui: &mut Ui, playing_at: Option<u32>) {
-    let label = format!("{}p", playing_at.unwrap_or(app.video_quality));
-    let g = widgets::galley(ui, &label, theme::semibold(13.0), Color32::WHITE, 80.0);
-    let (rect, resp) = ui.allocate_exact_size(vec2(g.size().x + 44.0, 32.0), Sense::click());
-    let resp = named(resp, crate::tr!("settings-video-quality")).on_hover_text(crate::tr!("settings-video-quality")).on_hover_cursor(egui::CursorIcon::PointingHand);
-    let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
-    let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered() || open, 0.12);
-    ui.painter().rect_filled(rect, theme::corner(16.0), theme::glass(0.10 + 0.08 * h));
-    widgets::icon_at(ui, pos2(rect.left() + 17.0, rect.center().y), icon::SETTINGS, 15.0, Color32::WHITE);
-    ui.painter().galley(pos2(rect.left() + 30.0, rect.center().y - g.size().y / 2.0), g, Color32::WHITE);
-    widgets::focus_ring(ui, &resp, rect, 16.0);
-    widgets::menu_popup(&resp).align(egui::RectAlign::TOP_END).show(|ui| {
-        widgets::menu_body(ui, 170.0);
-        quality_rows(app, ui);
-    });
 }
 
 /// The video qualities to pick from, in a menu. Settings › Music videos has the same.

@@ -277,7 +277,6 @@ settings-preview = Previzualizare
 settings-preview-desc = Cum arată în bara de activități și în zona de notificare.
 settings-app-icon-named = Pictograma aplicației: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Clasică
 settings-app-icon-smile-ring = Inel zâmbitor
 settings-app-icon-rust-gear = Roată dințată Rust
 settings-app-icon-waveform = Formă de undă

@@ -49,5 +49,20 @@ tube-subscribe-failed = Không đổi được đăng ký kênh
 tube-captions = Phụ đề
 tube-captions-off = Tắt
 tube-captions-none = Video này không có phụ đề
+tube-captions-failed = Chưa đọc được phụ đề của video này
 # Heading over the second language shown under the first.
 tube-captions-second = Ngôn ngữ thứ hai
+# On the bar over the video: the switch that plays a related video next.
+tube-autoplay-on = Tự động phát đang bật
+tube-autoplay-off = Tự động phát đang tắt
+# The video as wide as the page, and back.
+tube-theater = Chế độ rạp chiếu phim
+tube-default-view = Chế độ xem mặc định
+# The rows of the video's settings (the gear), each opening a list.
+tube-audio-track = Bản âm thanh
+tube-sleep = Hẹn giờ ngủ
+tube-sleep-end = Khi hết video
+tube-speed = Tốc độ phát
+# The speed a video plays at unless another is picked.
+tube-speed-normal = Chuẩn
+tube-quality = Chất lượng

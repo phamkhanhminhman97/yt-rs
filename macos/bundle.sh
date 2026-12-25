@@ -26,15 +26,15 @@ sed "s/@VERSION@/${version%%-*}/g" "$here/Info.plist" > "$app/Contents/Info.plis
 mkdir "$app/Contents/Resources/en.lproj"
 cp "$here/InfoPlist.strings" "$app/Contents/Resources/en.lproj/InfoPlist.strings"
 
-# The Dock and Finder icon, at each size iconutil takes up to the 256 px source. icon-macos.png is
-# the classic icon shrunk to sit among the Dock's other icons, like the one src/appicon.rs draws.
-# 16 px has its own file, shrunk ahead of time and sharpened: sips blurs the face that small.
+# The Dock and Finder icon, at each size iconutil takes. icon-macos.png is assets/icon/icon.svg
+# at 1024 px, shrunk to sit among the Dock's other icons, like the one src/appicon.rs draws.
+# 16 px has its own file, from icon-small.svg: the line under the triangle is lost that small.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 set=$tmp/ytm-rs.iconset
 mkdir "$set"
 cp "$here/../assets/icon/icon-macos-16.png" "$set/icon_16x16.png"
-for spec in 32:16x16@2x 32:32x32 64:32x32@2x 128:128x128 256:128x128@2x 256:256x256; do
+for spec in 32:16x16@2x 32:32x32 64:32x32@2x 128:128x128 256:128x128@2x 256:256x256 512:256x256@2x 512:512x512 1024:512x512@2x; do
     sips -z "${spec%%:*}" "${spec%%:*}" "$icon" --out "$set/icon_${spec#*:}.png" >/dev/null
 done
 iconutil -c icns "$set" -o "$app/Contents/Resources/ytm-rs.icns"

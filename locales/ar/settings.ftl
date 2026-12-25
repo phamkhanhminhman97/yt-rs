@@ -277,7 +277,6 @@ settings-preview = معاينة
 settings-preview-desc = شكلها على شريط المهام وفي شريط النظام.
 settings-app-icon-named = أيقونة التطبيق: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = كلاسيكي
 settings-app-icon-smile-ring = حلقة مبتسمة
 settings-app-icon-rust-gear = ترس Rust
 settings-app-icon-waveform = موجة صوتية

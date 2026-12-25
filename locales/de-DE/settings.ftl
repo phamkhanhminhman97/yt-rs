@@ -277,7 +277,6 @@ settings-preview = Vorschau
 settings-preview-desc = So sieht das Symbol in der Taskleiste und im Infobereich aus.
 settings-app-icon-named = App-Symbol: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Klassisch
 settings-app-icon-smile-ring = Lächelnder Ring
 settings-app-icon-rust-gear = Rust-Zahnrad
 settings-app-icon-waveform = Wellenform

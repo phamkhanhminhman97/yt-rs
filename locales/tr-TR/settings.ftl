@@ -277,7 +277,6 @@ settings-preview = Önizleme
 settings-preview-desc = Görev çubuğunda ve tepside nasıl göründüğü.
 settings-app-icon-named = Uygulama simgesi: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Klasik
 settings-app-icon-smile-ring = Gülümseyen halka
 settings-app-icon-rust-gear = Rust dişlisi
 settings-app-icon-waveform = Dalga formu

@@ -8,9 +8,11 @@
 
 App mở ra ở trang YouTube. Gõ vào ô tìm kiếm để tìm video, hoặc dán luôn link video, kênh hay playlist vào đó.
 
-Đưa chuột vào video sẽ hiện nút đổi chất lượng (cao nhất 1080p), phụ đề, cửa sổ nổi và toàn màn hình (nhấn F hay bấm đúp cũng được, Esc để thoát). Nếu video có sẵn phụ đề nhiều thứ tiếng thì bật được hai thứ tiếng một lúc, dòng nọ dưới dòng kia. Link và mốc thời gian trong phần mô tả đều bấm được, video liên quan với bình luận nằm ngay trên trang xem, và khi hết video app tự phát cái tiếp theo.
+Đưa chuột vào video sẽ hiện thanh điều khiển xếp giống trên youtube.com. Bên trái là phát, âm lượng và thời gian. Bên phải là công tắc tự động phát, phụ đề, bánh răng, cửa sổ nổi, chế độ rạp và toàn màn hình (nhấn F hay bấm đúp cũng được, Esc để thoát). Bấm bánh răng thì chỉnh được bản âm thanh nếu video có lồng tiếng, phụ đề, hẹn giờ ngủ, tốc độ từ 0,5 tới 2 lần và chất lượng, cao nhất 1080p.
 
-Video có chương thì cột bên phải có thêm tab Chapters, bấm vào chương nào là nhảy tới đó. Phím tắt giống YouTube, J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề.
+Nếu video có sẵn phụ đề nhiều thứ tiếng thì bật được hai thứ tiếng một lúc, dòng nọ dưới dòng kia. Link và mốc thời gian trong phần mô tả đều bấm được, video liên quan với bình luận nằm ngay trên trang xem, và khi hết video app tự phát cái tiếp theo.
+
+Video có chương thì cột bên phải có thêm tab Chapters, bấm vào chương nào là nhảy tới đó, còn thanh tua thì chia thành từng đoạn theo chương. Phím tắt giống YouTube, J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề, M tắt tiếng, T vào chế độ rạp.
 
 Kết quả tìm kiếm lọc được theo loại, ngày tải lên và độ dài. Trang kênh có video, Shorts, buổi phát trực tiếp cũ và danh sách phát.
 

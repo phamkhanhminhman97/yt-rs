@@ -666,6 +666,17 @@ impl App {
         self.resume_at.unwrap_or_else(|| if self.buffering { self.starting_at } else { self.audio.status.position() })
     }
 
+    /// The current track's stream opened afresh where it is: another of its audio tracks was
+    /// picked (yt-rs).
+    pub(super) fn reopen(&mut self) {
+        let at = self.current_at();
+        if self.playing() || self.buffering {
+            self.start_current(at, false, Start::Swap);
+        } else {
+            self.resume_at = Some(at);
+        }
+    }
+
     /// How far the music video playing for the current song runs ahead of the song.
     pub(super) fn video_offset(&self) -> i64 {
         let (Some(song), Some(video)) = (self.current(), self.playing_as()) else { return 0 };

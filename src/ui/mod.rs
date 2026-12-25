@@ -47,6 +47,7 @@ pub use titlebar::{custom as custom_titlebar, init as init_titlebar, inset as ti
 #[cfg(target_os = "macos")]
 pub use titlebar::set_view as set_titlebar_view;
 mod tube;
+mod video_bar;
 mod hook_preview;
 mod song_sound;
 mod undo;
@@ -3213,7 +3214,7 @@ impl App {
 const SESSION_KEY: &str = "session";
 
 /// The heights offered for music videos.
-const VIDEO_QUALITIES: [u32; 4] = [1080, 720, 480, 360];
+const VIDEO_QUALITIES: [u32; 6] = [1080, 720, 480, 360, 240, 144];
 
 /// The pointer moving wakes a frame per event, up to the monitor's rate, and each of those
 /// asks for more: frames wait for 60 fps unless the listener is doing something that wants

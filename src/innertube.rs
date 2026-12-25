@@ -59,8 +59,14 @@ pub fn loudness(resp: &Value, format: &Value) -> Option<f32> {
 /// lists each itag once for every language, the dubs first (Arabic leads, alphabetically).
 /// The original track says so in its `xtags`; failing that, the default one.
 pub fn audio_format(formats: &[Value], itag: u64) -> Option<&Value> {
+    audio_format_in(formats, itag, None)
+}
+
+/// [`audio_format`], in the audio track picked (yt-rs: its `audioTrack` id) where it has it.
+fn audio_format_in<'a>(formats: &'a [Value], itag: u64, track: Option<&str>) -> Option<&'a Value> {
     let same = || formats.iter().filter(move |f| f["itag"] == itag);
-    same().find(|f| f["xtags"].as_str().is_some_and(is_original)).or_else(|| same().find(|f| f["audioTrack"]["audioIsDefault"] == true)).or_else(|| same().next())
+    let picked = track.and_then(|t| same().find(|f| f["audioTrack"]["id"] == t));
+    picked.or_else(|| same().find(|f| f["xtags"].as_str().is_some_and(is_original))).or_else(|| same().find(|f| f["audioTrack"]["audioIsDefault"] == true)).or_else(|| same().next())
 }
 
 /// `xtags` (URL-safe base64 of a protobuf of key/value pairs) holds `acont=original` for a
@@ -111,25 +117,26 @@ pub async fn album_queue(http: &reqwest::Client, playlist_id: &str) -> anyhow::R
 }
 
 /// Opus (itag 251, about 130-160 kbps) when the song has it and `want` takes it, else AAC.
-pub async fn audio_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str, want: Want) -> anyhow::Result<Stream> {
-    let resp = player_with(http, video_id, visitor_data, &VISIONOS).await?;
-    pick_audio(&resp, video_id, want, "visionOS")
+/// `track`: the audio track picked, where it isn't the video's own.
+pub async fn audio_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str, want: Want, track: Option<&str>) -> anyhow::Result<Stream> {
+    let resp = player(http, video_id, visitor_data).await?;
+    pick_audio(&resp, video_id, want, track, "visionOS")
 }
 
 /// [`audio_stream`] as iOS Producer, for a Made for Kids song (see [`IOS_PRODUCER`]).
 pub async fn ios_producer_audio_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Stream> {
-    let resp = player_with(http, video_id, visitor_data, &IOS_PRODUCER).await?;
-    pick_audio(&resp, video_id, Want::Aac, "iOS Producer")
+    let resp = player_with(http, video_id, visitor_data, &IOS_PRODUCER, ENGLISH.hl).await?;
+    pick_audio(&resp, video_id, Want::Aac, None, "iOS Producer")
 }
 
-fn pick_audio(resp: &Value, video_id: &str, want: Want, client_label: &str) -> anyhow::Result<Stream> {
+fn pick_audio(resp: &Value, video_id: &str, want: Want, track: Option<&str>, client_label: &str) -> anyhow::Result<Stream> {
     // Opus in WebM (251) when it's wanted; AAC-LC in MP4 (140), HE-AAC (139) as fallbacks.
     let formats = resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default();
     let itags: &[u64] = if want == Want::Aac { &[140, 139] } else { &[251, 140, 139] };
     itags
         .iter()
         .find_map(|itag| {
-            let f = audio_format(formats, *itag)?;
+            let f = audio_format_in(formats, *itag, track)?;
             log::info!("{client_label}: {video_id} itag {itag} ({} kbps)", f["averageBitrate"].as_u64().or(f["bitrate"].as_u64()).unwrap_or(0) / 1000);
             Some(Stream {
                 url: f["url"].as_str()?.to_owned(),
@@ -155,7 +162,7 @@ pub struct HlsStream {
 
 /// HLS audio: itag 234, the AAC-LC of itag 140. (233, HE-AAC, needs SBR, which
 /// Symphonia's decoder doesn't do.)
-pub async fn hls_audio(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<HlsStream> {
+pub async fn hls_audio(http: &reqwest::Client, video_id: &str, visitor_data: &str, track: Option<&str>) -> anyhow::Result<HlsStream> {
     let resp = player(http, video_id, visitor_data).await?;
     let master_url = resp["streamingData"]["hlsManifestUrl"].as_str().ok_or_else(|| anyhow::anyhow!("no HLS manifest in visionOS player response"))?;
     let get = |url: String| async move {
@@ -163,7 +170,7 @@ pub async fn hls_audio(http: &reqwest::Client, video_id: &str, visitor_data: &st
         anyhow::Ok(r.text().await?)
     };
     let formats = resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default();
-    let aac = audio_format(formats, 140);
+    let aac = audio_format_in(formats, 140, track);
     let track = aac.and_then(|f| f["audioTrack"]["id"].as_str());
     let master = get(master_url.to_owned()).await?;
     let media_url = hls_audio_playlist(&master, "234", track).ok_or_else(|| anyhow::anyhow!("no AAC audio (234) in the HLS manifest"))?;
@@ -236,13 +243,24 @@ impl std::fmt::Display for NoH264 {
 impl std::error::Error for NoH264 {}
 
 /// The best of `formats` at most `max_height` tall. Of two as tall, the lower frame rate:
-/// a 60 fps video takes twice the decoding.
+/// a 60 fps video takes twice the decoding. A picture taller than wide goes by its width
+/// (yt-rs), as YouTube names its qualities: 1080x1920 is 1080p.
 pub(crate) fn pick_video(formats: &[Value], max_height: u64) -> Option<&Value> {
     formats
         .iter()
-        .filter(|f| f["mimeType"].as_str().is_some_and(|m| m.starts_with("video/mp4") && m.contains("avc1")))
-        .filter(|f| f["height"].as_u64().is_some_and(|h| h <= max_height))
-        .max_by_key(|f| (f["height"].as_u64(), std::cmp::Reverse(f["fps"].as_u64())))
+        .filter(|f| plays_h264(f))
+        .filter(|f| short_side(f).is_some_and(|h| h <= max_height))
+        .max_by_key(|f| (short_side(f), std::cmp::Reverse(f["fps"].as_u64())))
+}
+
+/// Whether `format` is H.264 in MP4, all this app shows.
+pub(crate) fn plays_h264(format: &Value) -> bool {
+    format["mimeType"].as_str().is_some_and(|m| m.starts_with("video/mp4") && m.contains("avc1"))
+}
+
+fn short_side(format: &Value) -> Option<u64> {
+    let h = format["height"].as_u64()?;
+    Some(format["width"].as_u64().map_or(h, |w| w.min(h)))
 }
 
 /// visionOS's file of it, at the URL it came with.
@@ -267,9 +285,9 @@ pub async fn video_stream(http: &reqwest::Client, video_id: &str, visitor_data: 
 }
 
 /// The visionOS player's whole answer for `video_id`, for what else is read from it
-/// (yt-rs: a video's subtitles, in `tube`).
-pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Value> {
-    player(http, video_id, visitor_data).await
+/// (yt-rs: a video's subtitles, audio tracks and heights, in `tube`), its names in `hl`.
+pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str, hl: &str) -> anyhow::Result<Value> {
+    player_with(http, video_id, visitor_data, &VISIONOS, hl).await
 }
 
 /// The video's H.264 as HLS segments, each one's start (s) and URL: what plays where
@@ -337,10 +355,10 @@ const VISIONOS: Client = Client { name: "VISIONOS", id: "101", version: "1.02", 
 const IOS_PRODUCER: Client = Client { name: "IOS_PRODUCER", id: "92", version: "0.147.945", ua: IOS_PRODUCER_UA, model: "iPhone16,2", os: "iPhone", os_version: "18.3.2.22D82" };
 
 async fn player(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Value> {
-    player_with(http, video_id, visitor_data, &VISIONOS).await
+    player_with(http, video_id, visitor_data, &VISIONOS, ENGLISH.hl).await
 }
 
-async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str, client: &Client) -> anyhow::Result<Value> {
+async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str, client: &Client, hl: &str) -> anyhow::Result<Value> {
     let body = json!({
         "context": {"client": {
             "clientName": client.name,
@@ -350,8 +368,8 @@ async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str,
             "userAgent": client.ua,
             "osName": client.os,
             "osVersion": client.os_version,
-            // English: why a song can't play is matched as English text (`ui::responses`).
-            "hl": ENGLISH.hl,
+            // English for a stream: why a song can't play is matched as English text (`ui::responses`).
+            "hl": hl,
             "gl": ENGLISH.gl,
             "visitorData": visitor_data,
         }},
@@ -569,6 +587,9 @@ mod tests {
         assert_eq!(audio_format(&dubbed, 140).unwrap()["url"], "https://a/140/en-US.4");
         // The original even where a dub is marked default.
         assert_eq!(audio_format(&dubbed, 251).unwrap()["url"], "https://a/251/en-US.4");
+        // The one picked, and the original for one it hasn't got.
+        assert_eq!(audio_format_in(&dubbed, 251, Some("ar.3")).unwrap()["url"], "https://a/251/ar.3");
+        assert_eq!(audio_format_in(&dubbed, 251, Some("vi.3")).unwrap()["url"], "https://a/251/en-US.4");
         // Without xtags, the default track.
         let untagged = [f(140, None, "ar.3", false), f(140, None, "en.4", true)];
         assert_eq!(audio_format(&untagged, 140).unwrap()["url"], "https://a/140/en.4");
@@ -576,6 +597,17 @@ mod tests {
         let song = [json!({"itag": 140, "url": "https://a/140"})];
         assert_eq!(audio_format(&song, 140).unwrap()["url"], "https://a/140");
         assert_eq!(audio_format(&song, 251), None);
+    }
+
+    #[test]
+    fn a_tall_video_goes_by_its_width() {
+        let f = |w: u64, h: u64| json!({"mimeType": "video/mp4; codecs=\"avc1.640028\"", "width": w, "height": h, "fps": 30});
+        let picked = |formats: &[Value], most| pick_video(formats, most).map(|f| (f["width"].as_u64().unwrap(), f["height"].as_u64().unwrap()));
+        let tall = [f(1080, 1920), f(720, 1280), f(480, 854)];
+        assert_eq!(picked(&tall, 1080), Some((1080, 1920)));
+        assert_eq!(picked(&tall, 720), Some((720, 1280)));
+        // One wider than 16:9 still goes by its height.
+        assert_eq!(picked(&[f(1920, 800), f(1280, 534)], 720), Some((1280, 534)));
     }
 
     #[test]
@@ -588,9 +620,9 @@ mod tests {
                 ]
             }
         });
-        let opus = pick_audio(&resp, "seTbuUPzwFw", Want::Play, "visionOS").unwrap();
+        let opus = pick_audio(&resp, "seTbuUPzwFw", Want::Play, None, "visionOS").unwrap();
         assert_eq!((opus.url.as_str(), opus.size, opus.opus), ("https://a/251", 2_200_000, true));
-        let aac = pick_audio(&resp, "seTbuUPzwFw", Want::Aac, "iOS Producer").unwrap();
+        let aac = pick_audio(&resp, "seTbuUPzwFw", Want::Aac, None, "iOS Producer").unwrap();
         assert_eq!((aac.url.as_str(), aac.size, aac.opus), ("https://a/139", 1_126_625, false));
     }
 }

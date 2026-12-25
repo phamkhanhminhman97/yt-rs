@@ -1040,6 +1040,8 @@ pub struct Backend {
     /// High quality: with Premium, every song goes through the signed-in web player
     /// for its 256 kbps stream instead of the anonymous 128 kbps one.
     hq: Arc<std::sync::atomic::AtomicBool>,
+    /// (yt-rs) The video another audio track was picked for, and that track's id.
+    audio_track: Arc<std::sync::Mutex<Option<(String, String)>>>,
     /// Settings › Storage › Keep played songs on disk: the size kept to, in bytes; 0 when off.
     audio_cache: Arc<std::sync::atomic::AtomicU64>,
     /// Songs written to it this session, to trim it every so often.
@@ -1089,7 +1091,7 @@ impl Backend {
         {
             log::warn!("proxy relay: {e:#}");
         }
-        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), audio_cache: Default::default(), audio_cache_writes: Default::default(), music_premium: Default::default(), clean: Default::default(), visionos_hls: Default::default(), refusals: Default::default(), tv_runs: Default::default(), tv: Default::default(), prefetch_for: Default::default(), songs: Default::default(), new_playlists: Default::default() };
+        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), audio_track: Default::default(), audio_cache: Default::default(), audio_cache_writes: Default::default(), music_premium: Default::default(), clean: Default::default(), visionos_hls: Default::default(), refusals: Default::default(), tv_runs: Default::default(), tv: Default::default(), prefetch_for: Default::default(), songs: Default::default(), new_playlists: Default::default() };
         backend.keep_signed_in();
         Ok(backend)
     }
@@ -2755,7 +2757,8 @@ impl Backend {
 
     /// The copy kept on disk, or a stream URL to download from.
     async fn find_stream(&self, video_id: &str, cancel: Cancel<'_>) -> anyhow::Result<Found> {
-        if self.audio_cache.load(Ordering::Relaxed) > 0 {
+        // The copy kept is in the video's own audio track.
+        if self.audio_cache.load(Ordering::Relaxed) > 0 && self.audio_track(video_id).is_none() {
             // High quality with Premium plays Premium's stream: a standard copy isn't it.
             let want_premium = self.hq.load(Ordering::Relaxed) && !self.known_not_premium() && matches!(self.api.account(), Some(session) if self.is_premium(&session).await);
             let (dir, id) = (self.data_dir.clone(), video_id.to_owned());
@@ -2830,7 +2833,7 @@ impl Backend {
     /// that's done downloading, if it's on and the stream came whole (`audio_cache::store`).
     fn keep_on_disk(&self, video_id: String, buffer: Arc<Shared>, epoch: u64) {
         let cap = self.audio_cache.load(Ordering::Relaxed);
-        if cap == 0 {
+        if cap == 0 || self.audio_track(&video_id).is_some() {
             return;
         }
         let (dir, writes) = (self.data_dir.clone(), self.audio_cache_writes.clone());
@@ -2935,6 +2938,20 @@ impl Backend {
     /// is one (Premium's 774 at ~256 kbps, else 251).
     async fn resolve(&self, video_id: &str, cancel: Cancel<'_>) -> anyhow::Result<(Source, ResolvedStream)> {
         let want = Want::Play;
+        // Another audio track was picked (yt-rs): visionOS's player is the one asked for it.
+        if self.audio_track(video_id).is_some() {
+            for (source, want) in [(Source::VisionOsHls, Want::Aac), (Source::VisionOs, want)] {
+                let hls = source == Source::VisionOsHls;
+                if (hls && !self.visionos_hls.load(Ordering::Relaxed)) || self.refused(video_id, source) {
+                    continue;
+                }
+                match self.resolve_from(source, video_id, want, cancel).await {
+                    Ok(s) => return Ok((source, s)),
+                    Err(e) if e.is::<Cancelled>() => return Err(e),
+                    Err(e) => log::warn!("{video_id}: {source:?} in the audio track picked: {e:#}"),
+                }
+            }
+        }
         let hq = self.hq.load(Ordering::Relaxed);
         // High quality needs the signed-in player's solver. Until it's prepared (a new
         // install, a new player version: ~5 s or more), play standard quality at once.
@@ -3348,17 +3365,19 @@ impl Backend {
     }
 
     async fn visionos_hls(&self, video_id: &str) -> anyhow::Result<innertube::HlsStream> {
+        let track = &self.audio_track(video_id);
         ask_visionos(crate::proxy::ways(), true, |http, fresh| async move {
             let vd = self.api.visitor_data(fresh).await?;
-            innertube::hls_audio(&http, video_id, &vd).await
+            innertube::hls_audio(&http, video_id, &vd, track.as_deref()).await
         })
         .await
     }
 
     async fn visionos_stream(&self, video_id: &str, want: Want) -> anyhow::Result<innertube::Stream> {
+        let track = &self.audio_track(video_id);
         ask_visionos(crate::proxy::ways(), true, |http, fresh| async move {
             let vd = self.api.visitor_data(fresh).await?;
-            innertube::audio_stream(&http, video_id, &vd, want).await
+            innertube::audio_stream(&http, video_id, &vd, want, track.as_deref()).await
         })
         .await
     }
@@ -3400,6 +3419,26 @@ impl Backend {
     pub fn set_music_premium(&self, on: bool) {
         let mut prefetched = self.prefetched.lock().unwrap();
         if self.music_premium.swap(on, Ordering::Relaxed) != on {
+            let next = prefetched.take();
+            drop(prefetched);
+            self.drop_next(next);
+        }
+    }
+
+    /// (yt-rs) The audio track picked for `video_id`, by its `audioTrack` id, where it isn't
+    /// the video's own.
+    pub fn audio_track(&self, video_id: &str) -> Option<String> {
+        self.audio_track.lock().unwrap().as_ref().filter(|(id, _)| id == video_id).map(|(_, track)| track.clone())
+    }
+
+    /// Plays `video_id` in another of its audio tracks from its next start on; `None` is its
+    /// own. Only the last video this was picked for is remembered.
+    pub fn set_audio_track(&self, video_id: &str, track: Option<String>) {
+        *self.audio_track.lock().unwrap() = track.map(|t| (video_id.to_owned(), t));
+        // What's buffered of it is in the track before.
+        self.current.lock().unwrap().take_if(|(id, _)| id == video_id);
+        let mut prefetched = self.prefetched.lock().unwrap();
+        if prefetched.as_ref().is_some_and(|(id, _)| id == video_id) {
             let next = prefetched.take();
             drop(prefetched);
             self.drop_next(next);
@@ -5223,7 +5262,7 @@ mod resolve_tests {
         let (http, solver) = (reqwest::Client::new(), jsc::Solver::new(&dir));
         let id = std::env::var("YTM_RSS_EPISODE").unwrap_or_else(|_| "M77cW_SUPm4".into());
         let vd = api.visitor_data(false).await.unwrap();
-        let Err(e) = innertube::audio_stream(&http, &id, &vd, Want::Aac).await else { panic!("visionOS played {id}") };
+        let Err(e) = innertube::audio_stream(&http, &id, &vd, Want::Aac, None).await else { panic!("visionOS played {id}") };
         println!("visionOS: {e:#}");
         assert!(not_available(&e), "{e:#}");
         let t = std::time::Instant::now();

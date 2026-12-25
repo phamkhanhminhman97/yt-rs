@@ -277,7 +277,6 @@ settings-preview = Voorbeeld
 settings-preview-desc = Zo ziet het pictogram eruit op de taakbalk en in het systeemvak.
 settings-app-icon-named = App-pictogram: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = Klassiek
 settings-app-icon-smile-ring = Glimlachring
 settings-app-icon-rust-gear = Rust-tandwiel
 settings-app-icon-waveform = Golfvorm

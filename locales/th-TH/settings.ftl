@@ -276,7 +276,6 @@ settings-preview = ดูตัวอย่าง
 settings-preview-desc = ลักษณะที่ปรากฏบนทาสก์บาร์และในถาด
 settings-app-icon-named = ไอคอนแอป: { $name }
 # The app icons' names. "YT Music" and "Fluent" stay as they are.
-settings-app-icon-classic = คลาสสิก
 settings-app-icon-smile-ring = วงแหวนยิ้ม
 settings-app-icon-rust-gear = เฟือง Rust
 settings-app-icon-waveform = รูปคลื่นเสียง
