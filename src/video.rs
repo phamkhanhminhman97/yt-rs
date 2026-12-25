@@ -18,8 +18,9 @@ use openh264::formats::YUVSource;
 use crate::audio::AudioStatus;
 use crate::innertube::VideoStream;
 
-/// Frames kept ready: under half a second, about 30 MB at 720p.
-const READY: usize = 12;
+/// Frames kept ready: about 50 MB at 1080p. (yt-rs: Aeri keeps 12, twice that. As many
+/// frames are shown late or not at all with 3 as with 12.)
+const READY: usize = 6;
 /// Decoded this far behind the clock, a frame isn't worth converting: it would never show.
 const LATE: f64 = 0.05;
 /// The clock this far before what's waiting to show is a seek back.

@@ -26,6 +26,13 @@
 	<string>@VERSION@</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.video</string>
+	<!-- yt-rs: macOS's allocator otherwise keeps a video's freed frames, over 150 MB of them,
+	     for as long as the app runs. It reads this as the app starts, so it's set here. -->
+	<key>LSEnvironment</key>
+	<dict>
+		<key>MallocLargeCache</key>
+		<string>0</string>
+	</dict>
 	<key>LSHasLocalizedDisplayName</key>
 	<true/>
 	<key>LSMinimumSystemVersion</key>

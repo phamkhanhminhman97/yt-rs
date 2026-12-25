@@ -9,7 +9,7 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 | Mục | Giá trị |
 |---|---|
 | Gốc fork | upstream `main` tại `e906fcf`, bản 0.5.0 |
-| Nhánh | `youtube` chứa phần fork, `main` đi theo `upstream/main` |
+| Nhánh | `youtube`, commit đầu là nguyên mã Aeri 0.5.0 gộp một lần, các commit sau là phần fork. Lịch sử đầy đủ của Aeri nằm ở repo gốc |
 | Remote | `origin` là https://github.com/phamkhanhminhman97/yt-rs (công khai). `upstream` là https://github.com/grapedjuice/ytm-rs.git, URL push đã vô hiệu |
 | App | `/Applications/yt-rs.app`, bundle id `io.github.phamkhanhminhman97.yt-rs` |
 | Dữ liệu | `~/Library/Application Support/yt-rs` và Keychain service `yt-rs`. Aeri dùng tên `ytm-rs` nên hai app không dùng chung cài đặt hay phiên đăng nhập |
@@ -76,7 +76,8 @@ Chỗ móc vào mã upstream. Tính cả `AGENTS.md` là 18 file, 156 dòng thê
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
 | `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ như biểu tượng Recap |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
-| `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
+| `src/video.rs` | Giữ sẵn 6 khung hình, Aeri giữ 12 |
+| `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Biến `MallocLargeCache=0` để macOS không giữ lại khung hình đã giải phóng (chỉ có tác dụng khi mở qua Finder, Dock hay `open`), tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
 | `src/macos.rs`, `vendor/winit/src/platform_impl/macos/event_loop.rs` | Chỉ tác động khi chạy thử nền trên macOS. Cửa sổ trong suốt và bỏ qua chuột, app không lên Dock và không giành bàn phím của app đang dùng |
 
 Các trang YouTube tự gửi yêu cầu trên runtime của backend và nhận câu trả lời ở `tube::pump` mỗi khung hình. Chúng đứng ngoài hai kiểu `Req` và `Resp` của upstream, nên upstream đổi hai kiểu đó thì phần này không vướng.
@@ -112,15 +113,18 @@ Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 2031 test qua
 
 ## 7. Kéo bản vá từ upstream
 
-Phần fork phải được commit trên nhánh `youtube` trước.
+Từ 25/12/2026 lịch sử của fork tách khỏi Aeri, nên `git merge` không dùng được nữa. Lấy phần khác nhau giữa hai mốc của Aeri rồi áp vào. `e906fcf` là mốc đang dùng.
 
 ```sh
-git fetch upstream
-git checkout main && git merge --ff-only upstream/main
-git checkout youtube && git merge main
+git fetch --no-tags upstream
+git diff --binary e906fcf upstream/main | git apply --3way --index
 ```
 
-`README.md` sẽ xung đột khi upstream sửa file đó. Giữ bản của fork bằng `git checkout --ours README.md && git add README.md`. Các xung đột khác nếu có sẽ nằm ở các chỗ móc trong bảng mục 4, nhiều nhất là `src/ui/mod.rs` và `src/ui/shell.rs`. Sau khi merge, chạy lại ba lệnh ở mục 6.
+File không xung đột được sửa và đưa vào index sẵn. File xung đột có dấu `<<<<<<<`, sửa tay rồi `git add`. `README.md` thì giữ bản của fork bằng `git checkout --ours README.md && git add README.md`. Các xung đột khác hay nằm ở những chỗ móc trong bảng mục 4, nhiều nhất là `src/ui/mod.rs` và `src/ui/shell.rs`.
+
+Chạy lại ba lệnh ở mục 6, commit, rồi thay `e906fcf` ở mục này và mục 1 bằng mốc mới (`git rev-parse --short upstream/main`).
+
+Nhánh `main` và các tag trên máy này vẫn là lịch sử của Aeri. Đừng push chúng lên `origin`.
 
 Khi YouTube đổi phía youtube.com thì xem hai chỗ trong `src/tube.rs`. Hằng `VERSION` là phiên bản client WEB, đang cố định ở `2.20251120.01.00`. Hàm `walk` là nơi liệt kê các renderer được đọc.
 
