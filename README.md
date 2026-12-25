@@ -1,23 +1,22 @@
 # yt-rs
 
-App xem YouTube cho máy tính, viết bằng Rust. yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs), giữ nguyên phần nghe YouTube Music và thêm phần duyệt, xem video.
+[Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs) là app viết bằng Rust, chỉ dùng được với YouTube Music. Mình muốn xem cả YouTube trong một app như vậy nên fork về, thêm phần tìm và xem video. Phần nghe nhạc của Aeri vẫn còn đủ.
 
 ![Trang xem video](docs/yt-rs/xem.jpg)
 
-## Chức năng
+## Dùng thế nào
 
-- Tìm kiếm, trang kênh, playlist, kênh đăng ký và video đã xem.
-- Xem video tới 1080p, có tua, toàn màn hình và cửa sổ nổi.
-- Phụ đề, hiện được hai ngôn ngữ cùng lúc nếu video có sẵn.
-- Mô tả có link và mốc thời gian bấm được, video liên quan, bình luận.
-- Tự phát video kế tiếp.
-- Nghe YouTube Music với các chức năng của Aeri.
+App mở ra ở trang YouTube. Gõ vào ô tìm kiếm để tìm video, hoặc dán luôn link video, kênh hay playlist vào đó.
+
+Đưa chuột vào video sẽ hiện nút đổi chất lượng (cao nhất 1080p), phụ đề, cửa sổ nổi và toàn màn hình (nhấn F hay bấm đúp cũng được, Esc để thoát). Nếu video có sẵn phụ đề nhiều thứ tiếng thì bật được hai thứ tiếng một lúc, dòng nọ dưới dòng kia. Link và mốc thời gian trong phần mô tả đều bấm được, video liên quan với bình luận nằm ngay trên trang xem, và khi hết video app tự phát cái tiếp theo.
+
+Muốn có đề xuất riêng, kênh đăng ký và video đã xem thì bấm **Sign in** ở thanh bên. Mấy trang này chưa được thử với tài khoản thật, gặp lỗi thì mở issue giúp mình.
 
 ![Kết quả tìm kiếm](docs/yt-rs/tim-kiem.jpg)
 
 ## Cài trên macOS
 
-Máy cần có Command Line Tools (`xcode-select --install`) và Rust (`brew install rust`).
+Cần Command Line Tools (`xcode-select --install`) và Rust (`brew install rust`).
 
 ```sh
 git clone https://github.com/phamkhanhminhman97/yt-rs.git
@@ -27,29 +26,16 @@ sh macos/bundle.sh target/release/ytm-rs 0.5.0 target/release
 ditto target/release/yt-rs.app /Applications/yt-rs.app
 ```
 
-Build mất khoảng 6 phút trên M1 Pro. App mới được chạy thử trên máy này, chưa thử trên Windows và Linux.
+Trên M1 Pro build hết khoảng 6 phút. Lần sau cập nhật thì `git pull` rồi chạy lại ba lệnh cuối. Aeri có bản cho Windows và Linux, riêng yt-rs mới chạy thử trên macOS.
 
-Muốn cập nhật thì chạy `git pull` rồi làm lại ba lệnh cuối.
+## Chỗ còn thiếu
 
-## Cách dùng
+Livestream chưa phát được, trang xem chỉ có nút mở nó bằng trình duyệt. Hình được giải mã bằng CPU nên video 1080p60 ăn gần hết một lõi M1 Pro.
 
-| Việc | Cách làm |
-|---|---|
-| Tìm video | Gõ vào ô tìm kiếm khi đang ở trang YouTube |
-| Mở link | Dán link video, kênh hoặc playlist vào ô tìm kiếm |
-| Toàn màn hình | Nhấn F hoặc bấm đúp vào video, Esc để thoát |
-| Phụ đề, chất lượng, cửa sổ nổi | Đưa chuột vào video rồi bấm nút tương ứng |
-| Xem đề xuất, kênh đăng ký, video đã xem | Bấm **Sign in** ở thanh bên |
+App lấy dữ liệu qua API nội bộ của YouTube, không phải app chính thức, nên YouTube đổi gì đó là có thể hỏng cho tới khi có bản sửa.
 
-## Giới hạn
+## Mã nguồn
 
-- Chưa phát được livestream.
-- Video được giải mã bằng CPU, 1080p60 dùng gần hết một lõi M1 Pro.
-- Các trang cần đăng nhập (đề xuất, kênh đăng ký, video đã xem) chưa được kiểm.
-- Đây là app không chính thức. YouTube thay đổi thì app có thể hỏng cho tới khi được sửa.
+Ai muốn đọc hay sửa mã thì xem [YT-RS.md](YT-RS.md), trong đó có bản đồ mã, lệnh kiểm tra và cách kéo bản vá từ Aeri. App gửi dữ liệu đi đâu thì Aeri đã ghi trong [PRIVACY.md](PRIVACY.md).
 
-## Tài liệu và giấy phép
-
-Cấu trúc mã, lệnh kiểm tra và cách kéo bản vá từ Aeri nằm ở [YT-RS.md](YT-RS.md). Dữ liệu app gửi đi đâu được ghi trong [PRIVACY.md](PRIVACY.md) của Aeri.
-
-Giấy phép [GPL-3.0](LICENSE). Phần lớn mã là của [Aeri và những người đóng góp](https://github.com/grapedjuice/ytm-rs), cùng các dự án trong [danh sách ghi công của Aeri](https://github.com/grapedjuice/ytm-rs#acknowledgements).
+Phần lớn mã là của [Aeri và những người đóng góp](https://github.com/grapedjuice/ytm-rs), họ cũng có [danh sách các dự án đã dùng](https://github.com/grapedjuice/ytm-rs#acknowledgements). yt-rs giữ nguyên giấy phép [GPL-3.0](LICENSE).
