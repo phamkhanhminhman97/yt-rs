@@ -2,7 +2,7 @@
 
 yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs), client YouTube Music viết bằng Rust và egui. Fork thêm phần duyệt và xem video của youtube.com. Phần nghe nhạc của Aeri còn nguyên. Giấy phép là GPL-3.0-only như bản gốc.
 
-`README.md`, `CONTRIBUTING.md` và các tài liệu khác trong repo là của upstream, giữ nguyên để merge không vướng. Phần riêng của fork ghi ở file này.
+`README.md` là của fork, viết ngắn cho người dùng. `CONTRIBUTING.md` và các tài liệu khác là của upstream, giữ nguyên để merge không vướng. Phần kỹ thuật riêng của fork ghi ở file này.
 
 ## 1. Hiện trạng, 25/12/2026
 
@@ -116,7 +116,7 @@ git checkout main && git merge --ff-only upstream/main
 git checkout youtube && git merge main
 ```
 
-Xung đột nếu có sẽ nằm ở các chỗ móc trong bảng mục 4, nhiều nhất là `src/ui/mod.rs` và `src/ui/shell.rs`. Sau khi merge, chạy lại ba lệnh ở mục 6.
+`README.md` sẽ xung đột khi upstream sửa file đó. Giữ bản của fork bằng `git checkout --ours README.md && git add README.md`. Các xung đột khác nếu có sẽ nằm ở các chỗ móc trong bảng mục 4, nhiều nhất là `src/ui/mod.rs` và `src/ui/shell.rs`. Sau khi merge, chạy lại ba lệnh ở mục 6.
 
 Khi YouTube đổi phía youtube.com thì xem hai chỗ trong `src/tube.rs`. Hằng `VERSION` là phiên bản client WEB, đang cố định ở `2.20251120.01.00`. Hàm `walk` là nơi liệt kê các renderer được đọc.
 
