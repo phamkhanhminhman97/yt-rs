@@ -189,9 +189,10 @@ impl Session {
         self.cookie.split(';').find_map(|kv| kv.trim().strip_prefix(name)?.strip_prefix('='))
     }
 
-    /// Whether the cookie header carries a first-party SAPISID cookie needed by music.youtube.com.
+    /// Whether the cookie header carries a cookie signed-in requests are authorized with.
+    /// yt-rs: a browser may hold only the third-party one, which YouTube then takes too.
     pub fn has_auth_cookie(&self) -> bool {
-        ["SAPISID", "__Secure-1PAPISID"].iter().any(|name| self.get(name).is_some_and(|v| !v.trim().is_empty()))
+        ["SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID"].iter().any(|name| self.get(name).is_some_and(|v| !v.trim().is_empty()))
     }
 
     /// `SAPISIDHASH` authorization, as the web clients send it.
@@ -200,7 +201,8 @@ impl Session {
         let parts: Vec<String> = [("SAPISIDHASH", "SAPISID"), ("SAPISID1PHASH", "__Secure-1PAPISID"), ("SAPISID3PHASH", "__Secure-3PAPISID")]
             .iter()
             .filter_map(|(scheme, cookie)| {
-                let sid = self.get(cookie)?;
+                // yt-rs: without SAPISID the third-party one stands in, as on youtube.com.
+                let sid = self.get(cookie).or_else(|| self.get("__Secure-3PAPISID").filter(|_| *cookie == "SAPISID"))?;
                 let hash = Sha1::digest(format!("{ts} {sid} {origin}"));
                 Some(format!("{scheme} {ts}_{hash:x}"))
             })
@@ -624,7 +626,23 @@ mod tests {
         assert!(has("__Secure-1PAPISID=abc"));
         assert!(!has("SID=x; SAPISID="));
         assert!(!has("SAPISID= ; __Secure-1PAPISID="));
-        assert!(!has("__Secure-3PAPISID=abc"));
+        assert!(has("LOGIN_INFO=x; __Secure-3PAPISID=abc"));
+        assert!(!has("LOGIN_INFO=x; __Secure-3PSID=abc"));
+    }
+
+    #[test]
+    fn the_third_party_cookie_stands_in_for_a_missing_sapisid() {
+        let parts = |cookie: &str| {
+            let sent = Session::new(cookie.into(), 0, None).authorization("https://www.youtube.com").unwrap();
+            sent.split(' ').map(|p| p.split_once('_').map_or(p, |(_, hash)| hash).to_owned()).collect::<Vec<_>>()
+        };
+        // Each scheme, then its time and hash: two of them, of the same cookie.
+        let only = parts("__Secure-3PAPISID=abc");
+        assert_eq!((only.len(), only[0].as_str(), only[2].as_str()), (4, "SAPISIDHASH", "SAPISID3PHASH"));
+        assert_eq!(only[1], only[3]);
+        // SAPISID itself where it's there.
+        let both = parts("SAPISID=k; __Secure-3PAPISID=abc");
+        assert_ne!(both[1], both[3]);
     }
 
     /// An account menu as music.youtube.com sends it (trimmed): signed in when `header`,

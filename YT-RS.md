@@ -131,6 +131,7 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 | `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
 | `src/ui/nowplaying.rs` | Toàn màn hình dùng `video_bar`, `seek_line` vẽ khe chương và tên chương, vẽ phụ đề ở toàn màn hình |
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
+| `src/webmusic.rs` | Đăng nhập bằng cookie nhận cả phiên chỉ có `__Secure-3PAPISID`, dùng nó thay `SAPISID` khi ký yêu cầu, như youtube.com và yt-dlp |
 | `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
 | `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |
@@ -168,7 +169,7 @@ Lệnh thứ ba gọi youtube.com thật, không đăng nhập. Chạy nó sau k
 
 Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live`. Test này tải video thật và so từng khung giữa VideoToolbox với OpenH264.
 
-Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1324 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Hai test gọi mạng thật đều qua lúc 22:00. Từ 22:21 YouTube đòi đăng nhập với phiên ẩn danh trên máy này, nên test `live` dừng ở bước hỏi player và cần chạy lại.
+Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1325 test qua (đếm lại 26/12), 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Hai test gọi mạng thật đều qua lúc 22:00. Từ 22:21 YouTube đòi đăng nhập với phiên ẩn danh trên máy này, nên test `live` dừng ở bước hỏi player và cần chạy lại.
 
 ## 7. Kéo bản vá từ upstream
 
