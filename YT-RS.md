@@ -131,7 +131,7 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 | `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
 | `src/ui/nowplaying.rs` | Toàn màn hình dùng `video_bar`, `seek_line` vẽ khe chương và tên chương, vẽ phụ đề ở toàn màn hình |
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
-| `src/webmusic.rs` | Đăng nhập bằng cookie nhận cả phiên chỉ có `__Secure-3PAPISID`, dùng nó thay `SAPISID` khi ký yêu cầu, như youtube.com và yt-dlp |
+| `src/webmusic.rs`, `src/login.rs` | Đăng nhập bằng cookie và cửa sổ đăng nhập Google nhận cả phiên chỉ có `__Secure-3PAPISID`, dùng nó thay `SAPISID` khi ký yêu cầu, như youtube.com và yt-dlp |
 | `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
 | `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |

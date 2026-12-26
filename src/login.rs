@@ -19,8 +19,9 @@ use wry::{PageLoadEvent, WebContext, WebViewBuilder};
 const START: &str = "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F";
 /// Where the flow lands once signed in.
 const HOME: &str = "https://music.youtube.com/";
-/// The cookie that only a signed-in session has.
-const SESSION_COOKIE: &str = "SAPISID";
+/// The cookies that only a signed-in session has. yt-rs: any of them will do, as for a
+/// pasted header (`Session::has_auth_cookie`).
+const SESSION_COOKIES: [&str; 3] = ["SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID"];
 
 pub enum Outcome {
     /// The `Cookie` header value for youtube.com.
@@ -327,8 +328,8 @@ fn run(profile_dir: PathBuf) -> anyhow::Result<Outcome> {
             Event::UserEvent(()) => match cookies_for(&webview, HOME) {
                 Ok(cookies) => {
                     // Landing there while signed out also fires this; only a signed-in
-                    // session has the session cookie.
-                    if cookies.iter().any(|c| c.name() == SESSION_COOKIE) {
+                    // session has one of the session cookies.
+                    if cookies.iter().any(|c| SESSION_COOKIES.contains(&c.name())) {
                         outcome = Outcome::Cookie(cookies.iter().map(|c| format!("{}={}", c.name(), c.value())).collect::<Vec<_>>().join("; "));
                         *flow = ControlFlow::Exit;
                     }

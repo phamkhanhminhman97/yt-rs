@@ -66,3 +66,5 @@ tube-speed = Playback speed
 # The speed a video plays at unless another is picked.
 tube-speed-normal = Normal
 tube-quality = Quality
+# After "Sign in failed:", when YouTube shows a pasted Cookie header as signed out.
+tube-cookie-stale = YouTube doesn't take these cookies as signed in. They may have expired: copy a new Cookie header and paste it right away

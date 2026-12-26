@@ -2281,7 +2281,9 @@ impl Backend {
             // Names only, never values: enough to see whether SAPISID etc. arrived.
             let names: Vec<&str> = cookie.split(';').filter_map(|kv| kv.trim().split('=').next()).take(40).collect();
             log::warn!("cookie sign-in rejected: {e:#}; cookie names: {names:?}");
-        })?;
+        });
+        // yt-rs: says what to do about it.
+        let session = session.map_err(|e| if e.is::<ytmapi::NotSignedIn>() { anyhow::anyhow!(crate::tr!("tube-cookie-stale")) } else { e })?;
         self.api.sign_in(session);
         self.account_changed();
         // The sign-in window's copy of the session would go stale as the app takes new

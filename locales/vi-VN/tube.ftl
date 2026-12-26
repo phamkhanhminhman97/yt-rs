@@ -66,3 +66,5 @@ tube-speed = Tốc độ phát
 # The speed a video plays at unless another is picked.
 tube-speed-normal = Chuẩn
 tube-quality = Chất lượng
+# After "Sign in failed:", when YouTube shows a pasted Cookie header as signed out.
+tube-cookie-stale = YouTube không coi các cookie này là đã đăng nhập. Có thể chúng đã hết hạn, hãy sao chép tiêu đề Cookie mới rồi dán ngay
