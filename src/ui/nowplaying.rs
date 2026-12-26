@@ -1790,14 +1790,27 @@ pub(super) fn seek_line(app: &mut App, ui: &mut Ui, hit: Rect, id: egui::Id, (po
         if let Some(p) = seek.hover_pos() {
             let t = ((p.x - track_r.left()) / track_r.width()).clamp(0.0, 1.0) * total;
             let g = widgets::time_galley(ui, &super::fmt_time(t as u32), theme::semibold(12.0), Color32::WHITE);
-            let tip = widgets::keep_in_window(ui, Rect::from_center_size(pos2(p.x, line_y - 22.0), g.size() + vec2(12.0, 6.0)));
+            // Over the line, not past its ends: the page may cut them off there.
+            let over_line = |r: Rect| {
+                let r = widgets::keep_in_window(ui, r);
+                r.translate(vec2((track_r.left() - r.left()).max(0.0) + (track_r.right() - r.right()).min(0.0), 0.0))
+            };
+            let tip = over_line(Rect::from_center_size(pos2(p.x, line_y - 22.0), g.size() + vec2(12.0, 6.0)));
             ui.painter().rect_filled(tip, theme::menu_radius() as f32, theme::shade(0.75));
             ui.painter().galley(tip.min + vec2(6.0, 3.0), g, Color32::WHITE);
+            let mut top = tip.top();
             if let Some(chapter) = chapters.iter().rev().find(|c| c.start as f32 <= t) {
                 let g = widgets::galley(ui, &chapter.title, theme::semibold(12.5), Color32::WHITE, 320.0);
-                let over = widgets::keep_in_window(ui, Rect::from_center_size(pos2(p.x, tip.top() - 14.0), g.size() + vec2(14.0, 6.0)));
+                let over = over_line(Rect::from_center_size(pos2(p.x, tip.top() - 14.0), g.size() + vec2(14.0, 6.0)));
                 ui.painter().rect_filled(over, theme::menu_radius() as f32, theme::shade(0.75));
                 ui.painter().galley(over.min + vec2(7.0, 3.0), g, Color32::WHITE);
+                top = over.top();
+            }
+            // The video's little picture there (yt-rs).
+            if let Some(board) = app.video.as_ref().and_then(|(_, player, _)| player.as_ref()?.storyboard.as_ref()) {
+                let size = vec2(board.size[0] as f32, board.size[1] as f32);
+                let size = size * (200.0 / size.x).min(140.0 / size.y);
+                seek_preview(ui, board, over_line(Rect::from_min_size(pos2(p.x - size.x / 2.0, top - 6.0 - size.y), size)), t);
             }
         }
     }
@@ -1815,6 +1828,20 @@ pub(super) fn seek_line(app: &mut App, ui: &mut Ui, hit: Rect, id: egui::Id, (po
         }
     }
     seek
+}
+
+/// The picture of `board` for `t` (s), in `at`.
+fn seek_preview(ui: &Ui, board: &crate::innertube::Storyboard, at: Rect, t: f32) {
+    let (url, cell) = board.at(t);
+    let sheet = match ui.ctx().try_load_texture(&url, egui::TextureOptions::LINEAR, egui::SizeHint::default()) {
+        Ok(egui::load::TexturePoll::Ready { texture }) => Some(texture),
+        Ok(egui::load::TexturePoll::Pending { .. }) => None,
+        Err(_) => return,
+    };
+    ui.painter().rect_filled(at.expand(2.0), 10.0, theme::shade(0.75));
+    if let Some(sheet) = sheet {
+        egui::Image::from_texture(sheet).uv(board.part(cell, sheet.size)).corner_radius(8.0).paint_at(ui, at);
+    }
 }
 
 /// Full screen with just the video, on black, as on YouTube: the song's title and the
@@ -1913,7 +1940,7 @@ pub(super) fn set_video_fill(app: &mut App, on: bool) {
 /// The video qualities to pick from, in a menu. Settings › Music videos has the same.
 fn quality_rows(app: &mut App, ui: &mut Ui) {
     menu_caption(ui, crate::tr!("settings-video-quality"));
-    for q in super::VIDEO_QUALITIES {
+    for q in super::video_qualities() {
         if super::pages::option_row(ui, &format!("{q}p"), q == app.video_quality).clicked() {
             set_video_quality(app, q);
             ui.close();
@@ -2069,15 +2096,14 @@ fn cover_clip(app: &mut App, ctx: &egui::Context, track: &crate::model::Track, p
     out
 }
 
-/// Play videos at most `height` tall, the one on show too: it carries on from where the
-/// song is, at the new quality, once that has loaded.
+/// Play videos at most `height` tall, the one on show too: it goes on as it is until the new
+/// quality has a picture (`Player::go_on_as`).
 pub(super) fn set_video_quality(app: &mut App, height: u32) {
     if app.video_quality == height {
         return;
     }
     app.video_quality = height;
-    if let Some((id, player, wanted)) = &mut app.video {
-        *player = None;
+    if let Some((id, _, wanted)) = &mut app.video {
         *wanted = Default::default();
         app.backend.request(crate::backend::Req::VideoStream { video_id: id.clone(), max_height: height, wanted: std::sync::Arc::downgrade(wanted) });
     }
@@ -2145,8 +2171,8 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
         app.backend.request(crate::backend::Req::VideoStream { video_id: track.id.clone(), max_height: app.video_quality, wanted: std::sync::Arc::downgrade(&wanted) });
         app.video = Some((track.id.clone(), None, wanted));
     }
-    // On its way at another quality: the last picture stays up meanwhile.
-    let Some(player) = app.video.as_ref()?.1.as_ref() else { return app.video_frame.clone() };
+    // On its way.
+    let Some(player) = app.video.as_mut()?.1.as_mut() else { return app.video_frame.clone() };
     if player.failed() {
         return None;
     }
@@ -2199,7 +2225,7 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
             Some(due) => ctx.request_repaint_after(due),
             None => super::pace::repaint_after(ctx, std::time::Duration::from_millis(16)),
         }
-    } else if app.video_frame.is_none() {
+    } else if app.video_frame.is_none() || app.video.as_ref().is_some_and(|(_, p, _)| p.as_ref().is_some_and(crate::video::Player::changes)) {
         // Paused or still loading: the first frame shows when it's here, or after a seek.
         ctx.request_repaint_after(std::time::Duration::from_millis(100));
     }

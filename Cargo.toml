@@ -81,11 +81,11 @@ openh264 = "0.8"
 [target.'cfg(target_os = "macos")'.dependencies]
 # Videos: YouTube's H.264, decoded by the Mac's media engine (video/hard.rs) into memory the
 # GPU reads as it is (video/screen.rs).
-objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFDictionary", "CFNumber", "CFString"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFData", "CFDictionary", "CFNumber", "CFString"] }
 objc2-core-media = { version = "0.3", default-features = false, features = ["std", "bitflags", "CMBase", "CMBlockBuffer", "CMFormatDescription", "CMSampleBuffer", "CMTime", "objc2-core-video"] }
 objc2-core-video = { version = "0.3", default-features = false, features = ["std", "bitflags", "CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVPixelBufferIOSurface", "CVReturn", "objc2-io-surface"] }
 objc2-io-surface = { version = "0.3", default-features = false, features = ["std", "IOSurfaceRef", "objc2-core-foundation"] }
-objc2-video-toolbox = { version = "0.3", default-features = false, features = ["std", "bitflags", "VTBase", "VTDecompressionProperties", "VTDecompressionSession", "VTErrors", "VTSession", "objc2-core-media", "objc2-core-video"] }
+objc2-video-toolbox = { version = "0.3", default-features = false, features = ["std", "bitflags", "VTBase", "VTDecompressionProperties", "VTDecompressionSession", "VTErrors", "VTSession", "VTUtilities", "objc2-core-media", "objc2-core-video"] }
 # The login Keychain for the sign-ins.
 keyring = { version = "3.6.3", features = ["apple-native"] }
 # The traffic lights on the app's own top row (ui/titlebar.rs), the Dock icon (dock_icon.rs),

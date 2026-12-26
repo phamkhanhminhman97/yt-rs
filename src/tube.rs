@@ -825,12 +825,9 @@ pub struct Choices {
 }
 
 /// A video's subtitles, audio tracks and heights. They're the player's to say (the watch
-/// page doesn't), so this asks the player the stream comes from, signed out as it is.
-/// `hl`: the language their names come in.
-pub async fn choices(api: &Api, video_id: &str, hl: &str) -> anyhow::Result<Choices> {
-    let visitor = api.visitor_data(false).await?;
-    let resp = crate::innertube::player_response(&crate::proxy::http(), video_id, &visitor, hl).await?;
-    Ok(Choices { captions: tracks_in(&resp), audio: audio_in(&resp), qualities: qualities_in(&resp) })
+/// page doesn't): this reads the answer the stream comes from (`innertube::player_response`).
+pub fn choices(resp: &Value) -> Choices {
+    Choices { captions: tracks_in(resp), audio: audio_in(resp), qualities: qualities_in(resp, crate::innertube::plays_vp9) }
 }
 
 fn formats(resp: &Value) -> &[Value] {
@@ -855,16 +852,17 @@ fn audio_in(resp: &Value) -> Vec<AudioTrack> {
     out
 }
 
-fn qualities_in(resp: &Value) -> Vec<Quality> {
+/// `taller`: whether a format over 1080p, where there's no H.264, plays too.
+fn qualities_in(resp: &Value, taller: impl Fn(&Value) -> bool) -> Vec<Quality> {
     let formats = formats(resp);
     let mut out: Vec<Quality> = formats
         .iter()
-        .filter(|f| crate::innertube::plays_h264(f))
+        .filter(|f| crate::innertube::plays_h264(f) || taller(f))
         .filter_map(|f| {
             let p = f["qualityLabel"].as_str()?.split('p').next()?.parse().ok()?;
             Some(Quality { p, fps: f["fps"].as_u64().unwrap_or(30) as u32, height: f["height"].as_u64()? as u32 })
         })
-        .filter(|q| q.p <= 1080)
+        .filter(|q| q.p <= 2160)
         .collect();
     // Of two as tall, the one that plays (`innertube::pick_video`).
     out.sort_by_key(|q| (std::cmp::Reverse(q.p), q.fps));
@@ -1283,16 +1281,19 @@ mod tests {
             sound(251, "en.4", "English original", true),
             sound(140, "ar.3", "Arabic", false),
             picture("2160p60", 60, 2160, "av01.0.13M.08"),
+            picture("1440p60", 60, 1440, "vp9"),
             picture("720p60", 60, 720, "avc1.4d4020"),
             picture("1080p60", 60, 1080, "avc1.64002a"),
             picture("1080p60", 60, 1080, "av01.0.09M.08"),
             picture("480p", 30, 480, "avc1.4d401f")
         ]}});
         assert_eq!(audio_in(&resp).iter().map(|a| (a.id.as_str(), a.own)).collect::<Vec<_>>(), [("en.4", true), ("ar.3", false), ("vi.3", false)]);
-        assert_eq!(qualities_in(&resp).iter().map(|q| (q.p, q.fps, q.height)).collect::<Vec<_>>(), [(1080, 60, 1080), (720, 60, 720), (480, 30, 480)]);
+        let heights = |taller: fn(&Value) -> bool| qualities_in(&resp, taller).iter().map(|q| (q.p, q.fps, q.height)).collect::<Vec<_>>();
+        assert_eq!(heights(|_| false), [(1080, 60, 1080), (720, 60, 720), (480, 30, 480)]);
+        assert_eq!(heights(|f| f["height"] == 1440)[..2], [(1440, 60, 1440), (1080, 60, 1080)]);
         // With one track there's nothing to pick.
         assert_eq!(audio_in(&json!({"streamingData": {"adaptiveFormats": [{"itag": 140}]}})), Vec::new());
-        assert_eq!(qualities_in(&json!({})), Vec::new());
+        assert_eq!(qualities_in(&json!({}), |_| true), Vec::new());
     }
 
     /// What youtube.com answers today, read as above: `cargo test -- --ignored tube::tests::live --nocapture`.
@@ -1348,12 +1349,14 @@ mod tests {
         let parts = watch(&api, "T_KrYLW4jw8", false).await.unwrap().chapters;
         println!("chapters: {parts:?}");
         assert!(parts.len() > 2);
-        let has = choices(&api, "0e3GPea1Tyg", "vi").await.unwrap();
-        println!("dubbed: {:?} | {:?} | {} subtitles", has.audio.iter().take(5).collect::<Vec<_>>(), has.qualities, has.captions.len());
-        assert!(has.audio.len() > 2 && has.audio[0].own && !has.captions.is_empty());
-        let has = choices(&api, "aqz-KE-bpKQ", "vi").await.unwrap();
-        println!("one track: {:?} | {:?}", has.audio, has.qualities);
-        assert!(has.audio.is_empty() && has.qualities.first().is_some_and(|q| (q.p, q.fps) == (1080, 60)));
+        let visitor = api.visitor_data(false).await.unwrap();
+        let has = async |id: &str| choices(&crate::innertube::player_response(&crate::proxy::http(), id, &visitor, "vi").await.unwrap());
+        let dubbed = has("0e3GPea1Tyg").await;
+        println!("dubbed: {:?} | {:?} | {} subtitles", dubbed.audio.iter().take(5).collect::<Vec<_>>(), dubbed.qualities, dubbed.captions.len());
+        assert!(dubbed.audio.len() > 2 && dubbed.audio[0].own && !dubbed.captions.is_empty());
+        let one = has("aqz-KE-bpKQ").await;
+        println!("one track: {:?} | {:?}", one.audio, one.qualities);
+        assert!(one.audio.is_empty() && one.qualities.first().is_some_and(|q| (q.p, q.fps) == (if crate::video::plays_vp9() { 2160 } else { 1080 }, 60)));
         for tab in Tab::ALL {
             let c = channel(&api, "UCsBjURrPoezykLs9EqgamOA", tab, false).await.unwrap();
             show(&format!("channel, {tab:?} of {:?}", c.tabs), &c.videos);

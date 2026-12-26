@@ -3245,7 +3245,7 @@ fn settings_videos(app: &mut App, ui: &mut Ui) {
             let btn = dropdown_button(ui, &label(app.video_quality), 120.0, tr!("settings-video-quality"));
             widgets::menu_popup(&btn).show(|ui| {
                 widgets::menu_body(ui, 120.0);
-                for h in super::VIDEO_QUALITIES {
+                for h in super::video_qualities() {
                     if option_row(ui, &label(h), h == app.video_quality).clicked() {
                         super::nowplaying::set_video_quality(app, h);
                         ui.close();

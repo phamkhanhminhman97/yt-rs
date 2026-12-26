@@ -2723,7 +2723,10 @@ impl eframe::App for App {
             // The logo's row is 32 points tall.
             // On macOS the window controls and sidebar toggle occupy the row above it.
             let below = if cfg!(target_os = "macos") { titlebar::HEIGHT as i8 } else { 0 };
-            let side_margin = egui::Margin { left: 14, right: 14, top: titlebar::top_margin(16, 32.0) + below, bottom: 16 };
+            // yt-rs: less at the rail's sides, whose labels need the room.
+            let collapse = shell::sidebar_collapse(self, &ctx);
+            let side_pad = egui::lerp(14.0..=shell::RAIL_PAD, collapse).round() as i8;
+            let side_margin = egui::Margin { left: side_pad, right: side_pad, top: titlebar::top_margin(16, 32.0) + below, bottom: 16 };
             let border = egui::Stroke::new(if app_style.sidebar_border > 0.0 { 1.0 } else { 0.0 }, theme::glass(app_style.sidebar_border));
             let side_frame = match app_style.sidebar {
                 SidebarStyle::Glass => egui::Frame::new().fill(theme::panel(side_alpha)).inner_margin(side_margin),
@@ -2738,7 +2741,6 @@ impl eframe::App for App {
             };
             // As wide as it's drawn: the rail's width once collapsed.
             let full_side = shell::sidebar_w(self, &ctx);
-            let collapse = shell::sidebar_collapse(self, &ctx);
             let side_w = full_side - (full_side - shell::rail_w(self)) * collapse;
             let side = egui::Panel::left("nav").resizable(false)
                 .exact_size(side_w)
@@ -3214,7 +3216,12 @@ impl App {
 const SESSION_KEY: &str = "session";
 
 /// The heights offered for music videos.
-const VIDEO_QUALITIES: [u32; 6] = [1080, 720, 480, 360, 240, 144];
+const VIDEO_QUALITIES: [u32; 8] = [2160, 1440, 1080, 720, 480, 360, 240, 144];
+
+/// Those of them this computer plays (yt-rs): YouTube has the ones over 1080p in VP9.
+fn video_qualities() -> impl Iterator<Item = u32> {
+    VIDEO_QUALITIES.into_iter().filter(|&h| h <= 1080 || crate::video::plays_vp9())
+}
 
 /// The pointer moving wakes a frame per event, up to the monitor's rate, and each of those
 /// asks for more: frames wait for 60 fps unless the listener is doing something that wants

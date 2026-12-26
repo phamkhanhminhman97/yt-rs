@@ -8,7 +8,7 @@
 
 App mở ra ở trang YouTube. Gõ vào ô tìm kiếm để tìm video, hoặc dán luôn link video, kênh hay playlist vào đó.
 
-Đưa chuột vào video sẽ hiện thanh điều khiển xếp giống trên youtube.com. Bên trái là phát, âm lượng và thời gian. Bên phải là công tắc tự động phát, phụ đề, bánh răng, cửa sổ nổi, chế độ rạp và toàn màn hình (nhấn F hay bấm đúp cũng được, Esc để thoát). Bấm bánh răng thì chỉnh được bản âm thanh nếu video có lồng tiếng, phụ đề, hẹn giờ ngủ, tốc độ từ 0,5 tới 2 lần và chất lượng, cao nhất 1080p.
+Đưa chuột vào video sẽ hiện thanh điều khiển xếp giống trên youtube.com. Bên trái là phát, âm lượng và thời gian. Bên phải là công tắc tự động phát, phụ đề, bánh răng, cửa sổ nổi, chế độ rạp và toàn màn hình (nhấn F hay bấm đúp cũng được, Esc để thoát). Bấm bánh răng thì chỉnh được bản âm thanh nếu video có lồng tiếng, phụ đề, hẹn giờ ngủ, tốc độ từ 0,5 tới 2 lần và chất lượng. Trên Mac có phần cứng giải mã VP9 (mình thử trên M1 Pro) thì chọn được tới 4K, máy khác cao nhất 1080p. Rê chuột trên thanh tua sẽ thấy ảnh nhỏ của đoạn đó.
 
 Nếu video có sẵn phụ đề nhiều thứ tiếng thì bật được hai thứ tiếng một lúc, dòng nọ dưới dòng kia. Link và mốc thời gian trong phần mô tả đều bấm được, video liên quan với bình luận nằm ngay trên trang xem, và khi hết video app tự phát cái tiếp theo.
 

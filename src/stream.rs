@@ -50,6 +50,11 @@ const PEEK_BLOCKS: usize = 3;
 pub const WINDOWED_FROM: u64 = 40 * 1024 * 1024;
 const AHEAD: usize = 40;
 const BEHIND: usize = 8;
+/// An HLS stream of more segments than this (some 5 minutes) has a window too, and one that
+/// goes this far forward, about a minute (yt-rs): googlevideo turns away who asks for a
+/// hundred of a video's segments within a second (`hurried`), its picture's counted.
+const SEGMENTS_WHOLE: usize = 60;
+const SEGMENTS_AHEAD: usize = 12;
 
 /// Block `idx`'s first byte in a file.
 fn block_start(idx: usize) -> u64 {
@@ -101,6 +106,8 @@ struct Inner {
     /// what's near these).
     wants: Vec<(u64, usize)>,
     windowed: bool,
+    /// How many blocks forward that window goes.
+    ahead: usize,
     /// Blocks fetched at least once, and how many: the download counts as finished
     /// once each was, even if a windowed file has dropped some since.
     ever: Vec<bool>,
@@ -117,7 +124,7 @@ struct Inner {
 impl Inner {
     /// Whether block `i` belongs in memory now.
     fn in_window(&self, i: usize) -> bool {
-        !self.windowed || self.wants.is_empty() || self.wants.iter().any(|&(_, w)| i + BEHIND >= w && i < w + AHEAD)
+        !self.windowed || self.wants.is_empty() || self.wants.iter().any(|&(_, w)| i + BEHIND >= w && i < w + self.ahead)
     }
 }
 
@@ -193,8 +200,7 @@ impl Shared {
 
     /// A buffer for an HLS stream's segments, starting at `starts` (s).
     pub fn segmented(starts: Vec<f64>, duration_ms: u64, loudness_db: Option<f32>, head_only: bool) -> Arc<Self> {
-        // About as many segments (~7 s) as a windowed file has blocks (~8 s at 256 kbps).
-        let windowed = starts.len() as u64 > WINDOWED_FROM / BLOCK;
+        let windowed = starts.len() > SEGMENTS_WHOLE;
         Self::build(starts.len(), 0, windowed, duration_ms, loudness_db, false, false, Some(starts.into()), head_only)
     }
 
@@ -214,6 +220,7 @@ impl Shared {
                 limit,
                 wants: Vec::new(),
                 windowed,
+                ahead: if segments.is_some() { SEGMENTS_AHEAD } else { AHEAD },
                 ever: vec![false; n],
                 fetched: 0,
                 head: limit,
@@ -750,7 +757,8 @@ async fn run(http: reqwest::Client, media: Media, ua: String, shared: Arc<Shared
                         Err(e) if attempt < if gives_way && answered(&e) { GIVES_WAY_RETRIES } else { RETRIES } && !is_forbidden(&e) => {
                             attempt += 1;
                             log::warn!("{what}: {e:#} (retry {attempt})");
-                            tokio::time::sleep(Duration::from_millis(400 * (attempt * attempt) as u64)).await;
+                            let wait = Duration::from_millis(400 * (attempt * attempt) as u64);
+                            tokio::time::sleep(if hurried(&e) { wait.max(HURRIED_WAIT) } else { wait }).await;
                         }
                         Err(e) => {
                             // How many fresh URLs were tried tells a URL that keeps being
@@ -793,6 +801,14 @@ async fn run(http: reqwest::Client, media: Media, ua: String, shared: Arc<Shared
 fn answered(e: &anyhow::Error) -> bool {
     e.downcast_ref::<reqwest::Error>().is_some_and(|e| e.status().is_some())
 }
+
+/// googlevideo's answer (a 401) to more than a hundred requests for a video within a second
+/// (yt-rs; measured Dec 2026). It lets up after a second without any, not while it's still asked.
+pub(crate) fn hurried(e: &anyhow::Error) -> bool {
+    e.downcast_ref::<reqwest::Error>().and_then(reqwest::Error::status) == Some(reqwest::StatusCode::UNAUTHORIZED)
+}
+
+pub(crate) const HURRIED_WAIT: Duration = Duration::from_millis(1500);
 
 pub(crate) fn is_forbidden(e: &anyhow::Error) -> bool {
     e.is::<SimulatedRefusal>()
@@ -1839,6 +1855,21 @@ mod tests {
         let held: Vec<usize> = shared.inner.lock().unwrap().blocks.iter().enumerate().filter(|(_, b)| b.is_some()).map(|(i, _)| i).collect();
         assert_eq!(held[0], 0);
         assert!(held[1] > 80, "only what's near the reader is kept besides: {held:?}");
+    }
+
+    #[test]
+    fn a_long_videos_segments_come_about_a_minute_ahead() {
+        let claims = |n: usize, at: usize| {
+            let shared = super::Shared::segmented((0..n).map(|i| i as f64 * 5.0).collect(), n as u64 * 5000, None, false);
+            shared.put(at, bytes::Bytes::from_static(b"x"));
+            let mut reader = super::StreamReader::new(shared.clone());
+            reader.block_at(at).unwrap();
+            std::iter::from_fn(|| if let super::Claim::Block(i) = shared.claim() { Some(i) } else { None }).collect::<Vec<_>>()
+        };
+        // Those it's due to play first, then the few before them.
+        assert_eq!(claims(123, 50), (51..62).chain(42..50).collect::<Vec<_>>());
+        // A song's come whole.
+        assert_eq!(claims(42, 0), (1..42).collect::<Vec<_>>());
     }
 
     #[tokio::test]

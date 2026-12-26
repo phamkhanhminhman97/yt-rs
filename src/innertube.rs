@@ -8,6 +8,10 @@
 //! 1 MiB too (Nov 2026); its HLS segments still play there (`hls_audio`, `hls.rs`).
 //! Mirrors yt-dlp's `visionos` client definition; update together if YouTube changes it.
 
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime};
+
 use serde_json::{Value, json};
 
 use crate::locale::ENGLISH;
@@ -119,7 +123,7 @@ pub async fn album_queue(http: &reqwest::Client, playlist_id: &str) -> anyhow::R
 /// Opus (itag 251, about 130-160 kbps) when the song has it and `want` takes it, else AAC.
 /// `track`: the audio track picked, where it isn't the video's own.
 pub async fn audio_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str, want: Want, track: Option<&str>) -> anyhow::Result<Stream> {
-    let resp = player(http, video_id, visitor_data).await?;
+    let resp = player_response(http, video_id, visitor_data, ENGLISH.hl).await?;
     pick_audio(&resp, video_id, want, track, "visionOS")
 }
 
@@ -163,11 +167,21 @@ pub struct HlsStream {
 /// HLS audio: itag 234, the AAC-LC of itag 140. (233, HE-AAC, needs SBR, which
 /// Symphonia's decoder doesn't do.)
 pub async fn hls_audio(http: &reqwest::Client, video_id: &str, visitor_data: &str, track: Option<&str>) -> anyhow::Result<HlsStream> {
-    let resp = player(http, video_id, visitor_data).await?;
+    let resp = player_response(http, video_id, visitor_data, ENGLISH.hl).await?;
+    let found = hls_audio_in(http, video_id, &resp, track).await;
+    // Its playlists refused (yt-rs): they may be for an address this computer has left.
+    if found.as_ref().is_err_and(|e| e.is::<reqwest::Error>()) {
+        forget(video_id);
+    }
+    found
+}
+
+async fn hls_audio_in(http: &reqwest::Client, video_id: &str, resp: &Value, track: Option<&str>) -> anyhow::Result<HlsStream> {
     let master_url = resp["streamingData"]["hlsManifestUrl"].as_str().ok_or_else(|| anyhow::anyhow!("no HLS manifest in visionOS player response"))?;
     let get = |url: String| async move {
-        let r = http.get(url).header("User-Agent", UA).timeout(std::time::Duration::from_secs(8)).send().await?.error_for_status()?;
-        anyhow::Ok(r.text().await?)
+        // Errors leave the URL out: it carries this computer's address (logs).
+        let r = http.get(url).header("User-Agent", UA).timeout(std::time::Duration::from_secs(8)).send().await.and_then(reqwest::Response::error_for_status).map_err(reqwest::Error::without_url)?;
+        anyhow::Ok(r.text().await.map_err(reqwest::Error::without_url)?)
     };
     let formats = resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default();
     let aac = audio_format_in(formats, 140, track);
@@ -178,7 +192,7 @@ pub async fn hls_audio(http: &reqwest::Client, video_id: &str, visitor_data: &st
     anyhow::ensure!(!segments.is_empty(), "empty HLS audio playlist");
     let duration_ms = aac.and_then(|f| f["approxDurationMs"].as_str()?.parse().ok()).unwrap_or((listed * 1000.0) as u64);
     log::info!("visionOS: {video_id} HLS itag 234 ({} segments)", segments.len());
-    Ok(HlsStream { segments, duration_ms, loudness_db: loudness(&resp, aac.unwrap_or(&Value::Null)) })
+    Ok(HlsStream { segments, duration_ms, loudness_db: loudness(resp, aac.unwrap_or(&Value::Null)) })
 }
 
 /// The URI of an HLS master playlist's audio rendition in `group`: the one of `track`
@@ -210,7 +224,7 @@ fn hls_segments(media: &str) -> (Vec<(f64, String)>, f64) {
     (out, at)
 }
 
-/// A video's H.264 in fragmented MP4, the only video this app decodes.
+/// A video's H.264 in fragmented MP4, and the VP9 there is over it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct VideoStream {
     pub url: String,
@@ -228,6 +242,60 @@ pub struct VideoStream {
     /// The player's HLS master playlist, where the file's URL is refused partway (see
     /// [`hls_video`]); `None` for a stream from elsewhere.
     pub hls: Option<String>,
+    /// How tall the VP9 to play instead is (yt-rs), where more than 1080p was asked for:
+    /// YouTube has no H.264 over that. It's in the HLS playlist only.
+    pub vp9: Option<u32>,
+    /// (yt-rs)
+    pub storyboard: Option<Storyboard>,
+}
+
+/// The little pictures over a video's seek bar (yt-rs): one every so often, laid out in
+/// sheets.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Storyboard {
+    /// A sheet's, with `$M` for its number.
+    url: String,
+    /// One picture, in pixels.
+    pub size: [u32; 2],
+    count: u32,
+    /// Columns and rows on a sheet.
+    grid: [u32; 2],
+    /// Seconds from one to the next.
+    every: f32,
+}
+
+impl Storyboard {
+    /// The largest pictures the player's answer lists. Its spec has the sheets' URL, then
+    /// each size of them: `width#height#count#columns#rows#ms#name#signature`.
+    fn of(resp: &Value) -> Option<Self> {
+        let spec = resp["storyboards"]["playerStoryboardSpecRenderer"]["spec"].as_str()?;
+        let mut parts = spec.split('|');
+        let url = parts.next()?;
+        parts.enumerate().filter_map(|(level, part)| {
+            let fields: Vec<&str> = part.split('#').collect();
+            let &[w, h, count, columns, rows, ms, name, sigh] = fields.as_slice() else { return None };
+            let n = |s: &str| s.parse::<u32>().ok().filter(|&n| n > 0);
+            // Without an interval, all of them spread over the video: the smallest, which has them so.
+            let every = n(ms)? as f32 / 1000.0;
+            let url = format!("{}&sigh={sigh}", url.replace("$L", &level.to_string()).replace("$N", name));
+            Some(Self { url, size: [n(w)?, n(h)?], count: n(count)?, grid: [n(columns)?, n(rows)?], every })
+        }).max_by_key(|s| s.size[0])
+    }
+
+    /// The picture at `secs`: its sheet's URL, and its column and row there.
+    pub fn at(&self, secs: f32) -> (String, [u32; 2]) {
+        let i = ((secs / self.every) as u32).min(self.count - 1);
+        let [columns, rows] = self.grid;
+        let on = i % (columns * rows);
+        (self.url.replace("$M", &(i / (columns * rows)).to_string()), [on % columns, on / columns])
+    }
+
+    /// Where column `x`, row `y` is on a sheet. The last sheet is cut off after its last row,
+    /// so it goes by the sheet's own size.
+    pub fn part(&self, [x, y]: [u32; 2], sheet: egui::Vec2) -> egui::Rect {
+        let one = egui::vec2(self.size[0] as f32, self.size[1] as f32) / sheet;
+        egui::Rect::from_min_size(egui::pos2(x as f32 * one.x, y as f32 * one.y), one)
+    }
 }
 
 /// The player plays the video, but has no H.264 of it.
@@ -263,6 +331,19 @@ fn short_side(format: &Value) -> Option<u64> {
     Some(format["width"].as_u64().map_or(h, |w| w.min(h)))
 }
 
+/// Whether `format` is VP9 in the usual range of colours, not HDR's (yt-rs).
+fn is_vp9(format: &Value) -> bool {
+    format["mimeType"].as_str().is_some_and(|m| m.starts_with("video/webm") && (m.contains("\"vp9\"") || m.contains("vp09.00")))
+}
+
+/// Whether `format` is VP9 over the tallest H.264 there is, and this computer plays it.
+pub(crate) fn plays_vp9(format: &Value) -> bool {
+    is_vp9(format) && short_side(format).is_some_and(|h| h > H264_MOST) && crate::video::plays_vp9()
+}
+
+/// The tallest YouTube has H.264 of.
+const H264_MOST: u64 = 1080;
+
 /// visionOS's file of it, at the URL it came with.
 fn picked(formats: &[Value], max_height: u64) -> Option<VideoStream> {
     pick_video(formats, max_height).and_then(|f| video_file(f, f["url"].as_str()?.to_owned(), UA))
@@ -273,66 +354,107 @@ pub(crate) fn video_file(format: &Value, url: String, user_agent: &str) -> Optio
     let f = format;
     let range = |v: &Value| Some((v["start"].as_str()?.parse().ok()?, v["end"].as_str()?.parse().ok()?));
     let (_, init_end) = range(&f["initRange"])?;
-    Some(VideoStream { url, itag: f["itag"].as_u64()? as u32, size: f["contentLength"].as_str().and_then(|n| n.parse().ok()), width: f["width"].as_u64()? as u32, height: f["height"].as_u64()? as u32, init_end, index: range(&f["indexRange"])?, user_agent: user_agent.to_owned(), hls: None })
+    Some(VideoStream { url, itag: f["itag"].as_u64()? as u32, size: f["contentLength"].as_str().and_then(|n| n.parse().ok()), width: f["width"].as_u64()? as u32, height: f["height"].as_u64()? as u32, init_end, index: range(&f["indexRange"])?, user_agent: user_agent.to_owned(), hls: None, vp9: None, storyboard: None })
 }
 
 pub async fn video_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str, max_height: u64) -> anyhow::Result<VideoStream> {
-    let resp = player(http, video_id, visitor_data).await?;
+    let resp = player_response(http, video_id, visitor_data, ENGLISH.hl).await?;
     let formats = resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default();
     let mut stream = picked(formats, max_height).ok_or(NoH264)?;
     stream.hls = resp["streamingData"]["hlsManifestUrl"].as_str().map(str::to_owned);
+    stream.vp9 = formats.iter().filter(|f| plays_vp9(f) && short_side(f) <= Some(max_height)).max_by_key(|f| short_side(f)).and_then(|f| f["height"].as_u64()).map(|h| h as u32);
+    stream.storyboard = Storyboard::of(&resp);
     Ok(stream)
 }
 
-/// The visionOS player's whole answer for `video_id`, for what else is read from it
-/// (yt-rs: a video's subtitles, audio tracks and heights, in `tube`), its names in `hl`.
-pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str, hl: &str) -> anyhow::Result<Value> {
-    player_with(http, video_id, visitor_data, &VISIONOS, hl).await
+/// The visionOS player's answers of late (yt-rs). A video's sound, its picture and what
+/// there is to pick from are all in the same one, and so it's asked once for them, and
+/// before a video is opened that the pointer rests on.
+static ANSWERS: Mutex<VecDeque<Answer>> = Mutex::new(VecDeque::new());
+/// How many are kept: each is about 90 KB.
+const ANSWERS_KEPT: usize = 8;
+/// How long: the URLs in them work for 6 hours.
+const ANSWER_LASTS: Duration = Duration::from_secs(4 * 3600);
+
+struct Answer {
+    /// The video, the visitor ID and language it was asked with, and the way out it went
+    /// (`proxy::exit`): its URLs only work from the same address.
+    of: (String, String, String, u32),
+    at: SystemTime,
+    /// Empty until it's in: who asks meanwhile waits for it.
+    json: Arc<tokio::sync::OnceCell<String>>,
 }
 
-/// The video's H.264 as HLS segments, each one's start (s) and URL: what plays where
-/// YouTube refuses the file's URL past its first minute or so. The variant as tall as the
+/// `video_id`'s answers are asked for again: the URLs in them don't work.
+pub fn forget(video_id: &str) {
+    ANSWERS.lock().unwrap().retain(|a| a.of.0 != video_id);
+}
+
+/// The visionOS player's whole answer for `video_id`, its names in `hl`, kept from before
+/// or asked for.
+pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str, hl: &str) -> anyhow::Result<Value> {
+    let of = (video_id.to_owned(), visitor_data.to_owned(), hl.to_owned(), crate::proxy::exit());
+    let json = {
+        let mut answers = ANSWERS.lock().unwrap();
+        answers.retain(|a| a.at.elapsed().is_ok_and(|t| t < ANSWER_LASTS));
+        let kept = answers.iter().position(|a| a.of == of).and_then(|i| answers.remove(i));
+        let answer = kept.unwrap_or_else(|| Answer { of, at: SystemTime::now(), json: Arc::default() });
+        let json = answer.json.clone();
+        answers.push_front(answer);
+        answers.truncate(ANSWERS_KEPT);
+        json
+    };
+    // One that fails isn't kept: the next to ask asks again.
+    let json = json.get_or_try_init(|| async { anyhow::Ok(player_with(http, video_id, visitor_data, &VISIONOS, hl).await?.to_string()) }).await?;
+    Ok(serde_json::from_str(json)?)
+}
+
+/// The video as HLS segments, each one's start (s) and URL: what plays where
+/// YouTube refuses the file's URL past its first minute or so. Its H.264 in the variant as tall as the
 /// file (`height`), whose segments are the file's fragments, or else the tallest under it.
-pub async fn hls_video(http: &reqwest::Client, master_url: &str, user_agent: &str, height: u32) -> anyhow::Result<Vec<(f64, String)>> {
+/// Or with `vp9` its VP9, `height` tall (yt-rs).
+pub async fn hls_video(http: &reqwest::Client, master_url: &str, user_agent: &str, height: u32, vp9: bool) -> anyhow::Result<crate::hls::MediaPlaylist> {
     let get = |url: String| async move {
         let r = http.get(url).header("User-Agent", user_agent).timeout(std::time::Duration::from_secs(8)).send().await.and_then(reqwest::Response::error_for_status).map_err(reqwest::Error::without_url)?;
         let base = r.url().clone();
         anyhow::Ok((base, r.text().await.map_err(reqwest::Error::without_url)?))
     };
     let (base, master) = get(master_url.to_owned()).await?;
-    let (uri, tall) = hls_video_variant(&master, height).ok_or_else(|| anyhow::anyhow!("no H.264 video in the HLS manifest"))?;
+    let codec = if vp9 { "vp09.00" } else { "avc1" };
+    let (uri, tall, bandwidth) = hls_video_variant(&master, codec, height).filter(|(_, tall, _)| !vp9 || *tall == height).ok_or_else(|| anyhow::anyhow!("no {codec} video in the HLS manifest"))?;
     let (base, media) = get(base.join(&uri)?.into()).await?;
     let playlist = crate::hls::media_playlist(&base, &media)?;
-    log::info!("video: HLS {tall}p, {} segments", playlist.segments.len());
-    Ok(playlist.segments)
+    log::info!("video: HLS {tall}p in {codec}, {} segments", playlist.segments.len());
+    Ok(crate::hls::MediaPlaylist { bandwidth, ..playlist })
 }
 
-/// The URI of the H.264 variant in an HLS master playlist that's `height` tall, or else the
-/// tallest under it; of two as tall, the lower frame rate (as [`pick_video`]). With its height.
-fn hls_video_variant(master: &str, height: u32) -> Option<(String, u32)> {
+/// The URI of the variant in `codec` in an HLS master playlist that's `height` tall, or else the
+/// tallest under it; of two as tall, the lower frame rate (as [`pick_video`]). With its height, and
+/// the most bits a second it takes.
+fn hls_video_variant(master: &str, codec: &str, height: u32) -> Option<(String, u32, u32)> {
     let attr = |l: &str, name: &str| {
         let v = &l[l.find(&format!("{name}="))? + name.len() + 1..];
         Some(v.split(',').next()?.trim_matches('"').to_owned())
     };
     let mut lines = master.lines().map(str::trim);
-    let mut best: Option<(u32, std::cmp::Reverse<u32>, String)> = None;
+    let mut best: Option<(u32, std::cmp::Reverse<u32>, String, u32)> = None;
     while let Some(l) = lines.next() {
         let Some(inf) = l.strip_prefix("#EXT-X-STREAM-INF:") else { continue };
         let Some(uri) = lines.next().filter(|u| !u.is_empty() && !u.starts_with('#')) else { continue };
         // CODECS lists the audio after a comma inside its quotes.
         let codecs = inf.find("CODECS=\"").map(|at| &inf[at + 8..]).and_then(|c| c.split('"').next()).unwrap_or_default();
-        if !codecs.split(',').any(|c| c.starts_with("avc1")) {
+        if !codecs.split(',').any(|c| c.starts_with(codec)) {
             continue;
         }
         let Some(h) = attr(inf, "RESOLUTION").and_then(|r| r.split_once('x')?.1.parse::<u32>().ok()).filter(|&h| h <= height) else { continue };
         let fps = attr(inf, "FRAME-RATE").and_then(|f| f.parse::<f64>().ok()).map_or(0, |f| f.round() as u32);
         // The file's own height first, then the tallest; of the same, the lower frame rate.
         let key = (if h == height { u32::MAX } else { h }, std::cmp::Reverse(fps));
-        if best.as_ref().is_none_or(|(bh, bf, _)| key > (*bh, *bf)) {
-            best = Some((key.0, key.1, uri.to_owned()));
+        if best.as_ref().is_none_or(|(bh, bf, ..)| key > (*bh, *bf)) {
+            best = Some((key.0, key.1, uri.to_owned(), attr(inf, "BANDWIDTH").and_then(|b| b.parse().ok()).unwrap_or(0)));
         }
     }
-    best.map(|(h, _, uri)| (uri, if h == u32::MAX { height } else { h }))
+    best.map(|(h, _, uri, bandwidth)| (uri, if h == u32::MAX { height } else { h }, bandwidth))
 }
 
 /// A client the player is asked as, with the profile yt-dlp uses for it
@@ -353,10 +475,6 @@ const VISIONOS: Client = Client { name: "VISIONOS", id: "101", version: "1.02", 
 /// What plays Made for Kids songs, which visionOS says aren't available (#497): direct
 /// AAC files, with no PO token or cipher.
 const IOS_PRODUCER: Client = Client { name: "IOS_PRODUCER", id: "92", version: "0.147.945", ua: IOS_PRODUCER_UA, model: "iPhone16,2", os: "iPhone", os_version: "18.3.2.22D82" };
-
-async fn player(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Value> {
-    player_with(http, video_id, visitor_data, &VISIONOS, ENGLISH.hl).await
-}
 
 async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str, client: &Client, hl: &str) -> anyhow::Result<Value> {
     let body = json!({
@@ -535,6 +653,24 @@ mod tests {
     }
 
     #[test]
+    fn the_seek_bars_pictures_are_found_on_their_sheets() {
+        // As aqz-KE-bpKQ's spec has it, its signatures cut short.
+        let of = |spec: &str| Storyboard::of(&json!({"storyboards": {"playerStoryboardSpecRenderer": {"spec": spec}}}));
+        let board = of("https://i.ytimg.com/sb/x/storyboard3_L$L/$N.jpg?sqp=a|48#27#100#10#10#0#default#rs$A|80#45#128#10#10#5000#M$M#rs$B|160#90#128#5#5#5000#M$M#rs$C").unwrap();
+        assert_eq!(board.size, [160, 90]);
+        let sheet = |n: u32| format!("https://i.ytimg.com/sb/x/storyboard3_L2/M{n}.jpg?sqp=a&sigh=rs$C");
+        assert_eq!(board.at(0.0), (sheet(0), [0, 0]));
+        assert_eq!(board.at(34.0), (sheet(0), [1, 1]));
+        assert_eq!(board.at(125.0), (sheet(1), [0, 0]));
+        // Past the last: the last.
+        assert_eq!(board.at(9000.0), (sheet(5), [2, 0]));
+        // The last sheet has one row.
+        assert_eq!(board.part([2, 0], egui::vec2(800.0, 90.0)), egui::Rect::from_min_max(egui::pos2(0.4, 0.0), egui::pos2(0.6, 1.0)));
+        assert_eq!(of("https://x/$L/$N|48#27#100#10#10#0#default#rs$A"), None);
+        assert_eq!(Storyboard::of(&json!({})), None);
+    }
+
+    #[test]
     fn hls_video_is_the_files_height_in_h264() {
         // Shaped as D8VEhcPeSlc's manifest has it: H.264 then VP9, one height twice.
         let master = "#EXTM3U\n\
@@ -550,12 +686,13 @@ mod tests {
             https://m/544\n\
             #EXT-X-STREAM-INF:BANDWIDTH=1304800,CODECS=\"vp09.00.31.08,mp4a.40.2\",RESOLUTION=1280x720,FRAME-RATE=24,AUDIO=\"234\"\n\
             https://m/vp9\n";
-        assert_eq!(hls_video_variant(master, 544), Some(("https://m/544".to_owned(), 544)));
-        assert_eq!(hls_video_variant(master, 364), Some(("https://m/364".to_owned(), 364)));
+        assert_eq!(hls_video_variant(master, "avc1", 544), Some(("https://m/544".to_owned(), 544, 1506662)));
+        assert_eq!(hls_video_variant(master, "avc1", 364), Some(("https://m/364".to_owned(), 364, 1058465)));
         // No variant that tall: the tallest under it, never VP9's.
-        assert_eq!(hls_video_variant(master, 720), Some(("https://m/544".to_owned(), 544)));
-        assert_eq!(hls_video_variant(master, 200), Some(("https://m/182a".to_owned(), 182)));
-        assert_eq!(hls_video_variant(master, 100), None);
+        assert_eq!(hls_video_variant(master, "avc1", 720), Some(("https://m/544".to_owned(), 544, 1506662)));
+        assert_eq!(hls_video_variant(master, "avc1", 200), Some(("https://m/182a".to_owned(), 182, 248387)));
+        assert_eq!(hls_video_variant(master, "avc1", 100), None);
+        assert_eq!(hls_video_variant(master, "vp09.00", 720), Some(("https://m/vp9".to_owned(), 720, 1304800)));
     }
 
     #[test]

@@ -183,7 +183,12 @@ impl Shared {
 
     /// The switch to IPv6 it was built for, while that holds.
     fn ipv6(&self) -> Option<&Arc<OneFamily>> {
-        self.family.as_ref().filter(|f| f.v6 && f.on.load(Ordering::Acquire))
+        self.only().filter(|f| f.v6)
+    }
+
+    /// The one address family it goes out over, while that holds.
+    fn only(&self) -> Option<&Arc<OneFamily>> {
+        self.family.as_ref().filter(|f| f.on.load(Ordering::Acquire))
     }
 }
 
@@ -277,14 +282,21 @@ const NO_IPV6_KEPT: Duration = Duration::from_secs(120);
 struct OneFamily {
     ways: &'static Ways,
     v6: bool,
-    /// Off once IPv6 stopped working: every client built for it goes out as usual then,
+    /// Off once it stopped working: every client built for it goes out as usual then,
     /// rather than leave a song or the app without a way out.
     on: AtomicBool,
+    /// Whether that's looked for: not where a test or a dev hook set it.
+    leaves: bool,
 }
 
 impl OneFamily {
     fn new(ways: &'static Ways, v6: bool, on: bool) -> Arc<Self> {
-        Arc::new(Self { ways, v6, on: AtomicBool::new(on) })
+        Arc::new(Self { ways, v6, on: AtomicBool::new(on), leaves: v6 })
+    }
+
+    /// IPv4 alone, for as long as it works (yt-rs: `Ways::try_ipv4`).
+    fn ipv4(ways: &'static Ways) -> Arc<Self> {
+        Arc::new(Self { ways, v6: false, on: AtomicBool::new(true), leaves: true })
     }
 
     /// The addresses of `found` that `host` is reached at.
@@ -293,9 +305,9 @@ impl OneFamily {
             return found;
         }
         // Tried here first: this is the one place every new connection passes, whoever it's
-        // for, and one that IPv6 doesn't take any more still goes out by the rest.
-        if self.v6 && !connects(&found).await && !self.ways.ipv6_works().await {
-            self.ways.ipv6_stopped(self);
+        // for, and one that it doesn't take any more still goes out by the rest.
+        if self.leaves && !connects(&found, self.v6).await && !self.ways.works(self.v6).await {
+            self.ways.stopped(self);
             return found;
         }
         one_family(found, self.v6)
@@ -332,9 +344,10 @@ fn https(a: &SocketAddr) -> SocketAddr {
     SocketAddr::new(a.ip(), if a.port() == 0 { 443 } else { a.port() })
 }
 
-/// Whether one of the IPv6 addresses in `found` takes a connection, in `REACH_WAIT` at most.
-async fn connects(found: &[SocketAddr]) -> bool {
-    let addrs: Vec<SocketAddr> = found.iter().filter(|a| is_v6(a)).map(https).collect();
+/// Whether one of the IPv6 (`v6`) or IPv4 addresses in `found` takes a connection, in
+/// `REACH_WAIT` at most.
+async fn connects(found: &[SocketAddr], v6: bool) -> bool {
+    let addrs: Vec<SocketAddr> = found.iter().filter(|a| is_v6(a) == v6).map(https).collect();
     matches!(tokio::time::timeout(REACH_WAIT, TcpStream::connect(&addrs[..])).await, Ok(Ok(_)))
 }
 
@@ -352,17 +365,19 @@ pub struct Ways {
     moves: AtomicU32,
     /// When IPv6 last turned out no use: it didn't reach YouTube, or was refused there.
     no_ipv6: Mutex<Option<Instant>>,
+    /// The same of IPv4 (yt-rs).
+    no_ipv4: Mutex<Option<Instant>>,
     /// A test's servers, for Google's; none in the app, which looks those up.
     servers: Vec<SocketAddr>,
 }
 
 impl Ways {
     const fn new(servers: Vec<SocketAddr>) -> Self {
-        Self { http: std::sync::RwLock::new(None), moves: AtomicU32::new(0), no_ipv6: Mutex::new(None), servers }
+        Self { http: std::sync::RwLock::new(None), moves: AtomicU32::new(0), no_ipv6: Mutex::new(None), no_ipv4: Mutex::new(None), servers }
     }
 
     /// Ways to servers on this machine, tried in the order given; over IPv4 alone until the
-    /// first switch, as with YTM_START_IPV4.
+    /// first switch, as with YTM_START_IPV4, unless an IPv6 one is first.
     #[cfg(test)]
     pub fn to(servers: Vec<SocketAddr>) -> &'static Self {
         Box::leak(Box::new(Self::new(servers)))
@@ -382,7 +397,7 @@ impl Ways {
     /// Out however the system connects, through `circuit` of a proxy that has them.
     fn usual(&'static self, circuit: u32) -> Shared {
         let (test, first) = (!self.servers.is_empty(), self.moves.load(Ordering::Relaxed) == 0);
-        let ipv4 = first && !proxied() && (test || start_ipv4_hook().is_some());
+        let ipv4 = first && !proxied() && (test && !is_v6(&self.servers[0]) || start_ipv4_hook().is_some());
         Shared::reaching(circuit, (ipv4 || test).then(|| OneFamily::new(self, false, ipv4)))
     }
 
@@ -397,12 +412,12 @@ impl Ways {
         Ok(tokio::net::lookup_host((host, 0)).await?.collect())
     }
 
-    /// Whether YouTube is reached over IPv6 now, in `REACH_WAIT` at most.
-    async fn ipv6_works(&self) -> bool {
-        if start_ipv4_hook().is_some_and(|v| v == "only") {
+    /// Whether YouTube is reached over IPv6 (`v6`) or IPv4 now, in `REACH_WAIT` at most.
+    async fn works(&self, v6: bool) -> bool {
+        if v6 && start_ipv4_hook().is_some_and(|v| v == "only") {
             return false;
         }
-        let check = async { connects(&self.find("www.youtube.com").await.unwrap_or_default()).await };
+        let check = async { connects(&self.find("www.youtube.com").await.unwrap_or_default(), v6).await };
         tokio::time::timeout(REACH_WAIT, check).await.unwrap_or(false)
     }
 
@@ -420,12 +435,28 @@ impl Ways {
         if self.no_ipv6.lock().unwrap().is_some_and(|at| at.elapsed() < NO_IPV6_KEPT) {
             return None;
         }
-        if !self.ipv6_works().await {
+        if !self.works(true).await {
             log::info!("YouTube can't be reached over IPv6 here, so IPv4 it is");
             self.no_ipv6();
             return None;
         }
         Some(Way { ways: self, shared: Shared::reaching(circuit(), Some(OneFamily::new(self, true, true))), moves })
+    }
+
+    /// yt-rs: where YouTube refuses this connection over IPv6, a way to ask it over IPv4,
+    /// whose address is another. `None` through a proxy, where that's how it's asked already,
+    /// and where IPv4 doesn't reach YouTube or was no use lately.
+    pub async fn try_ipv4(&'static self) -> Option<Way> {
+        let lately = self.no_ipv4.lock().unwrap().is_some_and(|at| at.elapsed() < NO_IPV6_KEPT);
+        if proxied() || lately || self.shared(|s| s.only().is_some_and(|f| !f.v6)) {
+            return None;
+        }
+        let moves = self.moves.load(Ordering::Relaxed);
+        if !self.works(false).await {
+            *self.no_ipv4.lock().unwrap() = Some(Instant::now());
+            return None;
+        }
+        Some(Way { ways: self, shared: Shared::reaching(circuit(), Some(OneFamily::ipv4(self))), moves })
     }
 
     /// Where YouTube refuses it over IPv6 since the switch, a way to ask as the system
@@ -445,15 +476,15 @@ impl Ways {
         self.shared(|s| s.ipv6().is_some())
     }
 
-    /// IPv6 doesn't reach YouTube any more: every client of the switch `family` is goes out
+    /// `family` doesn't reach YouTube any more: every client of the switch to it goes out
     /// as usual from now on, those of the streams playing too.
-    fn ipv6_stopped(&'static self, family: &Arc<OneFamily>) {
+    fn stopped(&'static self, family: &Arc<OneFamily>) {
         family.on.store(false, Ordering::Release);
         let mut http = self.http.write().unwrap();
         if http.as_ref().is_some_and(|s| s.family.as_ref().is_some_and(|f| Arc::ptr_eq(f, family))) {
             self.moves.fetch_add(1, Ordering::Relaxed);
             *http = Some(self.usual(circuit()));
-            log::info!("IPv6 doesn't reach YouTube any more: left it for the usual connection");
+            log::info!("{} doesn't reach YouTube any more: left it for the usual connection", if family.v6 { "IPv6" } else { "IPv4" });
         }
     }
 
@@ -461,10 +492,10 @@ impl Ways {
     /// the switch to it, which is left then. A pooled connection doesn't notice by itself.
     pub async fn left_ipv6(&'static self) -> bool {
         let Some(family) = self.shared(|s| s.ipv6().cloned()) else { return false };
-        if self.ipv6_works().await {
+        if self.works(true).await {
             return false;
         }
-        self.ipv6_stopped(&family);
+        self.stopped(&family);
         true
     }
 }
@@ -486,26 +517,29 @@ impl Way {
     /// YouTube answers better over it: everything `http` is for goes this way from now on,
     /// for as long as that works. What's playing goes on with the client it has.
     pub fn keep(self) {
-        let ipv6 = self.shared.ipv6().is_some();
+        let family = |s: &Shared| s.only().map(|f| f.v6);
+        let to = family(&self.shared);
         let mut http = self.ways.http.write().unwrap();
         // Another song may have made the switch meanwhile, or IPv6 stopped working.
-        if http.as_ref().is_some_and(|s| s.ipv6().is_some()) == ipv6 || self.ways.moves.load(Ordering::Relaxed) != self.moves {
+        if http.as_ref().and_then(family) == to || self.ways.moves.load(Ordering::Relaxed) != self.moves {
             return;
         }
         *http = Some(self.shared);
         self.ways.moves.fetch_add(1, Ordering::Relaxed);
-        if ipv6 {
-            log::info!("YouTube answers over IPv6 what it refuses over IPv4: switched to IPv6");
-        } else {
-            log::info!("YouTube refuses over IPv6 what it answers otherwise: left it for the usual connection");
+        match to {
+            Some(true) => log::info!("YouTube answers over IPv6 what it refuses over IPv4: switched to IPv6"),
+            Some(false) => log::info!("YouTube answers over IPv4 what it refuses over IPv6: switched to IPv4"),
+            None => log::info!("YouTube refuses over IPv6 what it answers otherwise: left it for the usual connection"),
         }
     }
 
-    /// YouTube gave no answer over it, or refused it too: if it's IPv6, that isn't tried
-    /// again for a while.
+    /// YouTube gave no answer over it, or refused it too: if it's one family alone, that
+    /// isn't tried again for a while.
     pub fn no_use(self) {
-        if self.shared.ipv6().is_some() {
-            self.ways.no_ipv6();
+        match self.shared.only().map(|f| f.v6) {
+            Some(true) => self.ways.no_ipv6(),
+            Some(false) => *self.ways.no_ipv4.lock().unwrap() = Some(Instant::now()),
+            None => {}
         }
     }
 }
@@ -1098,7 +1132,7 @@ mod tests {
         assert_eq!(ipv4.pick("lrclib.net", vec![v6, v4]).await, [v6, v4]);
         // Left, its clients go out as usual, those of a stream under way too.
         let ipv6 = OneFamily::new(ways, true, true);
-        ways.ipv6_stopped(&ipv6);
+        ways.stopped(&ipv6);
         assert_eq!(ipv6.pick("www.youtube.com", vec![v6, v4]).await, [v6, v4]);
     }
 

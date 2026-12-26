@@ -111,10 +111,11 @@ pub fn init(data_dir: &std::path::Path) {
 }
 
 /// Where the traffic lights' left edge goes, and the room they take at the window's
-/// top left (the lights, and as much again after them as before).
+/// top left (the lights, and as much again after them as before). (yt-rs: 8 further left
+/// than Aeri has them, for a rail that much narrower on each side.)
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const LIGHTS_X: f32 = 20.0;
-const LIGHTS_W: f32 = 84.0;
+const LIGHTS_X: f32 = 12.0;
+const LIGHTS_W: f32 = 76.0;
 const LIGHTS_SPAN: f32 = 60.0;
 
 #[cfg(target_os = "macos")]

@@ -54,8 +54,8 @@ pub(super) fn nav(shown: &Page) -> [(char, &'static str, Page, bool); 4] {
     let later = on(&TubePage::watch_later());
     let browsing = !later && matches!(shown, Page::Tube(TubePage::Home | TubePage::Search(..) | TubePage::Channel(..) | TubePage::Playlist(_) | TubePage::Watch));
     [
-        (icon::MONITOR_SPEAKER, crate::tr!("tube-nav-home"), Page::Tube(TubePage::Home), browsing),
-        (icon::LIST_CHECKS, crate::tr!("tube-nav-subscriptions"), Page::Tube(TubePage::Subscriptions), on(&TubePage::Subscriptions)),
+        (icon::TUBE, crate::tr!("tube-nav-home"), Page::Tube(TubePage::Home), browsing),
+        (icon::SUBSCRIPTIONS, crate::tr!("tube-nav-subscriptions"), Page::Tube(TubePage::Subscriptions), on(&TubePage::Subscriptions)),
         (icon::HISTORY, crate::tr!("tube-nav-history"), Page::Tube(TubePage::History), on(&TubePage::History)),
         (icon::CLOCK, crate::tr!("tube-nav-later"), Page::Tube(TubePage::watch_later()), later),
     ]
@@ -120,6 +120,8 @@ enum Answer {
 /// What a click asked for, done once the frame's drawing has let go of the lists.
 enum Do {
     Play(Video),
+    /// The pointer rests on it: likely the next to play.
+    Expect(String),
     /// A playlist's videos from one of them on, shuffled or not.
     PlayAll(Vec<Video>, usize, bool),
     Go(TubePage),
@@ -544,9 +546,9 @@ fn follow_captions(app: &mut App) {
     if c.video.as_deref() != Some(id.as_str()) {
         (c.video, c.choices, c.lines, c.second, c.failed) = (Some(id.clone()), None, None, None, false);
         c.asked.clear();
-        let api = app.backend.api();
+        let backend = app.backend.clone();
         send(app, async move {
-            let got = tube::choices(&api, &id, names_in(&crate::i18n::current())).await.map_err(|e| format!("{e:#}"));
+            let got = backend.player_response(&id, names_in(&crate::i18n::current())).await.map(|resp| tube::choices(&resp)).map_err(|e| format!("{e:#}"));
             Answer::Choices { id, got }
         });
         return;
@@ -826,6 +828,7 @@ pub(super) fn dev_open(app: &mut App, what: &str) {
 fn apply(app: &mut App, ctx: &egui::Context, what: Do) {
     match what {
         Do::Play(v) => open(app, &v),
+        Do::Expect(id) => app.backend.expect_video(id),
         Do::PlayAll(videos, from, shuffle) => {
             app.tube.played.extend(videos.iter().map(|v| v.id.clone()));
             app.tube.channels.extend(videos.iter().filter_map(|v| v.channel.as_ref()?.id.clone()));
@@ -1071,6 +1074,32 @@ fn grid(ui: &mut Ui, items: &[&Item], current: Option<&str>, by: bool, liked: &d
     }
 }
 
+/// How long the pointer is on a video before it's asked about, ahead of a click.
+const RESTS: f64 = 0.4;
+
+/// Asks about `v` once the pointer has been on it a moment.
+fn expect(ui: &Ui, resp: &egui::Response, v: &Video, todo: &mut Vec<Do>) {
+    // Since when, of the one it's on: forever once it's been asked about.
+    let key = egui::Id::unique("tube-pointed-at");
+    let since = ui.data(|d| d.get_temp::<(String, f64)>(key)).filter(|(id, _)| *id == v.id).map(|(_, since)| since);
+    let on = resp.hovered() && !v.live;
+    let now = ui.input(|i| i.time);
+    match since {
+        None if on => drop(ui.data_mut(|d| d.insert_temp(key, (v.id.clone(), now)))),
+        Some(_) if !on => drop(ui.data_mut(|d| d.remove_temp::<(String, f64)>(key))),
+        Some(since) if now - since >= RESTS => {
+            ui.data_mut(|d| d.insert_temp(key, (v.id.clone(), f64::INFINITY)));
+            todo.push(Do::Expect(v.id.clone()));
+            return;
+        }
+        _ => {}
+    }
+    let since = since.unwrap_or(now);
+    if on && since.is_finite() {
+        ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64((RESTS - (now - since)).max(0.01)));
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn video_card(ui: &mut Ui, rect: Rect, v: &Video, current: bool, by: bool, liked: bool, acts: &mut Vec<Action>, todo: &mut Vec<Do>) {
     let id = egui::Id::unique(("tube-video", &v.id));
@@ -1127,6 +1156,7 @@ fn video_card(ui: &mut Ui, rect: Rect, v: &Video, current: bool, by: bool, liked
     } else if resp.clicked() {
         todo.push(Do::Play(v.clone()));
     }
+    expect(ui, &resp, v, todo);
 }
 
 fn channel_card(ui: &mut Ui, rect: Rect, c: &tube::Channel, todo: &mut Vec<Do>) {
@@ -1761,6 +1791,7 @@ fn related_row(ui: &mut Ui, v: &Video, liked: bool, acts: &mut Vec<Action>, todo
     if resp.clicked() {
         todo.push(Do::Play(v.clone()));
     }
+    expect(ui, &resp, v, todo);
 }
 
 #[cfg(test)]

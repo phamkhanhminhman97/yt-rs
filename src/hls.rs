@@ -24,19 +24,27 @@ use symphonia::default::codecs::AacDecoder;
 use crate::stream::StreamReader;
 
 pub(crate) struct MediaPlaylist {
+    /// Each one's start (s) and URL.
     pub segments: Vec<(f64, String)>,
+    /// The header they all go by, where they're MP4: VP9 is (yt-rs).
+    pub header: Option<String>,
+    /// The most bits a second it takes, as the master playlist says of it; 0 if unsaid.
+    pub bandwidth: u32,
 }
 
 pub(crate) fn media_playlist(base: &reqwest::Url, text: &str) -> anyhow::Result<MediaPlaylist> {
     let mut segments = Vec::new();
     let mut duration = 0.0;
     let mut pending = None;
+    let mut header = None;
     for line in text.lines().map(str::trim) {
         if let Some(value) = line.strip_prefix("#EXTINF:") {
             anyhow::ensure!(pending.is_none(), "HLS duration has no segment");
             let seconds = value.split(',').next().unwrap_or_default().trim().parse::<f64>()?;
             anyhow::ensure!(seconds.is_finite() && seconds >= 0.0, "invalid HLS segment duration");
             pending = Some(seconds);
+        } else if let Some(uri) = line.strip_prefix("#EXT-X-MAP:URI=\"").and_then(|uri| uri.split('"').next()) {
+            header = Some(base.join(uri)?.into());
         } else if !line.starts_with('#') && !line.is_empty() {
             let seconds = pending.take().ok_or_else(|| anyhow::anyhow!("HLS segment has no duration"))?;
             let url = base.join(line)?;
@@ -47,7 +55,7 @@ pub(crate) fn media_playlist(base: &reqwest::Url, text: &str) -> anyhow::Result<
     }
     anyhow::ensure!(pending.is_none(), "HLS duration has no segment");
     anyhow::ensure!(duration.is_finite() && duration > 0.0, "empty HLS playlist");
-    Ok(MediaPlaylist { segments })
+    Ok(MediaPlaylist { segments, header, bandwidth: 0 })
 }
 
 /// AAC's sample rates, by ADTS index.
@@ -331,6 +339,9 @@ mod tests {
         let media = "#EXTM3U\n#EXT-X-TARGETDURATION:7\n#EXTINF:7.0,\nhttps://s/0\n#EXTINF:7.0,\n1\n#EXTINF:5.04,\n/2\n#EXT-X-ENDLIST\n";
         let playlist = media_playlist(&base, media).unwrap();
         assert_eq!(playlist.segments, vec![(0.0, "https://s/0".to_owned()), (7.0, "https://s/1".to_owned()), (14.0, "https://s/2".to_owned())]);
+        assert_eq!(playlist.header, None);
+        let vp9 = media_playlist(&base, "#EXTM3U\n#EXT-X-MAP:URI=\"/0?is=1&file=seg.ts\"\n#EXTINF:4.033,\nhttps://s/0\n").unwrap();
+        assert_eq!((vp9.header.as_deref(), vp9.segments.len()), (Some("https://s/0?is=1&file=seg.ts"), 1));
     }
 
     #[test]

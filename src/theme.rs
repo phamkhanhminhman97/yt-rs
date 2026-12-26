@@ -1044,6 +1044,9 @@ pub mod icon {
     pub const CHART: char = '\u{f0000}';
     /// Nor this one (yt-rs), Lucide's clock: Watch later's.
     pub const CLOCK: char = '\u{f0001}';
+    /// yt-rs's own, drawn the same way: YouTube's page, and Subscriptions.
+    pub const TUBE: char = '\u{f0002}';
+    pub const SUBSCRIPTIONS: char = '\u{f0003}';
     pub const COPY: char = '\u{e09e}';
     pub const LINK: char = '\u{e102}';
     pub const DOWNLOAD: char = '\u{e0b2}';

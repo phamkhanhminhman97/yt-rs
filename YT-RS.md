@@ -4,7 +4,7 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 
 `README.md` là của fork, viết ngắn cho người dùng. `CONTRIBUTING.md` và các tài liệu khác là của upstream, giữ nguyên để merge không vướng. Phần kỹ thuật riêng của fork ghi ở file này.
 
-## 1. Hiện trạng, 25/12/2026
+## 1. Hiện trạng, 26/12/2026
 
 | Mục | Giá trị |
 |---|---|
@@ -19,14 +19,15 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 
 | Chỗ | Có gì |
 |---|---|
-| Thanh bên | YouTube, Kênh đăng ký, Video đã xem, Xem sau. Bên dưới vạch chia là các mục nhạc của Aeri. App mở ở trang YouTube, đổi được ở Settings › General › Window › Open on |
+| Thanh bên | YouTube, Kênh đăng ký, Video đã xem, Xem sau. Bên dưới vạch chia là các mục nhạc của Aeri. App mở ở trang YouTube, đổi được ở Settings › General › Window › Open on. Thu gọn thì còn 84 px, biểu tượng có tên bên dưới như youtube.com, không hiện playlist |
 | Trang YouTube | Đã đăng nhập thì hiện đề xuất của tài khoản. Chưa đăng nhập thì hiện bảng video đang thịnh hành |
 | Tìm kiếm | Ô tìm kiếm ở các trang YouTube tìm trên YouTube, lọc theo loại, ngày tải lên, thời lượng, lượt xem. Chip Nhạc chuyển cùng từ khoá sang tìm trên YouTube Music |
 | Kênh | Banner, ảnh đại diện, nút Đăng ký, các tab Video, Shorts, Trực tiếp, Danh sách phát |
 | Playlist | Phát tất cả, Trộn bài |
 | Trang xem | Video ngay trong trang, tiêu đề, kênh, lượt thích, chép link, mô tả có link và mốc thời gian bấm được, tab Liên quan và Bình luận |
 | Thanh điều khiển video | Xếp như youtube.com, dùng chung cho trang xem và toàn màn hình. Trái là phát, âm lượng (rê chuột thì mở thanh trượt), thời gian. Phải là tự động phát, phụ đề, bánh răng, PiP, chế độ rạp, toàn màn hình. Cửa sổ hẹp thì bỏ bớt nút từ PiP trở đi. Đường tua có khe ở mỗi chương |
-| Menu bánh răng | Bản âm thanh (khi video có lồng tiếng), phụ đề kèm ngôn ngữ thứ hai, hẹn giờ ngủ, tốc độ 0,5 tới 2, chất lượng tới 1080p kèm số khung mỗi giây |
+| Menu bánh răng | Bản âm thanh (khi video có lồng tiếng), phụ đề kèm ngôn ngữ thứ hai, hẹn giờ ngủ, tốc độ 0,5 tới 2, chất lượng kèm số khung mỗi giây. Mặc định 1080p. Có 1440p và 4K khi máy giải mã được VP9 bằng phần cứng. Lúc đổi chất lượng, bản đang xem chạy tiếp tới khi bản mới có hình |
+| Thanh tua | Rê chuột thì hiện ảnh nhỏ của đoạn đó, giờ và tên chương, ở cả trang xem và toàn màn hình |
 | Dưới và cạnh video | Nút thích, nút lưu vào Xem sau, tab Chương khi video có chương |
 | Phím ở trang xem | J và L tua 10 giây, K dừng hoặc phát, C bật tắt phụ đề, M tắt tiếng, T chế độ rạp, F toàn màn hình. Ở các trang khác L không còn làm gì |
 | Tự phát tiếp | Hết video thì phát video YouTube gợi ý |
@@ -109,7 +110,7 @@ File mới.
 | `src/ui/video_bar.rs` | Thanh điều khiển trên video và menu bánh răng, lúc nào thì hiện, biểu tượng loé khi phát hoặc dừng |
 | `assets/icon/icon.svg`, `icon-small.svg` | Icon của app, bản sau dùng cho cỡ 16 và 24 px. Các file `icon.ico`, `icon.png`, `icon-macos.png`, `icon-macos-16.png` đều dựng từ hai file này |
 | `locales/en-US/tube.ftl`, `locales/vi-VN/tube.ftl` | Chữ của phần YouTube. Ngôn ngữ khác rơi về tiếng Anh. Mười câu mô tả trong Cài đặt từng nhắc tới lời hay tải nhạc cũng vậy, vì chỉ viết lại cho tiếng Anh và tiếng Việt |
-| `src/video/hard.rs` | Giải mã H.264 bằng VideoToolbox trên macOS. Khung ra là NV12 nằm trong IOSurface, và được xếp lại theo thứ tự hiển thị |
+| `src/video/hard.rs` | Giải mã H.264, và VP9 cho mức trên 1080p, bằng VideoToolbox trên macOS. VP9 phải đăng ký với macOS trước (`plays_vp9`). Khung ra là NV12 nằm trong IOSurface, và được xếp lại theo thứ tự hiển thị. Khung chỉ cần giải mã để đi tới chỗ vừa tua thì không xuất ảnh và không chờ nhau |
 | `src/video/screen.rs` | Đưa IOSurface vào texture OpenGL và đổi YUV sang RGB bằng shader, không chép khung hình qua RAM của app |
 | `src/video/soft.rs` | OpenH264 trên CPU, dùng cho Windows, Linux và để đối chiếu trong test. Đang chạy renderer wgpu thì khung từ VideoToolbox được chép ra thành ảnh thường |
 | `src/wait.rs` | Chờ một file tải được và huỷ giữa chừng, tách ra từ `src/ytdlp.rs` |
@@ -121,20 +122,25 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 |---|---|
 | `src/main.rs` | Khai báo hai module `fork` và `tube`, tên cửa sổ, thư mục dữ liệu |
 | `src/vault.rs`, `src/autostart.rs` | Tên Keychain, tên launch agent |
-| `src/innertube.rs` | Thêm `player_response` để đọc phụ đề, bản âm thanh và các mức chất lượng. Chọn được bản âm thanh theo id. Video dọc tính chất lượng theo cạnh ngắn, nên 1080x1920 là 1080p như trên YouTube |
-| `src/backend.rs` | `set_audio_track` nhớ bản âm thanh đã chọn cho video đang xem. Khi đã chọn thì hỏi client visionOS trước và không dùng bản lưu trên đĩa |
+| `src/innertube.rs` | `player_response` nhớ câu trả lời của 8 video gần nhất trong 4 giờ, theo video, visitor ID, ngôn ngữ và đường ra mạng. Tiếng, hình và menu bánh răng đọc chung câu trả lời đó, hai bên hỏi cùng lúc thì chỉ gửi một yêu cầu. `forget` bỏ nó khi địa chỉ bị từ chối. `Storyboard` đọc ảnh nhỏ của thanh tua. `hls_video` chọn được luồng VP9. Chọn được bản âm thanh theo id. Video dọc tính chất lượng theo cạnh ngắn, nên 1080x1920 là 1080p như trên YouTube |
+| `src/backend.rs` | `set_audio_track` nhớ bản âm thanh đã chọn cho video đang xem. Khi đã chọn thì hỏi client visionOS trước và không dùng bản lưu trên đĩa. `visionos_hls` bật sẵn, nên tiếng và hình đi bằng HLS từ đầu (Aeri tải thẳng file trước, bị chặn mới chuyển). `expect_video` hỏi trước video mà chuột đang dừng trên thẻ 0,4 giây. `ask_visionos` thử IPv4 khi bị từ chối qua IPv6 |
+| `src/proxy.rs` | Đường ra chỉ dùng IPv4 (`Ways::try_ipv4`). Aeri chỉ có chiều từ IPv4 sang IPv6 |
+| `src/stream.rs` | Tiếng qua HLS dài hơn 60 đoạn (khoảng 5 phút) chỉ tải trước 12 đoạn, vì googlevideo trả 401 khi một video bị hỏi quá khoảng 100 yêu cầu trong một giây (`hurried`). Gặp 401 thì nghỉ 1,5 giây rồi hỏi lại |
+| `src/hls.rs` | Đọc `EXT-X-MAP`, phần đầu của luồng VP9 |
 | `src/appicon.rs`, `macos/bundle.sh` | Icon mặc định là của yt-rs thay cho con ma của Aeri, file icns có thêm cỡ 512 và 1024 |
 | `src/ui/mod.rs` | `Page::Tube`, `App.tube`, `START_PAGES` thêm `youtube` và là mặc định, `go()` mở trang kênh, `refresh`, ô tìm kiếm, gọi `tube::pump` mỗi khung hình, giữ video khi đang ở trang xem, lưu cài đặt phụ đề, dev hook `YTM_PAGE` |
 | `src/ui/pages.rs` | Trang xem tự dàn trong cả vùng trang, nhánh `Page::Tube` |
-| `src/ui/shell.rs` | Ba mục thanh bên và vạch chia, chữ logo, gợi ý ô tìm kiếm, gửi tìm kiếm và link dán sang phần YouTube |
+| `src/ui/shell.rs` | Ba mục thanh bên và vạch chia, chữ logo, gợi ý ô tìm kiếm, gửi tìm kiếm và link dán sang phần YouTube, thanh thu gọn có tên trang (`rail_w`, `RAIL_INNER`) |
+| `src/ui/titlebar.rs` | Ba nút cửa sổ của macOS dời sang trái 8 điểm để thanh thu gọn hẹp lại |
 | `src/ui/playback.rs` | `shown_video` luôn đúng ở trang xem, `top_up` nhường cho `tube::top_up`, `reopen` mở lại luồng đúng chỗ đang xem khi đổi bản âm thanh |
 | `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
-| `src/ui/nowplaying.rs` | Toàn màn hình dùng `video_bar`, `seek_line` vẽ khe chương và tên chương, vẽ phụ đề ở toàn màn hình |
+| `src/ui/responses.rs` | Đổi chất lượng thì bản mới được giao cho bản đang chạy (`Player::go_on_as`) |
+| `src/ui/nowplaying.rs` | Toàn màn hình dùng `video_bar`, `seek_line` vẽ khe chương, tên chương và ảnh nhỏ (`seek_preview`), vẽ phụ đề ở toàn màn hình |
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
 | `src/webmusic.rs`, `src/login.rs` | Đăng nhập bằng cookie và cửa sổ đăng nhập Google nhận cả phiên chỉ có `__Secure-3PAPISID`, dùng nó thay `SAPISID` khi ký yêu cầu, như youtube.com và yt-dlp |
-| `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng đồng hồ cho Xem sau, vẽ từ đường nét như `WIFI_OFF` |
+| `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng của YouTube, Kênh đăng ký và Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
-| `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |
+| `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Tải trước tối đa 40 giây hoặc 32 MB, ít nhất 2 đoạn (mỗi đoạn khoảng 5 giây), và giữ lại tối đa 8 MB đã xem, ở dạng nén (`Ahead`). Cỡ của đoạn HLS chưa tải được ước lượng từ `BANDWIDTH` trong danh sách. HLS hỏng giữa chừng thì chuyển sang tải thẳng file ở đúng chỗ đó, và ngược lại. Aeri chỉ tải đoạn kế tiếp khi đã giải mã hết đoạn đang xem, nên hình khựng ở chỗ nối. Hình đứng quá 0,1 giây thì log có dòng `the picture stood still`. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |
 | `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Biến `MallocLargeCache=0` để macOS không giữ lại khung hình đã giải phóng (chỉ có tác dụng khi mở qua Finder, Dock hay `open`), tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
 | `src/macos.rs`, `vendor/winit/src/platform_impl/macos/event_loop.rs` | Chỉ tác động khi chạy thử nền trên macOS. Cửa sổ trong suốt và bỏ qua chuột, app không lên Dock và không giành bàn phím của app đang dùng |
 
@@ -167,9 +173,9 @@ cargo test --locked -- --ignored tube::tests::live --nocapture
 
 Lệnh thứ ba gọi youtube.com thật, không đăng nhập. Chạy nó sau khi sửa `src/tube.rs` và khi nghi YouTube đổi câu trả lời. Sau đó chạy app thật và nói rõ đã thử gì.
 
-Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live`. Test này tải video thật và so từng khung giữa VideoToolbox với OpenH264.
+Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live vp9_live`. Test đầu tải video thật và so từng khung giữa VideoToolbox với OpenH264. Test sau giải mã hai đoạn VP9 1440p. Đổi `src/hls.rs` thì thêm `hls_stream_live`. Test `live` nên chạy riêng, chạy chung với các test tải video thì nó từng trượt vì hết giờ chờ mạng.
 
-Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1325 test qua (đếm lại 26/12), 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Hai test gọi mạng thật đều qua lúc 22:00. Từ 22:21 YouTube đòi đăng nhập với phiên ẩn danh trên máy này, nên test `live` dừng ở bước hỏi player và cần chạy lại.
+Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1326 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Tối 26/12/2026, sau phần HLS, tải trước theo dung lượng, ảnh nhỏ và VP9, clippy sạch, 1332 test qua, 22 bỏ qua, và bốn test gọi mạng thật (`live`, `hard_and_soft_live`, `vp9_live`, `hls_stream_live`) đều qua.
 
 ## 7. Kéo bản vá từ upstream
 
@@ -240,9 +246,35 @@ Kiểm lại sau khi chuyển sang giải mã phần cứng và bỏ đợt hai,
 
 Kiểm thanh điều khiển và menu bánh răng tối 25/12/2026, chế độ nền, không đăng nhập. Lúc đó YouTube trả `LOGIN_REQUIRED` ("Sign in to confirm you're not a bot") cho phiên ẩn danh, cả với bản cài trước đó. Phần phát vì vậy được thử bằng một bản build tạm hỏi player ở máy chủ giả trên máy này, với video, tiếng và phụ đề tự tạo. Đã thử đổi bản âm thanh, tốc độ, chất lượng, phụ đề hai ngôn ngữ, chương trên thanh tua, toàn màn hình, chế độ rạp, cửa sổ hẹp, giao diện sáng. Ảnh `docs/yt-rs/xem.jpg` cũng chụp bằng bản tạm đó.
 
+Kiểm phần tải trước và thanh thu gọn ngày 26/12/2026. Bảng dưới đo với máy chủ giả trên máy này, 1080p60 10 Mbps, mỗi đoạn trả lời chậm 150 tới 700 ms. Lúc 18:10 cùng ngày đo lại với YouTube thật qua IPv4 (`aqz-KE-bpKQ`, 40 giây). Bản cũ đứng hình 2 lần (933 và 1150 ms), bản mới 0 lần, tua có hình sau 11 tới 33 ms.
+
+| Số đo | Trước | Sau |
+|---|---|---|
+| Số lần hình đứng trong 40 giây, qua HLS | 7 | 0 |
+| Số lần hình đứng trong 25 giây, tải thẳng tệp | 4 | 0 |
+| Từ lúc bấm phím tua tới lúc có hình, tải thẳng tệp | 683 tới 1346 ms | 9 tới 105 ms |
+| CPU | 30 và 31% một lõi | 26 và 33% |
+| RAM | 92 và 102 MB | 120 và 137 MB |
+
+Kiểm sáu thay đổi tối 26/12/2026 (IPv4 dự phòng, HLS từ đầu, tải trước theo dung lượng, hỏi player một lần, ảnh nhỏ trên thanh tua, VP9), bằng bản release, chế độ nền, không đăng nhập, với YouTube thật. Đã thử tua, đổi chất lượng lúc đang phát và lúc tạm dừng, đổi bản âm thanh của một video lồng tiếng, video có chương, tự phát tiếp, toàn màn hình. HLS bị từ chối giữa chừng thì thử với máy chủ giả, app chuyển sang file ở đúng chỗ và có hình sau 69 ms.
+
+Bảng dưới đo với `aqz-KE-bpKQ`, 60 khung mỗi giây, cửa sổ 1200x780.
+
+| Số đo | Bản trước, 1080p | 1080p | 1440p | 4K |
+|---|---|---|---|---|
+| Số lần hỏi player cho một video | 5 | 1 | 1 | 1 |
+| Từ lúc mở luồng hình tới khung đầu | 47 ms | 182 ms | 152 ms | 324 ms |
+| Đứng hình khi xem liền, không tua | 0 | 0 | 0 ở bốn lượt, 1 lần (1850 ms) ở một lượt | 0 |
+| Từ lúc tua tới lúc có hình | 27 tới 1702 ms | 18 tới 43 ms | 18 tới 580 ms | 1504 và 3922 ms |
+| CPU | 18 tới 21% một lõi | 19 tới 28% | 16 tới 20% | 23% |
+| RAM | 108 tới 117 MB | 105 tới 111 MB | 115 tới 137 MB | 171 MB |
+
+CPU và RAM ở 1080p là khoảng của bốn lượt đo xen kẽ, 1440p là năm lượt, 4K là một lượt, mỗi lượt 7 tới 40 giây. Lần khựng ở 1440p xảy ra vài giây sau khi mở video. Đo riêng ngay sau đó thì tốc độ tải từng đoạn dao động từ 10 tới 317 Mb/s, nên nhiều khả năng do mạng, nhưng chưa có bằng chứng trực tiếp. Chưa cộng tiến trình giải mã của macOS. Tua ở 4K chậm vì mỗi đoạn nặng tới 23 MB và phải tải hết mới giải mã được. Dòng `the picture stood still` khoảng 4900 ms trong log ngay sau một lần tua là khoảng cách trên video, không phải thời gian chờ.
+
 Chưa kiểm.
 
-- Danh sách bản âm thanh, chất lượng và việc đổi bản âm thanh với câu trả lời thật của YouTube.
+- Phát 1440p và 4K trên máy Mac khác M1 Pro, hoặc trên màn hình 4K thật.
+- Tải trước khi rê chuột tiết kiệm được bao lâu. Mới thấy trong log là câu trả lời có trước cú bấm.
 - Hẹn giờ ngủ chạy tới lúc dừng, và video dọc.
 - Phát video bằng đường của tài khoản đã đăng nhập (video giới hạn tuổi, chất lượng Premium) sau khi bỏ yt-dlp.
 - Renderer Metal (wgpu) với giải mã phần cứng.
@@ -252,8 +284,10 @@ Chưa kiểm.
 
 Giới hạn đã biết.
 
-- Chỉ giải mã H.264, cao nhất 1080p. Trên macOS dùng phần cứng, hệ khác dùng CPU. Video không có bản H.264 sẽ không có hình.
+- Tới 1080p là H.264, trên macOS dùng phần cứng, hệ khác dùng CPU. Trên 1080p là VP9, chỉ có khi macOS báo máy giải mã được VP9 bằng phần cứng, nên Windows và Linux dừng ở 1080p. HDR và AV1 không phát, video HDR phát bản SDR. Video không có bản H.264 sẽ không có hình.
+- Tiếng đi bằng HLS là AAC khoảng 128 kbps (itag 234), thay cho Opus khoảng 126 kbps mà bản tải thẳng file ưu tiên. Vì vậy mục Settings › Storage › giữ bài đã nghe trên đĩa không lưu được gì từ luồng này. Nó chỉ còn lưu khi app tải thẳng file hoặc phát qua tài khoản Premium.
 - Livestream chưa phát được. Với video đang phát trực tiếp, client visionOS không trả file âm thanh hay H.264 nào dùng được, và phần HLS của upstream chỉ đọc danh sách đoạn cố định của video đã xong. Muốn có thì phải làm thêm phần đọc danh sách HLS tự dài ra cho cả tiếng và hình.
+- YouTube xét bot theo địa chỉ. Ngày 26/12/2026 có lúc nó từ chối IPv6 của máy này mà vẫn nhận IPv4, có lúc nhận cả hai. App tự thử họ địa chỉ còn lại và giữ đường đó tới khi thoát. Cả hai cùng bị từ chối thì phải đăng nhập.
 - Khi YouTube đòi đăng nhập với client visionOS thì menu bánh răng không đọc được phụ đề, bản âm thanh và số khung mỗi giây, kể cả khi đã đăng nhập, vì phần này chỉ hỏi client đó. Mở lại bánh răng thì app hỏi lại.
 - Ngôn ngữ thứ hai của phụ đề chỉ chọn được trong các phụ đề video có sẵn. Bản dịch tự động của YouTube bị từ chối với mã 429 nên không dùng.
 - Phiên đăng nhập của Aeri không chuyển sang. Phải đăng nhập lại trong yt-rs.

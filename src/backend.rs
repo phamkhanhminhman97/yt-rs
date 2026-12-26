@@ -1051,8 +1051,9 @@ pub struct Backend {
     music_premium: Arc<std::sync::atomic::AtomicBool>,
     /// Explicit songs are hidden: a music video's song version has to be clean.
     clean: Arc<std::sync::atomic::AtomicBool>,
-    /// The visionOS player's file URLs were refused past 1 MiB this session (YouTube
-    /// wants a PO token for them on this network): songs play from its HLS segments.
+    /// Songs and videos play from the visionOS player's HLS segments: its file URLs are refused
+    /// past 1 MiB where YouTube wants a PO token for them. (yt-rs: from the start, as finding that
+    /// out took each session's first video a stall. Aeri's begins with the files.)
     visionos_hls: Arc<std::sync::atomic::AtomicBool>,
     /// Sources whose stream of a song was refused lately: it reopens from the next one.
     refusals: Arc<Refusals>,
@@ -1091,7 +1092,7 @@ impl Backend {
         {
             log::warn!("proxy relay: {e:#}");
         }
-        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), audio_track: Default::default(), audio_cache: Default::default(), audio_cache_writes: Default::default(), music_premium: Default::default(), clean: Default::default(), visionos_hls: Default::default(), refusals: Default::default(), tv_runs: Default::default(), tv: Default::default(), prefetch_for: Default::default(), songs: Default::default(), new_playlists: Default::default() };
+        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), audio_track: Default::default(), audio_cache: Default::default(), audio_cache_writes: Default::default(), music_premium: Default::default(), clean: Default::default(), visionos_hls: Arc::new(true.into()), refusals: Default::default(), tv_runs: Default::default(), tv: Default::default(), prefetch_for: Default::default(), songs: Default::default(), new_playlists: Default::default() };
         backend.keep_signed_in();
         Ok(backend)
     }
@@ -2903,6 +2904,7 @@ impl Backend {
                 let want = if opus { Want::Opus } else { Want::Aac };
                 // A fresh one: not the answer that was refused.
                 this.tv_runs.forget(&id);
+                innertube::forget(&id);
                 let s = this.resolve_from(source, &id, want, &|| false).await?;
                 // The buffer is laid out for the format it started with.
                 anyhow::ensure!(s.opus == opus, "the stream changed format");
@@ -2928,6 +2930,7 @@ impl Backend {
         Box::new(move |_| {
             let (backend, id) = (this.clone(), video_id.clone());
             this.rt.spawn(async move {
+                innertube::forget(&id);
                 // Never canceled from here: the player ends this whole task when it stops.
                 let stream = backend.video_stream(&id, max_height, &|| false).await?;
                 // After it: it may switch the proxy's exit, and the client with it.
@@ -3366,6 +3369,24 @@ impl Backend {
         }
     }
 
+    /// The visionOS player's answer for `video_id`, its names in `hl` (yt-rs).
+    pub async fn player_response(&self, video_id: &str, hl: &str) -> anyhow::Result<serde_json::Value> {
+        let vd = self.api.visitor_data(false).await?;
+        let vd = vd.as_str();
+        ask_visionos(crate::proxy::ways(), false, |http, _| async move { innertube::player_response(&http, video_id, vd, hl).await }).await
+    }
+
+    /// Has that answer here before the video is opened: it's likely to be, as the pointer
+    /// rests on it. What starts it then finds it (yt-rs).
+    pub fn expect_video(&self, video_id: String) {
+        let this = self.clone();
+        self.rt.spawn(async move {
+            if let Err(e) = this.player_response(&video_id, crate::locale::ENGLISH.hl).await {
+                log::info!("{video_id}: not ready before it's opened: {e:#}");
+            }
+        });
+    }
+
     async fn visionos_hls(&self, video_id: &str) -> anyhow::Result<innertube::HlsStream> {
         let track = &self.audio_track(video_id);
         ask_visionos(crate::proxy::ways(), true, |http, fresh| async move {
@@ -3668,6 +3689,13 @@ async fn ask_visionos<T, F: Future<Output = anyhow::Result<T>>>(ways: &'static c
             Err(e) => e,
         };
     }
+    // yt-rs: refused over IPv6, which the system went by itself: it may not be over IPv4.
+    if !switched && connection_refused(&e) && came_over(&e) == Some(Over::V6) {
+        e = match ask_by(ways.try_ipv4().await, e, &ask).await {
+            Ok(found) => return Ok(found),
+            Err(e) => e,
+        };
+    }
     // Though another song may have left IPv6 since.
     let refused_over_ipv6 = |e: &anyhow::Error| switched && connection_refused(e) && matches!(came_over(e), Some(Over::V6 | Over::Unknown));
     let tried = ipv6_may_help(&e) && !refused_over_ipv6(&e);
@@ -3688,7 +3716,12 @@ async fn ask_visionos<T, F: Future<Output = anyhow::Result<T>>>(ways: &'static c
         Err(e) => e,
     };
     if refused_over_ipv6(&e) {
-        return if refused { ask_by(Some(ways.try_usual()), e, &ask).await } else { Err(e) };
+        if !refused {
+            return Err(e);
+        }
+        // (Over IPv4 alone where it can be: the system may well go by IPv6 again.)
+        let way = ways.try_ipv4().await.unwrap_or_else(|| ways.try_usual());
+        return ask_by(Some(way), e, &ask).await;
     }
     if !tried && (ipv6_may_help(&e) || slow && timed_out(&e) && !ways.over_ipv6()) {
         return ask_by(ways.try_ipv6().await, e, &ask).await;
@@ -4620,6 +4653,13 @@ mod resolve_tests {
             Some(Self { ways: crate::proxy::Ways::to(vec![at4, at6]), v4, v6, v6_up })
         }
 
+        /// The same on a system that goes by IPv6 where it can.
+        async fn by_ipv6(v4: &[&'static str], v6: &[&'static str]) -> Option<Self> {
+            let (at4, v4, _) = Server::at("127.0.0.1:0", v4).await.unwrap();
+            let (at6, v6, v6_up) = Server::at("[::1]:0", v6).await.ok()?;
+            Some(Self { ways: crate::proxy::Ways::to(vec![at6, at4]), v4, v6, v6_up })
+        }
+
         /// What the player's answer for a song came over.
         async fn play(&self) -> anyhow::Result<Over> {
             ask_visionos(self.ways, true, |http, _| player(http)).await
@@ -4661,6 +4701,31 @@ mod resolve_tests {
         assert_eq!(yt.play().await.unwrap(), Over::V6);
         let Some(yt) = Youtube::new(&[PLAYS], &[PLAYS]).await else { return };
         assert_eq!((yt.play().await.unwrap(), yt.asked()), (Over::V4, (1, 0)));
+    }
+
+    /// (yt-rs) The bot check goes by address: the system's own choice was IPv6, refused.
+    #[tokio::test]
+    async fn the_app_switches_to_ipv4_where_only_that_is_answered() {
+        for refusal in [BOT_CHECK, REFUSED] {
+            let Some(yt) = Youtube::by_ipv6(&[PLAYS], &[refusal]).await else { return };
+            assert_eq!((yt.play().await.unwrap(), yt.asked()), (Over::V4, (1, 1)), "{refusal}");
+            // From then on straight away, until it's refused there in its turn.
+            assert_eq!((yt.play().await.unwrap(), yt.asked()), (Over::V4, (1, 0)));
+            yt.v4.say(&[BOT_CHECK]);
+            yt.v6.say(&[PLAYS]);
+            assert_eq!((yt.play().await.unwrap(), yt.asked()), (Over::V6, (1, 1)));
+        }
+        // What plays over IPv6 stays there, and an answer about the song is taken as it is.
+        let Some(yt) = Youtube::by_ipv6(&[PLAYS], &[PLAYS, "LOGIN_REQUIRED: Sign in to confirm your age"]).await else { return };
+        assert_eq!((yt.play().await.unwrap(), yt.asked()), (Over::V6, (0, 1)));
+        assert!(needs_account(&yt.play().await.unwrap_err()));
+        assert_eq!(yt.asked(), (0, 1));
+        // Refused over both: IPv4 is let be for a while, and the first answer is the one told.
+        let Some(yt) = Youtube::by_ipv6(&[BOT_CHECK], &[BOT_CHECK]).await else { return };
+        for asked in [(1, 1), (0, 1)] {
+            assert!(bot_check(&yt.play().await.unwrap_err()));
+            assert_eq!(yt.asked(), asked);
+        }
     }
 
     #[tokio::test]

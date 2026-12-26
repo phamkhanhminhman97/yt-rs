@@ -319,10 +319,10 @@ fn settings(app: &mut App, ui: &Ui, rect: Rect, row: Rect, stage: Rect, ours: bo
     if gear.clicked() {
         super::tube::ask_again(app);
     }
-    if playing_at(app).is_some_and(|p| p >= 1080) {
+    if let Some(p) = playing_at(app).filter(|&p| p >= 1080) {
         let mark = Rect::from_center_size(rect.center() + vec2(11.0, -8.0), vec2(17.0, 11.0));
         ui.painter().rect_filled(mark, 2.5, RED);
-        let g = widgets::galley(ui, "HD", theme::bold(8.0), Color32::WHITE, 20.0);
+        let g = widgets::galley(ui, if p >= 2160 { "4K" } else { "HD" }, theme::bold(8.0), Color32::WHITE, 20.0);
         ui.painter().galley(mark.center() - g.size() / 2.0, g, Color32::WHITE);
     }
     let id = egui::Id::unique("video-bar-panel");
@@ -407,7 +407,7 @@ fn quality_name(q: &Quality) -> String {
 fn qualities(app: &App) -> Vec<Quality> {
     match super::tube::choices(app) {
         Some(c) if !c.qualities.is_empty() => c.qualities.clone(),
-        _ => super::VIDEO_QUALITIES.map(|p| Quality { p, fps: 0, height: p }).to_vec(),
+        _ => super::video_qualities().map(|p| Quality { p, fps: 0, height: p }).collect(),
     }
 }
 

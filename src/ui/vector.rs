@@ -391,6 +391,10 @@ pub const CHART: &str = "M18 20V10M12 20V4M6 20v-6";
 /// Lucide's clock (ISC): Watch later's (yt-rs).
 pub const CLOCK: &str = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 6v6l4 2";
 
+/// Drawn for this (yt-rs) with Lucide's stroke: a screen that plays, and one with two behind it.
+pub const TUBE: &str = "M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zM10 9v6l5-3z";
+pub const SUBSCRIPTIONS: &str = "M8 2.5h8M5.5 6h13M5 9.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM10.5 13v5l4-2.5z";
+
 /// A Lucide icon (ISC) the icon font hasn't got, by its path data, stroked as the font's are.
 pub fn lucide(ui: &Ui, d: &'static str, center: Pos2, size: f32, color: Color32) {
     use std::collections::HashMap;

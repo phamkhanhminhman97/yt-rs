@@ -216,10 +216,14 @@ impl App {
                     && max_height == self.video_quality
                 {
                     let none = stream.is_none();
-                    *player = stream.map(|s| crate::video::Player::start(s, self.audio.status.clone(), self.backend.video_refresher(video_id, max_height), self.backend.visionos_hls_flag()));
+                    let new = stream.map(|s| crate::video::Player::start(s, self.audio.status.clone(), self.backend.video_refresher(video_id, max_height), self.backend.visionos_hls_flag()));
+                    match (player, new) {
+                        // The one from before a change of quality plays on until this has a picture.
+                        (Some(player), Some(new)) => player.go_on_as(new),
+                        (player @ None, new) => *player = new,
+                        (Some(_), None) => {}
+                    }
                     if none {
-                        // Not the picture from before a change of quality, frozen.
-                        self.video_frame = None;
                         self.toast(crate::tr!("status-video-unavailable"));
                     }
                 }

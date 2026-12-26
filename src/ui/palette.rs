@@ -232,7 +232,7 @@ fn entries(app: &App) -> Vec<Entry> {
             let glyph = match page {
                 Page::Home => icon::HOUSE,
                 Page::Explore => icon::COMPASS,
-                Page::Tube(_) => icon::MONITOR_SPEAKER,
+                Page::Tube(_) => icon::TUBE,
                 _ => icon::LIBRARY,
             };
             let label = super::start_page_label(&page);

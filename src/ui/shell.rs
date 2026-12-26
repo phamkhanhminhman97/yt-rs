@@ -636,7 +636,17 @@ fn forget_sidebar_w(app: &App) {
 
 /// The rail's width in this theme.
 pub fn rail_w(app: &App) -> f32 {
-    app.look().app.nav_item.rail_px.max(60.0).max(super::titlebar::rail_min())
+    app.look().app.nav_item.rail_px.max(RAIL_INNER + rail_margins(app)).max(super::titlebar::rail_min())
+}
+
+/// yt-rs: the least the rail's rows get, for the names under their icons, and what's beside
+/// them in a sidebar that doesn't float.
+const RAIL_INNER: f32 = 72.0;
+pub const RAIL_PAD: f32 = 6.0;
+
+/// The rail's margins, both sides together (as `App::ui` frames it).
+fn rail_margins(app: &App) -> f32 {
+    if matches!(app.look().app.sidebar, crate::preset::SidebarStyle::Floating) { 38.0 } else { 2.0 * RAIL_PAD }
 }
 
 /// Whether the sidebar shows as a rail: the listener's choice, turned around in a theme
@@ -682,18 +692,18 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
     let t = sidebar_collapse(app, ui.ctx());
     let collapsed = is_rail(app);
     let rail_w = rail_w(app);
-    let item = app.look().app.nav_item.clone();
+    let mut item = app.look().app.nav_item.clone();
+    // yt-rs: the rail names its pages under their icons, as youtube.com's does.
+    item.rail_labels = true;
     let idle = app.look().app.controls.idle_alpha.clamp(0.5, 1.0);
     let accent = app.accent_color();
     // Labels fade out over the first two thirds of collapsing (and back in late).
     let a = ((1.0 - t) * 1.5 - 0.5).clamp(0.0, 1.0);
     // Content width when expanded: text keeps its truncation while the panel narrows.
     let full_w = ui.available_width() + (sidebar_w(app, ui.ctx()) - rail_w) * t;
-    // The icons sit `ICON_X` in, which centres them on the theme's rail; a rail made wider
-    // (to clear macOS's window buttons) moves them over by half what it added, as it
-    // collapses. Only that: elsewhere, and in a theme's own wide rail, they stay put.
-    let shift = (rail_w - item.rail_px.max(60.0)).max(0.0) / 2.0 * t;
-    let icon_x = ICON_X + shift;
+    // The icons sit `ICON_X` in, and move to the rail's middle as it collapses.
+    let icon_x = lerp(ICON_X..=(rail_w - rail_margins(app)) / 2.0, t);
+    let shift = icon_x - ICON_X;
 
     // Brand row. Laid out on its own, with only its height taken here: on the rail
     // it's wider than the rail, and would widen every row under it past what's seen, their
@@ -742,7 +752,9 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
 
     let mut go_to: Option<Page> = None;
     let look = NavLook::of(app);
-    let nav_h = if item.rail_labels { lerp(item.height..=item.rail_height.unwrap_or(item.height.max(62.0)), t) } else { lerp(item.height..=item.rail_height.unwrap_or(item.height), t) };
+    // On the rail as tall as its nine rows have room for, within what looks right.
+    let rail_h = ((ui.available_height() - 40.0) / 9.0 - ui.spacing().item_spacing.y).clamp(42.0, 50.0);
+    let nav_h = lerp(item.height..=rail_h, t);
     let p = app.page.clone();
     let logged_in = app.logged_in;
     let settings_open = app.settings_open;
@@ -760,7 +772,9 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         let text = widgets::galley_based(ui, label, font, Color32::PLACEHOLDER, room, widgets::ui_base());
         // On the rail with labels: a small one-line label under the icon, ending in "…"
         // when it doesn't fit, in full on hover.
-        let under = (item.rail_labels && t > 0.5).then(|| widgets::galley_based(ui, label, theme::regular(10.5), Color32::PLACEHOLDER, rect.width() - 2.0 * item.side_margin - 4.0, widgets::ui_base()));
+        // It comes in only once the name beside the icon has gone.
+        let under_a = (3.0 * t - 2.0).max(0.0);
+        let under = (item.rail_labels && under_a > 0.0).then(|| widgets::galley_based(ui, label, theme::regular(10.0), Color32::PLACEHOLDER, rect.width() - 2.0 * item.side_margin - 2.0, widgets::ui_base()));
         let under_cut = under.as_ref().is_some_and(|g| widgets::is_elided(g, label));
         let full = ((collapsed && !item.rail_labels) || under_cut || (t < 0.01 && widgets::is_elided(&text, label))).then_some(label);
         // Clicking the page you're on reloads it; say so where that loads anything. (Home
@@ -788,10 +802,9 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         widgets::focus_ring(ui, &resp, rect, look.radius);
         let icon_fg = theme::with_alpha(icon_fg, lerp(idle..=1.0, (h + s).min(1.0)));
         let slid = item.slide * h;
-        let icon_y = if under.is_some() { rect.center().y - 9.0 } else { rect.center().y };
-        icon_at(ui, pos2(if under.is_some() { rect.center().x } else { x0 + icon_x + slid }, icon_y), glyph, 19.0, icon_fg);
+        icon_at(ui, pos2(x0 + icon_x + slid * (1.0 - t), rect.center().y - 8.0 * t), glyph, 19.0, icon_fg);
         if let Some(g) = under {
-            ui.painter().galley(pos2(rect.center().x, rect.center().y + 14.0) - g.size() / 2.0, g, icon_fg);
+            ui.painter().galley(pos2(x0 + icon_x, rect.center().y + 12.0) - g.size() / 2.0, g, theme::with_alpha(icon_fg, under_a));
         }
         if a > 0.0 {
             let fg = theme::lerp_color(theme::text_dim(), theme::text(), (h + s).min(1.0));
@@ -838,7 +851,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
     let (line, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
     // With nothing under it, the one above Settings is enough.
     if !item.hide_divider && (app.logged_in || asks) {
-        ui.painter().rect_filled(line, 0.0, theme::glass(0.08));
+        ui.painter().rect_filled(line, 0.0, theme::glass(0.08 * if asks { 1.0 } else { 1.0 - t }));
     }
     ui.add_space(below);
     let list_h = (ui.available_height() - bottom_h).max(0.0);
@@ -871,6 +884,11 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             });
             return;
         }
+        // yt-rs: the rail has the pages alone. The playlists are in the open sidebar.
+        if t >= 0.5 {
+            return;
+        }
+        ui.multiply_opacity(1.0 - 2.0 * t);
         // No room for the heading either: nothing, rather than a heading under Settings.
         if list_h < 20.0 * (1.0 - t) + ui.spacing().item_spacing.y {
             return;
