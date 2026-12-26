@@ -1051,10 +1051,10 @@ pub struct Backend {
     music_premium: Arc<std::sync::atomic::AtomicBool>,
     /// Explicit songs are hidden: a music video's song version has to be clean.
     clean: Arc<std::sync::atomic::AtomicBool>,
-    /// Songs and videos play from the visionOS player's HLS segments: its file URLs are refused
-    /// past 1 MiB where YouTube wants a PO token for them. (yt-rs: from the start, as finding that
-    /// out took each session's first video a stall. Aeri's begins with the files.)
-    visionos_hls: Arc<std::sync::atomic::AtomicBool>,
+    /// The visionOS player's file URLs were refused past 1 MiB this session (YouTube wants a PO
+    /// token for them on this network). (yt-rs: its HLS segments are played before them anyway,
+    /// as finding this out took each session's first video a stall.)
+    files_cut: Arc<std::sync::atomic::AtomicBool>,
     /// Sources whose stream of a song was refused lately: it reopens from the next one.
     refusals: Arc<Refusals>,
     /// The TV player's runs under way, and their answers of late (#1220).
@@ -1092,7 +1092,7 @@ impl Backend {
         {
             log::warn!("proxy relay: {e:#}");
         }
-        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), audio_track: Default::default(), audio_cache: Default::default(), audio_cache_writes: Default::default(), music_premium: Default::default(), clean: Default::default(), visionos_hls: Arc::new(true.into()), refusals: Default::default(), tv_runs: Default::default(), tv: Default::default(), prefetch_for: Default::default(), songs: Default::default(), new_playlists: Default::default() };
+        let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), audio_track: Default::default(), audio_cache: Default::default(), audio_cache_writes: Default::default(), music_premium: Default::default(), clean: Default::default(), files_cut: Default::default(), refusals: Default::default(), tv_runs: Default::default(), tv: Default::default(), prefetch_for: Default::default(), songs: Default::default(), new_playlists: Default::default() };
         backend.keep_signed_in();
         Ok(backend)
     }
@@ -2159,7 +2159,7 @@ impl Backend {
         };
         let found = PREFETCH_WANT.scope(want, self.find_stream(&video_id, &moot)).await;
         if let Some(s) = playing {
-            s.finished().await;
+            s.settled().await;
         }
         if moot() {
             return Ok(());
@@ -2466,7 +2466,7 @@ impl Backend {
         // Only visionOS's own files are what it cuts off: the flag doesn't say a thing of
         // another source's (a Premium account's, the TV player's), which the video, asking visionOS
         // anonymously, may set it for.
-        s.error().is_none() && !(self.visionos_hls.load(Ordering::Relaxed) && s.visionos_file() && !s.is_complete())
+        s.error().is_none() && !(self.files_cut.load(Ordering::Relaxed) && s.visionos_file() && !s.is_complete())
     }
 
     fn cancel_if_not_current(&self, s: &Arc<Shared>) {
@@ -2800,9 +2800,9 @@ impl Backend {
             this.keep_on_disk(id.clone(), buffer.clone(), epoch);
             // Fresh visionOS file URLs refused too: YouTube wants a PO token for them
             // here, past the first MiB. Its HLS segments play without one; the song
-            // goes on from those, as does the rest of the session.
-            if source == Source::VisionOs && buffer.refused() && !this.visionos_hls.swap(true, Ordering::Relaxed) {
-                log::warn!("visionOS file streams are refused here past 1 MiB; playing HLS from now on");
+            // goes on from those.
+            if source == Source::VisionOs && buffer.refused() && !this.files_cut.swap(true, Ordering::Relaxed) {
+                log::warn!("visionOS file streams are refused here past 1 MiB");
             }
             if buffer.refusal_told() {
                 this.go_on_elsewhere(&id, buffer).await;
@@ -2859,7 +2859,7 @@ impl Backend {
     /// Refused after the app changed its way out (`proxy::exit`), the TV player doesn't rest
     /// for it: the URL was the other address's.
     fn note_refusal(&self, shared: &Shared, source: Source, video_id: &str) {
-        let (refusals, hls, id, runs, tv) = (self.refusals.clone(), self.visionos_hls.clone(), video_id.to_owned(), self.tv_runs.clone(), self.tv.clone());
+        let (refusals, cut, id, runs, tv) = (self.refusals.clone(), self.files_cut.clone(), video_id.to_owned(), self.tv_runs.clone(), self.tv.clone());
         if source == Source::Tv {
             shared.gives_way();
         }
@@ -2868,9 +2868,8 @@ impl Backend {
             log::warn!("{id}: {source:?} {} its stream; trying the next source from now on", if for_good { "refused" } else { "broke off" });
             // Nor is a TV player's answer for it reused.
             runs.forget(&id);
-            // visionOS's HLS, next in line, goes before its file once the song reopens.
-            if source == Source::VisionOs && !hls.swap(true, Ordering::Relaxed) {
-                log::warn!("visionOS file streams are refused here past 1 MiB; playing HLS from now on");
+            if source == Source::VisionOs && !cut.swap(true, Ordering::Relaxed) {
+                log::warn!("visionOS file streams are refused here past 1 MiB");
             }
             let now = std::time::Instant::now();
             if source == Source::Tv && for_good && crate::proxy::exit() == exit {
@@ -2915,10 +2914,10 @@ impl Backend {
         })
     }
 
-    /// Whether visionOS's file URLs are refused partway here, so its HLS plays instead: the
-    /// video player reads it, and sets it when it finds that out first.
-    pub fn visionos_hls_flag(&self) -> Arc<std::sync::atomic::AtomicBool> {
-        self.visionos_hls.clone()
+    /// Whether visionOS's file URLs are refused partway here: the video player sets it when it
+    /// finds that out first.
+    pub fn files_cut_flag(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.files_cut.clone()
     }
 
     /// Resolves the video's stream afresh, for a request that got a 403, and hands back the
@@ -2943,17 +2942,22 @@ impl Backend {
     /// is one (Premium's 774 at ~256 kbps, else 251).
     async fn resolve(&self, video_id: &str, cancel: Cancel<'_>) -> anyhow::Result<(Source, ResolvedStream)> {
         let want = Want::Play;
+        // What visionOS's player said, where it has no video for us (yt-rs): its HLS and its file
+        // are both in that one answer, so it isn't asked again for the other.
+        let mut said_no = None;
         // Another audio track was picked (yt-rs): visionOS's player is the one asked for it.
         if self.audio_track(video_id).is_some() {
             for (source, want) in [(Source::VisionOsHls, Want::Aac), (Source::VisionOs, want)] {
-                let hls = source == Source::VisionOsHls;
-                if (hls && !self.visionos_hls.load(Ordering::Relaxed)) || self.refused(video_id, source) {
+                if said_no.is_some() || self.refused(video_id, source) {
                     continue;
                 }
                 match self.resolve_from(source, video_id, want, cancel).await {
                     Ok(s) => return Ok((source, s)),
                     Err(e) if e.is::<Cancelled>() => return Err(e),
-                    Err(e) => log::warn!("{video_id}: {source:?} in the audio track picked: {e:#}"),
+                    Err(e) => {
+                        log::warn!("{video_id}: {source:?} in the audio track picked: {e:#}");
+                        said_no = no_video(&e).then_some(e);
+                    }
                 }
             }
         }
@@ -2983,11 +2987,11 @@ impl Backend {
                 }
             }
         }
-        if self.visionos_hls.load(Ordering::Relaxed) && !self.refused(video_id, Source::VisionOsHls) {
+        if said_no.is_none() && !self.refused(video_id, Source::VisionOsHls) {
             match self.resolve_from(Source::VisionOsHls, video_id, Want::Aac, cancel).await {
                 Ok(s) => return Ok((Source::VisionOsHls, s)),
-                // The signed-in paths below take it.
-                Err(e) if needs_account(&e) => {}
+                // What's below sees to it.
+                Err(e) if no_video(&e) => said_no = Some(e),
                 Err(e) => log::warn!("HLS stream failed for {video_id} ({e:#}); trying the file stream"),
             }
         }
@@ -3003,7 +3007,11 @@ impl Backend {
             anyhow::ensure!(!self.refused(video_id, Source::IosProducer), "{}", crate::tr!("backend-stream-refused"));
             return Ok((Source::IosProducer, self.resolve_from(Source::IosProducer, video_id, Want::Aac, cancel).await?));
         }
-        match self.resolve_from(Source::VisionOs, video_id, want, cancel).await {
+        let found = match said_no {
+            Some(e) => Err(e),
+            None => self.resolve_from(Source::VisionOs, video_id, want, cancel).await,
+        };
+        match found {
             Ok(s) => Ok((Source::VisionOs, s)),
             // Age-restricted or Premium-only: only signed-in web players get it.
             Err(e) if needs_account(&e) => {
@@ -3369,20 +3377,34 @@ impl Backend {
         }
     }
 
-    /// The visionOS player's answer for `video_id`, its names in `hl` (yt-rs).
-    pub async fn player_response(&self, video_id: &str, hl: &str) -> anyhow::Result<serde_json::Value> {
+    /// The visionOS player's answer for `video_id` (yt-rs).
+    pub async fn player_response(&self, video_id: &str) -> anyhow::Result<serde_json::Value> {
         let vd = self.api.visitor_data(false).await?;
         let vd = vd.as_str();
-        ask_visionos(crate::proxy::ways(), false, |http, _| async move { innertube::player_response(&http, video_id, vd, hl).await }).await
+        ask_visionos(crate::proxy::ways(), false, |http, _| async move { innertube::player_response(&http, video_id, vd).await }).await
     }
 
     /// Has that answer here before the video is opened: it's likely to be, as the pointer
-    /// rests on it. What starts it then finds it (yt-rs).
+    /// rests on it. What starts it then finds it (yt-rs). Not for a while after YouTube turned
+    /// this connection down: more requests are the last thing it wants then.
     pub fn expect_video(&self, video_id: String) {
+        static TURNED_DOWN: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
+        const REST: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+        if TURNED_DOWN.lock().unwrap().is_some_and(|at| at.elapsed() < REST) {
+            return;
+        }
         let this = self.clone();
         self.rt.spawn(async move {
-            if let Err(e) = this.player_response(&video_id, crate::locale::ENGLISH.hl).await {
+            let ask = async {
+                let (vd, id) = (this.api.visitor_data(false).await?, video_id.as_str());
+                let vd = vd.as_str();
+                ask_visionos(crate::proxy::ways(), false, |http, _| async move { innertube::expect(&http, id, vd).await }).await
+            };
+            if let Err(e) = ask.await {
                 log::info!("{video_id}: not ready before it's opened: {e:#}");
+                if connection_refused(&e) {
+                    *TURNED_DOWN.lock().unwrap() = Some(std::time::Instant::now());
+                }
             }
         });
     }
@@ -3736,7 +3758,8 @@ async fn ask_by<T, F: Future<Output = anyhow::Result<T>>>(way: Option<crate::pro
     // For all of it, an HLS stream's playlists too.
     const WAIT: std::time::Duration = std::time::Duration::from_secs(8);
     let Some(way) = way else { return Err(e) };
-    let Ok(found) = tokio::time::timeout(WAIT, ask(way.client(), false)).await else {
+    let asked = innertube::ASKED_BY.scope(way.exit(), ask(way.client(), false));
+    let Ok(found) = tokio::time::timeout(WAIT, asked).await else {
         way.no_use();
         return Err(e);
     };
@@ -4215,6 +4238,12 @@ fn connection_refused(e: &anyhow::Error) -> bool {
         || e.chain().any(|c| c.downcast_ref::<reqwest::Error>().and_then(reqwest::Error::status) == Some(reqwest::StatusCode::FORBIDDEN) || said(c))
 }
 
+/// The visionOS player answered, and not with a video: it's the same for each of its streams.
+fn no_video(e: &anyhow::Error) -> bool {
+    // (Not a playlist of its HLS turned down: its file may still come.)
+    e.is::<innertube::Refused>() || e.is::<innertube::Failed>() && connection_refused(e)
+}
+
 /// The visionOS player's request got no answer at all.
 fn no_answer(e: &anyhow::Error) -> bool {
     e.downcast_ref::<innertube::Failed>().is_some_and(|f| f.error.status().is_none())
@@ -4546,7 +4575,7 @@ mod resolve_tests {
         });
         let http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_millis(if answer.is_some() { 5000 } else { 200 })).build().unwrap();
         let error = http.get(url).send().await.and_then(reqwest::Response::error_for_status).unwrap_err();
-        innertube::Failed { over, error }.into()
+        innertube::Failed { over, error: error.into() }.into()
     }
 
     const FORBIDDEN: &str = "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
@@ -4556,7 +4585,7 @@ mod resolve_tests {
     async fn unconnected() -> anyhow::Error {
         let port = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap().port();
         let error = reqwest::Client::builder().no_proxy().build().unwrap().get(format!("http://127.0.0.1:{port}/")).send().await.unwrap_err();
-        innertube::Failed { over: Over::Unknown, error }.into()
+        innertube::Failed { over: Over::Unknown, error: error.into() }.into()
     }
 
     #[tokio::test]
@@ -4677,7 +4706,7 @@ mod resolve_tests {
         let over = Over::of(sent.as_ref().ok().and_then(reqwest::Response::remote_addr));
         let body = match sent.and_then(reqwest::Response::error_for_status) {
             Ok(answer) => answer.text().await?,
-            Err(error) => return Err(innertube::Failed { over, error }.into()),
+            Err(error) => return Err(innertube::Failed { over, error: error.into() }.into()),
         };
         match body.split_once(": ") {
             Some((status, reason)) => Err(innertube::Refused { status: status.into(), reason: reason.into(), over }.into()),
@@ -4726,6 +4755,33 @@ mod resolve_tests {
             assert!(bot_check(&yt.play().await.unwrap_err()));
             assert_eq!(yt.asked(), asked);
         }
+    }
+
+    /// (yt-rs) What's asked another way is known by the way out it'll be once that's kept.
+    #[tokio::test]
+    async fn an_answer_is_filed_under_the_way_it_came() {
+        let Some(yt) = Youtube::by_ipv6(&[PLAYS], &[BOT_CHECK]).await else { return };
+        let (seen, was) = (std::sync::Mutex::new(Vec::new()), yt.ways.exit());
+        ask_visionos(yt.ways, true, |http, _| async {
+            seen.lock().unwrap().push(innertube::ASKED_BY.try_with(|by| *by).ok());
+            player(http).await
+        })
+        .await
+        .unwrap();
+        assert_ne!(yt.ways.exit(), was);
+        assert_eq!(*seen.lock().unwrap(), [None, Some(yt.ways.exit())]);
+        // One that another song's switch made the way in use meanwhile is that already.
+        assert_eq!(yt.ways.try_ipv6().await.unwrap().exit(), yt.ways.exit() + 1);
+        yt.ways.try_ipv6().await.unwrap().keep();
+        assert_eq!(yt.ways.try_ipv6().await.unwrap().exit(), yt.ways.exit());
+    }
+
+    #[test]
+    fn only_the_players_own_no_holds_for_its_file_too() {
+        assert!(no_video(&refused("UNPLAYABLE", "This video is not available")) && no_video(&refused("LOGIN_REQUIRED", "Sign in to confirm you're not a bot")));
+        // As a playlist YouTube turned down, or one that has no audio in it.
+        assert!(!no_video(&anyhow::anyhow!("no AAC audio (234) in the HLS manifest")));
+        assert!(!no_video(&anyhow::anyhow!("HTTP error 403")));
     }
 
     #[tokio::test]

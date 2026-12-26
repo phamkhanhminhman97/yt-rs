@@ -548,7 +548,7 @@ fn follow_captions(app: &mut App) {
         c.asked.clear();
         let backend = app.backend.clone();
         send(app, async move {
-            let got = backend.player_response(&id, names_in(&crate::i18n::current())).await.map(|resp| tube::choices(&resp)).map_err(|e| format!("{e:#}"));
+            let got = backend.player_response(&id).await.map(|resp| tube::choices(&resp)).map_err(|e| format!("{e:#}"));
             Answer::Choices { id, got }
         });
         return;
@@ -576,15 +576,6 @@ fn follow_captions(app: &mut App) {
             let got = tube::cues(&track).await.map_err(|e| format!("{e:#}"));
             Answer::Cues { id, key, second, got }
         });
-    }
-}
-
-/// The app's language as YouTube has it: "vi", "pt-PT", "zh-TW".
-fn names_in(locale: &str) -> &str {
-    match locale {
-        "he-IL" => "iw",
-        "pt-PT" | "zh-CN" | "zh-TW" => locale,
-        _ => locale.split('-').next().unwrap_or("en"),
     }
 }
 

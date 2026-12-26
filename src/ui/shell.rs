@@ -884,8 +884,10 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             });
             return;
         }
-        // yt-rs: the rail has the pages alone. The playlists are in the open sidebar.
+        // yt-rs: the rail has the pages alone. The playlists are in the open sidebar. Their room
+        // stays, which keeps the line above Settings where it is.
         if t >= 0.5 {
+            ui.set_min_height(list_h);
             return;
         }
         ui.multiply_opacity(1.0 - 2.0 * t);

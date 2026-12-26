@@ -968,7 +968,8 @@ impl Tail {
     /// How `shared`'s song (`length` long) ends. Only its tail is decoded, by a second
     /// decoder over the same buffer.
     fn scan(shared: Arc<Shared>, length: Duration) -> Option<Self> {
-        let mut d = stream::decoder(shared, true).ok()?;
+        // (Reading what isn't kept whole as it's played, it would have the start fetched again.)
+        let mut d = if shared.is_complete() { stream::decoder(shared, true) } else { stream::decoder_in_memory(shared) }.ok()?;
         let from = length.saturating_sub(TAIL);
         if !from.is_zero() {
             rodio::Source::try_seek(&mut d, from).ok()?;
@@ -2535,13 +2536,13 @@ fn run(
             let crossfade = Duration::from_millis(status.crossfade_ms.load(Ordering::Relaxed) as u64).mul_f32(speed.get());
             let fades = !crossfade.is_zero() && shared.as_ref().is_some_and(|s| s.error().is_none() && !s.feed);
             // Where its music ends is looked for a while before, once it's all here: a
-            // second decoder then never waits on (or steers) the download. (Long mixes,
-            // never kept whole, end as before.)
+            // second decoder then never waits on (or steers) the download. (Of an HLS stream only
+            // its end needs to be here. Long mixes in one file, never kept whole, end as before.)
             if fades
                 && tail.is_none()
                 && let (Some(d), Some(s)) = (length, &shared)
                 && pos + TAIL * 2 >= d
-                && s.is_complete()
+                && s.end_in_memory(TAIL)
             {
                 let (slot, s) = (Arc::new(std::sync::OnceLock::new()), s.clone());
                 tail = Some(slot.clone());
@@ -2628,6 +2629,26 @@ fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `cargo test -- --ignored a_long_videos_end_live`: how a video of HLS segments ends is
+    /// found with only its end, and its first segment, in memory (yt-rs).
+    #[tokio::test]
+    #[ignore]
+    async fn a_long_videos_end_live() {
+        let visitor = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-hls-test")).visitor_data(false).await.unwrap();
+        let http = crate::proxy::http();
+        let s = crate::innertube::hls_audio(&http, "aqz-KE-bpKQ", &visitor, None).await.unwrap();
+        let (starts, urls): (Vec<f64>, Vec<String>) = s.segments.into_iter().unzip();
+        let shared = Shared::segmented(starts, s.duration_ms, None, false);
+        for i in [0].into_iter().chain(urls.len() - 9..urls.len()) {
+            assert!(!shared.end_in_memory(TAIL));
+            shared.put_for_test(i, http.get(&urls[i]).header("User-Agent", crate::innertube::UA).send().await.unwrap().error_for_status().unwrap().bytes().await.unwrap());
+        }
+        assert!(shared.end_in_memory(TAIL) && !shared.is_complete());
+        let end = tokio::task::spawn_blocking(move || Tail::scan(shared, Duration::from_millis(s.duration_ms))).await.unwrap().expect("its end is in memory");
+        println!("{end:?}");
+        assert!(end.silence < TAIL, "nothing was decoded");
+    }
 
     #[test]
     fn only_playing_on_counts_as_listened() {

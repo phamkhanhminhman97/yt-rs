@@ -2103,8 +2103,11 @@ pub(super) fn set_video_quality(app: &mut App, height: u32) {
         return;
     }
     app.video_quality = height;
-    if let Some((id, _, wanted)) = &mut app.video {
+    if let Some((id, player, wanted)) = &mut app.video {
         *wanted = Default::default();
+        if player.as_mut().is_some_and(|p| p.stays(height)) {
+            return;
+        }
         app.backend.request(crate::backend::Req::VideoStream { video_id: id.clone(), max_height: height, wanted: std::sync::Arc::downgrade(wanted) });
     }
 }
@@ -2170,6 +2173,11 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
         app.glow = None;
         app.backend.request(crate::backend::Req::VideoStream { video_id: track.id.clone(), max_height: app.video_quality, wanted: std::sync::Arc::downgrade(&wanted) });
         app.video = Some((track.id.clone(), None, wanted));
+    }
+    // The quality picked can't be had: it stays as it was (yt-rs).
+    if let Some(most) = app.video.as_mut().and_then(|(_, player, _)| player.as_mut()?.gave_up()) {
+        app.video_quality = most;
+        app.toast(crate::tr!("tube-quality-failed"));
     }
     // On its way.
     let Some(player) = app.video.as_mut()?.1.as_mut() else { return app.video_frame.clone() };

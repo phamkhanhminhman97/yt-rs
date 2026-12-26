@@ -66,5 +66,10 @@ tube-speed = Playback speed
 # The speed a video plays at unless another is picked.
 tube-speed-normal = Normal
 tube-quality = Quality
+# Another quality was picked, and the video can't be had at it.
+tube-quality-failed = This quality won't play right now, so it stays as it was
+# An audio track or subtitles, after the language: the video's own sound, and speech recognition's.
+tube-track-original = { $name } original
+tube-track-auto = { $name } (auto-generated)
 # After "Sign in failed:", when YouTube shows a pasted Cookie header as signed out.
 tube-cookie-stale = YouTube doesn't take these cookies as signed in. They may have expired: copy a new Cookie header and paste it right away

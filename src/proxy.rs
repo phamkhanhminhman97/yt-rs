@@ -401,7 +401,7 @@ impl Ways {
         Shared::reaching(circuit, (ipv4 || test).then(|| OneFamily::new(self, false, ipv4)))
     }
 
-    fn exit(&self) -> u32 {
+    pub fn exit(&self) -> u32 {
         circuit() + self.moves.load(Ordering::Relaxed)
     }
 
@@ -514,14 +514,29 @@ impl Way {
         self.shared.client.clone()
     }
 
+    /// The one address family it goes over, if it's one alone.
+    fn family(&self) -> Option<bool> {
+        self.shared.only().map(|f| f.v6)
+    }
+
+    /// Whether it's the way in use: another song made the switch meanwhile.
+    fn in_use(&self, http: Option<&Shared>) -> bool {
+        http.and_then(Shared::only).map(|f| f.v6) == self.family()
+    }
+
+    /// What `exit` says once this is the way in use (yt-rs): what's asked by it is asked from there.
+    pub fn exit(&self) -> u32 {
+        let switch = !self.in_use(self.ways.http.read().unwrap().as_ref());
+        circuit() + self.moves + u32::from(switch)
+    }
+
     /// YouTube answers better over it: everything `http` is for goes this way from now on,
     /// for as long as that works. What's playing goes on with the client it has.
     pub fn keep(self) {
-        let family = |s: &Shared| s.only().map(|f| f.v6);
-        let to = family(&self.shared);
+        let to = self.family();
         let mut http = self.ways.http.write().unwrap();
         // Another song may have made the switch meanwhile, or IPv6 stopped working.
-        if http.as_ref().and_then(family) == to || self.ways.moves.load(Ordering::Relaxed) != self.moves {
+        if self.in_use(http.as_ref()) || self.ways.moves.load(Ordering::Relaxed) != self.moves {
             return;
         }
         *http = Some(self.shared);

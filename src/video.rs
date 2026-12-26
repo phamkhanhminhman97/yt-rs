@@ -18,7 +18,7 @@ use std::time::Duration;
 use bytes::Bytes;
 
 use crate::audio::AudioStatus;
-use crate::innertube::{Storyboard, VideoStream};
+use crate::innertube::{Storyboard, Taller, VideoStream};
 
 #[cfg(target_os = "macos")]
 mod hard;
@@ -636,8 +636,8 @@ struct Shared {
     taken: Condvar,
     stop: AtomicBool,
     failed: AtomicBool,
-    /// How tall the stream it plays is.
-    height: AtomicU32,
+    /// What YouTube names the quality it plays at: 1080 for 1080p.
+    quality: AtomicU32,
 }
 
 /// Without a word from the UI, a paused video's thread looks this often whether the clock
@@ -645,6 +645,8 @@ struct Shared {
 const LOOK_EVERY: Duration = Duration::from_millis(250);
 /// The same for an animated cover, whose clock is the UI's alone: only in case.
 const LOOP_LOOK_EVERY: Duration = Duration::from_secs(1);
+/// While a fragment is waited for: how often it's looked whether it's still wanted.
+const MOOT_EVERY: Duration = Duration::from_millis(50);
 
 impl Shared {
     /// Waits while `wait` holds for the frames, until the UI takes one, it stops, or
@@ -682,6 +684,8 @@ pub struct Player {
     status: Arc<AudioStatus>,
     /// The little pictures for its seek bar (yt-rs).
     pub storyboard: Option<Storyboard>,
+    /// The tallest it was asked for at, of the qualities to pick from.
+    pub most: u32,
     /// The same video at another quality, which takes over once it has a picture to show (yt-rs).
     next: Option<Box<Player>>,
     /// When `now` was last asked, and what it said.
@@ -689,17 +693,16 @@ pub struct Player {
 }
 
 impl Player {
-    /// `hls_first`: whether the video plays from its HLS segments (visionOS's file URLs are
-    /// refused partway on some networks); set when this finds that out itself.
-    pub fn start(stream: VideoStream, status: Arc<AudioStatus>, refresh: Refresh, hls_first: Arc<AtomicBool>) -> Self {
+    /// `files_cut`: set when this finds that visionOS's file URLs are refused partway here.
+    pub fn start(stream: VideoStream, most: u32, status: Arc<AudioStatus>, refresh: Refresh, files_cut: Arc<AtomicBool>) -> Self {
         let storyboard = stream.storyboard.clone();
-        let shared = Arc::new(Shared { height: stream.vp9.unwrap_or(stream.height).into(), ..Default::default() });
+        let shared = Arc::new(Shared { quality: stream.vp9.map_or(stream.quality, |t| t.quality).into(), ..Default::default() });
         let (s, clock) = (shared.clone(), status.clone());
         std::thread::Builder::new()
             .name("video".into())
             .spawn(move || {
                 // Stopped while asking for a fresh URL isn't a failure.
-                if let Err(e) = run(&stream, crate::proxy::http_alone(), &clock, &s, &refresh, &hls_first)
+                if let Err(e) = run(&stream, crate::proxy::http_alone(), &clock, &s, &refresh, &files_cut)
                     && !s.stop.load(Ordering::Relaxed)
                 {
                     log::warn!("video: {e:#}");
@@ -707,7 +710,7 @@ impl Player {
                 }
             })
             .expect("a thread for the video");
-        Self { shared, status, storyboard, next: None, clock: Cell::new(None) }
+        Self { shared, status, storyboard, most, next: None, clock: Cell::new(None) }
     }
 
     /// Goes on as `next`, the same video at another quality, as soon as that has a picture for
@@ -721,6 +724,17 @@ impl Player {
         self.next.is_some()
     }
 
+    /// Lets go of the other quality: another was picked. Whether that's what this one is.
+    pub fn stays(&mut self, most: u32) -> bool {
+        self.next = None;
+        self.most == most && !self.failed()
+    }
+
+    /// The other quality can't play: this one stays, which was asked for at most this tall.
+    pub fn gave_up(&mut self) -> Option<u32> {
+        self.next.take_if(|next| next.shared.failed.load(Ordering::Relaxed)).map(|_| self.most)
+    }
+
     fn go_on(&mut self) {
         let now = self.now();
         let due = |p: &Player| p.shared.frames.lock().unwrap().front().is_some_and(|f| f.pts <= now + EARLY);
@@ -729,9 +743,9 @@ impl Player {
         }
     }
 
-    /// How tall the stream it plays is: the quality it plays at.
-    pub fn height(&self) -> u32 {
-        self.shared.height.load(Ordering::Relaxed)
+    /// The quality it plays at, as YouTube names it.
+    pub fn quality(&self) -> u32 {
+        self.shared.quality.load(Ordering::Relaxed)
     }
 
     /// Where the audio is, in seconds, without its small steps: the engine says ten times a
@@ -824,7 +838,7 @@ fn file_track(start: &[u8], stream: &VideoStream) -> anyhow::Result<(Track, Vec<
     Ok((track, fragments))
 }
 
-fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared: &Shared, refresh: &Refresh, hls_first: &AtomicBool) -> anyhow::Result<()> {
+fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared: &Shared, refresh: &Refresh, files_cut: &AtomicBool) -> anyhow::Result<()> {
     // With a worker, so what's fetched ahead arrives while this thread decodes.
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build()?;
     // One for all of the video's requests: once on the second host, each goes there.
@@ -836,9 +850,10 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
     let master = RefCell::new(stream.hls.clone());
     let download = |from: u64, to: u64| Download { rt: &rt, http: &http, url: &url, user_agent: &user_agent, master: &master, renewal: &renewal, from, to, resp: None, tries: 0 };
     // The video's HLS segments: its H.264, or with `vp9` its VP9, that tall.
-    let load_hls = |master: &str, vp9: Option<u32>| -> anyhow::Result<Source> {
-        let (http, user_agent) = (http.borrow(), user_agent.borrow());
-        let playlist = rt.block_on(crate::innertube::hls_video(&http, master, &user_agent, vp9.unwrap_or(stream.height), vp9.is_some()))?;
+    let load_hls = |vp9: Option<Taller>| -> anyhow::Result<Source> {
+        let (http, user_agent, master) = (http.borrow(), user_agent.borrow(), master.borrow());
+        let master = master.as_deref().ok_or_else(|| anyhow::anyhow!("no HLS for it"))?;
+        let playlist = rt.block_on(crate::innertube::hls_video(&http, master, &user_agent, vp9.map_or(stream.height, |t| t.height), vp9.is_some()))?;
         let track = match &playlist.header {
             Some(header) => {
                 let header = rt.block_on(async { http.get(header).header("User-Agent", user_agent.as_str()).timeout(Duration::from_secs(8)).send().await?.error_for_status()?.bytes().await }).map_err(reqwest::Error::without_url)?;
@@ -852,7 +867,7 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
         let size = |i: usize| starts.get(i + 1).map_or(0.0, |end| end - starts[i]) * f64::from(playlist.bandwidth) / 8.0;
         let fragments = starts.iter().enumerate().map(|(i, &start)| Fragment { offset: 0, size: size(i) as u32, start }).collect();
         let urls = playlist.segments.into_iter().map(|(_, url)| url).collect();
-        shared.height.store(vp9.unwrap_or(stream.height), Ordering::Relaxed);
+        shared.quality.store(vp9.map_or(stream.quality, |t| t.quality), Ordering::Relaxed);
         Ok((track, fragments, Some(urls)))
     };
     // The file's header and the index after it, in one request: its first bytes, which
@@ -860,34 +875,37 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
     let load_file = || -> anyhow::Result<Source> {
         let (track, fragments) = download(0, stream.index.1).all().and_then(|start| file_track(&start, stream))?;
         log::info!("video: {}x{}, {} fragments", stream.width, stream.height, fragments.len());
-        shared.height.store(stream.height, Ordering::Relaxed);
+        shared.quality.store(stream.quality, Ordering::Relaxed);
         Ok((track, fragments, None))
     };
-    let (mut track, mut fragments, mut hls) = 'found: {
-        if let Some(master) = stream.hls.as_deref() {
-            if stream.vp9.is_some() {
-                match load_hls(master, stream.vp9) {
-                    Ok(found) => break 'found found,
-                    Err(e) => log::warn!("video: VP9: {e:#}; playing H.264"),
-                }
+    let started = |found: Source| anyhow::Ok((Decoder::new(&found.0, None)?, found));
+    // (yt-rs) Its HLS first, which no network is known to cut off: the VP9 where that's wanted,
+    // else the H.264. Then the file.
+    let (mut decoder, (mut track, mut fragments, mut hls)) = 'found: {
+        for vp9 in stream.vp9.map(Some).into_iter().chain([None]).filter(|_| stream.hls.is_some()) {
+            let mut found = load_hls(vp9);
+            // Turned down, it may be for an address this computer has left: once more, afresh.
+            let refused = url.borrow().clone();
+            if found.as_ref().is_err_and(crate::stream::is_forbidden)
+                && let Some((fresh_http, fresh)) = renewal.renew(&rt, &refused)
+            {
+                *http.borrow_mut() = fresh_http;
+                *user_agent.borrow_mut() = fresh.user_agent;
+                *master.borrow_mut() = fresh.hls;
+                url.replace(fresh.url);
+                found = load_hls(vp9);
             }
-            if hls_first.load(Ordering::Relaxed) {
-                match load_hls(master, None) {
-                    Ok(found) => break 'found found,
-                    Err(e) => log::warn!("video: HLS: {e:#}; playing the file"),
-                }
+            match found.and_then(started) {
+                Ok(found) => break 'found found,
+                Err(e) => log::warn!("video: HLS{}: {e:#}", if vp9.is_some() { " in VP9" } else { "" }),
             }
         }
-        match (load_file(), stream.hls.as_deref()) {
-            (Err(e), Some(master)) if !shared.stop.load(Ordering::Relaxed) => {
-                log::warn!("video: no header from the file ({e:#}); playing HLS");
-                load_hls(master, None)?
-            }
-            (found, _) => found?,
-        }
+        started(load_file()?)?
     };
     // The file was refused partway: no going back to it.
     let mut file_refused = false;
+    // What's wrong with the HLS segments, and from where on (s).
+    let mut broken: Option<(anyhow::Error, f64)> = None;
     // What comes off the times in H.264's segments to make them the file's: their pictures show a
     // frame later, where the file's edit list takes the delay B-frames make back out.
     let mut delay = hls.is_none().then(|| track.start as f64 / track.timescale.max(1) as f64);
@@ -895,7 +913,6 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
     let mut shift = None;
     let mut colors_known = hls.is_none() || track.vp9.is_some();
 
-    let mut decoder = Decoder::new(&track, None)?;
     let mut ahead = Ahead::default();
     let mut next = fragment_at(&fragments, status.position_smooth().as_secs_f64());
     // The pictures a sample let out.
@@ -914,6 +931,19 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
     // The earliest frame still to show.
     let showing_from = |last_out: f64| shared.frames.lock().unwrap().front().map_or(last_out, |f| f.pts);
     'play: while !shared.stop.load(Ordering::Relaxed) {
+        if let Some((e, at)) = broken.take() {
+            // On from the same place in the file, which may do better (yt-rs).
+            if hls.is_none() || file_refused {
+                return Err(e);
+            }
+            log::warn!("video: HLS: {e:#}; playing the file from {at:.1} s");
+            (decoder, (track, fragments, hls)) = load_file().and_then(started).map_err(|file_e| e.context(format!("and the file: {file_e:#}")))?;
+            colors_known = true;
+            next = fragment_at(&fragments, at + 0.05);
+            ahead = Ahead::default();
+            skip_to = pushed;
+            waiting_since = Some((std::time::Instant::now(), at));
+        }
         let clock = status.position_smooth().as_secs_f64();
         if let Some(at) = restart.take().or_else(|| seek_target(&fragments, next, clock, showing_from(last_out))) {
             next = at;
@@ -934,7 +964,13 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
         }
         let f = fragments[next];
         next += 1;
-        let mut here = ahead.take(&rt, &fragments, next - 1);
+        // Not worth waiting for any more: stopped, or the clock is elsewhere by now.
+        let (current, shown) = (next - 1, last_out);
+        let moot = || shared.stop.load(Ordering::Relaxed) || seek_target(&fragments, current, status.position_smooth().as_secs_f64(), showing_from(shown)).is_some();
+        let Ok(mut here) = ahead.take(&rt, &fragments, next - 1, &moot) else {
+            next -= 1;
+            continue;
+        };
         if here.is_some() {
             renewal.count.set(0);
         }
@@ -952,13 +988,13 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
                 (Some(dl), _) => match dl.more(&mut bytes) {
                     Ok(more) => (more, parse_fragment(&bytes, &track)),
                     // Refused even at fresh URLs: on from the same place in its segments.
-                    Err(e) if crate::stream::is_forbidden(&e) && !shared.stop.load(Ordering::Relaxed) && let Some(latest) = master.borrow().clone() => {
-                        let (segments, urls) = match load_hls(&latest, None) {
+                    Err(e) if crate::stream::is_forbidden(&e) && !shared.stop.load(Ordering::Relaxed) && master.borrow().is_some() => {
+                        let (segments, urls) = match load_hls(None) {
                             Ok((_, segments, urls)) => (segments, urls),
                             Err(hls_e) => return Err(e.context(format!("and HLS: {hls_e:#}"))),
                         };
-                        if !hls_first.swap(true, Ordering::Relaxed) {
-                            log::warn!("visionOS file streams are refused here partway; playing HLS from now on");
+                        if !files_cut.swap(true, Ordering::Relaxed) {
+                            log::warn!("visionOS file streams are refused here partway");
                         }
                         log::warn!("video: file refused at {:.1} s; playing HLS from there", f.start);
                         // Segment i is fragment i; should the two not line up, the one that has its start.
@@ -977,30 +1013,35 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
                 (None, Some(urls)) => {
                     let segment = match here.take() {
                         Some(segment) => segment,
-                        None => match hls_segment(&rt, &http, &user_agent, &renewal, urls, track.vp9.is_some(), next - 1) {
-                            Ok(segment) => segment.into(),
-                            // The other way round (yt-rs): on from the same place in the file.
-                            Err(e) if !file_refused && !shared.stop.load(Ordering::Relaxed) => {
-                                log::warn!("video: HLS: {e:#}; playing the file from {:.1} s", f.start);
-                                (track, fragments, hls) = load_file().map_err(|file_e| e.context(format!("and the file: {file_e:#}")))?;
-                                next = fragment_at(&fragments, f.start + 0.05);
-                                ahead = Ahead::default();
-                                decoder = Decoder::new(&track, None)?;
-                                skip_to = pushed;
-                                waiting_since = Some((std::time::Instant::now(), f.start));
+                        None => match hls_segment(&rt, &http, &user_agent, &renewal, urls, track.vp9.is_some(), next - 1, &moot) {
+                            Ok(Some(segment)) => segment,
+                            Ok(None) => {
+                                next -= 1;
                                 continue 'play;
                             }
-                            Err(e) => return Err(e),
+                            Err(e) => {
+                                broken = Some((e, f.start));
+                                continue 'play;
+                            }
                         },
                     };
                     if track.vp9.is_some() {
                         whole = segment.clone();
                         ahead.keep(next - 1, segment);
                         let samples = parse_fragment(&whole, &track);
-                        anyhow::ensure!(!samples.is_empty(), "no pictures in a VP9 segment");
+                        if samples.is_empty() {
+                            broken = Some((anyhow::anyhow!("no pictures in a VP9 segment"), f.start));
+                            continue 'play;
+                        }
                         (false, samples)
                     } else {
-                        let units = crate::hls::unpack_video(&segment)?;
+                        let units = match crate::hls::unpack_video(&segment) {
+                            Ok(units) => units,
+                            Err(e) => {
+                                broken = Some((e, f.start));
+                                continue 'play;
+                            }
+                        };
                         ahead.keep(next - 1, segment);
                         let delay = *delay.get_or_insert(units[0].pts - units[0].dts);
                         let shift = *shift.get_or_insert_with(|| {
@@ -1055,7 +1096,10 @@ fn run(stream: &VideoStream, http: reqwest::Client, status: &AudioStatus, shared
                     continue;
                 }
                 let later = samples[done..].iter().map(|s| s.pts).fold(f64::INFINITY, f64::min);
-                decoder.decode(data, nal_len, sample.pts, later, track.colors, |pts| pts >= clock - LATE && pts > skip_to, &mut out)?;
+                if let Err(e) = decoder.decode(data, nal_len, sample.pts, later, track.colors, |pts| pts >= clock - LATE && pts > skip_to, &mut out) {
+                    broken = Some((e, f.start));
+                    continue 'play;
+                }
                 for (pts, image) in out.drain(..) {
                     last_out = pts;
                     let Some(image) = image else {
@@ -1137,8 +1181,9 @@ impl Ahead {
         first..=last
     }
 
-    /// Fragment `i`, waited for if it's on its way. `None`: it's still to be asked for.
-    fn take(&mut self, rt: &tokio::runtime::Runtime, fragments: &[Fragment], i: usize) -> Option<Bytes> {
+    /// Fragment `i`, waited for if it's on its way, unless that's `moot` meanwhile. `None`: it's
+    /// still to be asked for.
+    fn take(&mut self, rt: &tokio::runtime::Runtime, fragments: &[Fragment], i: usize, moot: &dyn Fn() -> bool) -> Result<Option<Bytes>, Moot> {
         let span = self.span(fragments, i);
         // It's next: the ones on their way before it only hold it up now.
         self.fragments.retain(|k, f| {
@@ -1148,10 +1193,18 @@ impl Ahead {
             }
             wanted
         });
-        match self.fragments.remove(&i)? {
-            Fetched::Here(bytes) => Some(bytes),
-            Fetched::Coming(task) => rt.block_on(task).ok().flatten(),
-        }
+        Ok(match self.fragments.remove(&i) {
+            None => None,
+            Some(Fetched::Here(bytes)) => Some(bytes),
+            Some(Fetched::Coming(mut task)) => match unless_moot(rt, &mut task, moot) {
+                Ok(got) => got.ok().flatten(),
+                // It may be wanted yet: what's kept from here on says.
+                Err(Moot) => {
+                    self.fragments.insert(i, Fetched::Coming(task));
+                    return Err(Moot);
+                }
+            },
+        })
     }
 
     fn keep(&mut self, i: usize, bytes: Bytes) {
@@ -1170,16 +1223,42 @@ impl Ahead {
             }
             true
         });
+        // One that's only asked for now is due before those further on: they get in line after it.
+        let mut late = false;
         for k in i + 1..=*self.span(fragments, i).end() {
-            self.fragments.entry(k).or_insert_with(|| {
-                let (turn, request) = (self.turn.clone(), request(k).timeout(Duration::from_secs(30)));
-                Fetched::Coming(rt.spawn(async move {
-                    let _turn = turn.acquire().await.ok()?;
-                    request.send().await.ok()?.error_for_status().ok()?.bytes().await.ok()
-                }))
+            match self.fragments.get(&k) {
+                Some(Fetched::Here(_)) => continue,
+                Some(Fetched::Coming(_)) if !late => continue,
+                Some(Fetched::Coming(task)) => task.abort(),
+                None => late = true,
+            }
+            let (turn, request) = (self.turn.clone(), request(k).timeout(Duration::from_secs(30)));
+            let task = rt.spawn(async move {
+                let _turn = turn.acquire().await.ok()?;
+                request.send().await.ok()?.error_for_status().ok()?.bytes().await.ok()
             });
+            self.fragments.insert(k, Fetched::Coming(task));
         }
     }
+}
+
+/// What was waited for isn't wanted any more.
+#[derive(Debug, PartialEq)]
+struct Moot;
+
+/// What `coming` comes to, unless it's `moot` before.
+fn unless_moot<T>(rt: &tokio::runtime::Runtime, coming: impl Future<Output = T>, moot: &dyn Fn() -> bool) -> Result<T, Moot> {
+    rt.block_on(async {
+        tokio::pin!(coming);
+        loop {
+            if let Ok(done) = tokio::time::timeout(MOOT_EVERY, &mut coming).await {
+                return Ok(done);
+            }
+            if moot() {
+                return Err(Moot);
+            }
+        }
+    })
 }
 
 impl Drop for Ahead {
@@ -1194,19 +1273,18 @@ impl Drop for Ahead {
 
 /// Segment `i` of the video's HLS, whole. As [`Download`] does: the second host for one
 /// that doesn't answer, three tries, and fresh URLs (the segments of a fresh playlist) for
-/// refused ones.
-fn hls_segment(rt: &tokio::runtime::Runtime, http: &RefCell<reqwest::Client>, user_agent: &RefCell<String>, renewal: &Renewal<'_>, urls: &mut Vec<String>, vp9: bool, i: usize) -> anyhow::Result<Vec<u8>> {
+/// refused ones. `None` once it's `moot`.
+#[allow(clippy::too_many_arguments)]
+fn hls_segment(rt: &tokio::runtime::Runtime, http: &RefCell<reqwest::Client>, user_agent: &RefCell<String>, renewal: &Renewal<'_>, urls: &mut Vec<String>, vp9: bool, i: usize, moot: &dyn Fn() -> bool) -> anyhow::Result<Option<Bytes>> {
     let mut tries = 0;
     loop {
-        let got = rt.block_on(async {
-            let request = http.borrow().get(&urls[i]).header("User-Agent", user_agent.borrow().as_str());
-            request.timeout(Duration::from_secs(30)).send().await?.error_for_status()?.bytes().await
-        });
+        let request = http.borrow().get(&urls[i]).header("User-Agent", user_agent.borrow().as_str()).timeout(Duration::from_secs(30));
+        let Ok(got) = unless_moot(rt, async { request.send().await?.error_for_status()?.bytes().await }, moot) else { return Ok(None) };
         // Errors leave the URL out: it carries the client's IP address and signatures (logs).
         let e = match got.map_err(|e: reqwest::Error| anyhow::Error::from(e.without_url())) {
             Ok(segment) => {
                 renewal.count.set(0);
-                return Ok(segment.into());
+                return Ok(Some(segment));
             }
             Err(e) => e,
         };
@@ -1223,7 +1301,7 @@ fn hls_segment(rt: &tokio::runtime::Runtime, http: &RefCell<reqwest::Client>, us
         if crate::stream::is_forbidden(&e) {
             let Some((fresh_http, fresh)) = renewal.renew(rt, &urls[i]) else { return Err(e) };
             let Some(master) = fresh.hls.as_deref() else { return Err(e) };
-            let height = fresh.vp9.filter(|_| vp9).unwrap_or(fresh.height);
+            let height = fresh.vp9.filter(|_| vp9).map_or(fresh.height, |t| t.height);
             let segments = match rt.block_on(crate::innertube::hls_video(&fresh_http, master, &fresh.user_agent, height, vp9)) {
                 Ok(playlist) => playlist.segments,
                 Err(hls_e) => return Err(e.context(format!("and HLS: {hls_e:#}"))),
@@ -1639,7 +1717,7 @@ mod tests {
         let rx = waiting_thread(shared.clone(), 2);
         assert!(rx.recv_timeout(Duration::from_millis(100)).is_err());
         let status = Arc::new(AudioStatus::default());
-        let mut player = Player { shared: shared.clone(), status, storyboard: None, next: None, clock: Cell::new(None) };
+        let mut player = Player { shared: shared.clone(), status, storyboard: None, most: 1080, next: None, clock: Cell::new(None) };
         // Nothing due yet (the clock is at 0), but the thread is told to look again.
         assert!(player.take_due().is_none());
         drop(player);
@@ -1707,14 +1785,14 @@ mod tests {
         // Of 15 s each: two of them are as much as is fetched.
         let all: Vec<Fragment> = (0..6).map(|i| Fragment { offset: 0, size: 0, start: f64::from(i) * 15.0 }).collect();
         let mut ahead = Ahead::default();
-        assert_eq!(ahead.take(&rt, &all, 0), None);
+        assert_eq!(ahead.take(&rt, &all, 0, &|| false).unwrap(), None);
         ahead.keep(0, Bytes::from_static(b"00"));
         ahead.fetch(&rt, &all, 0, request);
-        assert_eq!(ahead.take(&rt, &all, 1).as_deref(), Some(&b"01"[..]));
+        assert_eq!(ahead.take(&rt, &all, 1, &|| false).unwrap().as_deref(), Some(&b"01"[..]));
         ahead.keep(1, Bytes::from_static(b"01"));
         ahead.fetch(&rt, &all, 1, request);
-        assert_eq!(ahead.take(&rt, &all, 2), None);
-        assert_eq!(ahead.take(&rt, &all, 3).as_deref(), Some(&b"03"[..]));
+        assert_eq!(ahead.take(&rt, &all, 2, &|| false).unwrap(), None);
+        assert_eq!(ahead.take(&rt, &all, 3, &|| false).unwrap().as_deref(), Some(&b"03"[..]));
         // (The refused one again too, if it was back by then.)
         let mut asked = asked.lock().unwrap().clone();
         asked.dedup();
@@ -1724,10 +1802,135 @@ mod tests {
         ahead.fetch(&rt, &all, 3, request);
         assert_eq!(ahead.fragments.keys().copied().collect::<Vec<_>>(), [3, 4, 5]);
         // A step back finds what was just shown, a long one nothing.
-        assert_eq!(ahead.take(&rt, &all, 4).as_deref(), Some(&b"04"[..]));
-        assert_eq!(ahead.take(&rt, &all, 3).as_deref(), Some(&b"03"[..]));
-        assert_eq!(ahead.take(&rt, &all, 0), None);
+        assert_eq!(ahead.take(&rt, &all, 4, &|| false).unwrap().as_deref(), Some(&b"04"[..]));
+        assert_eq!(ahead.take(&rt, &all, 3, &|| false).unwrap().as_deref(), Some(&b"03"[..]));
+        assert_eq!(ahead.take(&rt, &all, 0, &|| false).unwrap(), None);
         assert!(ahead.fragments.is_empty());
+    }
+
+    /// A server that answers each request with what `answer` makes of its path, and the paths it
+    /// was asked for, in order.
+    fn server(answer: impl Fn(&str) -> (&'static str, Vec<u8>) + Send + Sync + 'static) -> (String, Arc<Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        let (log, answer) = (asked.clone(), Arc::new(answer));
+        std::thread::spawn(move || {
+            for socket in listener.incoming() {
+                let (Ok(mut socket), log, answer) = (socket, log.clone(), answer.clone()) else { return };
+                std::thread::spawn(move || {
+                    let mut request = [0; 4096];
+                    let n = socket.read(&mut request).unwrap_or(0);
+                    let path = String::from_utf8_lossy(&request[..n]).split(' ').nth(1).unwrap_or_default().to_owned();
+                    log.lock().unwrap().push(path.clone());
+                    let (status, body) = answer(&path);
+                    let _ = write!(socket, "HTTP/1.1 {status}\r\nConnection: close\r\nContent-Length: {}\r\n\r\n", body.len());
+                    let _ = socket.write_all(&body);
+                });
+            }
+        });
+        (base, asked)
+    }
+
+    /// After a step back, the fragment due next comes before those that were on their way.
+    #[test]
+    fn a_step_back_puts_the_next_fragment_first() {
+        let (base, asked) = server(|path| {
+            std::thread::sleep(Duration::from_millis(30));
+            ("200 OK", path.as_bytes().to_vec())
+        });
+        let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let request = |i: usize| http.get(format!("{base}/{i}"));
+        let all: Vec<Fragment> = (0..20).map(|i| Fragment { offset: 0, size: 0, start: f64::from(i) * 5.0 }).collect();
+        let mut ahead = Ahead::default();
+        ahead.keep(10, Bytes::from_static(b"/10"));
+        ahead.fetch(&rt, &all, 10, request);
+        assert_eq!(ahead.take(&rt, &all, 8, &|| false), Ok(None));
+        ahead.keep(8, Bytes::from_static(b"/8"));
+        ahead.fetch(&rt, &all, 8, request);
+        assert_eq!(ahead.take(&rt, &all, 9, &|| false).unwrap().as_deref(), Some(&b"/9"[..]));
+        // (The first of the others may have been asked for already.)
+        let asked: Vec<String> = asked.lock().unwrap().iter().filter(|path| *path != "/11").cloned().collect();
+        assert_eq!(asked, ["/9"]);
+        assert_eq!(ahead.take(&rt, &all, 11, &|| false).unwrap().as_deref(), Some(&b"/11"[..]));
+    }
+
+    /// A fragment that doesn't come is let go of once the clock is elsewhere, on its way
+    /// ahead or asked for when it's due.
+    #[test]
+    fn waiting_for_a_fragment_ends_with_a_seek() {
+        let (base, _) = server(|_| {
+            std::thread::sleep(Duration::from_secs(20));
+            ("200 OK", Vec::new())
+        });
+        let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let all: Vec<Fragment> = (0..4).map(|i| Fragment { offset: 0, size: 0, start: f64::from(i) * 5.0 }).collect();
+        let mut ahead = Ahead::default();
+        ahead.fetch(&rt, &all, 0, |i| http.get(format!("{base}/{i}")));
+        let since = std::time::Instant::now();
+        let sought = || since.elapsed() > Duration::from_millis(200);
+        assert_eq!(ahead.take(&rt, &all, 1, &sought), Err(Moot));
+        // It's still on its way, should it be wanted after all.
+        assert!(matches!(ahead.fragments.get(&1), Some(Fetched::Coming(_))));
+        let refresh: Refresh = Box::new(|_| unreachable!("nothing was refused"));
+        let renewal = Renewal { stream: &file_at(String::new(), 3), refresh: &refresh, shared: &Shared::default(), count: Cell::new(0) };
+        let got = hls_segment(&rt, &RefCell::new(http.clone()), &RefCell::default(), &renewal, &mut vec![format!("{base}/0")], false, 0, &sought);
+        assert_eq!(got.unwrap(), None);
+        assert!(since.elapsed() < Duration::from_secs(5));
+    }
+
+    /// Runs a video whose HLS and file are at `base` until it ends, for why it did.
+    fn why_it_ends(base: &str, vp9: Option<Taller>, refresh: Refresh) -> String {
+        let stream = VideoStream { hls: Some(format!("{base}/master")), vp9, ..file_at(format!("{base}/file?a=1"), 1000) };
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        format!("{:#}", run(&stream, http, &AudioStatus::default(), &Shared::default(), &refresh, &AtomicBool::default()).unwrap_err())
+    }
+
+    /// The master playlist of a video 720p in H.264, and 1440p in VP9 where `vp9`.
+    fn master(vp9: bool) -> (&'static str, Vec<u8>) {
+        let mut text = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000,CODECS=\"avc1.4D401F\",RESOLUTION=1280x720\n/avc\n".to_owned();
+        if vp9 {
+            text += "#EXT-X-STREAM-INF:BANDWIDTH=1000,CODECS=\"vp09.00.50.08\",RESOLUTION=2560x1440\n/vp9\n";
+        }
+        ("200 OK", text.into())
+    }
+
+    /// Segments that come but can't be read send it on to the file, as ones that don't come do.
+    #[test]
+    fn hls_that_cant_be_read_goes_over_to_the_file() {
+        for segment in [("200 OK", b"not a transport stream".to_vec()), ("404 Not Found", Vec::new())] {
+            let (base, asked) = server(move |path| match path {
+                "/master" => master(false),
+                "/avc" => ("200 OK", b"#EXTM3U\n#EXTINF:5,\n/segment\n".to_vec()),
+                "/segment" => segment.clone(),
+                _ => ("404 Not Found", Vec::new()),
+            });
+            let why = why_it_ends(&base, None, Box::new(|_| unreachable!("nothing was refused")));
+            assert!(why.contains("and the file"), "{why}");
+            assert!(asked.lock().unwrap().iter().any(|path| path.starts_with("/file")), "{asked:?}");
+        }
+    }
+
+    /// The VP9's playlist turned down, a fresh one is asked for before making do with H.264.
+    #[test]
+    fn a_playlist_turned_down_is_asked_for_afresh() {
+        let (base, asked) = server(|path| match path {
+            "/again" => master(true),
+            "/avc" | "/vp9" => ("200 OK", b"#EXTM3U\n#EXTINF:5,\n/segment\n".to_vec()),
+            "/master" => ("403 Forbidden", Vec::new()),
+            _ => ("404 Not Found", Vec::new()),
+        });
+        let app = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
+        let fresh = VideoStream { hls: Some(format!("{base}/again")), ..file_at(format!("{base}/file?a=2"), 1000) };
+        let refresh: Refresh = Box::new(move |_| {
+            let fresh = fresh.clone();
+            app.spawn(async move { Ok((reqwest::Client::builder().no_proxy().build().unwrap(), fresh)) })
+        });
+        why_it_ends(&base, Some(Taller { height: 1440, quality: 1440 }), refresh);
+        assert_eq!(asked.lock().unwrap()[..3], ["/master", "/again", "/vp9"]);
     }
 
     /// As far ahead as the time or the memory for it goes, but two fragments of any size; and
@@ -1748,7 +1951,7 @@ mod tests {
     }
 
     fn file_at(url: String, size: u64) -> VideoStream {
-        VideoStream { url, itag: 136, size: Some(size), width: 1280, height: 720, init_end: 99, index: (100, 199), user_agent: "agent 0".into(), hls: None, vp9: None, storyboard: None }
+        VideoStream { url, itag: 136, size: Some(size), width: 1280, height: 720, init_end: 99, index: (100, 199), user_agent: "agent 0".into(), hls: None, quality: 720, vp9: None, storyboard: None }
     }
 
     /// Downloads a file of 1000 bytes whose `n`th URL (0: the first) is refused from byte
@@ -1904,7 +2107,7 @@ mod tests {
         });
 
         let stream = VideoStream { init_end, index: (init_end + 1, index_end), ..file_at(url.clone(), size) };
-        let player = Player::start(stream, Arc::default(), Box::new(|_| unreachable!("nothing was refused")), Arc::default());
+        let player = Player::start(stream, 1080, Arc::default(), Box::new(|_| unreachable!("nothing was refused")), Arc::default());
         for _ in 0..=PARTS {
             served.recv_timeout(Duration::from_secs(10)).unwrap();
         }
@@ -2253,7 +2456,7 @@ mod tests {
         let visitor = crate::ytmapi::Api::new(&dir).visitor_data(false).await.unwrap();
         let http = crate::proxy::http();
         let stream = crate::innertube::video_stream(&http, "aqz-KE-bpKQ", &visitor, 1440).await.unwrap();
-        assert_eq!((stream.height, stream.vp9), (1080, Some(1440)));
+        assert_eq!((stream.quality, stream.vp9), (1080, Some(Taller { height: 1440, quality: 1440 })));
         let playlist = crate::innertube::hls_video(&http, stream.hls.as_deref().unwrap(), &stream.user_agent, 1440, true).await.unwrap();
         let get = async |url: &str| http.get(url).header("User-Agent", &stream.user_agent).send().await.unwrap().error_for_status().unwrap().bytes().await.unwrap();
         let track = parse_track(find(&get(playlist.header.as_deref().unwrap()).await, &["moov"]).unwrap()).unwrap();
@@ -2279,7 +2482,7 @@ mod tests {
     #[test]
     fn a_change_of_quality_waits_for_a_picture() {
         let status = Arc::new(AudioStatus::default());
-        let player = |height: u32| Player { shared: Arc::new(Shared { height: height.into(), ..Default::default() }), status: status.clone(), storyboard: None, next: None, clock: Cell::new(None) };
+        let player = |quality: u32| Player { shared: Arc::new(Shared { quality: quality.into(), ..Default::default() }), status: status.clone(), storyboard: None, most: quality, next: None, clock: Cell::new(None) };
         let (mut playing, new) = (player(1080), player(2160));
         let (was, next) = (playing.shared.clone(), new.shared.clone());
         was.frames.lock().unwrap().extend([blank(0.0), blank(1.0)]);
@@ -2287,15 +2490,24 @@ mod tests {
         assert_eq!(playing.take_due().map(|f| f.pts), Some(0.0));
         next.frames.lock().unwrap().extend([blank(2.0), blank(3.0)]);
         status.position_ms.store(1_000, Ordering::Relaxed);
-        assert_eq!((playing.take_due().map(|f| f.pts), playing.height()), (Some(1.0), 1080));
+        assert_eq!((playing.take_due().map(|f| f.pts), playing.quality()), (Some(1.0), 1080));
         status.position_ms.store(2_000, Ordering::Relaxed);
-        assert_eq!((playing.take_due().map(|f| f.pts), playing.height()), (Some(2.0), 2160));
+        assert_eq!((playing.take_due().map(|f| f.pts), playing.quality()), (Some(2.0), 2160));
         assert!(was.stop.load(Ordering::Relaxed) && !next.stop.load(Ordering::Relaxed));
-        // One that can't play gives way at once.
+        // One that can't play is given up, picture or not, and this one plays on.
+        let new = player(1440);
+        new.shared.frames.lock().unwrap().push_back(blank(0.0));
+        new.shared.failed.store(true, Ordering::Relaxed);
+        playing.go_on_as(new);
+        assert_eq!((playing.gave_up(), playing.gave_up(), playing.changes()), (Some(2160), None, false));
+        // Nor does one that's no longer the one picked.
+        playing.go_on_as(player(1440));
+        assert!(!playing.stays(720) && !playing.changes() && playing.stays(2160));
+        // It plays on if it can't itself, for the next to come.
         next.failed.store(true, Ordering::Relaxed);
         playing.go_on_as(player(720));
         assert!(!playing.failed() && playing.take_due().is_none());
-        assert_eq!(playing.height(), 720);
+        assert_eq!(playing.quality(), 720);
     }
 
     /// The engine's small steps don't show in the clock pictures go by; a seek does at once,
@@ -2303,7 +2515,7 @@ mod tests {
     #[test]
     fn the_pictures_clock_runs_evenly_and_follows_a_seek() {
         let status = Arc::new(AudioStatus::default());
-        let player = Player { shared: Arc::default(), status: status.clone(), storyboard: None, next: None, clock: Cell::new(None) };
+        let player = Player { shared: Arc::default(), status: status.clone(), storyboard: None, most: 1080, next: None, clock: Cell::new(None) };
         status.position_ms.store(5_000, Ordering::Relaxed);
         assert_eq!(player.now(), 5.0);
         status.position_ms.store(5_010, Ordering::Relaxed);

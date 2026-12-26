@@ -123,13 +123,13 @@ pub async fn album_queue(http: &reqwest::Client, playlist_id: &str) -> anyhow::R
 /// Opus (itag 251, about 130-160 kbps) when the song has it and `want` takes it, else AAC.
 /// `track`: the audio track picked, where it isn't the video's own.
 pub async fn audio_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str, want: Want, track: Option<&str>) -> anyhow::Result<Stream> {
-    let resp = player_response(http, video_id, visitor_data, ENGLISH.hl).await?;
+    let resp = player_response(http, video_id, visitor_data).await?;
     pick_audio(&resp, video_id, want, track, "visionOS")
 }
 
 /// [`audio_stream`] as iOS Producer, for a Made for Kids song (see [`IOS_PRODUCER`]).
 pub async fn ios_producer_audio_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Stream> {
-    let resp = player_with(http, video_id, visitor_data, &IOS_PRODUCER, ENGLISH.hl).await?;
+    let resp = player_with(http, video_id, visitor_data, &IOS_PRODUCER).await?;
     pick_audio(&resp, video_id, Want::Aac, None, "iOS Producer")
 }
 
@@ -167,7 +167,7 @@ pub struct HlsStream {
 /// HLS audio: itag 234, the AAC-LC of itag 140. (233, HE-AAC, needs SBR, which
 /// Symphonia's decoder doesn't do.)
 pub async fn hls_audio(http: &reqwest::Client, video_id: &str, visitor_data: &str, track: Option<&str>) -> anyhow::Result<HlsStream> {
-    let resp = player_response(http, video_id, visitor_data, ENGLISH.hl).await?;
+    let resp = player_response(http, video_id, visitor_data).await?;
     let found = hls_audio_in(http, video_id, &resp, track).await;
     // Its playlists refused (yt-rs): they may be for an address this computer has left.
     if found.as_ref().is_err_and(|e| e.is::<reqwest::Error>()) {
@@ -242,11 +242,20 @@ pub struct VideoStream {
     /// The player's HLS master playlist, where the file's URL is refused partway (see
     /// [`hls_video`]); `None` for a stream from elsewhere.
     pub hls: Option<String>,
-    /// How tall the VP9 to play instead is (yt-rs), where more than 1080p was asked for:
-    /// YouTube has no H.264 over that. It's in the HLS playlist only.
-    pub vp9: Option<u32>,
+    /// What YouTube names its quality (yt-rs): 1080 for 1080p.
+    pub quality: u32,
+    /// The VP9 to play instead (yt-rs), where more than 1080p was asked for: YouTube has no
+    /// H.264 over that. It's in the HLS playlist only.
+    pub vp9: Option<Taller>,
     /// (yt-rs)
     pub storyboard: Option<Storyboard>,
+}
+
+/// A picture over 1080p: how tall it is, and what YouTube names its quality.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Taller {
+    pub height: u32,
+    pub quality: u32,
 }
 
 /// The little pictures over a video's seek bar (yt-rs): one every so often, laid out in
@@ -311,14 +320,14 @@ impl std::fmt::Display for NoH264 {
 impl std::error::Error for NoH264 {}
 
 /// The best of `formats` at most `max_height` tall. Of two as tall, the lower frame rate:
-/// a 60 fps video takes twice the decoding. A picture taller than wide goes by its width
-/// (yt-rs), as YouTube names its qualities: 1080x1920 is 1080p.
+/// a 60 fps video takes twice the decoding. Its height is the one YouTube names it by
+/// (yt-rs: [`named`]).
 pub(crate) fn pick_video(formats: &[Value], max_height: u64) -> Option<&Value> {
     formats
         .iter()
         .filter(|f| plays_h264(f))
-        .filter(|f| short_side(f).is_some_and(|h| h <= max_height))
-        .max_by_key(|f| (short_side(f), std::cmp::Reverse(f["fps"].as_u64())))
+        .filter(|f| named(f).is_some_and(|p| p <= max_height))
+        .max_by_key(|f| (named(f), std::cmp::Reverse(f["fps"].as_u64())))
 }
 
 /// Whether `format` is H.264 in MP4, all this app shows.
@@ -326,9 +335,14 @@ pub(crate) fn plays_h264(format: &Value) -> bool {
     format["mimeType"].as_str().is_some_and(|m| m.starts_with("video/mp4") && m.contains("avc1"))
 }
 
-fn short_side(format: &Value) -> Option<u64> {
-    let h = format["height"].as_u64()?;
-    Some(format["width"].as_u64().map_or(h, |w| w.min(h)))
+/// The quality YouTube names `format` by: 1080 for "1080p60", which is 1920x804 of a film and
+/// 1080x1920 of a tall video. One it doesn't name goes by its shorter side.
+pub(crate) fn named(format: &Value) -> Option<u64> {
+    let label = format["qualityLabel"].as_str().and_then(|l| l.split('p').next()?.parse().ok());
+    label.or_else(|| {
+        let h = format["height"].as_u64()?;
+        Some(format["width"].as_u64().map_or(h, |w| w.min(h)))
+    })
 }
 
 /// Whether `format` is VP9 in the usual range of colours, not HDR's (yt-rs).
@@ -338,7 +352,7 @@ fn is_vp9(format: &Value) -> bool {
 
 /// Whether `format` is VP9 over the tallest H.264 there is, and this computer plays it.
 pub(crate) fn plays_vp9(format: &Value) -> bool {
-    is_vp9(format) && short_side(format).is_some_and(|h| h > H264_MOST) && crate::video::plays_vp9()
+    is_vp9(format) && named(format).is_some_and(|p| p > H264_MOST) && crate::video::plays_vp9()
 }
 
 /// The tallest YouTube has H.264 of.
@@ -354,35 +368,55 @@ pub(crate) fn video_file(format: &Value, url: String, user_agent: &str) -> Optio
     let f = format;
     let range = |v: &Value| Some((v["start"].as_str()?.parse().ok()?, v["end"].as_str()?.parse().ok()?));
     let (_, init_end) = range(&f["initRange"])?;
-    Some(VideoStream { url, itag: f["itag"].as_u64()? as u32, size: f["contentLength"].as_str().and_then(|n| n.parse().ok()), width: f["width"].as_u64()? as u32, height: f["height"].as_u64()? as u32, init_end, index: range(&f["indexRange"])?, user_agent: user_agent.to_owned(), hls: None, vp9: None, storyboard: None })
+    Some(VideoStream { url, itag: f["itag"].as_u64()? as u32, size: f["contentLength"].as_str().and_then(|n| n.parse().ok()), width: f["width"].as_u64()? as u32, height: f["height"].as_u64()? as u32, init_end, index: range(&f["indexRange"])?, user_agent: user_agent.to_owned(), hls: None, quality: named(f)? as u32, vp9: None, storyboard: None })
 }
 
 pub async fn video_stream(http: &reqwest::Client, video_id: &str, visitor_data: &str, max_height: u64) -> anyhow::Result<VideoStream> {
-    let resp = player_response(http, video_id, visitor_data, ENGLISH.hl).await?;
+    let resp = player_response(http, video_id, visitor_data).await?;
     let formats = resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default();
     let mut stream = picked(formats, max_height).ok_or(NoH264)?;
     stream.hls = resp["streamingData"]["hlsManifestUrl"].as_str().map(str::to_owned);
-    stream.vp9 = formats.iter().filter(|f| plays_vp9(f) && short_side(f) <= Some(max_height)).max_by_key(|f| short_side(f)).and_then(|f| f["height"].as_u64()).map(|h| h as u32);
+    stream.vp9 = taller(formats, max_height, plays_vp9);
     stream.storyboard = Storyboard::of(&resp);
     Ok(stream)
+}
+
+/// The best of `formats` that `plays`, at most `max_height`.
+fn taller(formats: &[Value], max_height: u64, plays: impl Fn(&Value) -> bool) -> Option<Taller> {
+    let best = formats.iter().filter(|f| plays(f) && named(f) <= Some(max_height)).max_by_key(|f| named(f))?;
+    Some(Taller { height: best["height"].as_u64()? as u32, quality: named(best)? as u32 })
 }
 
 /// The visionOS player's answers of late (yt-rs). A video's sound, its picture and what
 /// there is to pick from are all in the same one, and so it's asked once for them, and
 /// before a video is opened that the pointer rests on.
 static ANSWERS: Mutex<VecDeque<Answer>> = Mutex::new(VecDeque::new());
-/// How many are kept: each is about 90 KB.
+/// How many are kept: each is about 90 KB. And how many of those may be of videos only
+/// expected to be opened: the one that plays isn't pushed out by the pointer going over others.
 const ANSWERS_KEPT: usize = 8;
+const EXPECTED_KEPT: usize = 4;
 /// How long: the URLs in them work for 6 hours.
 const ANSWER_LASTS: Duration = Duration::from_secs(4 * 3600);
 
 struct Answer {
-    /// The video, the visitor ID and language it was asked with, and the way out it went
-    /// (`proxy::exit`): its URLs only work from the same address.
-    of: (String, String, String, u32),
+    /// The video, the visitor ID it was asked with, and the way out it went (`exit`): its URLs
+    /// only work from the same address.
+    of: (String, String, u32),
     at: SystemTime,
-    /// Empty until it's in: who asks meanwhile waits for it.
-    json: Arc<tokio::sync::OnceCell<String>>,
+    /// Nothing but `expect` asked for it yet.
+    expected: bool,
+    /// Empty until it's in: who asks meanwhile waits for it, and gets it if it's a failure too.
+    json: Arc<tokio::sync::OnceCell<Result<String, NoAnswer>>>,
+}
+
+tokio::task_local! {
+    /// The way out the player is being asked by, where it's not the app's (`backend::ask_by`).
+    pub static ASKED_BY: u32;
+}
+
+/// The way out the player is asked by.
+fn exit() -> u32 {
+    ASKED_BY.try_with(|by| *by).unwrap_or_else(|_| crate::proxy::exit())
 }
 
 /// `video_id`'s answers are asked for again: the URLs in them don't work.
@@ -390,23 +424,42 @@ pub fn forget(video_id: &str) {
     ANSWERS.lock().unwrap().retain(|a| a.of.0 != video_id);
 }
 
-/// The visionOS player's whole answer for `video_id`, its names in `hl`, kept from before
-/// or asked for.
-pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str, hl: &str) -> anyhow::Result<Value> {
-    let of = (video_id.to_owned(), visitor_data.to_owned(), hl.to_owned(), crate::proxy::exit());
+/// The visionOS player's whole answer for `video_id`, kept from before or asked for.
+pub async fn player_response(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<Value> {
+    Ok(serde_json::from_str(kept_or(false, video_id, visitor_data, || player_with(http, video_id, visitor_data, &VISIONOS)).await?.as_str())?)
+}
+
+/// Has that answer here for when the video is opened.
+pub async fn expect(http: &reqwest::Client, video_id: &str, visitor_data: &str) -> anyhow::Result<()> {
+    kept_or(true, video_id, visitor_data, || player_with(http, video_id, visitor_data, &VISIONOS)).await.map(drop)
+}
+
+/// The answer kept for `video_id`, or what `ask` gets.
+async fn kept_or<F: Future<Output = Result<Value, NoAnswer>>>(expected: bool, video_id: &str, visitor_data: &str, ask: impl FnOnce() -> F) -> anyhow::Result<String> {
+    let of = (video_id.to_owned(), visitor_data.to_owned(), exit());
     let json = {
         let mut answers = ANSWERS.lock().unwrap();
         answers.retain(|a| a.at.elapsed().is_ok_and(|t| t < ANSWER_LASTS));
         let kept = answers.iter().position(|a| a.of == of).and_then(|i| answers.remove(i));
-        let answer = kept.unwrap_or_else(|| Answer { of, at: SystemTime::now(), json: Arc::default() });
+        let mut answer = kept.unwrap_or_else(|| Answer { of, at: SystemTime::now(), expected, json: Arc::default() });
+        answer.expected &= expected;
         let json = answer.json.clone();
         answers.push_front(answer);
+        let mut room = EXPECTED_KEPT;
+        answers.retain(|a| {
+            let fits = !a.expected || room > 0;
+            room -= usize::from(a.expected && fits);
+            fits
+        });
         answers.truncate(ANSWERS_KEPT);
         json
     };
-    // One that fails isn't kept: the next to ask asks again.
-    let json = json.get_or_try_init(|| async { anyhow::Ok(player_with(http, video_id, visitor_data, &VISIONOS, hl).await?.to_string()) }).await?;
-    Ok(serde_json::from_str(json)?)
+    let answer = json.get_or_init(|| async { ask().await.map(|v| v.to_string()) }).await.clone();
+    // One that failed is for those who waited for it: the next to ask asks again.
+    if answer.is_err() {
+        ANSWERS.lock().unwrap().retain(|a| !Arc::ptr_eq(&a.json, &json));
+    }
+    Ok(answer?)
 }
 
 /// The video as HLS segments, each one's start (s) and URL: what plays where
@@ -476,7 +529,7 @@ const VISIONOS: Client = Client { name: "VISIONOS", id: "101", version: "1.02", 
 /// AAC files, with no PO token or cipher.
 const IOS_PRODUCER: Client = Client { name: "IOS_PRODUCER", id: "92", version: "0.147.945", ua: IOS_PRODUCER_UA, model: "iPhone16,2", os: "iPhone", os_version: "18.3.2.22D82" };
 
-async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str, client: &Client, hl: &str) -> anyhow::Result<Value> {
+async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str, client: &Client) -> Result<Value, NoAnswer> {
     let body = json!({
         "context": {"client": {
             "clientName": client.name,
@@ -486,8 +539,8 @@ async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str,
             "userAgent": client.ua,
             "osName": client.os,
             "osVersion": client.os_version,
-            // English for a stream: why a song can't play is matched as English text (`ui::responses`).
-            "hl": hl,
+            // English: why a song can't play is matched as English text (`ui::responses`).
+            "hl": ENGLISH.hl,
             "gl": ENGLISH.gl,
             "visitorData": visitor_data,
         }},
@@ -508,16 +561,16 @@ async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str,
         .await;
     let over = Over::of(sent.as_ref().ok().and_then(reqwest::Response::remote_addr));
     let failed = |e: reqwest::Error| {
-        let e = anyhow::Error::from(Failed { over, error: e.without_url() });
-        log::info!("{} player: {video_id} failed ({over}): {e:#}", client.name);
-        e
+        let failed = Failed { over, error: Arc::new(e.without_url()) };
+        log::info!("{} player: {video_id} failed ({over}): {:#}", client.name, anyhow::Error::from(failed.clone()));
+        NoAnswer::Failed(failed)
     };
     let answer = sent.map_err(failed)?;
     if let Err(e) = answer.error_for_status_ref() {
         let kind = answer.headers().get("content-type").map_or("no content type", |t| content_type(t.to_str().unwrap_or_default())).to_owned();
         let said = error_page(&answer.text().await.unwrap_or_default());
         log::info!("{} player: {video_id} HTTP {} ({over}), {kind}: {said}", client.name, e.status().map_or(0, |s| s.as_u16()));
-        return Err(Failed { over, error: e.without_url() }.into());
+        return Err(NoAnswer::Failed(Failed { over, error: Arc::new(e.without_url()) }));
     }
     let resp: Value = answer.json().await.map_err(failed)?;
 
@@ -529,7 +582,7 @@ async fn player_with(http: &reqwest::Client, video_id: &str, visitor_data: &str,
             over,
         };
         log::info!("{} player: {video_id} {refused} ({over})", client.name);
-        return Err(refused.into());
+        return Err(NoAnswer::Refused(refused));
     }
     log::info!("{} player: {video_id} OK ({over})", client.name);
     Ok(resp)
@@ -551,11 +604,27 @@ fn error_page(body: &str) -> String {
     format!("{}{} bytes", status.map(|s| format!("{s}, ")).unwrap_or_default(), body.len())
 }
 
+/// Why there's no video in the player's answer, for each who waited for it.
+#[derive(Clone, Debug)]
+enum NoAnswer {
+    Failed(Failed),
+    Refused(Refused),
+}
+
+impl From<NoAnswer> for anyhow::Error {
+    fn from(why: NoAnswer) -> Self {
+        match why {
+            NoAnswer::Failed(e) => e.into(),
+            NoAnswer::Refused(e) => e.into(),
+        }
+    }
+}
+
 /// The player's request got no answer, or an HTTP error for one. `over`: what it went over.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Failed {
     pub over: Over,
-    pub error: reqwest::Error,
+    pub error: Arc<reqwest::Error>,
 }
 
 impl std::fmt::Display for Failed {
@@ -566,14 +635,14 @@ impl std::fmt::Display for Failed {
 
 impl std::error::Error for Failed {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        Some(&self.error)
+        Some(&*self.error)
     }
 }
 
 /// The player's `playabilityStatus` when it won't play the video: `status` is
 /// LOGIN_REQUIRED, UNPLAYABLE, ERROR and so on, `reason` the words it gives, `over` what
 /// the answer came over.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Refused {
     pub status: String,
     pub reason: String,
@@ -638,7 +707,7 @@ mod tests {
         let formats = [format(137, "video/mp4; codecs=\"avc1.640028\"", 1080), format(136, "video/mp4; codecs=\"avc1.4D401F\"", 720), format(135, "video/mp4; codecs=\"avc1.4D401E\"", 480), format(247, "video/webm; codecs=\"vp9\"", 720), format(398, "video/mp4; codecs=\"av01.0.05M.08\"", 720)];
         let v = picked(&formats, 720).unwrap();
         assert_eq!((v.url.as_str(), v.height, v.init_end, v.index), ("u136", 720, 740, (741, 2000)));
-        assert_eq!((v.itag, v.size), (136, Some(90000)));
+        assert_eq!((v.itag, v.size, v.quality), (136, Some(90000), 720));
         assert_eq!(picked(&formats, 480).unwrap().url, "u135");
         assert_eq!(picked(&formats, 100), None);
         assert_eq!(picked(&formats[3..], 1080), None);
@@ -745,6 +814,55 @@ mod tests {
         assert_eq!(picked(&tall, 720), Some((720, 1280)));
         // One wider than 16:9 still goes by its height.
         assert_eq!(picked(&[f(1920, 800), f(1280, 534)], 720), Some((1280, 534)));
+    }
+
+    /// A film's 1440p is 1072 lines tall, as CHARGE's (UXqq0ZvbOnk) is: it goes by its name.
+    #[test]
+    fn a_wide_film_goes_by_youtubes_names() {
+        let f = |label: &str, w: u64, h: u64, codec: &str| json!({"mimeType": format!("video/x; codecs=\"{codec}\""), "qualityLabel": label, "width": w, "height": h, "fps": 24});
+        let film = [f("2160p", 3840, 1608, "vp9"), f("1440p", 2560, 1072, "vp9"), f("1080p", 1920, 804, "vp9")];
+        let over = |f: &Value| named(f) > Some(H264_MOST);
+        let at = |most| taller(&film, most, over).map(|t| (t.height, t.quality));
+        assert_eq!([at(2160), at(1440), at(1080)], [Some((1608, 2160)), Some((1072, 1440)), None]);
+        let tall = [f("1440p60", 1440, 2560, "vp9")];
+        assert_eq!(taller(&tall, 2160, over), Some(Taller { height: 2560, quality: 1440 }));
+    }
+
+    /// Everyone who asks at once gets the one answer, a failure too, and only then is it asked
+    /// for again. Another way out has answers of its own.
+    #[tokio::test]
+    async fn one_answer_does_for_all_who_ask() {
+        let asked = std::sync::atomic::AtomicUsize::new(0);
+        let ask = |ok: bool| {
+            let asked = &asked;
+            move || async move {
+                asked.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                tokio::time::sleep(Duration::from_millis(20)).await;
+                if ok { Ok(json!({"n": 1})) } else { Err(NoAnswer::Refused(Refused { status: "ERROR".into(), reason: "gone".into(), over: Over::V4 })) }
+            }
+        };
+        let count = || asked.swap(0, std::sync::atomic::Ordering::Relaxed);
+        let of = |ok| kept_or(false, "shared-answer", "visitor", ask(ok));
+        let (a, b, c) = tokio::join!(of(false), of(false), of(false));
+        assert!([a, b, c].iter().all(|r| r.as_ref().unwrap_err().is::<Refused>()));
+        assert_eq!(count(), 1);
+        let (a, b) = tokio::join!(of(true), of(true));
+        assert_eq!((a.unwrap(), b.unwrap(), count()), ("{\"n\":1}".into(), "{\"n\":1}".into(), 1));
+        of(true).await.unwrap();
+        assert_eq!(count(), 0);
+        ASKED_BY.scope(7_000, of(true)).await.unwrap();
+        ASKED_BY.scope(7_000, of(true)).await.unwrap();
+        assert_eq!(count(), 1);
+        // The pointer going over others doesn't push it out.
+        for i in 0..20 {
+            kept_or(true, &format!("pointed-at-{i}"), "visitor", ask(true)).await.unwrap();
+        }
+        count();
+        of(true).await.unwrap();
+        assert_eq!(count(), 0);
+        forget("shared-answer");
+        of(true).await.unwrap();
+        assert_eq!(count(), 1);
     }
 
     #[test]

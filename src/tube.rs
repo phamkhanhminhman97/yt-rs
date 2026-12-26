@@ -810,8 +810,6 @@ pub struct Quality {
     /// As YouTube names it: 1080 for 1080p.
     pub p: u32,
     pub fps: u32,
-    /// The picture's own height.
-    pub height: u32,
 }
 
 /// What there is to pick from for a video.
@@ -825,13 +823,37 @@ pub struct Choices {
 }
 
 /// A video's subtitles, audio tracks and heights. They're the player's to say (the watch
-/// page doesn't): this reads the answer the stream comes from (`innertube::player_response`).
+/// page doesn't): this reads the answer the stream comes from (`innertube::player_response`),
+/// which is in English, and puts its languages in the app's.
 pub fn choices(resp: &Value) -> Choices {
     Choices { captions: tracks_in(resp), audio: audio_in(resp), qualities: qualities_in(resp, crate::innertube::plays_vp9) }
 }
 
 fn formats(resp: &Value) -> &[Value] {
     resp["streamingData"]["adaptiveFormats"].as_array().map(Vec::as_slice).unwrap_or_default()
+}
+
+/// `name`, a track's in the language of `code`, as the app's language has it: YouTube's starts
+/// with the language, "English (US) original". One that doesn't stays as it is.
+fn translated(name: &str, code: &str, language_name: impl Fn(&str) -> String) -> String {
+    if let Some(name) = name.strip_suffix(" original") {
+        return crate::tr!("tube-track-original", name = translated(name, code, language_name));
+    }
+    if let Some(name) = name.strip_suffix(" (auto-generated)") {
+        return crate::tr!("tube-track-auto", name = translated(name, code, language_name));
+    }
+    let all = crate::locale::LANGUAGES;
+    if let Some(whole) = all.iter().find(|l| l.1 == name) {
+        return language_name(whole.0);
+    }
+    // One of a region that isn't listed, or with a name of its own: the language alone.
+    let bare = |s: &str| s.split(['(', '（']).next().unwrap_or_default().trim().to_owned();
+    let language = code.split('-').next();
+    let listed = all.iter().find(|l| l.0.split('-').next() == language);
+    match listed.and_then(|l| Some((l.0, name.strip_prefix(bare(l.1).as_str())?))) {
+        Some((listed, rest)) => bare(&language_name(listed)) + rest,
+        None => name.to_owned(),
+    }
 }
 
 fn audio_in(resp: &Value) -> Vec<AudioTrack> {
@@ -841,7 +863,8 @@ fn audio_in(resp: &Value) -> Vec<AudioTrack> {
     for t in formats.iter().map(|f| &f["audioTrack"]) {
         let (Some(id), Some(name)) = (t["id"].as_str(), t["displayName"].as_str()) else { continue };
         if out.iter().all(|a| a.id != id) {
-            out.push(AudioTrack { id: id.to_owned(), name: name.to_owned(), own: own == Some(id) });
+            // An id is its language and a number: "en-US.4".
+            out.push(AudioTrack { id: id.to_owned(), name: translated(name, id.split('.').next().unwrap_or_default(), crate::i18n::content_language_name), own: own == Some(id) });
         }
     }
     if out.len() < 2 {
@@ -859,8 +882,7 @@ fn qualities_in(resp: &Value, taller: impl Fn(&Value) -> bool) -> Vec<Quality> {
         .iter()
         .filter(|f| crate::innertube::plays_h264(f) || taller(f))
         .filter_map(|f| {
-            let p = f["qualityLabel"].as_str()?.split('p').next()?.parse().ok()?;
-            Some(Quality { p, fps: f["fps"].as_u64().unwrap_or(30) as u32, height: f["height"].as_u64()? as u32 })
+            Some(Quality { p: crate::innertube::named(f)? as u32, fps: f["fps"].as_u64().unwrap_or(30) as u32 })
         })
         .filter(|q| q.p <= 2160)
         .collect();
@@ -874,7 +896,10 @@ fn tracks_in(resp: &Value) -> Vec<CaptionTrack> {
     let list = resp["captions"]["playerCaptionsTracklistRenderer"]["captionTracks"].as_array();
     list.into_iter()
         .flatten()
-        .filter_map(|t| Some(CaptionTrack { url: t["baseUrl"].as_str()?.to_owned(), lang: t["languageCode"].as_str()?.to_owned(), name: text_or_empty(&t["name"]), auto: t["kind"] == "asr" }))
+        .filter_map(|t| {
+            let lang = t["languageCode"].as_str()?;
+            Some(CaptionTrack { url: t["baseUrl"].as_str()?.to_owned(), lang: lang.to_owned(), name: translated(&text_or_empty(&t["name"]), lang, crate::i18n::content_language_name), auto: t["kind"] == "asr" })
+        })
         .collect()
 }
 
@@ -1272,6 +1297,26 @@ mod tests {
     }
 
     #[test]
+    fn a_tracks_language_is_put_in_the_apps() {
+        let vi = |code: &str| match code {
+            "en" => "Tiếng Anh (Hoa Kỳ)",
+            "zh-CN" => "Tiếng Trung (Giản thể)",
+            _ => panic!("{code}"),
+        }
+        .to_owned();
+        assert_eq!(translated("English (US) original", "en-US", vi), "Tiếng Anh (Hoa Kỳ) original");
+        assert_eq!(translated("English (auto-generated)", "en", vi), "Tiếng Anh (auto-generated)");
+        assert_eq!(translated("English - Director", "en", vi), "Tiếng Anh - Director");
+        assert_eq!(translated("Chinese (Taiwan)", "zh-TW", vi), "Tiếng Trung (Taiwan)");
+        for local in ["영어(미국)", "英语（美国）"] {
+            assert_eq!(translated("English", "en", |_| local.to_owned()), local.chars().take(2).collect::<String>());
+        }
+        // What isn't known, or isn't named for its language, stays.
+        assert_eq!(translated("Klingon", "tlh", vi), "Klingon");
+        assert_eq!(translated("Songs", "en", vi), "Songs");
+    }
+
+    #[test]
     fn audio_tracks_and_heights_as_the_player_lists_them() {
         let sound = |itag: u64, id: &str, name: &str, own: bool| json!({"itag": itag, "mimeType": "audio/mp4", "audioTrack": {"id": id, "displayName": name, "audioIsDefault": own}});
         let picture = |label: &str, fps: u64, h: u64, codec: &str| json!({"mimeType": format!("video/mp4; codecs=\"{codec}\""), "qualityLabel": label, "fps": fps, "width": h * 16 / 9, "height": h});
@@ -1288,9 +1333,9 @@ mod tests {
             picture("480p", 30, 480, "avc1.4d401f")
         ]}});
         assert_eq!(audio_in(&resp).iter().map(|a| (a.id.as_str(), a.own)).collect::<Vec<_>>(), [("en.4", true), ("ar.3", false), ("vi.3", false)]);
-        let heights = |taller: fn(&Value) -> bool| qualities_in(&resp, taller).iter().map(|q| (q.p, q.fps, q.height)).collect::<Vec<_>>();
-        assert_eq!(heights(|_| false), [(1080, 60, 1080), (720, 60, 720), (480, 30, 480)]);
-        assert_eq!(heights(|f| f["height"] == 1440)[..2], [(1440, 60, 1440), (1080, 60, 1080)]);
+        let heights = |taller: fn(&Value) -> bool| qualities_in(&resp, taller).iter().map(|q| (q.p, q.fps)).collect::<Vec<_>>();
+        assert_eq!(heights(|_| false), [(1080, 60), (720, 60), (480, 30)]);
+        assert_eq!(heights(|f| f["height"] == 1440)[..2], [(1440, 60), (1080, 60)]);
         // With one track there's nothing to pick.
         assert_eq!(audio_in(&json!({"streamingData": {"adaptiveFormats": [{"itag": 140}]}})), Vec::new());
         assert_eq!(qualities_in(&json!({}), |_| true), Vec::new());
@@ -1350,7 +1395,7 @@ mod tests {
         println!("chapters: {parts:?}");
         assert!(parts.len() > 2);
         let visitor = api.visitor_data(false).await.unwrap();
-        let has = async |id: &str| choices(&crate::innertube::player_response(&crate::proxy::http(), id, &visitor, "vi").await.unwrap());
+        let has = async |id: &str| choices(&crate::innertube::player_response(&crate::proxy::http(), id, &visitor).await.unwrap());
         let dubbed = has("0e3GPea1Tyg").await;
         println!("dubbed: {:?} | {:?} | {} subtitles", dubbed.audio.iter().take(5).collect::<Vec<_>>(), dubbed.qualities, dubbed.captions.len());
         assert!(dubbed.audio.len() > 2 && dubbed.audio[0].own && !dubbed.captions.is_empty());

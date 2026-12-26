@@ -393,6 +393,29 @@ impl Shared {
         let _ = self.done.subscribe().wait_for(|d| *d).await;
     }
 
+    /// Wait until it's done for now: the download stopped, or (yt-rs) all of a windowed one that
+    /// belongs in memory yet is there.
+    pub async fn settled(&self) {
+        let full = async {
+            while self.filling() {
+                tokio::time::sleep(Duration::from_millis(250)).await;
+            }
+        };
+        tokio::select! {
+            () = self.finished() => {}
+            () = full => {}
+        }
+    }
+
+    /// Whether its last `length` is in memory, all of it (yt-rs).
+    pub fn end_in_memory(&self, length: Duration) -> bool {
+        let Some(starts) = &self.segments else { return self.is_complete() };
+        let from = (self.duration_ms as f64 / 1000.0 - length.as_secs_f64()).max(0.0);
+        // And the segment before: a seek there may begin in it (`HlsSource::try_seek`).
+        let first = starts.partition_point(|&s| s <= from).saturating_sub(2);
+        self.inner.lock().unwrap().blocks[first..].iter().all(Option::is_some)
+    }
+
     /// Why the download stopped early, if it failed.
     pub fn error(&self) -> Option<String> {
         self.inner.lock().unwrap().error.clone()
@@ -1870,6 +1893,32 @@ mod tests {
         assert_eq!(claims(123, 50), (51..62).chain(42..50).collect::<Vec<_>>());
         // A song's come whole.
         assert_eq!(claims(42, 0), (1..42).collect::<Vec<_>>());
+    }
+
+    /// (yt-rs) A long one is done for now with its window full, and its end is there well before
+    /// all of it ever is.
+    #[tokio::test]
+    async fn a_long_one_settles_and_has_its_end() {
+        let shared = super::Shared::segmented((0..84).map(|i| i as f64 * 5.0).collect(), 420_000, None, false);
+        let _reader = super::StreamReader::new(shared.clone());
+        let moves_to = |i: usize| shared.inner.lock().unwrap().wants[0].1 = i;
+        let put = |range: std::ops::Range<usize>| range.for_each(|i| shared.put(i, bytes::Bytes::from_static(b"x")));
+        let settles = async || tokio::time::timeout(Duration::from_millis(600), shared.settled()).await.is_ok();
+        put(0..11);
+        assert!(!settles().await);
+        put(11..12);
+        assert!(settles().await);
+        // Past what was skipped too.
+        moves_to(40);
+        assert!(!settles().await);
+        put(32..52);
+        assert!(settles().await && !shared.end_in_memory(Duration::from_secs(30)));
+        moves_to(72);
+        put(64..84);
+        assert!(shared.end_in_memory(Duration::from_secs(30)) && !shared.is_complete());
+        // What looks at the end from memory moves nothing.
+        super::StreamReader::in_memory(shared.clone()).block_at(0).unwrap();
+        assert!(!shared.filling());
     }
 
     #[tokio::test]

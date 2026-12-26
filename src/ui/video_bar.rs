@@ -386,11 +386,9 @@ fn settings(app: &mut App, ui: &Ui, rect: Rect, row: Rect, stage: Rect, ours: bo
         });
 }
 
-/// The height the video plays at, by the name YouTube has for it.
+/// The quality the video plays at, by the name YouTube has for it.
 fn playing_at(app: &App) -> Option<u32> {
-    let height = app.video.as_ref().and_then(|(_, p, _)| p.as_ref()).map(crate::video::Player::height).filter(|&h| h > 0)?;
-    let listed = super::tube::choices(app).and_then(|c| c.qualities.iter().find(|q| q.height == height));
-    Some(listed.map_or(height, |q| q.p))
+    app.video.as_ref().and_then(|(_, p, _)| p.as_ref()).map(crate::video::Player::quality)
 }
 
 /// The one of `qualities`, the tallest first, that plays with at most `most` asked for.
@@ -407,7 +405,7 @@ fn quality_name(q: &Quality) -> String {
 fn qualities(app: &App) -> Vec<Quality> {
     match super::tube::choices(app) {
         Some(c) if !c.qualities.is_empty() => c.qualities.clone(),
-        _ => super::video_qualities().map(|p| Quality { p, fps: 0, height: p }).collect(),
+        _ => super::video_qualities().map(|p| Quality { p, fps: 0 }).collect(),
     }
 }
 
@@ -695,7 +693,7 @@ mod tests {
 
     #[test]
     fn the_quality_named_is_the_one_that_plays() {
-        let has = [Quality { p: 720, fps: 60, height: 720 }, Quality { p: 480, fps: 30, height: 480 }];
+        let has = [Quality { p: 720, fps: 60 }, Quality { p: 480, fps: 30 }];
         assert_eq!(chosen(&has, 1080).map(quality_name).as_deref(), Some("720p60"));
         assert_eq!(chosen(&has, 480).map(quality_name).as_deref(), Some("480p"));
         assert_eq!(chosen(&has, 144).map(|q| q.p), Some(480));

@@ -122,10 +122,10 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 |---|---|
 | `src/main.rs` | Khai báo hai module `fork` và `tube`, tên cửa sổ, thư mục dữ liệu |
 | `src/vault.rs`, `src/autostart.rs` | Tên Keychain, tên launch agent |
-| `src/innertube.rs` | `player_response` nhớ câu trả lời của 8 video gần nhất trong 4 giờ, theo video, visitor ID, ngôn ngữ và đường ra mạng. Tiếng, hình và menu bánh răng đọc chung câu trả lời đó, hai bên hỏi cùng lúc thì chỉ gửi một yêu cầu. `forget` bỏ nó khi địa chỉ bị từ chối. `Storyboard` đọc ảnh nhỏ của thanh tua. `hls_video` chọn được luồng VP9. Chọn được bản âm thanh theo id. Video dọc tính chất lượng theo cạnh ngắn, nên 1080x1920 là 1080p như trên YouTube |
-| `src/backend.rs` | `set_audio_track` nhớ bản âm thanh đã chọn cho video đang xem. Khi đã chọn thì hỏi client visionOS trước và không dùng bản lưu trên đĩa. `visionos_hls` bật sẵn, nên tiếng và hình đi bằng HLS từ đầu (Aeri tải thẳng file trước, bị chặn mới chuyển). `expect_video` hỏi trước video mà chuột đang dừng trên thẻ 0,4 giây. `ask_visionos` thử IPv4 khi bị từ chối qua IPv6 |
+| `src/innertube.rs` | `player_response` nhớ câu trả lời của 8 video gần nhất trong 4 giờ, theo video, visitor ID và đường ra mạng, trong đó tối đa 4 video mới được rê chuột tới. Tiếng, hình và menu bánh răng đọc chung câu trả lời đó. Nhiều nơi hỏi cùng lúc thì chỉ gửi một yêu cầu và cùng nhận kết quả, kể cả khi bị từ chối. Câu trả lời luôn bằng tiếng Anh, tên bản âm thanh và phụ đề được dịch bằng bảng tên ngôn ngữ của app (`translated` trong `src/tube.rs`). `forget` bỏ nó khi địa chỉ bị từ chối. `Storyboard` đọc ảnh nhỏ của thanh tua. `hls_video` chọn được luồng VP9. Chọn được bản âm thanh theo id. Mức chất lượng lấy theo tên YouTube đặt (`named`), nên 1080x1920 là 1080p và 2560x1072 của phim là 1440p |
+| `src/backend.rs` | `set_audio_track` nhớ bản âm thanh đã chọn cho video đang xem. Khi đã chọn thì hỏi client visionOS trước và không dùng bản lưu trên đĩa. Tiếng và hình đi bằng HLS từ đầu (Aeri tải thẳng file trước, bị chặn mới chuyển), `files_cut` chỉ còn ghi rằng file bị chặn. Client visionOS đã từ chối video thì không hỏi lại cho đường file (`no_video`). `expect_video` hỏi trước video mà chuột đang dừng trên thẻ 0,4 giây, và nghỉ 5 phút sau khi YouTube đòi xác minh bot. `ask_visionos` thử IPv4 khi bị từ chối qua IPv6 |
 | `src/proxy.rs` | Đường ra chỉ dùng IPv4 (`Ways::try_ipv4`). Aeri chỉ có chiều từ IPv4 sang IPv6 |
-| `src/stream.rs` | Tiếng qua HLS dài hơn 60 đoạn (khoảng 5 phút) chỉ tải trước 12 đoạn, vì googlevideo trả 401 khi một video bị hỏi quá khoảng 100 yêu cầu trong một giây (`hurried`). Gặp 401 thì nghỉ 1,5 giây rồi hỏi lại |
+| `src/stream.rs` | Tiếng qua HLS dài hơn 60 đoạn (khoảng 5 phút) chỉ tải trước 12 đoạn, vì googlevideo trả 401 khi một video bị hỏi quá khoảng 100 yêu cầu trong một giây (`hurried`). Gặp 401 thì nghỉ 1,5 giây rồi hỏi lại. Bài kế được tải trước khi 12 đoạn đó đã đủ (`settled`), và đoạn im lặng ở cuối được dò khi 30 giây cuối đã có trong bộ nhớ (`end_in_memory`) |
 | `src/hls.rs` | Đọc `EXT-X-MAP`, phần đầu của luồng VP9 |
 | `src/appicon.rs`, `macos/bundle.sh` | Icon mặc định là của yt-rs thay cho con ma của Aeri, file icns có thêm cỡ 512 và 1024 |
 | `src/ui/mod.rs` | `Page::Tube`, `App.tube`, `START_PAGES` thêm `youtube` và là mặc định, `go()` mở trang kênh, `refresh`, ô tìm kiếm, gọi `tube::pump` mỗi khung hình, giữ video khi đang ở trang xem, lưu cài đặt phụ đề, dev hook `YTM_PAGE` |
@@ -134,13 +134,13 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 | `src/ui/titlebar.rs` | Ba nút cửa sổ của macOS dời sang trái 8 điểm để thanh thu gọn hẹp lại |
 | `src/ui/playback.rs` | `shown_video` luôn đúng ở trang xem, `top_up` nhường cho `tube::top_up`, `reopen` mở lại luồng đúng chỗ đang xem khi đổi bản âm thanh |
 | `src/ui/actions.rs` | Bấm thanh phát mở trang xem, phím F, các phím của trang xem (`tube::keys`), PiP từ trang xem là cửa sổ video, bỏ qua toàn màn hình thật khi chạy thử nền |
-| `src/ui/responses.rs` | Đổi chất lượng thì bản mới được giao cho bản đang chạy (`Player::go_on_as`) |
+| `src/ui/responses.rs` | Đổi chất lượng thì bản mới được giao cho bản đang chạy (`Player::go_on_as`). Bản mới hỏng thì app báo và trả cài đặt về mức đang phát |
 | `src/ui/nowplaying.rs` | Toàn màn hình dùng `video_bar`, `seek_line` vẽ khe chương, tên chương và ảnh nhỏ (`seek_preview`), vẽ phụ đề ở toàn màn hình |
 | `src/ytm.rs`, `src/ytmapi.rs` | `report_play` hỏi player của youtube.com khi YouTube Music từ chối video, rồi báo lượt xem theo client đó |
 | `src/webmusic.rs`, `src/login.rs` | Đăng nhập bằng cookie và cửa sổ đăng nhập Google nhận cả phiên chỉ có `__Secure-3PAPISID`, dùng nó thay `SAPISID` khi ký yêu cầu, như youtube.com và yt-dlp |
 | `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng của YouTube, Kênh đăng ký và Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
-| `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Tải trước tối đa 40 giây hoặc 32 MB, ít nhất 2 đoạn (mỗi đoạn khoảng 5 giây), và giữ lại tối đa 8 MB đã xem, ở dạng nén (`Ahead`). Cỡ của đoạn HLS chưa tải được ước lượng từ `BANDWIDTH` trong danh sách. HLS hỏng giữa chừng thì chuyển sang tải thẳng file ở đúng chỗ đó, và ngược lại. Aeri chỉ tải đoạn kế tiếp khi đã giải mã hết đoạn đang xem, nên hình khựng ở chỗ nối. Hình đứng quá 0,1 giây thì log có dòng `the picture stood still`. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |
+| `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Tải trước tối đa 40 giây hoặc 32 MB, ít nhất 2 đoạn (mỗi đoạn khoảng 5 giây), và giữ lại tối đa 8 MB đã xem, ở dạng nén (`Ahead`). Cỡ của đoạn HLS chưa tải được ước lượng từ `BANDWIDTH` trong danh sách. HLS không tải được, không đọc được hoặc không giải mã được thì chuyển sang tải thẳng file ở đúng chỗ đó, và ngược lại. Đang chờ một đoạn mà bạn tua đi chỗ khác thì bỏ chờ trong 50 ms (`unless_moot`). Aeri chỉ tải đoạn kế tiếp khi đã giải mã hết đoạn đang xem, nên hình khựng ở chỗ nối. Hình đứng quá 0,1 giây thì log có dòng `the picture stood still`. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |
 | `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Biến `MallocLargeCache=0` để macOS không giữ lại khung hình đã giải phóng (chỉ có tác dụng khi mở qua Finder, Dock hay `open`), tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
 | `src/macos.rs`, `vendor/winit/src/platform_impl/macos/event_loop.rs` | Chỉ tác động khi chạy thử nền trên macOS. Cửa sổ trong suốt và bỏ qua chuột, app không lên Dock và không giành bàn phím của app đang dùng |
 
@@ -173,9 +173,9 @@ cargo test --locked -- --ignored tube::tests::live --nocapture
 
 Lệnh thứ ba gọi youtube.com thật, không đăng nhập. Chạy nó sau khi sửa `src/tube.rs` và khi nghi YouTube đổi câu trả lời. Sau đó chạy app thật và nói rõ đã thử gì.
 
-Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live vp9_live`. Test đầu tải video thật và so từng khung giữa VideoToolbox với OpenH264. Test sau giải mã hai đoạn VP9 1440p. Đổi `src/hls.rs` thì thêm `hls_stream_live`. Test `live` nên chạy riêng, chạy chung với các test tải video thì nó từng trượt vì hết giờ chờ mạng.
+Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live vp9_live`. Test đầu tải video thật và so từng khung giữa VideoToolbox với OpenH264. Test sau giải mã hai đoạn VP9 1440p. Đổi `src/hls.rs` thì thêm `hls_stream_live`. Khi YouTube từ chối IPv6 của máy thì đặt `YTM_START_IPV4=1` trước các test này, vì chúng gọi thẳng và không tự đổi đường như app. Test `live` nên chạy riêng, chạy chung với các test tải video thì nó từng trượt vì hết giờ chờ mạng.
 
-Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1326 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Tối 26/12/2026, sau phần HLS, tải trước theo dung lượng, ảnh nhỏ và VP9, clippy sạch, 1332 test qua, 22 bỏ qua, và bốn test gọi mạng thật (`live`, `hard_and_soft_live`, `vp9_live`, `hls_stream_live`) đều qua.
+Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1326 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Tối 26/12/2026, sau phần HLS, tải trước theo dung lượng, ảnh nhỏ và VP9, clippy sạch, 1332 test qua, 22 bỏ qua. Sau khi sửa 16 điểm do hai subagent review tìm ra, clippy sạch, 1342 test qua, 23 bỏ qua, và năm test gọi mạng thật (`live`, `hard_and_soft_live`, `vp9_live`, `hls_stream_live`, `a_long_videos_end_live`) đều qua.
 
 ## 7. Kéo bản vá từ upstream
 
@@ -271,8 +271,12 @@ Bảng dưới đo với `aqz-KE-bpKQ`, 60 khung mỗi giây, cửa sổ 1200x78
 
 CPU và RAM ở 1080p là khoảng của bốn lượt đo xen kẽ, 1440p là năm lượt, 4K là một lượt, mỗi lượt 7 tới 40 giây. Lần khựng ở 1440p xảy ra vài giây sau khi mở video. Đo riêng ngay sau đó thì tốc độ tải từng đoạn dao động từ 10 tới 317 Mb/s, nên nhiều khả năng do mạng, nhưng chưa có bằng chứng trực tiếp. Chưa cộng tiến trình giải mã của macOS. Tua ở 4K chậm vì mỗi đoạn nặng tới 23 MB và phải tải hết mới giải mã được. Dòng `the picture stood still` khoảng 4900 ms trong log ngay sau một lần tua là khoảng cách trên video, không phải thời gian chờ.
 
+Kiểm lần sửa 16 điểm, tối 26/12/2026, với YouTube thật, không đăng nhập. Phim 2.39:1 (`UXqq0ZvbOnk`) phát ở 1440p. Menu bản âm thanh tiếng Việt mở mà không hỏi player thêm. Đổi lên 4K rồi chọn lại 1080p ngay thì hình chạy liền. IPv6 bị đòi xác minh bot thì mỗi họ địa chỉ chỉ bị hỏi một lần. Tua nhiều lần liên tiếp ở 4K vẫn mất 1,6 tới 3,7 giây mới có hình. Thanh thu gọn khi đã đăng nhập được xem bằng một bản tạm ép trạng thái đăng nhập.
+
 Chưa kiểm.
 
+- Luồng chất lượng mới bị hỏng giữa chừng trên YouTube thật. Mới có test đơn vị.
+- Chuyển bài có crossfade sau một video dài, nghe bằng tai.
 - Phát 1440p và 4K trên máy Mac khác M1 Pro, hoặc trên màn hình 4K thật.
 - Tải trước khi rê chuột tiết kiệm được bao lâu. Mới thấy trong log là câu trả lời có trước cú bấm.
 - Hẹn giờ ngủ chạy tới lúc dừng, và video dọc.
@@ -287,7 +291,7 @@ Giới hạn đã biết.
 - Tới 1080p là H.264, trên macOS dùng phần cứng, hệ khác dùng CPU. Trên 1080p là VP9, chỉ có khi macOS báo máy giải mã được VP9 bằng phần cứng, nên Windows và Linux dừng ở 1080p. HDR và AV1 không phát, video HDR phát bản SDR. Video không có bản H.264 sẽ không có hình.
 - Tiếng đi bằng HLS là AAC khoảng 128 kbps (itag 234), thay cho Opus khoảng 126 kbps mà bản tải thẳng file ưu tiên. Vì vậy mục Settings › Storage › giữ bài đã nghe trên đĩa không lưu được gì từ luồng này. Nó chỉ còn lưu khi app tải thẳng file hoặc phát qua tài khoản Premium.
 - Livestream chưa phát được. Với video đang phát trực tiếp, client visionOS không trả file âm thanh hay H.264 nào dùng được, và phần HLS của upstream chỉ đọc danh sách đoạn cố định của video đã xong. Muốn có thì phải làm thêm phần đọc danh sách HLS tự dài ra cho cả tiếng và hình.
-- YouTube xét bot theo địa chỉ. Ngày 26/12/2026 có lúc nó từ chối IPv6 của máy này mà vẫn nhận IPv4, có lúc nhận cả hai. App tự thử họ địa chỉ còn lại và giữ đường đó tới khi thoát. Cả hai cùng bị từ chối thì phải đăng nhập.
+- YouTube xét bot theo địa chỉ. Ngày 26/12/2026 có lúc nó từ chối IPv6 của máy này mà vẫn nhận IPv4, có lúc nhận cả hai. App tự thử họ địa chỉ còn lại và giữ đường đó cho tới khi nó cũng bị từ chối. Cả hai cùng bị từ chối thì phải đăng nhập.
 - Khi YouTube đòi đăng nhập với client visionOS thì menu bánh răng không đọc được phụ đề, bản âm thanh và số khung mỗi giây, kể cả khi đã đăng nhập, vì phần này chỉ hỏi client đó. Mở lại bánh răng thì app hỏi lại.
 - Ngôn ngữ thứ hai của phụ đề chỉ chọn được trong các phụ đề video có sẵn. Bản dịch tự động của YouTube bị từ chối với mã 429 nên không dùng.
 - Phiên đăng nhập của Aeri không chuyển sang. Phải đăng nhập lại trong yt-rs.

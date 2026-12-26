@@ -215,16 +215,16 @@ impl App {
                     && *id == video_id
                     && max_height == self.video_quality
                 {
-                    let none = stream.is_none();
-                    let new = stream.map(|s| crate::video::Player::start(s, self.audio.status.clone(), self.backend.video_refresher(video_id, max_height), self.backend.visionos_hls_flag()));
+                    let new = stream.map(|s| crate::video::Player::start(s, max_height, self.audio.status.clone(), self.backend.video_refresher(video_id, max_height), self.backend.files_cut_flag()));
                     match (player, new) {
                         // The one from before a change of quality plays on until this has a picture.
                         (Some(player), Some(new)) => player.go_on_as(new),
-                        (player @ None, new) => *player = new,
-                        (Some(_), None) => {}
-                    }
-                    if none {
-                        self.toast(crate::tr!("status-video-unavailable"));
+                        (Some(player), None) => {
+                            self.video_quality = player.most;
+                            self.toast(crate::tr!("tube-quality-failed"));
+                        }
+                        (player @ None, Some(new)) => *player = Some(new),
+                        (None, None) => self.toast(crate::tr!("status-video-unavailable")),
                     }
                 }
             }

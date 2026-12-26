@@ -66,5 +66,10 @@ tube-speed = Tốc độ phát
 # The speed a video plays at unless another is picked.
 tube-speed-normal = Chuẩn
 tube-quality = Chất lượng
+# Another quality was picked, and the video can't be had at it.
+tube-quality-failed = Chưa phát được ở chất lượng này, giữ nguyên mức đang xem
+# An audio track or subtitles, after the language: the video's own sound, and speech recognition's.
+tube-track-original = { $name } gốc
+tube-track-auto = { $name } (được tạo tự động)
 # After "Sign in failed:", when YouTube shows a pasted Cookie header as signed out.
 tube-cookie-stale = YouTube không coi các cookie này là đã đăng nhập. Có thể chúng đã hết hạn, hãy sao chép tiêu đề Cookie mới rồi dán ngay
