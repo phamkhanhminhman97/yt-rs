@@ -1,3 +1,5 @@
+use std::io::Write;
+
 // Embed the app icon into the Windows executable (Explorer, taskbar, shortcuts).
 fn main() {
     println!("cargo:rerun-if-changed=assets/icon/icon.ico");
@@ -49,25 +51,34 @@ fn theme_presets() {
     std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("theme_presets.rs"), out).unwrap();
 }
 
-// Embed every language's files (locales/<lang>/*.ftl) as a table of language and texts.
+// Embed every language's files (locales/<lang>/*.ftl) as a table of language, its own name for
+// itself, and texts: one after the other and compressed (yt-rs: 2.5 MB as they are).
 // src/i18n.rs reads only the ones a run shows.
 fn locales() {
     let dir = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("locales");
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut langs: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.is_dir()).collect();
     langs.sort();
+    let to = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
     let mut out = String::from("&[\n");
     for lang in langs {
         println!("cargo:rerun-if-changed={}", lang.display());
         let mut files: Vec<_> = std::fs::read_dir(&lang).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "ftl")).collect();
         files.sort();
-        out += &format!("    ({:?}, &[\n", lang.file_name().unwrap().to_string_lossy());
+        let name = lang.file_name().unwrap().to_string_lossy();
+        let packed = to.join(format!("{name}.ftl.z"));
+        let mut all = String::new();
         for p in files {
             println!("cargo:rerun-if-changed={}", p.display());
-            out += &format!("        include_str!({:?}),\n", p.display().to_string());
+            all += &std::fs::read_to_string(&p).unwrap();
+            all += "\n";
         }
-        out += "    ]),\n";
+        let own_name = all.lines().find_map(|line| line.strip_prefix("language-name =")).expect("a language has its name").trim();
+        let mut z = flate2::write::ZlibEncoder::new(std::fs::File::create(&packed).unwrap(), flate2::Compression::best());
+        z.write_all(all.as_bytes()).unwrap();
+        z.finish().unwrap();
+        out += &format!("    ({name:?}, {own_name:?}, include_bytes!({:?})),\n", packed.display().to_string());
     }
     out += "]\n";
-    std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("locales.rs"), out).unwrap();
+    std::fs::write(to.join("locales.rs"), out).unwrap();
 }

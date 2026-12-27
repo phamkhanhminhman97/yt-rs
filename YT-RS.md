@@ -4,7 +4,7 @@ yt-rs là bản fork của [Aeri (ytm-rs)](https://github.com/grapedjuice/ytm-rs
 
 `README.md` là của fork, viết ngắn cho người dùng. `CONTRIBUTING.md` và các tài liệu khác là của upstream, giữ nguyên để merge không vướng. Phần kỹ thuật riêng của fork ghi ở file này.
 
-## 1. Hiện trạng, 26/12/2026
+## 1. Hiện trạng, 27/12/2026
 
 | Mục | Giá trị |
 |---|---|
@@ -140,6 +140,11 @@ Chỗ móc vào mã upstream. Danh sách đầy đủ lấy bằng `git diff --s
 | `src/webmusic.rs`, `src/login.rs` | Đăng nhập bằng cookie và cửa sổ đăng nhập Google nhận cả phiên chỉ có `__Secure-3PAPISID`, dùng nó thay `SAPISID` khi ký yêu cầu, như youtube.com và yt-dlp |
 | `src/theme.rs`, `src/ui/vector.rs`, `src/ui/widgets.rs` | Biểu tượng của YouTube, Kênh đăng ký và Xem sau, vẽ từ đường nét như `WIFI_OFF` |
 | `src/ui/palette.rs` | Biểu tượng cho trang YouTube trong bảng lệnh |
+| `src/ui/mod.rs`, `src/ui/shell.rs` (nhịp vẽ) | Đang có video thì cả cửa sổ vẽ theo khung của video, không hẹn thêm 30 khung mỗi giây. Nền trôi vẽ 15 khung mỗi giây (`browse_gap`), và 30 khi người dùng tăng tốc độ hoặc độ sáng nền. Trang chủ nhạc và `home.json` chỉ được hỏi và đọc khi mở tới |
+| `src/heatmap.rs` | `read` đọc đồ thị xem lại và số lượt thích ngay từ câu trả lời của trang xem, nên mỗi video bớt một yêu cầu `next`. Số lượt thích đọc được ở cả 23 ngôn ngữ |
+| `build.rs`, `src/i18n.rs` | Bản dịch nằm trong file chạy ở dạng nén (2,5 MB còn khoảng 0,5 MB), chỉ giải nén ngôn ngữ đang dùng và tiếng Anh |
+| `vendor/epaint/src/text/font_definitions.rs` | Bản release không kèm hai font chữ mặc định của egui (670 KB). Bản debug và test vẫn có |
+| `vendor/souvlaki/src/platform/macos/mod.rs` | Bìa gửi cho phím media được giải phóng khi đổi bài. Bản gốc giữ lại mọi bìa |
 | `src/video.rs` | Hai kiểu khung (điểm ảnh hoặc IOSurface). Giữ sẵn 4 khung trên macOS và 6 khung ở hệ khác, Aeri giữ 12. Tải trước tối đa 40 giây hoặc 32 MB, ít nhất 2 đoạn (mỗi đoạn khoảng 5 giây), và giữ lại tối đa 8 MB đã xem, ở dạng nén (`Ahead`). Cỡ của đoạn HLS chưa tải được ước lượng từ `BANDWIDTH` trong danh sách. HLS không tải được, không đọc được hoặc không giải mã được thì chuyển sang tải thẳng file ở đúng chỗ đó, và ngược lại. Đang chờ một đoạn mà bạn tua đi chỗ khác thì bỏ chờ trong 50 ms (`unless_moot`). Aeri chỉ tải đoạn kế tiếp khi đã giải mã hết đoạn đang xem, nên hình khựng ở chỗ nối. Hình đứng quá 0,1 giây thì log có dòng `the picture stood still`. Đồng hồ hình được làm mượt và app chỉ vẽ lại khi có khung mới (`Player::now`, `Player::next_due`) |
 | `macos/Info.plist`, `macos/InfoPlist.strings`, `macos/bundle.sh` | Biến `MallocLargeCache=0` để macOS không giữ lại khung hình đã giải phóng (chỉ có tác dụng khi mở qua Finder, Dock hay `open`), tên app, bundle id, tên file `yt-rs.app`. File chạy bên trong vẫn tên `ytm-rs` |
 | `src/macos.rs`, `vendor/winit/src/platform_impl/macos/event_loop.rs` | Chỉ tác động khi chạy thử nền trên macOS. Cửa sổ trong suốt và bỏ qua chuột, app không lên Dock và không giành bàn phím của app đang dùng |
@@ -175,7 +180,7 @@ Lệnh thứ ba gọi youtube.com thật, không đăng nhập. Chạy nó sau k
 
 Đổi `src/video` thì chạy thêm `cargo test --locked -- --ignored hard_and_soft_live vp9_live`. Test đầu tải video thật và so từng khung giữa VideoToolbox với OpenH264. Test sau giải mã hai đoạn VP9 1440p. Đổi `src/hls.rs` thì thêm `hls_stream_live`. Khi YouTube từ chối IPv6 của máy thì đặt `YTM_START_IPV4=1` trước các test này, vì chúng gọi thẳng và không tự đổi đường như app. Test `live` nên chạy riêng, chạy chung với các test tải video thì nó từng trượt vì hết giờ chờ mạng.
 
-Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1326 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Tối 26/12/2026, sau phần HLS, tải trước theo dung lượng, ảnh nhỏ và VP9, clippy sạch, 1332 test qua, 22 bỏ qua. Sau khi sửa 16 điểm do hai subagent review tìm ra, clippy sạch, 1342 test qua, 23 bỏ qua, và năm test gọi mạng thật (`live`, `hard_and_soft_live`, `vp9_live`, `hls_stream_live`, `a_long_videos_end_live`) đều qua.
+Kết quả ngày 25/12/2026 trên cây mã cuối. Clippy sạch. 1326 test qua, 21 test bỏ qua theo mặc định (đầu ngày là 2034 và 54, số chênh là test của phần đã bỏ). Tối 26/12/2026, sau phần HLS, tải trước theo dung lượng, ảnh nhỏ và VP9, clippy sạch, 1332 test qua, 22 bỏ qua. Sau khi sửa 16 điểm do hai subagent review tìm ra, clippy sạch, 1342 test qua, 23 bỏ qua, và năm test gọi mạng thật (`live`, `hard_and_soft_live`, `vp9_live`, `hls_stream_live`, `a_long_videos_end_live`) đều qua. Ngày 27/12/2026, sau đợt tối ưu, clippy sạch, 1342 test qua, 23 bỏ qua, năm test gọi mạng thật đều qua, và 95 test của `vendor/epaint` qua.
 
 ## 7. Kéo bản vá từ upstream
 
@@ -273,8 +278,22 @@ CPU và RAM ở 1080p là khoảng của bốn lượt đo xen kẽ, 1440p là n
 
 Kiểm lần sửa 16 điểm, tối 26/12/2026, với YouTube thật, không đăng nhập. Phim 2.39:1 (`UXqq0ZvbOnk`) phát ở 1440p. Menu bản âm thanh tiếng Việt mở mà không hỏi player thêm. Đổi lên 4K rồi chọn lại 1080p ngay thì hình chạy liền. IPv6 bị đòi xác minh bot thì mỗi họ địa chỉ chỉ bị hỏi một lần. Tua nhiều lần liên tiếp ở 4K vẫn mất 1,6 tới 3,7 giây mới có hình. Thanh thu gọn khi đã đăng nhập được xem bằng một bản tạm ép trạng thái đăng nhập.
 
+Đợt tối ưu chiều 27/12/2026, sau khi ba subagent đọc hết mã. Đo xen kẽ bản cũ và bản mới, bản release, chế độ nền, không đăng nhập, cửa sổ 1200x780 trên màn hình Retina 2x. Số lệnh CPU mỗi giây ổn định giữa các lượt (1080p60 bốn lượt là 507 tới 510 và 361 tới 365), còn phần trăm CPU dao động theo xung nhịp nên không dùng để so.
+
+| Cảnh | Triệu lệnh CPU mỗi giây, trước | Sau | Khung mỗi giây, trước | Sau |
+|---|---|---|---|---|
+| Xem 1080p60 | 510 | 365 | 57 | 57 |
+| Xem 1080p 25 khung | 310 | 225 | 34 | 25 |
+| Rời trang xem, tiếng vẫn phát | 164 | 120 | 28 | 15 |
+| Phát nhạc ở Trang chủ | 211 | 147 | 28 | 15 |
+
+File chạy trong app 29,87 còn 27,92 MB. RAM gần như không đổi (trang YouTube 112 và 109 MB, xem 1080p60 173 tới 178 và 172 tới 173 MB). Ở Retina 2x, 71 MB trong đó là năm vùng đệm cửa sổ 2400x1560 mà lớp OpenGL của macOS giữ, nên RAM tăng theo cỡ cửa sổ và cao hơn các bảng trên, vốn đo ở màn hình 1x. Bảy tám bài nhạc liên tiếp thì bản cũ giữ 12 bìa cho phím media, bản mới giữ 1.
+
+Độ trôi của nền giữa hai khung cách nhau 66 ms là 0,5 tới 1 trên 255 mức màu ở tốc độ mặc định (đo theo ô 16x16), nên vẽ 15 khung mỗi giây khó nhận ra bằng mắt.
+
 Chưa kiểm.
 
+- Liked Music vẫn tải hết khi mở app và khi quay lại cửa sổ sau 10 phút lúc đã đăng nhập. Chưa sửa vì trái tim trên thẻ video đọc từ danh sách này và cần tài khoản thật để thử.
 - Luồng chất lượng mới bị hỏng giữa chừng trên YouTube thật. Mới có test đơn vị.
 - Chuyển bài có crossfade sau một video dài, nghe bằng tai.
 - Phát 1440p và 4K trên máy Mac khác M1 Pro, hoặc trên màn hình 4K thật.

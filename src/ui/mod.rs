@@ -1209,10 +1209,14 @@ impl App {
         let show_comments = get("comments").is_some_and(|v| v == "1");
         let home_videos = get("home_videos").is_some_and(|v| v == "1");
         crate::ytm::set_podcasts(show_podcasts);
-        // Load 1, which Home waits for (`home_load`).
-        backend.request_load(Req::Home(None, home_videos), 1);
         let start_choice = start_choice(&get("start_page").unwrap_or_default());
         let start = start_page(&start_choice, logged_in, show_podcasts);
+        // Load 1, which Home waits for (`home_load`). Opened on another page, the first visit
+        // asks for it (yt-rs).
+        let opens_home = start == Page::Home;
+        if opens_home {
+            backend.request_load(Req::Home(None, home_videos), 1);
+        }
         // Opening on the Library asks for it below, as visiting the page does.
         let start_asks_library = matches!(start, Page::Library(LibTab::Playlists | LibTab::Albums | LibTab::Artists | LibTab::Podcasts));
         if logged_in {
@@ -1279,7 +1283,7 @@ impl App {
             forgets_pending: 0,
             suggest_due: None,
             home: None,
-            home_loading: true,
+            home_loading: opens_home,
             home_stale: true,
             explore: None,
             charts_country: None,
@@ -1644,13 +1648,8 @@ impl App {
             app.account_avatar = c.avatar;
             app.sidebar_cache = Some(c.playlists).filter(|p| !p.is_empty());
         }
-        // Last launch's Home, so it shows at once; the request above replaces it.
-        if let Some(c) = std::fs::read(app.backend.data_dir().join(HOME_CACHE))
-            .ok()
-            .and_then(|b| serde_json::from_slice::<HomeCache>(&b).ok())
-            .filter(|c| c.logged_in == app.logged_in && c.hl == app.locale.hl && c.gl == app.locale.gl && c.videos == app.home_videos && !c.shelves.is_empty())
-        {
-            app.home = Some(HomeState { chips: c.chips, shelves: c.shelves, continuation: None, loading_more: None, picks_loading: false, picks_expanded: false });
+        if opens_home {
+            app.show_kept_home();
         }
         // Dev hook: YTM_QUEUE opens the queue drawer.
         if std::env::var_os("YTM_QUEUE").is_some() {
@@ -1794,6 +1793,17 @@ impl App {
         Req::ListenAgain(params, self.listen_again_asked)
     }
 
+    /// Last launch's Home, so it shows at once; the one asked for replaces it.
+    fn show_kept_home(&mut self) {
+        if let Some(c) = std::fs::read(self.backend.data_dir().join(HOME_CACHE))
+            .ok()
+            .and_then(|b| serde_json::from_slice::<HomeCache>(&b).ok())
+            .filter(|c| c.logged_in == self.logged_in && c.hl == self.locale.hl && c.gl == self.locale.gl && c.videos == self.home_videos && !c.shelves.is_empty())
+        {
+            self.home = Some(HomeState { chips: c.chips, shelves: c.shelves, continuation: None, loading_more: None, picks_loading: false, picks_expanded: false });
+        }
+    }
+
     /// Whether a visit to Home asks for it.
     fn home_due(&self) -> bool {
         home_due(self.home_loading, self.home_stale, self.home.as_ref().map(|h| h.shelves.len()))
@@ -1827,6 +1837,10 @@ impl App {
         self.settings_query.clear();
         if let Some(id) = self.page_list().map(str::to_owned) {
             self.lists.move_to_front(&id);
+        }
+        // Explore goes by its artists too (`preferred_artist_ids`).
+        if matches!(self.page, Page::Home | Page::Explore | Page::NewReleases) && self.home.is_none() && !self.home_loading {
+            self.show_kept_home();
         }
         let req = match &self.page.clone() {
             Page::Home if self.home_due() => {
@@ -2476,7 +2490,8 @@ impl eframe::App for App {
         // Frame pacing: idle costs nothing. While a song plays, the now-playing view and a
         // page with something moving (the playing row's bars, a drifting background) run at
         // ~30 fps so the seekbar glides; a still page at 10. A video asks for its own next
-        // frame. Paused draws nothing; buffering and the tray poll
+        // frame, which everything else then moves with (yt-rs: 24 a second for a film, and
+        // not 30 more in between). Paused draws nothing; buffering and the tray poll
         // at 4 fps. Each egui frame re-lays-out the UI, so frame rate is the main CPU cost.
         let playing = self.playing();
         let np_progress = theme::anim_bool_timed(
@@ -2496,10 +2511,11 @@ impl eframe::App for App {
             }
         } else if np_transition {
             pace::repaint_after(ctx, Duration::from_millis(33));
-        } else if playing && !self.np_open && !self.mini.busy() && !widgets::equalizer_shown(ctx) && !shell::browse_moves(self) {
-            // Browsing with nothing moving but the progress line and the time: the line
-            // moves a few pixels a second, about one a frame at 10 fps.
+        } else if playing && self.video.as_ref().and_then(|(_, p, _)| p.as_ref()).is_some_and(|p| !p.failed()) {
+            // Only in case: for the frame after the video went.
             pace::repaint_after(ctx, Duration::from_millis(100));
+        } else if playing && !self.np_open && !self.mini.busy() && !widgets::equalizer_shown(ctx) {
+            pace::repaint_after(ctx, shell::browse_gap(self));
         } else if playing {
             // The progress line and the time glide with the extrapolated position
             // (`position_smooth`), which needs a frame to show each step: at 4 fps it stepped.

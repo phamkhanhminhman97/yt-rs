@@ -862,14 +862,23 @@ impl App {
             return;
         }
         let Some(id) = self.playing_id().filter(|id| crate::link::is_video_id(id) && !self.heatmaps.contains_key(*id)).map(str::to_owned) else { return };
+        // (yt-rs: its watch page brings it.)
+        if super::tube::follows(self, &id) {
+            return;
+        }
+        self.know_replayed(id.clone(), Default::default());
+        self.backend.request(Req::Heatmap { video_id: id });
+    }
+
+    /// `id`'s "Most replayed" graph and likes, as YouTube says; empty while they're asked for.
+    pub(super) fn know_replayed(&mut self, id: String, info: crate::heatmap::WatchInfo) {
         // A few hundred bytes each: a long run's worth is let go at once.
         if self.heatmaps.len() >= 500 {
             self.heatmaps.clear();
             self.likes.clear();
         }
-        self.heatmaps.insert(id.clone(), None);
-        self.likes.insert(id.clone(), None);
-        self.backend.request(Req::Heatmap { video_id: id });
+        self.likes.insert(id.clone(), info.likes);
+        self.heatmaps.insert(id, info.heatmap);
     }
 
     /// What plays' "Most replayed" graph, when YouTube has one made for `secs` of it.

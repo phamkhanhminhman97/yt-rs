@@ -20,7 +20,7 @@ use objc2_core_video::{
 use objc2_io_surface::IOSurfaceRef;
 use objc2_video_toolbox::{VTDecodeFrameFlags, VTDecodeInfoFlags, VTDecompressionOutputCallbackRecord, VTDecompressionSession, VTIsHardwareDecodeSupported, VTRegisterSupplementalVideoDecoderIfAvailable, VTSessionCopyProperty, kVTDecompressionPropertyKey_UsingHardwareAcceleratedVideoDecoder, kVTInvalidSessionErr};
 
-use super::{Colors, Picture, Planes, Track, Vp9, nal_units, scaled_image, split_annex_b, sps_colors, to_image};
+use super::{Colors, Picture, Planes, Track, Vp9, content_uv, nal_units, scaled_image, split_annex_b, sps_colors, to_image};
 
 /// A picture as the decoder made it: light, and colour at half its size with u and v side by
 /// side (NV12). Its memory goes back to the decoder once nothing holds it.
@@ -67,6 +67,17 @@ impl Surface {
     pub fn image(&self, step: usize) -> egui::ColorImage {
         let made = if step > 1 { self.read(|p| scaled_image(p, step, self.colors)) } else { self.read(|p| to_image(p, self.colors)) };
         made.unwrap_or_else(|| egui::ColorImage::filled([1, 1], egui::Color32::BLACK))
+    }
+
+    /// See [`content_uv`].
+    pub fn content_uv(&self) -> Option<egui::Rect> {
+        let m = self.colors.to_rgb();
+        self.read(|p| {
+            content_uv(p.size, |x, y| {
+                let c = y / 2 * p.c_stride + x / 2 * p.c_step;
+                m.rgb(p.y[y * p.y_stride + x] as i32, p.u[c], p.v[c])
+            })
+        })?
     }
 }
 

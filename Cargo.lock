@@ -7758,6 +7758,7 @@ dependencies = [
  "egui_extras",
  "egui_system_font_provider",
  "env_logger",
+ "flate2",
  "fluent-templates",
  "futures-util",
  "global-hotkey",

@@ -72,7 +72,9 @@ impl HttpImages {
     pub fn new(backend: Backend) -> Self {
         let dir = backend.data_dir().join("thumbs");
         let _ = std::fs::create_dir_all(&dir);
-        trim(&dir);
+        // Off the UI thread, which has the window to open (yt-rs).
+        let kept = dir.clone();
+        std::thread::spawn(move || trim(&kept));
         Self { backend, cache: Default::default(), dir, turns: Arc::new(tokio::sync::Semaphore::new(MAX_DOWNLOADS)) }
     }
 }

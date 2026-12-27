@@ -418,9 +418,11 @@ fn took(app: &mut App, answer: Answer) {
         Answer::Watch { id, got } => {
             let Some(w) = app.tube.watch.as_mut().filter(|w| w.id == id) else { return };
             match got {
-                Ok(info) => {
+                Ok(mut info) => {
+                    let replayed = std::mem::take(&mut info.replayed);
                     (w.info, w.load) = (*info, Load::Ready);
                     name_tracks(app, &id);
+                    app.know_replayed(id, replayed);
                 }
                 Err(why) => {
                     log::warn!("tube: watch page of {id}: {why}");
@@ -533,6 +535,15 @@ fn follow(app: &mut App) {
         let got = tube::watch(&api, &id, me).await.map(Box::new).map_err(|e| format!("{e:#}"));
         Answer::Watch { id, got }
     });
+}
+
+/// `id`'s watch page is on its way, or [`follow`] is about to ask for it: it has the
+/// "Most replayed" graph and the likes too.
+pub(super) fn follows(app: &App, id: &str) -> bool {
+    match app.tube.watch.as_ref().filter(|w| w.id == id) {
+        Some(w) => matches!(w.load, Load::Loading),
+        None => app.current_id() == Some(id) && (app.tube.played.contains(id) || watching(app)),
+    }
 }
 
 /// The subtitles go by what plays too: what the video has is asked for once they're on

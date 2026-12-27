@@ -425,13 +425,12 @@ impl App {
             }
             Resp::Heatmap { video_id, info } => {
                 match info {
-                    Ok(crate::heatmap::WatchInfo { heatmap, likes }) => {
-                        match &heatmap {
+                    Ok(info) => {
+                        match &info.heatmap {
                             Some(h) => log::info!("most replayed {video_id}: {:.0} s, peak {:?}", h.secs, h.peak.map(|p| (p * h.secs).round())),
                             None => log::info!("most replayed {video_id}: none"),
                         }
-                        self.likes.insert(video_id.clone(), likes);
-                        self.heatmaps.insert(video_id, heatmap);
+                        self.know_replayed(video_id, info);
                     }
                     // Asked again the next time it plays.
                     Err(e) => {

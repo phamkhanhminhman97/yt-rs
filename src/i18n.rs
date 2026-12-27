@@ -16,14 +16,21 @@ use std::sync::{Mutex, OnceLock};
 use fluent_templates::fluent_bundle::concurrent::FluentBundle;
 use fluent_templates::fluent_bundle::{FluentArgs, FluentResource, FluentValue};
 
-/// Every language's files, as written (see build.rs).
-static FILES: &[(&str, &[&str])] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+/// Every language, its own name for itself, and its files, compressed (see build.rs).
+static FILES: &[(&str, &str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+
+/// The files of [`FILES`]' language `i`, as written, one after the other.
+fn read_files(i: usize) -> String {
+    let mut all = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::ZlibDecoder::new(FILES[i].2), &mut all).expect("the languages built in can be read");
+    all
+}
 
 /// `lang`'s messages, read the first time they're asked for. A run reads only its own
 /// language and English: each language read keeps over a megabyte.
 fn bundle(lang: &str) -> Option<&'static FluentBundle<FluentResource>> {
     static BUNDLES: [OnceLock<FluentBundle<FluentResource>>; FILES.len()] = [const { OnceLock::new() }; FILES.len()];
-    let i = FILES.iter().position(|(l, _)| *l == lang)?;
+    let i = FILES.iter().position(|(l, ..)| *l == lang)?;
     Some(BUNDLES[i].get_or_init(|| {
         let mut bundle = FluentBundle::new_concurrent(vec![lang.parse().unwrap_or_default()]);
         // The marks Fluent puts around a variable keep it in order in right-to-left text,
@@ -41,11 +48,9 @@ fn bundle(lang: &str) -> Option<&'static FluentBundle<FluentResource>> {
                 }.into()
             }).unwrap();
         }
-        for src in FILES[i].1 {
-            // A test checks every file reads cleanly; a mistake still keeps the messages around it.
-            let resource = FluentResource::try_new((*src).to_owned()).unwrap_or_else(|(resource, _)| resource);
-            let _ = bundle.add_resource(resource);
-        }
+        // A test checks every file reads cleanly; a mistake still keeps the messages around it.
+        let resource = FluentResource::try_new(read_files(i)).unwrap_or_else(|(resource, _)| resource);
+        let _ = bundle.add_resource(resource);
         bundle
     }))
 }
@@ -251,12 +256,9 @@ fn choose(picked: Option<&str>, system: &[String]) -> &'static str {
     "en-US"
 }
 
-/// A language's own name for itself, for the picker. Found by its line in the files, so
-/// listing every language doesn't read them all.
+/// A language's own name for itself, for the picker.
 pub fn name(lang: &str) -> String {
-    let files = FILES.iter().find(|(l, _)| *l == lang).map_or(&[][..], |(_, files)| *files);
-    files.iter().flat_map(|src| src.lines()).find_map(|line| line.strip_prefix("language-name ="))
-        .map_or_else(|| lookup("en-US", "language-name", None), |name| name.trim().to_owned())
+    FILES.iter().find(|(l, ..)| *l == lang).map_or_else(|| lookup("en-US", "language-name", None), |(_, name, _)| (*name).to_owned())
 }
 
 /// Names in the Song info pickers, in the interface language.

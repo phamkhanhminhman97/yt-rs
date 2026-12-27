@@ -230,6 +230,8 @@ pub struct Watch {
     pub related: Feed,
     /// What YouTube would play next.
     pub autoplay: Option<String>,
+    /// The "Most replayed" graph and the exact like count.
+    pub replayed: crate::heatmap::WatchInfo,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -735,6 +737,7 @@ fn watch_page(v: &Value, video_id: &str) -> Watch {
         chapters: chapters(v),
         related: feed(&columns["secondaryResults"], "next"),
         autoplay: find(&columns["autoplay"], "autoplayVideo").and_then(|a| a["watchEndpoint"]["videoId"].as_str()).map(str::to_owned),
+        replayed: crate::heatmap::read(v),
     }
 }
 
@@ -1377,6 +1380,7 @@ mod tests {
         assert!(!videos(&next).is_empty());
         let w = watch(&api, "aqz-KE-bpKQ", false).await.unwrap();
         println!("watch: {} | {:?} | {} | {} | {} | likes {} | autoplay {:?} | {} spans", w.title, w.channel, w.subscribers, w.views, w.date, w.likes, w.autoplay, w.description.len());
+        assert!(w.replayed.likes.is_some_and(|n| n > 100_000) && w.replayed.heatmap.is_some());
         for s in w.description.iter().filter(|s| s.to.is_some()).take(3) {
             println!("  link {:?} -> {:?}", s.text, s.to);
         }

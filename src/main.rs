@@ -127,6 +127,10 @@ fn main() -> eframe::Result {
     // taskbar, so automated test runs don't pop up over whatever the user is doing.
     let background = std::env::var_os("YTM_BACKGROUND").is_some();
     ui::init_titlebar(&data_dir());
+    let icon = appicon::get(appicon::load(&data_dir()));
+    // yt-rs: the Dock has the app bundle's icon already. The same one set again takes 2 MB.
+    let bundled = cfg!(target_os = "macos") && icon.id == appicon::CLASSIC && std::env::current_exe().is_ok_and(|exe| install::bundle_of(&exe).is_some());
+    let icon = if bundled { egui::IconData::default() } else { icon.icon_data().expect("bundled icons decode") };
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(fork::TITLE)
         .with_app_id("ytm-rs")
@@ -140,7 +144,7 @@ fn main() -> eframe::Result {
         .with_fullsize_content_view(ui::titlebar_inset())
         .with_titlebar_shown(!ui::titlebar_inset())
         .with_title_shown(!ui::titlebar_inset())
-        .with_icon(appicon::get(appicon::load(&data_dir())).icon_data().expect("bundled icons decode"));
+        .with_icon(icon);
     if background {
         viewport = viewport.with_position([-4000.0, 0.0]).with_inner_size([1920.0, 1057.0]).with_active(false).with_taskbar(false);
     }
@@ -205,7 +209,6 @@ fn main() -> eframe::Result {
             let ctx = cc.egui_ctx.clone();
             theme::install_style(&ctx);
             theme::install_fonts(&ctx, "inter", &[]);
-            theme::warm_fonts(&ctx);
 
             // Background threads wake the UI through this; set once the context exists.
             static CTX: OnceLock<egui::Context> = OnceLock::new();

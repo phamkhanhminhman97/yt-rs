@@ -1233,12 +1233,6 @@ static INSTALLED_FONTS: std::sync::OnceLock<Vec<SysFamily>> = std::sync::OnceLoc
 static SCANNING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SCANNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Start looking for installed fonts, so nothing on the UI thread has to wait for it.
-pub fn warm_fonts(ctx: &egui::Context) {
-    let ctx = ctx.clone();
-    let _ = installed_fonts(move || ctx.request_repaint());
-}
-
 /// Whether the scan has finished since this was last asked.
 pub fn fonts_became_ready() -> bool {
     SCANNED.swap(false, std::sync::atomic::Ordering::Relaxed)
@@ -1363,7 +1357,7 @@ fn face_near(family: &SysFamily, target: f32) -> Option<Face> {
 /// in `others`, for the rest. A name can list fallbacks, "Segoe UI Variable, Segoe UI",
 /// tried in order. Until the scan has finished they're all Inter; `fonts_became_ready`
 /// says when to come back.
-fn load_choice(ui_font: &str, others: &[&str]) {
+fn load_choice(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
     let wanted = |n: &str| !n.is_empty() && lyric_key(n).is_none() && !n.eq_ignore_ascii_case("inter");
     let ui_name = effective_font(ui_font);
     let mut extras: Vec<String> = Vec::new();
@@ -1378,7 +1372,8 @@ fn load_choice(ui_font: &str, others: &[&str]) {
     if CHOICE.read().unwrap().as_ref().map(|c| &c.name) == name.as_ref() && EXTRAS.read().unwrap().iter().map(|c| &c.name).eq(extras.iter()) {
         return;
     }
-    let scan = if name.is_some() || !extras.is_empty() { installed_fonts(|| {}) } else { None };
+    let ctx = ctx.clone();
+    let scan = if name.is_some() || !extras.is_empty() { installed_fonts(move || ctx.request_repaint()) } else { None };
     let Some(all) = scan else {
         *CHOICE.write().unwrap() = None;
         EXTRAS.write().unwrap().clear();
@@ -1535,7 +1530,7 @@ fn font_data(face: Face, y_offset_factor: f32) -> FontData {
 ///
 /// `others`: what else the theme names, beyond what's bundled and `ui_font`.
 pub fn install_fonts(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
-    load_choice(ui_font, others);
+    load_choice(ctx, ui_font, others);
     let ui_key = font_key(ui_font);
     // Installing rebuilds the font atlas; most themes share a UI font, so skip repeats.
     static INSTALLED: std::sync::Mutex<Option<(&'static str, String, Vec<String>)>> = std::sync::Mutex::new(None);
@@ -1590,23 +1585,23 @@ pub fn install_fonts(ctx: &egui::Context, ui_font: &str, others: &[&str]) {
             let name = format!("{key}-{w}");
             defs.font_data.insert(name.clone(), Arc::new(font_data(*face, 0.0)));
             let mut chain = vec![name.clone()];
-            let inter = (*key != "inter").then(|| ("inter".to_owned(), Face::of(INTER[w])));
+            let inter = (*key != "inter").then(|| (format!("inter-{w}"), Face::of(INTER[w])));
             for (fallback, f) in inter.iter().chain(&system[fallback_w(w)]) {
                 let Some((asc_f, h_f)) = em_metrics(f.bytes, f.index) else { continue };
                 let shift = asc_p - (asc_f + 0.5 * (h_p - h_f));
-                let id = format!("{fallback}-{w}@{key}");
+                // One for all the weights that use the same face (yt-rs), read and drawn once.
+                let id = format!("{fallback}@{key}");
                 if !defs.font_data.contains_key(&id) {
                     defs.font_data.insert(id.clone(), Arc::new(font_data(*f, shift)));
                 }
                 chain.push(id);
             }
-            if *key == "inter" && w == 0
-                && let Some(mono) = defs.families.get_mut(&FontFamily::Monospace)
-            {
-                mono.extend(chain[1..].iter().cloned());
-            }
             // egui's bundled emoji/icon font stays as a last resort.
             chain.extend(egui_default.iter().filter(|n| n.as_str() != "Ubuntu-Light").cloned());
+            if *key == "inter" && w == 0 {
+                // Nothing of the app's is in it, and egui's own font for it is left out (yt-rs).
+                defs.families.insert(FontFamily::Monospace, chain.clone());
+            }
             defs.families.insert(FontFamily::Name(name.clone().into()), chain.clone());
             if *key == ui_key {
                 let family = match w {

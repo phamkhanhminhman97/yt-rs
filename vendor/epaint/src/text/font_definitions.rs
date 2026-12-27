@@ -6,7 +6,9 @@ use crate::text::{FontData, FontFamily, font_provider::FontProvider};
 use crate::text::FontTweak;
 
 #[cfg(feature = "default_fonts")]
-use epaint_default_fonts::{EGUI_ICONS, HACK_REGULAR, UBUNTU_LIGHT};
+use epaint_default_fonts::EGUI_ICONS;
+#[cfg(all(feature = "default_fonts", debug_assertions))]
+use epaint_default_fonts::{HACK_REGULAR, UBUNTU_LIGHT};
 #[cfg(feature = "monochrome_emoji_fonts")]
 use epaint_default_fonts::{EMOJI_ICON, NOTO_EMOJI_REGULAR};
 
@@ -124,11 +126,15 @@ impl Default for FontDefinitions {
 
         let mut families = BTreeMap::new();
 
+        // yt-rs: a release goes without the text fonts, 670 KB: the app has its own. Tests, the
+        // app's too, lay text out in them.
+        #[cfg(debug_assertions)]
         font_data.insert(
             "Hack".to_owned(),
             Arc::new(FontData::from_static(HACK_REGULAR)),
         );
 
+        #[cfg(debug_assertions)]
         font_data.insert(
             "Ubuntu-Light".to_owned(),
             Arc::new(FontData::from_static(UBUNTU_LIGHT)),
@@ -171,6 +177,7 @@ impl Default for FontDefinitions {
             &["egui-icons"]
         };
         let family = |fonts: &[&str]| -> Vec<String> {
+            let fonts = if cfg!(debug_assertions) { fonts } else { &[] };
             core::iter::chain(fonts, fallback_fonts)
                 .map(|name| (*name).to_owned())
                 .collect()

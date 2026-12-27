@@ -2185,20 +2185,22 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
         return None;
     }
     if let Some(frame) = player.take_due() {
-        let follows = app.look().background.video_backdrop && ctx.input(|i| i.time) - app.video_art_at > 0.25;
-        let glance = (follows || app.ambient_light).then(|| frame.image.glance());
-        // The background following the picture, a few times a second.
-        if follows {
-            app.video_art_at = ctx.input(|i| i.time);
-            if let (Some(bg), Some(mut art)) = (&app.bg, glance.as_deref().and_then(crate::art::from_frame)) {
-                let v = crate::preset::active().background.video;
-                // `from_frame` is about as soft as the art's usual six.
-                crate::art::soften(&mut art, v.blur_passes.map_or(0, |n| n.saturating_sub(6)));
-                if v.auto_dim.is_some() || app.dim_bright {
-                    app.art_brightness = art.brightness;
-                }
-                bg.set_live(art);
+        // The background and the glow following the picture, a few times a second (yt-rs: the
+        // glow too, which eases to its colours over longer than that).
+        let now = ctx.input(|i| i.time);
+        let follows = app.look().background.video_backdrop;
+        let glance = ((follows || app.ambient_light) && now - app.video_art_at > 0.25).then(|| frame.image.glance());
+        if glance.is_some() {
+            app.video_art_at = now;
+        }
+        if follows && let (Some(bg), Some(mut art)) = (&app.bg, glance.as_deref().and_then(crate::art::from_frame)) {
+            let v = crate::preset::active().background.video;
+            // `from_frame` is about as soft as the art's usual six.
+            crate::art::soften(&mut art, v.blur_passes.map_or(0, |n| n.saturating_sub(6)));
+            if v.auto_dim.is_some() || app.dim_bright {
+                app.art_brightness = art.brightness;
             }
+            bg.set_live(art);
         }
         if app.ambient_light
             && let Some(glance) = &glance
@@ -2216,10 +2218,9 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
         }
         // Where its own black bars are, for filling the screen: a few times a second, the
         // picture widening as brighter frames show more of it.
-        let now = ctx.input(|i| i.time);
         if app.video_fill && app.video_full && now - app.video_content_at > 0.5 {
             app.video_content_at = now;
-            if let Some(seen) = crate::video::content_uv(&frame.image.whole()) {
+            if let Some(seen) = frame.image.content_uv() {
                 app.video_content = Some(app.video_content.map_or(seen, |c| c.union(seen)));
             }
         }

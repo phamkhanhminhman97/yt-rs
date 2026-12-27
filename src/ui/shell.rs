@@ -234,22 +234,32 @@ pub fn background_clock(app: &mut App, now: f64) {
     }
 }
 
-/// Whether the pages and player bar move on their own while a song plays, beyond its
-/// progress line and time: a drifting or music-swelling background, or the bar's
-/// spinning record or thumbnail. Without, browsing needs far fewer frames.
-pub fn browse_moves(app: &App) -> bool {
+/// How long from one frame to the next while a song plays and the pages are browsed: by
+/// what moves on them on its own. The bar's spinning record or thumbnail takes the most
+/// frames, then a drifting or music-swelling background.
+pub fn browse_gap(app: &App) -> std::time::Duration {
     use crate::preset::BgMode;
+    // Nothing but the progress line and the time: the line moves a few pixels a second,
+    // about one a frame at 10 fps.
+    const STILL: std::time::Duration = std::time::Duration::from_millis(100);
+    // The background's drift (yt-rs): at its usual speed and brightness it changes by about
+    // one step of colour (of 255) at most from one of these to the next.
+    const DRIFT: std::time::Duration = std::time::Duration::from_millis(66);
+    const SMOOTH: std::time::Duration = std::time::Duration::from_millis(33);
     let look = app.look();
     if look.chrome.disc_secs.is_some() || look.chrome.thumb_disc_secs.is_some() {
-        return true;
+        return SMOOTH;
     }
     if app.flat_bg || app.bg.is_none() || crate::backdrop::shows() || !matches!(page_mode(look), BgMode::Kawarp | BgMode::CoverFullbleed) {
-        return false;
+        return STILL;
     }
     // As `background_clock` and `background` move it.
     let b = &look.background;
     let drifts = app.anim_bg && matches!(b.mode, BgMode::Kawarp | BgMode::CoverFullbleed) && b.speed > 0.0 && app.bg_speed > 0.0;
-    drifts || (app.reactive_bg && b.reactive > 0.0)
+    if !drifts && !(app.reactive_bg && b.reactive > 0.0) {
+        return STILL;
+    }
+    if b.speed * app.bg_speed <= 1.0 && app.bg_brightness <= 1.0 { DRIFT } else { SMOOTH }
 }
 
 /// The background's flat colour, under its art and gradients.

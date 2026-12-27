@@ -102,24 +102,28 @@ pub(crate) fn unpack_video(segment: &[u8]) -> anyhow::Result<Vec<AccessUnit>> {
     // the same (YouTube's segments have a few): the demultiplexer warns of each, and
     // they hold no picture data. Their continuity counts come off every packet of their
     // stream after them, a packet without data (which repeats the count before it) too.
-    let mut carrying = Vec::with_capacity(segment.len());
+    let mut ctx = VideoContext::default();
+    let mut demux = Demultiplex::new(&mut ctx);
     let mut dropped = std::collections::HashMap::<u16, u8>::new();
-    for packet in packets {
+    // Packets that are as they should be go in where they lie: from this one on, those not in yet.
+    let mut from = 0;
+    for (i, packet) in packets.iter().enumerate() {
         let pid = u16::from_be_bytes([packet[1] & 0x1f, packet[2]]);
         let payload = packet[3] & 0x10 != 0;
         if payload && packet[3] & 0x20 != 0 && 5 + packet[4] as usize >= Packet::SIZE {
             let n = dropped.entry(pid).or_default();
             *n = n.wrapping_add(1);
-            continue;
-        }
-        let mut packet = *packet;
-        if let Some(&n) = dropped.get(&pid) {
+            demux.push(&mut ctx, packets[from..i].as_flattened());
+            from = i + 1;
+        } else if let Some(&n) = dropped.get(&pid) {
+            demux.push(&mut ctx, packets[from..i].as_flattened());
+            from = i + 1;
+            let mut packet = *packet;
             packet[3] = packet[3] & 0xf0 | (packet[3] & 0x0f).wrapping_sub(n) & 0x0f;
+            demux.push(&mut ctx, &packet);
         }
-        carrying.extend_from_slice(&packet);
     }
-    let mut ctx = VideoContext::default();
-    Demultiplex::new(&mut ctx).push(&mut ctx, &carrying);
+    demux.push(&mut ctx, packets[from..].as_flattened());
     anyhow::ensure!(!ctx.damaged, "damaged MPEG-TS video track");
     anyhow::ensure!(!ctx.units.is_empty(), "no H.264 pictures in MPEG-TS segment");
     Ok(ctx.units)

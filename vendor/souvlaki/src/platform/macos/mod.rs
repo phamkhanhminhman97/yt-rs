@@ -20,7 +20,7 @@ use cocoa::{
 use core_graphics::geometry::CGSize;
 
 use dispatch::{Queue, QueuePriority};
-use objc::{class, msg_send, sel, sel_impl};
+use objc::{class, msg_send, rc::{autoreleasepool, StrongPtr}, sel, sel_impl};
 
 use crate::{MediaControlEvent, MediaMetadata, MediaPlayback, MediaPosition, PlatformConfig};
 
@@ -134,7 +134,8 @@ unsafe fn set_playback_metadata(metadata: MediaMetadata) {
     if let Some(cover_url) = metadata.cover_url {
         let cover_url = cover_url.to_owned();
         Queue::global(QueuePriority::Default).exec_async(move || {
-            load_and_set_playback_artwork(cover_url, prev_counter + 1);
+            // yt-rs: what the picture is loaded through goes when it's done.
+            autoreleasepool(|| load_and_set_playback_artwork(cover_url, prev_counter + 1));
         });
     }
     let _: () = msg_send!(media_center, setNowPlayingInfo: now_playing);
@@ -142,9 +143,14 @@ unsafe fn set_playback_metadata(metadata: MediaMetadata) {
 
 unsafe fn load_and_set_playback_artwork(url: String, for_counter: usize) {
     let (image, size) = load_image_from_url(&url);
-    let artwork = mp_artwork(image, size);
+    if image == nil {
+        return;
+    }
+    // yt-rs: let go of here, or every song's cover stayed in memory: what's playing holds
+    // it from then on.
+    let artwork = StrongPtr::new(mp_artwork(image, size));
     if GLOBAL_METADATA_COUNTER.load(Ordering::SeqCst) == for_counter {
-        set_playback_artwork(artwork);
+        set_playback_artwork(*artwork);
     }
 }
 
@@ -283,7 +289,8 @@ unsafe fn detach_command_handlers() {
 }
 
 unsafe fn ns_string(value: &str) -> id {
-    NSString::alloc(nil).init_str(value)
+    // yt-rs: autoreleased, as what the other helpers here return is.
+    msg_send!(NSString::alloc(nil).init_str(value), autorelease)
 }
 
 unsafe fn ns_number(value: f64) -> id {
@@ -334,9 +341,11 @@ unsafe fn mp_artwork(image: id, bounds: CGSize) -> id {
 
 #[cfg(target_os = "macos")]
 unsafe fn mp_artwork(image: id, bounds: CGSize) -> id {
-    let handler = ConcreteBlock::new(move |_size: CGSize| -> id { image }).copy();
+    // yt-rs: the block owns the image, and the artwork a copy of the block.
+    let image = StrongPtr::new(image);
+    let handler = ConcreteBlock::new(move |_size: CGSize| -> id { *image }).copy();
     let artwork: id = msg_send!(class!(MPMediaItemArtwork), alloc);
     let artwork: id = msg_send!(artwork, initWithBoundsSize: bounds
-                                         requestHandler: handler);
+                                         requestHandler: &*handler);
     artwork
 }

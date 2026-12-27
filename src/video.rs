@@ -550,12 +550,12 @@ impl Picture {
         }
     }
 
-    /// Its pixels, whole, to look at.
-    pub fn whole(&self) -> std::borrow::Cow<'_, egui::ColorImage> {
+    /// See [`content_uv`].
+    pub fn content_uv(&self) -> Option<egui::Rect> {
         match self {
-            Self::Pixels(image) => std::borrow::Cow::Borrowed(image),
+            Self::Pixels(image) => content_uv(image.size, |x, y| image.pixels[y * image.size[0] + x]),
             #[cfg(target_os = "macos")]
-            Self::Surface(surface) => std::borrow::Cow::Owned(surface.image(1)),
+            Self::Surface(surface) => surface.content_uv(),
         }
     }
 
@@ -598,15 +598,17 @@ pub fn glow_colors(frame: &egui::ColorImage) -> Vec<[f32; 3]> {
 /// The part of a frame inside black bars that came with the video (a 4:3 video sent as 16:9,
 /// a film letterboxed in it), as a fraction of the frame. `None` when the frame is too dark
 /// at its edges to tell. Bars count only as wide on both sides, so a dark scene at one edge
-/// doesn't crop the picture.
-pub fn content_uv(frame: &egui::ColorImage) -> Option<egui::Rect> {
-    let [w, h] = frame.size;
-    if w < 32 || h < 32 || frame.pixels.len() < w * h {
+/// doesn't crop the picture. `pixel` (by column and row) is asked for the few it takes.
+fn content_uv([w, h]: [usize; 2], pixel: impl Fn(usize, usize) -> egui::Color32) -> Option<egui::Rect> {
+    if w < 32 || h < 32 {
         return None;
     }
-    let dark = |c: egui::Color32| c.r().max(c.g()).max(c.b()) < 28;
-    let col = |x: usize| (0..h).step_by((h / 48).max(1)).all(|y| dark(frame.pixels[y * w + x]));
-    let row = |y: usize| (0..w).step_by((w / 64).max(1)).all(|x| dark(frame.pixels[y * w + x]));
+    let dark = |x: usize, y: usize| {
+        let c = pixel(x, y);
+        c.r().max(c.g()).max(c.b()) < 28
+    };
+    let col = |x: usize| (0..h).step_by((h / 48).max(1)).all(|y| dark(x, y));
+    let row = |y: usize| (0..w).step_by((w / 64).max(1)).all(|x| dark(x, y));
     let (cap_x, cap_y) = (w / 4, h / 4);
     let left = (0..cap_x).take_while(|&x| col(x)).count();
     let right = (0..cap_x).take_while(|&x| col(w - 1 - x)).count();
@@ -2361,10 +2363,11 @@ mod tests {
         assert_eq!(a.len(), b.len());
         for ((t, a), (_, b)) in a.into_iter().zip(b) {
             let (Some(a), Some(b)) = (a, b) else { continue };
-            let glance = a.glance().into_owned();
+            let (glance, bars) = (a.glance().into_owned(), a.content_uv());
             let (a, b) = (a.into_image(), b.into_image());
             assert!(near(&a, &b, 1), "at {t}");
             assert_eq!(glance.size, a.size);
+            assert_eq!(bars, Picture::Pixels(a).content_uv());
         }
     }
 
@@ -2638,16 +2641,16 @@ mod tests {
     }
 
     /// A 160×90 frame, grey inside `inner` (in pixels) and black around it.
-    fn framed(inner: egui::Rect) -> egui::ColorImage {
+    fn framed(inner: egui::Rect) -> Picture {
         let (w, h) = (160, 90);
         let pixels = (0..w * h).map(|i| if inner.contains(egui::pos2((i % w) as f32 + 0.5, (i / w) as f32 + 0.5)) { egui::Color32::from_gray(120) } else { egui::Color32::BLACK }).collect();
-        egui::ColorImage { size: [w, h], source_size: egui::vec2(w as f32, h as f32), pixels }
+        Picture::Pixels(egui::ColorImage { size: [w, h], source_size: egui::vec2(w as f32, h as f32), pixels })
     }
 
     #[test]
     fn a_4_3_video_sent_as_16_9_has_its_side_bars_found() {
         // 120 of 160 wide: 20 px bars each side, plus 2 for their edge.
-        let uv = content_uv(&framed(egui::Rect::from_min_max(egui::pos2(20.0, 0.0), egui::pos2(140.0, 90.0)))).unwrap();
+        let uv = framed(egui::Rect::from_min_max(egui::pos2(20.0, 0.0), egui::pos2(140.0, 90.0))).content_uv().unwrap();
         assert!((uv.left() - 22.0 / 160.0).abs() < 1e-4 && (uv.right() - 138.0 / 160.0).abs() < 1e-4, "{uv:?}");
         assert_eq!((uv.top(), uv.bottom()), (0.0, 1.0));
     }
@@ -2655,9 +2658,9 @@ mod tests {
     #[test]
     fn darkness_at_one_edge_or_all_over_isnt_bars() {
         // Dark down the left only: a dark scene, so nothing is cut.
-        let uv = content_uv(&framed(egui::Rect::from_min_max(egui::pos2(30.0, 0.0), egui::pos2(160.0, 90.0)))).unwrap();
+        let uv = framed(egui::Rect::from_min_max(egui::pos2(30.0, 0.0), egui::pos2(160.0, 90.0))).content_uv().unwrap();
         assert_eq!(uv, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)));
         // All black: can't tell.
-        assert_eq!(content_uv(&framed(egui::Rect::NOTHING)), None);
+        assert_eq!(framed(egui::Rect::NOTHING).content_uv(), None);
     }
 }

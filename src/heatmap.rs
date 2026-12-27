@@ -84,18 +84,25 @@ pub async fn fetch(http: &reqwest::Client, video_id: &str) -> anyhow::Result<Wat
         .error_for_status()?
         .json()
         .await?;
-    Ok(WatchInfo { heatmap: parse(&v), likes: likes(&v) })
+    Ok(read(&v))
+}
+
+/// Both in youtube.com's answer for a watch page, in whichever language it came.
+pub fn read(v: &Value) -> WatchInfo {
+    WatchInfo { heatmap: parse(v), likes: likes(v) }
 }
 
 /// The like count on the watch page's like button. Its spoken text has the exact number
-/// ("like this video along with 6,950,622 other people", in English as asked), and none
-/// at all with no likes; its label is the short form ("6.9M", "0"), or just "Like" when
-/// the uploader hides the count.
+/// ("like this video along with 6,950,622 other people", "cùng 6.950.622 người khác thích
+/// video này"), and none at all with no likes; its label is the short form ("6.9M", "0"),
+/// or just "Like" when the uploader hides the count.
 fn likes(v: &Value) -> Option<u64> {
     let button = &find(v, "segmentedLikeDislikeButtonViewModel")?["likeButtonViewModel"]["likeButtonViewModel"]["toggleButtonViewModel"]
         ["toggleButtonViewModel"]["defaultButtonViewModel"]["buttonViewModel"];
     let exact = button["accessibilityText"].as_str().and_then(|s| {
-        let digits: String = s.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit() || *c == ',').filter(char::is_ascii_digit).collect();
+        // Its thousands apart by a comma, a full stop, an apostrophe or a space that doesn't break.
+        let apart = |c: char| matches!(c, ',' | '.' | '\'' | '’' | '\u{a0}' | '\u{202f}');
+        let digits: String = s.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|&c| c.is_ascii_digit() || apart(c)).filter(char::is_ascii_digit).collect();
         digits.parse().ok()
     });
     exact.or_else(|| crate::ytm::count(button["title"].as_str()?))
@@ -281,6 +288,9 @@ mod tests {
         // As YouTube gave them in December 2026.
         assert_eq!(likes(&liked("6.9M", "like this video along with 6,950,622 other people")), Some(6_950_622));
         assert_eq!(likes(&liked("3.8K", "like this video along with 3,872 other people")), Some(3_872));
+        // As the watch page is asked for in other languages.
+        assert_eq!(likes(&liked("111 N", "cùng 111.105 người khác thích video này")), Some(111_105));
+        assert_eq!(likes(&liked("19 M", "Cliquez sur \"J'aime\" pour cette vidéo comme 19\u{202f}602\u{202f}767 autres personnes.")), Some(19_602_767));
     }
 
     #[test]
