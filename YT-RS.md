@@ -160,7 +160,7 @@ Trước khi build, kiểm hàng đợi đo của đề tài migration theo `AGE
 ```sh
 cd personal/yt-rs
 cargo build --release --locked
-sh macos/bundle.sh "$HOME/Library/Caches/yt-rs/target/release/ytm-rs" 0.5.0 "$HOME/Library/Caches/yt-rs/target/release"
+sh macos/bundle.sh "$HOME/Library/Caches/yt-rs/target/release/ytm-rs" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" "$HOME/Library/Caches/yt-rs/target/release"
 ditto "$HOME/Library/Caches/yt-rs/target/release/yt-rs.app" /Applications/yt-rs.app
 ```
 
@@ -198,7 +198,7 @@ git diff --binary e906fcf upstream/main -- src/innertube.rs src/hls.rs src/tv.rs
 ```
 
 
-Chạy lại ba lệnh ở mục 6, commit, rồi thay `e906fcf` ở mục này và mục 1 bằng mốc mới (`git rev-parse --short upstream/main`).
+Chạy lại ba lệnh ở mục 6, thay `e906fcf` ở mục này và mục 1 bằng mốc mới (`git rev-parse --short upstream/main`), rồi commit.
 
 Nhánh `main` và các tag trên máy này vẫn là lịch sử của Aeri. Đừng push chúng lên `origin`.
 
